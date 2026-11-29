@@ -135,9 +135,11 @@ describe("blog index and sitemap", () => {
     expect(locs.length).toBeGreaterThan(5);
     for (const l of locs) {
       const rel = l.replace(/^\//, "").replace(/\/$/, "");
-      // The bare origin maps to index.html, not "public/.html".
-      const file = rel === "" ? "index.html" : rel + ".html";
-      expect(existsSync(resolve(PUBLIC, file)), `sitemap lists missing ${l}`).toBe(true);
+      // A route can be a flat file (/blog.html) or a directory index
+      // (/gritscore/index.html). Accept either, but never a missing path.
+      const asFile = rel ? resolve(PUBLIC, rel + ".html") : resolve(PUBLIC, "index.html");
+      const asIndex = rel ? resolve(PUBLIC, rel, "index.html") : resolve(PUBLIC, "index.html");
+      expect(existsSync(asFile) || existsSync(asIndex), `sitemap lists missing ${l}`).toBe(true);
     }
   });
 

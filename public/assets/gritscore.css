@@ -2462,3 +2462,20 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   .gs-flip-fx.space .orbit i { animation: none; }
   .gs-flip-shine { display: none; }
 }
+
+/* Public, indexable landing state for logged-out visitors on /gritscore.
+   Logged-in members keep the full app; only the app chrome is hidden here. */
+#publicLanding { display: block; }
+html.gs-app #publicLanding { display: none; }
+html.gs-public #planBar,
+html.gs-public .gs-section-head,
+html.gs-public #listLoading,
+html.gs-public #listEmpty,
+html.gs-public #listError,
+html.gs-public #listCards,
+html.gs-public #createView,
+html.gs-public #detailView,
+html.gs-public #sessionDead,
+html.gs-public #gsPreviewModal { display: none !important; }
+#publicLanding .gs-card { margin-top: 4px; }
+#publicLanding .gs-lede { max-width: 68ch; }

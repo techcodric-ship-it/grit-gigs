@@ -1,15 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(!localStorage.getItem('se_token') && !localStorage.getItem('se_refresh')){location.replace('/');}}catch(e){}</script>
+<script>
+(function () {
+  var authed = false;
+  try { authed = !!(localStorage.getItem('se_token') || localStorage.getItem('se_refresh')); } catch (e) {}
+  document.documentElement.className += authed ? ' gs-app' : ' gs-public';
+  window.GS_PUBLIC_LANDING = !authed;
+})();
+</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="robots" content="noindex, follow"/>
+<meta name="robots" content="index, follow"/>
 <title>GritScore — Proof Score for your work | Grit&amp;Gigs</title>
-<meta name="description" content="Turn the work you have actually shipped into a shareable Proof Score backed by links, files and referees."/>
+<meta name="description" content="Turn the work you have actually shipped into a shareable 300–900 Proof Score backed by links, files and referees. Free card; Pro ₹99 once for 30 days, no auto-renewal."/>
+<link rel="canonical" href="https://www.gritandgigs.in/gritscore"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://www.gritandgigs.in/gritscore"/>
+<meta property="og:title" content="GritScore — The work you can prove, in one number"/>
+<meta property="og:description" content="A shareable 300–900 Proof Score built from work, links, files, completed barter and referee checks. Evidence beats claims. Not a hiring verdict. Just receipts, scored."/>
+<meta property="og:site_name" content="Grit&amp;Gigs"/>
+<meta property="og:locale" content="en_IN"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="GritScore — The work you can prove, in one number"/>
+<meta name="twitter:description" content="Build a free proof card from real work. Pro adds up to 20 scorecards, six designs, PDF export and no watermark for ₹99 once."/>
+<meta property="og:image" content="https://www.gritandgigs.in/logo-og.png?v=5"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:image" content="https://www.gritandgigs.in/logo-og.png?v=5"/>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "GritScore",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "url": "https://www.gritandgigs.in/gritscore",
+  "description": "Turn the work you have actually shipped into a shareable 300–900 Proof Score backed by links, files and referees. Evidence beats claims. Not a hiring verdict. Just receipts, scored.",
+  "offers": [
+    { "@type": "Offer", "name": "Free scorecard", "price": "0", "priceCurrency": "INR" },
+    { "@type": "Offer", "name": "GritScore Pro", "price": "99", "priceCurrency": "INR", "description": "One-time payment for 30 days, no auto-renewal." }
+  ],
+  "publisher": { "@type": "Organization", "name": "Grit&Gigs" }
+}
+</script>
 <link rel="icon" href="/favicon.ico?v=10"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=10"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=10"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=10"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/>
 <link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/>
-<link rel="stylesheet" href="/assets/gritscore.css?v=21"/>
+<link rel="stylesheet" href="/assets/gritscore.css?v=22"/>
 <script src="/js/se-auth.js?v=2" defer></script>
 <script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="/assets/gritscore.js?v=7" defer></script>
@@ -56,6 +93,18 @@
         <a class="gs-btn ghost" href="#howItWorks">How it works</a>
       </div>
     </div>
+
+    <section id="publicLanding" aria-label="About GritScore">
+      <div class="gs-card">
+        <h2 class="gs-h2" style="margin:0;">Proof beats adjectives.</h2>
+        <p class="gs-lede" style="margin:10px 0 0;">Your first card is free: add 1–2 real work items with a link or file, publish it and share the link. When you need up to 20 scorecards, all six designs, PDF export, no watermark and the full breakdown, GritScore Pro is ₹99 once for 30 days — no auto-renewal.</p>
+        <div class="gs-hero-ctas" style="margin-top:18px;">
+          <button class="gs-btn" type="button" data-public-signup>Create your free card</button>
+          <a class="gs-btn ghost" href="/blog-india-proof-shortage-gritscore">Read the proof-shortage story</a>
+        </div>
+        <p class="gs-muted gs-small" style="margin:16px 0 0;">Evidence beats claims. Not a hiring verdict. Just receipts, scored.</p>
+      </div>
+    </section>
 
     <div id="planBar" class="gs-promo" hidden></div>
 
@@ -115,7 +164,7 @@
 
   <section id="createView" hidden>
     <button class="gs-btn subtle sm" id="backToList" type="button">Back to cards</button>
-    <h1 class="gs-h1" style="margin-top:18px;">Build your scorecard</h1>
+    <h2 class="gs-h1" style="margin-top:18px;">Build your scorecard</h2>
     <p class="gs-lede">Upload a PDF resume <em>or</em> paste the text, then list the work you want scored. Proof is what moves the number: an openable link beats a screenshot, and a referee confirmation lifts the self-reported cap.</p>
 
     <form id="createForm" novalidate>
@@ -269,6 +318,21 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+  // Logged-out visitors get a real, indexable landing page instead of an empty
+  // app shell or a redirect to the homepage. Never boot the app in that state:
+  // it would fire an unauthenticated /me call and swap in the expired-session UI.
+  if (window.GS_PUBLIC_LANDING) {
+    var heroBtn = document.getElementById('newBtn');
+    if (heroBtn) {
+      heroBtn.textContent = 'Create your free card';
+      heroBtn.addEventListener('click', function () { window.location.href = '/?signup=1'; });
+    }
+    var signupBtn = document.querySelector('[data-public-signup]');
+    if (signupBtn) signupBtn.addEventListener('click', function () { window.location.href = '/?signup=1'; });
+    var planChip = document.getElementById('heroPlanChip');
+    if (planChip) planChip.textContent = 'Free card · Pro ₹99 once';
+    return;
+  }
   if (!window.GS) return;
   var GS = window.GS;
 

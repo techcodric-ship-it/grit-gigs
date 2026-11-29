@@ -57,3 +57,48 @@ describe("GritScore New flag", () => {
     expect(read("assets/gritscore.css")).toMatch(/@media \(min-width: 1000px\) \{\s*\.gs-new-flag \{ display: none; \}/);
   });
 });
+
+describe("GritScore public landing indexability", () => {
+  const page = html("gritscore/index.html");
+  const styles = read("assets/gritscore.css");
+  const sitemap = read("sitemap.xml");
+
+  it("is crawlable with a canonical and social metadata", () => {
+    expect(page).not.toContain('name="robots" content="noindex');
+    expect(page).toContain('<meta name="robots" content="index, follow"/>');
+    expect(page).toContain('<link rel="canonical" href="https://www.gritandgigs.in/gritscore"/>');
+    expect(page).toContain('<meta property="og:title"');
+    expect(page).toContain('<meta name="twitter:card"');
+    expect(page).toContain('/logo-og.png?v=5');
+  });
+
+  it("ships parseable SoftwareApplication structured data", () => {
+    const blocks = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    expect(blocks.length).toBe(1);
+    const data = JSON.parse(blocks[0][1]);
+    expect(data["@type"]).toBe("SoftwareApplication");
+    expect(data.name).toBe("GritScore");
+    expect(data.url).toBe("https://www.gritandgigs.in/gritscore");
+    expect(data.offers).toHaveLength(2);
+  });
+
+  it("has one h1 and a real logged-out landing state", () => {
+    expect((page.match(/<h1/g) || []).length).toBe(1);
+    expect(page).toContain('id="publicLanding"');
+    expect(page).toContain("window.GS_PUBLIC_LANDING = !authed;");
+    expect(page).toContain("if (window.GS_PUBLIC_LANDING) {");
+    expect(page).toContain("Pro ₹99 once for 30 days");
+    expect(page).toContain("Evidence beats claims. Not a hiring verdict. Just receipts, scored.");
+  });
+
+  it("keeps the app hidden from the public landing state", () => {
+    expect(page).toContain('/assets/gritscore.css?v=22');
+    expect(styles).toContain("html.gs-app #publicLanding { display: none; }");
+    expect(styles).toContain("html.gs-public #listCards,");
+    expect(styles).toContain("html.gs-public #createView,");
+  });
+
+  it("is discoverable from the sitemap", () => {
+    expect(sitemap).toContain('<loc>https://www.gritandgigs.in/gritscore</loc>');
+  });
+});
