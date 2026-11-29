@@ -148,3 +148,32 @@ describe("blog index and sitemap", () => {
     expect(notMapped, `indexed but absent from sitemap: ${notMapped.join(", ")}`).toEqual([]);
   });
 });
+
+describe("GritScore proof-shortage post", () => {
+  const slug = "/blog-india-proof-shortage-gritscore";
+  const post = readFileSync(resolve(PUBLIC, "blog-india-proof-shortage-gritscore.html"), "utf8");
+  const index = readFileSync(resolve(PUBLIC, "blog.html"), "utf8");
+  const sitemap = readFileSync(resolve(PUBLIC, "sitemap.xml"), "utf8");
+
+  it("leads with the proof-shortage hook and the exact tagline", () => {
+    expect(post).toContain("India Doesn't Have a Talent Shortage.");
+    expect(post).toContain("It Has a Proof Shortage.");
+    expect(post).toContain("Evidence beats claims. Not a hiring verdict. Just receipts, scored.");
+  });
+
+  it("converts to Pro without exposing the scoring formula", () => {
+    expect(post).toContain("GritScore Pro — ₹99 once, 30 days, no auto-renewal.");
+    expect(post).toContain("Payment-gated through Razorpay.");
+    expect(post).toContain("Up to 20 live scorecards instead of 1");
+    expect(post).toContain("All six designs: Violet, Gold, Web, Carbon, Space and Arctic");
+    expect(post).toContain("Watermark-free cards and PDF export for proposals");
+    expect(post).toContain("8 referee invites instead of 2");
+    expect(post).not.toContain("300 + 600");
+    expect(post).not.toContain("0.30");
+  });
+
+  it("is discoverable from the blog index and sitemap", () => {
+    expect(index).toContain(`href="${slug}"`);
+    expect(sitemap).toContain(`<loc>https://www.gritandgigs.in${slug}</loc>`);
+  });
+});
