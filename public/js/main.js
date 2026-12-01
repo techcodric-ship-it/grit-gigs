@@ -282,6 +282,7 @@ document.getElementById('verifyOtpBtn')?.addEventListener('click', async () => {
   const data = await api('/auth/verify-signup', { method: 'POST', body: JSON.stringify({ email: _signupData.email, otp, signupToken: _signupData.signupToken }) });
   btn.textContent = 'Verify & Sign In'; btn.disabled = false;
   if (data.success) {
+    try { localStorage.setItem('gg_next_steps_feed', '1'); localStorage.setItem('gg_gs_tip', '1'); } catch (e) {}
     localStorage.setItem('se_token', data.data.accessToken);
     localStorage.setItem('se_refresh', data.data.refreshToken);
     sU(data.data.user);

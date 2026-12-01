@@ -58,6 +58,36 @@ describe("GritScore New flag", () => {
   });
 });
 
+describe("first-user onboarding", () => {
+  it("sets one-time next-step flags on successful signup verification", () => {
+    const feedApp = read("assets/feed-app.js");
+    const main = read("js/main.js");
+    expect(feedApp).toContain("localStorage.setItem('gg_next_steps_feed', '1')");
+    expect(feedApp).toContain("localStorage.setItem('gg_gs_tip', '1')");
+    expect(main).toContain("localStorage.setItem('gg_next_steps_feed', '1')");
+    expect(main).toContain("localStorage.setItem('gg_gs_tip', '1')");
+  });
+
+  it("renders a one-time next-step card on the feed", () => {
+    const feed = html("feed.html");
+    expect(feed).toContain("newUserSteps");
+    expect(feed).toContain("What do you want to do first?");
+    expect(feed).toContain("Post a barter");
+    expect(feed).toContain("Build GritScore");
+    expect(feed).toContain("gg_next_steps_feed");
+  });
+
+  it("shows a one-time GritScore tip for new users only", () => {
+    const page = html("gritscore/index.html");
+    const styles = read("assets/gritscore.css");
+    expect(page).toContain('id="gsFirstTip"');
+    expect(page).toContain("gg_gs_tip");
+    expect(page).toContain("Build my first card");
+    expect(styles).toContain(".gs-first-tip {");
+    expect(styles).toContain(".gs-first-tip-arrow");
+  });
+});
+
 describe("GritScore public landing indexability", () => {
   const page = html("gritscore/index.html");
   const styles = read("assets/gritscore.css");
@@ -92,7 +122,7 @@ describe("GritScore public landing indexability", () => {
   });
 
   it("keeps the app hidden from the public landing state", () => {
-    expect(page).toContain('/assets/gritscore.css?v=22');
+    expect(page).toContain('/assets/gritscore.css?v=23');
     expect(styles).toContain("html.gs-app #publicLanding { display: none; }");
     expect(styles).toContain("html.gs-public #listCards,");
     expect(styles).toContain("html.gs-public #createView,");

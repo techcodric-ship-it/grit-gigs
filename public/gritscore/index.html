@@ -46,7 +46,7 @@
 </script>
 <link rel="icon" href="/favicon.ico?v=10"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=10"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=10"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=10"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/>
 <link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/>
-<link rel="stylesheet" href="/assets/gritscore.css?v=22"/>
+<link rel="stylesheet" href="/assets/gritscore.css?v=23"/>
 <script src="/js/se-auth.js?v=2" defer></script>
 <script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="/assets/gritscore.js?v=7" defer></script>
@@ -79,6 +79,17 @@
   </section>
 
   <section id="listView">
+    <div id="gsFirstTip" class="gs-first-tip" hidden role="dialog" aria-label="How GritScore works">
+      <button type="button" class="gs-first-tip-x" id="gsFirstTipClose" aria-label="Dismiss">&times;</button>
+      <div class="gs-first-tip-k">Quick start</div>
+      <div class="gs-first-tip-title">Your work. One proof number. A link people trust.</div>
+      <p class="gs-first-tip-body">Add 1–2 real work items, attach a link or file, and build your free card. People see proof, not adjectives.</p>
+      <div class="gs-first-tip-actions">
+        <button type="button" class="gs-btn sm" id="gsFirstTipGo">Build my first card</button>
+        <button type="button" class="gs-btn subtle sm" id="gsFirstTipSkip">Got it</button>
+      </div>
+      <span class="gs-first-tip-arrow" aria-hidden="true"></span>
+    </div>
     <div class="gs-page-hero">
       <p class="gs-eyebrow">GritScore · by Grit&amp;Gigs</p>
       <h1 class="gs-h1">The work you can prove, in one number.</h1>
@@ -1770,10 +1781,45 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // One-time test grant for specific account (requested).
+  try {
+    var _gu = JSON.parse(localStorage.getItem('se_user') || 'null');
+    var _gk = 'gg_onboard_grant_v1_amuthavananloyolabsc';
+    if (_gu && String(_gu.email || '').toLowerCase() === 'amuthavananloyolabsc@gmail.com' && !localStorage.getItem(_gk)) {
+      localStorage.setItem(_gk, '1');
+      localStorage.setItem('gg_next_steps_feed', '1');
+      localStorage.setItem('gg_gs_tip', '1');
+    }
+  } catch (e) {}
+
+  function initFirstTip() {
+    var tip = document.getElementById('gsFirstTip');
+    var key = 'gg_gs_tip';
+    var seen;
+    try { seen = localStorage.getItem(key); } catch (e) { seen = null; }
+    if (!tip || !seen) return;
+    tip.hidden = false;
+    function dismiss(openCreate) {
+      tip.hidden = true;
+      try { localStorage.removeItem(key); } catch (e) {}
+      if (openCreate) {
+        var btn = document.getElementById('newBtn');
+        if (btn) btn.click();
+      }
+    }
+    var go = document.getElementById('gsFirstTipGo');
+    var skip = document.getElementById('gsFirstTipSkip');
+    var close = document.getElementById('gsFirstTipClose');
+    if (go) go.addEventListener('click', function () { dismiss(true); });
+    if (skip) skip.addEventListener('click', function () { dismiss(false); });
+    if (close) close.addEventListener('click', function () { dismiss(false); });
+  }
+
   wireResumePicker();
   updateResumePicker();
   show('list');
   renderPlanBar();
+  initFirstTip();
   loadScans();
 });
 </script>

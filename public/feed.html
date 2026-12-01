@@ -200,7 +200,7 @@
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=45"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=46"></script>
 <script>
 (function () {
   var c = window.community;
@@ -464,6 +464,66 @@
 
   loadFeed('');
   loadSuggest();
+
+  // One-time test grant for specific account (requested).
+  try {
+    var _gu = JSON.parse(localStorage.getItem('se_user') || 'null');
+    var _gk = 'gg_onboard_grant_v1_amuthavananloyolabsc';
+    if (_gu && String(_gu.email || '').toLowerCase() === 'amuthavananloyolabsc@gmail.com' && !localStorage.getItem(_gk)) {
+      localStorage.setItem(_gk, '1');
+      localStorage.setItem('gg_next_steps_feed', '1');
+      localStorage.setItem('gg_gs_tip', '1');
+    }
+  } catch (e) {}
+
+  // One-time next-steps for new signups: give them a clear first action.
+  (function firstSteps() {
+    var key = 'gg_next_steps_feed';
+    var seen;
+    try { seen = !localStorage.getItem(key); } catch (e) { seen = false; }
+    if (seen) return;
+    var box = document.createElement('section');
+    box.className = 'card';
+    box.id = 'newUserSteps';
+    box.style.cssText = 'padding:18px 18px 16px;margin:0 0 18px;border:1px solid #e7e1f0;background:linear-gradient(180deg,#faf8fd,#fff);';
+    box.innerHTML =
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">' +
+        '<div><div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6C3FE8;margin-bottom:6px;">You’re in</div>' +
+        '<h3 style="margin:0 0 6px;font-size:1.05rem;line-height:1.35;color:#181522;">What do you want to do first?</h3>' +
+        '<p style="margin:0;font-size:.88rem;line-height:1.6;color:#5f596d;">Pick one. You can do the rest later.</p></div>' +
+        '<button type="button" id="dismissNextSteps" aria-label="Dismiss" style="border:none;background:transparent;color:#716C7E;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;">&times;</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;">' +
+        '<button type="button" class="next-step-card" data-next="barter" style="text-align:left;border:1px solid #ece7fb;background:#fff;border-radius:14px;padding:14px;cursor:pointer;font:inherit;">' +
+          '<div style="font-size:1.1rem;margin-bottom:6px;">🔁</div><div style="font-weight:700;color:#181522;margin-bottom:4px;">Post a barter</div><div style="font-size:.78rem;line-height:1.45;color:#716C7E;">Trade one skill for another.</div>' +
+        '</button>' +
+        '<button type="button" class="next-step-card" data-next="post" style="text-align:left;border:1px solid #ece7fb;background:#fff;border-radius:14px;padding:14px;cursor:pointer;font:inherit;">' +
+          '<div style="font-size:1.1rem;margin-bottom:6px;">✍️</div><div style="font-weight:700;color:#181522;margin-bottom:4px;">Share a post</div><div style="font-size:.78rem;line-height:1.45;color:#716C7E;">Win, tip, question — anything real.</div>' +
+        '</button>' +
+        '<a href="/gritscore" data-next="gritscore" style="display:block;text-decoration:none;border:1px solid #ece7fb;background:#fff;border-radius:14px;padding:14px;">' +
+          '<div style="font-size:1.1rem;margin-bottom:6px;">🛡️</div><div style="font-weight:700;color:#181522;margin-bottom:4px;">Build GritScore</div><div style="font-size:.78rem;line-height:1.45;color:#716C7E;">Turn your work into proof.</div>' +
+        '</a>' +
+      '</div>';
+    var main = document.querySelector('.col-main');
+    var anchor = storiesEl ? storiesEl.nextSibling : (main ? main.firstChild : null);
+    if (main) main.insertBefore(box, anchor);
+    function dismiss() { try { localStorage.removeItem(key); } catch (e) {} box.remove(); }
+    var close = $('dismissNextSteps');
+    if (close) close.addEventListener('click', dismiss);
+    box.querySelectorAll('[data-next]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        var n = el.getAttribute('data-next');
+        if (n === 'gritscore') { try { localStorage.removeItem(key); } catch (err) {} return; }
+        e.preventDefault();
+        dismiss();
+        if (n === 'barter') { openCompose(); var b = document.querySelector('#kindRow .kind[data-kind="BARTER"]'); if (b) b.click(); }
+        else if (n === 'post') { openCompose(); }
+      });
+    });
+    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      box.querySelector('div[style*="grid-template-columns"]').style.gridTemplateColumns = '1fr';
+    }
+  })();
 
   // -- quota modal (proposal bundles) --
   function qOpen() {

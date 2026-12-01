@@ -1069,6 +1069,7 @@
         localStorage.removeItem('signup_token');
         document.getElementById('verifyModal').classList.remove('open');
         if (d.data && d.data.refreshToken) {
+          try { localStorage.setItem('gg_next_steps_feed', '1'); localStorage.setItem('gg_gs_tip', '1'); } catch (e) {}
           setSession(d.data.accessToken, d.data.refreshToken, d.data.user);
           toast('Verified — you are in!');
           refreshAuthedUI();
