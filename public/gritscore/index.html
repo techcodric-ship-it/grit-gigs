@@ -1780,7 +1780,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // One-time test grant for specific account (requested).
   try {
     var _gu = JSON.parse(localStorage.getItem('se_user') || 'null');
-    var _gk = 'gg_onboard_grant_v2_amuthavananloyolabsc';
+    var _gk = 'gg_onboard_grant_v3_amuthavananloyolabsc';
     if (_gu && String(_gu.email || '').toLowerCase() === 'amuthavananloyolabsc@gmail.com' && !localStorage.getItem(_gk)) {
       localStorage.setItem(_gk, '1');
       localStorage.setItem('gg_next_steps_feed', '1');
@@ -1789,26 +1789,9 @@ document.addEventListener('DOMContentLoaded', function () {
   } catch (e) {}
 
   function initFirstTip() {
-    var tip = document.getElementById('gsFirstTip');
+    // GritScore onboarding hook is shown in feed near GritScore nav.
     var key = 'gg_gs_tip';
-    var seen;
-    try { seen = localStorage.getItem(key); } catch (e) { seen = null; }
-    if (!tip || !seen) return;
-    tip.hidden = false;
-    function dismiss(openCreate) {
-      tip.hidden = true;
-      try { localStorage.removeItem(key); } catch (e) {}
-      if (openCreate) {
-        var btn = document.getElementById('newBtn');
-        if (btn) btn.click();
-      }
-    }
-    var go = document.getElementById('gsFirstTipGo');
-    var close = document.getElementById('gsFirstTipClose');
-    var newBtn = document.getElementById('newBtn');
-    if (go) go.addEventListener('click', function () { dismiss(true); });
-    if (close) close.addEventListener('click', function () { dismiss(false); });
-    if (newBtn) newBtn.addEventListener('click', function () { dismiss(false); }, { once: true });
+    try { localStorage.removeItem(key); } catch (e) {}
   }
 
   wireResumePicker();

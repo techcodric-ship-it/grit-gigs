@@ -468,7 +468,7 @@
   // One-time test grant for specific account (requested).
   try {
     var _gu = JSON.parse(localStorage.getItem('se_user') || 'null');
-    var _gk = 'gg_onboard_grant_v2_amuthavananloyolabsc';
+    var _gk = 'gg_onboard_grant_v3_amuthavananloyolabsc';
     if (_gu && String(_gu.email || '').toLowerCase() === 'amuthavananloyolabsc@gmail.com' && !localStorage.getItem(_gk)) {
       localStorage.setItem(_gk, '1');
       localStorage.setItem('gg_next_steps_feed', '1');
@@ -476,12 +476,48 @@
     }
   } catch (e) {}
 
-  // One-time onboarding cues: post cue first, then GritScore cue near nav.
+  // One-time onboarding cues: floating post cue first, then GritScore cue in feed.
   (function onboardingCues() {
     var postKey = 'gg_next_steps_feed';
     var gsKey = 'gg_gs_tip';
     function has(k) { try { return !!localStorage.getItem(k); } catch (e) { return false; } }
     function clear(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    function mkTip(opts) {
+      var wrap = document.createElement('div');
+      wrap.id = opts.id;
+      wrap.setAttribute('role', 'dialog');
+      wrap.style.cssText = 'position:fixed;z-index:1200;width:min(340px,calc(100vw - 24px));background:#fff;color:#181522;border:1px solid #ece8f3;border-radius:16px;padding:16px 38px 16px 16px;box-shadow:0 18px 48px rgba(24,21,34,.14),0 2px 8px rgba(24,21,34,.06);font:13px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease;';
+      wrap.innerHTML = '<button type="button" aria-label="Dismiss" data-x style="position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:#716C7E;font-size:18px;line-height:1;cursor:pointer;">&times;</button>'
+        + '<div style="font:700 10px/1 "Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6C3FE8;margin-bottom:8px;">' + opts.eyebrow + '</div>'
+        + '<div style="font:700 15px/1.35 "Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#181522;margin-bottom:6px;padding-right:8px;">' + opts.title + '</div>'
+        + '<div style="color:#5f596d;font-size:13px;line-height:1.55;">' + opts.body + '</div>'
+        + (opts.cta ? '<a href="' + opts.cta.href + '" data-cta style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 12px;border-radius:10px;background:#6C3FE8;color:#fff;text-decoration:none;font:700 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;">' + opts.cta.label + '</a>' : '')
+        + '<span data-arrow style="position:absolute;width:12px;height:12px;background:#fff;border-left:1px solid #ece8f3;border-top:1px solid #ece8f3;transform:rotate(45deg);"></span>';
+      document.body.appendChild(wrap);
+      requestAnimationFrame(function () { wrap.style.opacity = '1'; wrap.style.transform = 'translateY(0)'; });
+      return wrap;
+    }
+
+    function place(tip, anchor, pref) {
+      var r = anchor.getBoundingClientRect();
+      var tw = 340, th = tip.offsetHeight || 140, gap = 12, pad = 12;
+      var left = r.right + gap, top = r.top + (r.height / 2) - (th / 2), arrow = tip.querySelector('[data-arrow]');
+      var side = 'right';
+      if (pref === 'below' || left + tw > window.innerWidth - pad) {
+        left = Math.max(pad, Math.min(r.left, window.innerWidth - tw - pad));
+        top = r.bottom + gap;
+        side = 'top';
+        if (top + th > window.innerHeight - pad) { top = Math.max(pad, r.top - th - gap); side = 'bottom'; }
+      }
+      top = Math.max(pad, Math.min(top, window.innerHeight - th - pad));
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+      if (!arrow) return;
+      if (side === 'right') { arrow.style.left = '-7px'; arrow.style.top = Math.max(18, Math.min(th - 18, r.top + r.height / 2 - top - 6)) + 'px'; arrow.style.transform = 'rotate(-45deg)'; }
+      else if (side === 'top') { arrow.style.left = Math.max(20, Math.min(tw - 28, r.left - left + r.width / 2 - 6)) + 'px'; arrow.style.top = '-7px'; arrow.style.transform = 'rotate(45deg)'; }
+      else { arrow.style.left = Math.max(20, Math.min(tw - 28, r.left - left + r.width / 2 - 6)) + 'px'; arrow.style.top = (th - 7) + 'px'; arrow.style.transform = 'rotate(225deg)'; }
+    }
 
     function showGritScoreCue() {
       if (!has(gsKey) || document.getElementById('feedGsCue')) return;
@@ -489,52 +525,40 @@
       var top = document.querySelector('.topnav .icons a.gritscore-nav');
       var anchor = (side && side.offsetParent !== null) ? side : top;
       if (!anchor) return;
-      anchor.style.position = 'relative';
-      anchor.style.overflow = 'visible';
-      var tip = document.createElement('div');
-      tip.id = 'feedGsCue';
-      tip.setAttribute('role', 'status');
-      tip.style.cssText = 'position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);width:280px;background:#fff;color:#181522;border:1px solid #e7e1f0;border-radius:12px;padding:14px 34px 14px 14px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 24px rgba(24,21,34,.08);z-index:80;';
-      var arrow = '<span style="position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#fff;border-left:1px solid #e7e1f0;border-bottom:1px solid #e7e1f0;transform:rotate(45deg);"></span>';
-      // Mobile/topnav: place below
-      if (anchor === top) {
-        tip.style.cssText = 'position:absolute;right:0;top:calc(100% + 10px);width:280px;background:#fff;color:#181522;border:1px solid #e7e1f0;border-radius:12px;padding:14px 34px 14px 14px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 24px rgba(24,21,34,.08);z-index:80;';
-        arrow = '<span style="position:absolute;right:14px;top:-6px;width:12px;height:12px;background:#fff;border-left:1px solid #e7e1f0;border-top:1px solid #e7e1f0;transform:rotate(45deg);"></span>';
-      }
-      tip.innerHTML = arrow
-        + '<div style="font-weight:700;font-size:13px;color:#181522;margin-bottom:4px;padding-right:4px;">Your skills deserve receipts.</div>'
-        + '<div style="color:#5f596d;margin-bottom:10px;">Build a proof card people can actually trust — not just claims.</div>'
-        + '<a href="/gritscore" id="feedGsCueGo" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#6C3FE8;text-decoration:none;">Build my first card <span aria-hidden="true">→</span></a>'
-        + '<button type="button" aria-label="Dismiss" style="position:absolute;top:8px;right:8px;border:0;background:transparent;color:#716C7E;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;">&times;</button>';
-      anchor.appendChild(tip);
-      function dismiss() { clear(gsKey); tip.remove(); }
-      tip.querySelector('button').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); dismiss(); });
-      var go = tip.querySelector('#feedGsCueGo');
-      if (go) go.addEventListener('click', function () { clear(gsKey); });
+      var tip = mkTip({
+        id: 'feedGsCue', eyebrow: 'GritScore',
+        title: 'Your skills deserve receipts.',
+        body: 'Build a proof card people can actually trust — not just claims.',
+        cta: { href: '/gritscore', label: 'Build my first card →' }
+      });
+      function reposition() { place(tip, anchor, anchor === top ? 'below' : 'right'); }
+      reposition();
+      window.addEventListener('resize', reposition);
+      function dismiss() { clear(gsKey); window.removeEventListener('resize', reposition); tip.remove(); }
+      tip.querySelector('[data-x]').addEventListener('click', function (e) { e.preventDefault(); dismiss(); });
+      var cta = tip.querySelector('[data-cta]'); if (cta) cta.addEventListener('click', function () { clear(gsKey); });
     }
 
     function showPostCue() {
       if (!has(postKey)) { showGritScoreCue(); return; }
       var host = document.getElementById('quickPost');
       var card = host ? host.closest('.card') : null;
-      if (!card) { showGritScoreCue(); return; }
-      card.style.position = 'relative';
-      card.style.overflow = 'visible';
-      var tip = document.createElement('div');
-      tip.id = 'newUserPostCue';
-      tip.setAttribute('role', 'status');
-      tip.style.cssText = 'position:absolute;left:16px;top:calc(100% + 10px);z-index:30;max-width:min(360px,calc(100vw - 48px));background:#fff;color:#181522;border:1px solid #e7e1f0;border-radius:12px;padding:12px 34px 12px 13px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 24px rgba(24,21,34,.08);';
-      tip.innerHTML = '<span style="position:absolute;left:24px;top:-6px;width:12px;height:12px;background:#fff;border-left:1px solid #e7e1f0;border-top:1px solid #e7e1f0;transform:rotate(45deg);"></span>'
-        + '<div style="font-weight:700;font-size:12.5px;color:#181522;margin-bottom:2px;">Start your first post</div>'
-        + '<div style="color:#5f596d;">Post a win, barter, project, or question. Real work gets noticed here.</div>'
-        + '<button type="button" aria-label="Dismiss" style="position:absolute;top:7px;right:8px;border:0;background:transparent;color:#716C7E;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;">&times;</button>';
-      card.appendChild(tip);
+      if (!card || !host) { showGritScoreCue(); return; }
+      var tip = mkTip({
+        id: 'newUserPostCue', eyebrow: 'First step',
+        title: 'Start your first post',
+        body: 'Share a win, barter, project, or question. Real work gets noticed here.'
+      });
+      function reposition() { place(tip, card, 'below'); }
+      reposition();
+      window.addEventListener('resize', reposition);
       function dismiss() {
         clear(postKey);
+        window.removeEventListener('resize', reposition);
         tip.remove();
         showGritScoreCue();
       }
-      tip.querySelector('button').addEventListener('click', dismiss);
+      tip.querySelector('[data-x]').addEventListener('click', dismiss);
       host.addEventListener('click', dismiss, { once: true });
       var qb = document.getElementById('quickBtn');
       if (qb) qb.addEventListener('click', dismiss, { once: true });
