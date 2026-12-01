@@ -2485,20 +2485,20 @@ html.gs-public #gsPreviewModal { display: none !important; }
 .gs-hero-ctas { position: relative; }
 .gs-first-tip {
   position: absolute; left: 28px; top: calc(100% + 14px); width: min(340px, calc(100vw - 48px));
-  background: #181522; color: #fff; border-radius: 14px; padding: 14px 36px 14px 14px;
-  box-shadow: 0 16px 40px rgba(24,21,34,.24), 0 0 0 1px rgba(255,255,255,.06);
+  background: #fff; color: var(--gs-ink); border: 1px solid #e7e1f0; border-radius: 12px; padding: 14px 34px 14px 14px;
+  box-shadow: 0 8px 24px rgba(24,21,34,.08);
   z-index: 40;
 }
 .gs-first-tip[hidden] { display: none !important; }
-.gs-first-tip-title { font: 700 .98rem/1.35 var(--gs-font-display); margin: 0 0 4px; color: #fff; }
-.gs-first-tip-body { margin: 0; font-size: .82rem; line-height: 1.5; color: rgba(255,255,255,.78); }
-.gs-first-tip-go { margin-top: 10px; border: 0; background: rgba(196,181,253,.14); color: #c4b5fd; font: 700 .78rem/1 var(--gs-font-body, inherit); padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-.gs-first-tip-go:hover { background: rgba(196,181,253,.22); color: #ddd6fe; }
-.gs-first-tip-x { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; color: rgba(255,255,255,.55); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px; }
-.gs-first-tip-x:hover { color: #fff; }
+.gs-first-tip-title { font: 700 .88rem/1.4 var(--gs-font-body, inherit); margin: 0 0 4px; color: var(--gs-ink); }
+.gs-first-tip-body { margin: 0; font-size: .8rem; line-height: 1.5; color: #5f596d; }
+.gs-first-tip-go { margin-top: 10px; border: 0; background: transparent; color: #6C3FE8; font: 700 .78rem/1 var(--gs-font-body, inherit); padding: 0; cursor: pointer; }
+.gs-first-tip-go:hover { color: #5330c5; text-decoration: underline; }
+.gs-first-tip-x { position: absolute; top: 8px; right: 8px; border: 0; background: transparent; color: #716C7E; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+.gs-first-tip-x:hover { color: var(--gs-ink); }
 .gs-first-tip-arrow {
   position: absolute; left: 28px; top: -6px; width: 12px; height: 12px;
-  background: #181522; transform: rotate(45deg); border-radius: 2px;
+  background: #fff; border-left: 1px solid #e7e1f0; border-top: 1px solid #e7e1f0; transform: rotate(45deg); border-radius: 2px;
 }
 @media (max-width: 720px) {
   .gs-first-tip { position: relative; left: auto; top: auto; width: 100%; margin: 12px 0 0; }
