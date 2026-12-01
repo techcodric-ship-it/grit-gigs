@@ -1780,7 +1780,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // One-time test grant for specific account (requested).
   try {
     var _gu = JSON.parse(localStorage.getItem('se_user') || 'null');
-    var _gk = 'gg_onboard_grant_v1_amuthavananloyolabsc';
+    var _gk = 'gg_onboard_grant_v2_amuthavananloyolabsc';
     if (_gu && String(_gu.email || '').toLowerCase() === 'amuthavananloyolabsc@gmail.com' && !localStorage.getItem(_gk)) {
       localStorage.setItem(_gk, '1');
       localStorage.setItem('gg_next_steps_feed', '1');
