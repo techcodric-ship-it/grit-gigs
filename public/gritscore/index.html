@@ -79,18 +79,14 @@
   </section>
 
   <section id="listView">
-    <div id="gsFirstTip" class="gs-first-tip" hidden role="dialog" aria-label="How GritScore works">
-      <button type="button" class="gs-first-tip-x" id="gsFirstTipClose" aria-label="Dismiss">&times;</button>
-      <div class="gs-first-tip-k">Quick start</div>
-      <div class="gs-first-tip-title">Your work. One proof number. A link people trust.</div>
-      <p class="gs-first-tip-body">Add 1–2 real work items, attach a link or file, and build your free card. People see proof, not adjectives.</p>
-      <div class="gs-first-tip-actions">
-        <button type="button" class="gs-btn sm" id="gsFirstTipGo">Build my first card</button>
-        <button type="button" class="gs-btn subtle sm" id="gsFirstTipSkip">Got it</button>
-      </div>
-      <span class="gs-first-tip-arrow" aria-hidden="true"></span>
-    </div>
     <div class="gs-page-hero">
+      <div id="gsFirstTip" class="gs-first-tip" hidden role="status" aria-label="GritScore quick tip">
+        <span class="gs-first-tip-arrow" aria-hidden="true"></span>
+        <button type="button" class="gs-first-tip-x" id="gsFirstTipClose" aria-label="Dismiss">&times;</button>
+        <div class="gs-first-tip-title">Your skills deserve receipts.</div>
+        <p class="gs-first-tip-body">Build a proof card people can actually trust — not just claims.</p>
+        <button type="button" class="gs-first-tip-go" id="gsFirstTipGo">Build my first card →</button>
+      </div>
       <p class="gs-eyebrow">GritScore · by Grit&amp;Gigs</p>
       <h1 class="gs-h1">The work you can prove, in one number.</h1>
       <p class="gs-lede">Add what you have shipped, attach the link, file or screenshot that proves it, and GritScore turns it into a shareable scorecard. The score is arithmetic on verified evidence — never a guess about who you are.</p>
@@ -102,6 +98,13 @@
       <div class="gs-hero-ctas">
         <button class="gs-btn" id="newBtn" type="button">Build my first card</button>
         <a class="gs-btn ghost" href="#howItWorks">How it works</a>
+        <div id="gsFirstTip" class="gs-first-tip" hidden role="status" aria-label="GritScore quick tip">
+          <span class="gs-first-tip-arrow" aria-hidden="true"></span>
+          <button type="button" class="gs-first-tip-x" id="gsFirstTipClose" aria-label="Dismiss">&times;</button>
+          <div class="gs-first-tip-title">Your skills deserve receipts.</div>
+          <p class="gs-first-tip-body">Build a proof card people can actually trust — not just claims.</p>
+          <button type="button" class="gs-first-tip-go" id="gsFirstTipGo">Build my first card →</button>
+        </div>
       </div>
     </div>
 
@@ -1808,11 +1811,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
     var go = document.getElementById('gsFirstTipGo');
-    var skip = document.getElementById('gsFirstTipSkip');
     var close = document.getElementById('gsFirstTipClose');
+    var newBtn = document.getElementById('newBtn');
     if (go) go.addEventListener('click', function () { dismiss(true); });
-    if (skip) skip.addEventListener('click', function () { dismiss(false); });
     if (close) close.addEventListener('click', function () { dismiss(false); });
+    if (newBtn) newBtn.addEventListener('click', function () { dismiss(false); }, { once: true });
   }
 
   wireResumePicker();

@@ -68,12 +68,10 @@ describe("first-user onboarding", () => {
     expect(main).toContain("localStorage.setItem('gg_gs_tip', '1')");
   });
 
-  it("renders a one-time next-step card on the feed", () => {
+  it("renders a one-time next-step cue on the feed", () => {
     const feed = html("feed.html");
-    expect(feed).toContain("newUserSteps");
-    expect(feed).toContain("What do you want to do first?");
-    expect(feed).toContain("Post a barter");
-    expect(feed).toContain("Build GritScore");
+    expect(feed).toContain("newUserPostCue");
+    expect(feed).toContain("Post a win, barter, project, or question");
     expect(feed).toContain("gg_next_steps_feed");
   });
 
@@ -82,6 +80,7 @@ describe("first-user onboarding", () => {
     const styles = read("assets/gritscore.css");
     expect(page).toContain('id="gsFirstTip"');
     expect(page).toContain("gg_gs_tip");
+    expect(page).toContain("Your skills deserve receipts.");
     expect(page).toContain("Build my first card");
     expect(styles).toContain(".gs-first-tip {");
     expect(styles).toContain(".gs-first-tip-arrow");
