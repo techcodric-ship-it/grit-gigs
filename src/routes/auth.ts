@@ -16,6 +16,7 @@ import { sendWelcomeEmail, sendPasswordResetEmail, sendEmailVerificationEmail, s
 import { verifySupabaseToken, getSupabase } from "../lib/supabase";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
 import { generateReferralCode, attachReferral } from "../lib/referrals";
+import { recordLogin } from "../lib/loginEvents";
 
 const router: IRouter = Router();
 
@@ -169,6 +170,7 @@ router.post("/auth/verify-signup", async (req, res): Promise<void> => {
   if (!user) { res.status(500).json({ success: false, message: "User not found" }); return; }
 
   sendWelcomeEmail(user.email, user.firstName);
+  await recordLogin(req, user.id, "signup");
 
   const accessToken = generateAccessToken(user.id);
   const refreshToken = await generateRefreshToken(user.id);
@@ -236,10 +238,7 @@ router.post("/auth/login", loginLimiter, async (req, res): Promise<void> => {
     return;
   }
 
-  await db
-    .update(usersTable)
-    .set({ lastLoginAt: new Date() })
-    .where(eq(usersTable.id, user.id));
+  await recordLogin(req, user.id, "password");
 
   const accessToken = generateAccessToken(user.id);
   const refreshToken = await generateRefreshToken(user.id);
@@ -450,6 +449,7 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
         .where(eq(usersTable.phone, supabaseUser.phone));
 
       if (existing) {
+        await recordLogin(req, existing.id, "phone");
         const accessToken2 = generateAccessToken(existing.id);
         const refreshToken2 = await generateRefreshToken(existing.id);
         res.json({
@@ -525,6 +525,8 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
       await db.update(usersTable).set({ emailVerified: true }).where(eq(usersTable.id, user.id));
     }
   }
+
+  await recordLogin(req, user.id, "supabase");
 
   const accessToken2 = generateAccessToken(user.id);
   const refreshToken2 = await generateRefreshToken(user.id);
@@ -647,6 +649,8 @@ async function findOrCreateGoogleUser(email: string, fullName: string, photo: st
   }
 
   if (!user.isActive) return null;
+
+  await recordLogin(req, user.id, "google");
 
   const accessToken = generateAccessToken(user.id);
   const refreshToken = await generateRefreshToken(user.id);

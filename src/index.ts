@@ -1194,6 +1194,31 @@ $mig$
       await col(`CREATE INDEX IF NOT EXISTS idx_search_logs_user ON search_logs(user_id)`);
       await col(`CREATE INDEX IF NOT EXISTS idx_search_logs_created ON search_logs(created_at)`);
 
+      // Login events — powers the admin "Daily Logins" dashboard.
+      await col(`
+        CREATE TABLE IF NOT EXISTS login_events (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+          user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          method TEXT NOT NULL DEFAULT 'password',
+          ip TEXT,
+          user_agent TEXT,
+          created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+        )
+      `);
+      await col(`CREATE INDEX IF NOT EXISTS idx_login_events_created ON login_events(created_at)`);
+      await col(`CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, created_at)`);
+      // Give the dashboard a starting point: before this table existed we only
+      // stored each user's most recent login. Seed one row per user from that
+      // timestamp, but only while the table is still empty so real events are
+      // never duplicated on later restarts.
+      await col(`
+        INSERT INTO login_events (user_id, method, created_at)
+        SELECT id, 'imported', last_login_at
+        FROM users
+        WHERE last_login_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM login_events)
+      `);
+
       // Focus Rooms
       await col(`
         DO $$ BEGIN CREATE TYPE focus_room_mode AS ENUM ('STUDY','WORK'); EXCEPTION WHEN duplicate_object THEN NULL; END $$;

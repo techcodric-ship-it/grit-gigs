@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { eq, like, desc, or, and, sql, isNull, inArray, count } from "drizzle-orm";
+import { eq, like, desc, or, and, sql, isNull, inArray, count, gte, lt } from "drizzle-orm";
 import {
   db, pool,
   usersTable, notificationsTable,
@@ -24,6 +24,7 @@ import {
   squadsTable, squadMembersTable, squadInvitesTable, squadServicesTable,
   communityPostsTable, postBoostsTable,
   communityOrdersTable,
+  loginEventsTable,
 } from "../db";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -132,6 +133,28 @@ router.get("/admin/me", async (req: Request, res: Response) => {
 
 function _ggId(id: string): string {
   return 'G&G-' + id.replace(/-/g, '').slice(0, 8).toUpperCase();
+}
+
+// Admin analytics use IST day boundaries so "today" matches what Indian users
+// experience. A fixed +05:30 offset is correct year-round (India has no DST).
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function istDateKey(date: Date): string {
+  return new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function parseIstDate(value: unknown): string | null {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const start = new Date(`${raw}T00:00:00+05:30`);
+  if (Number.isNaN(start.getTime()) || istDateKey(start) !== raw) return null;
+  return raw;
+}
+
+function istDayRange(day: string): { start: Date; end: Date } {
+  const start = new Date(`${day}T00:00:00+05:30`);
+  return { start, end: new Date(start.getTime() + DAY_MS) };
 }
 
 function escHtml(s: unknown): string {
@@ -486,6 +509,118 @@ router.get("/admin/stats", async (req: Request, res: Response) => {
       gmv, topups, commissionsPaid, walletBalance, totalWithdrawn,
       pendingWithdrawals, activeSubs, communityPosts, spotlightEarnings,
     },
+  });
+});
+
+// ── Daily logins: unique users + total login events per IST day ──
+router.get("/admin/logins", async (req: Request, res: Response) => {
+  const daysRaw = Number(req.query.days ?? 30);
+  const days = Math.min(90, Math.max(7, Number.isFinite(daysRaw) ? Math.floor(daysRaw) : 30));
+  const todayKey = istDateKey(new Date());
+  const firstDayKey = istDateKey(new Date(Date.now() - (days - 1) * DAY_MS));
+  const { start: seriesStart } = istDayRange(firstDayKey);
+  const { end: tomorrowStart } = istDayRange(todayKey);
+  const monthStart = new Date(Date.now() - 30 * DAY_MS);
+
+  const [seriesRows, [monthTotals]] = await Promise.all([
+    db
+      .select({
+        day: sql<string>`to_char((${loginEventsTable.createdAt} AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD')`,
+        users: sql<number>`count(DISTINCT ${loginEventsTable.userId})::int`,
+        events: sql<number>`count(*)::int`,
+      })
+      .from(loginEventsTable)
+      .where(and(gte(loginEventsTable.createdAt, seriesStart), lt(loginEventsTable.createdAt, tomorrowStart)))
+      .groupBy(sql`(${loginEventsTable.createdAt} AT TIME ZONE 'Asia/Kolkata')::date`)
+      .orderBy(sql`(${loginEventsTable.createdAt} AT TIME ZONE 'Asia/Kolkata')::date`),
+    db
+      .select({
+        users: sql<number>`count(DISTINCT ${loginEventsTable.userId})::int`,
+        events: sql<number>`count(*)::int`,
+      })
+      .from(loginEventsTable)
+      .where(gte(loginEventsTable.createdAt, monthStart)),
+  ]);
+
+  const byDay = new Map(
+    seriesRows.map((row) => [String(row.day), { users: Number(row.users) || 0, events: Number(row.events) || 0 }]),
+  );
+  const series: { date: string; users: number; events: number }[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = istDateKey(new Date(Date.now() - i * DAY_MS));
+    const value = byDay.get(date) || { users: 0, events: 0 };
+    series.push({ date, users: value.users, events: value.events });
+  }
+
+  const today = series[series.length - 1] || { users: 0, events: 0 };
+  const yesterday = series[series.length - 2] || { users: 0, events: 0 };
+  const last7 = series.slice(-7);
+  const avg7Users = Math.round((last7.reduce((sum, day) => sum + day.users, 0) / 7) * 10) / 10;
+
+  res.json({
+    success: true,
+    data: {
+      timezone: "Asia/Kolkata",
+      days,
+      todayUsers: today.users,
+      todayEvents: today.events,
+      yesterdayUsers: yesterday.users,
+      avg7Users,
+      activeLast30: Number(monthTotals?.users) || 0,
+      eventsLast30: Number(monthTotals?.events) || 0,
+      series,
+    },
+  });
+});
+
+// ── Who logged in on a specific IST day (one row per user) ──
+router.get("/admin/logins/users", async (req: Request, res: Response) => {
+  const day = parseIstDate(req.query.date) || istDateKey(new Date());
+  const page = Math.max(1, parseInt(req.query.page as string) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 25));
+  const offset = (page - 1) * limit;
+  const { start, end } = istDayRange(day);
+  const inDay = and(gte(loginEventsTable.createdAt, start), lt(loginEventsTable.createdAt, end));
+
+  const [rows, [totals]] = await Promise.all([
+    db
+      .select({
+        id: usersTable.id,
+        firstName: usersTable.firstName,
+        lastName: usersTable.lastName,
+        email: usersTable.email,
+        role: usersTable.role,
+        profilePhoto: usersTable.profilePhoto,
+        lastLoginAt: usersTable.lastLoginAt,
+        logins: sql<number>`count(*)::int`,
+        firstAt: sql<Date>`min(${loginEventsTable.createdAt})`,
+        lastAt: sql<Date>`max(${loginEventsTable.createdAt})`,
+        methods: sql<string[]>`array_agg(DISTINCT ${loginEventsTable.method})`,
+      })
+      .from(loginEventsTable)
+      .innerJoin(usersTable, eq(loginEventsTable.userId, usersTable.id))
+      .where(inDay)
+      .groupBy(usersTable.id)
+      .orderBy(desc(sql`max(${loginEventsTable.createdAt})`))
+      .limit(limit)
+      .offset(offset),
+    db
+      .select({
+        users: sql<number>`count(DISTINCT ${loginEventsTable.userId})::int`,
+        events: sql<number>`count(*)::int`,
+      })
+      .from(loginEventsTable)
+      .where(inDay),
+  ]);
+
+  res.json({
+    success: true,
+    data: rows.map((row) => ({ ...row, ggId: _ggId(row.id) })),
+    total: Number(totals?.users) || 0,
+    events: Number(totals?.events) || 0,
+    date: day,
+    page,
+    limit,
   });
 });
 

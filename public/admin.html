@@ -249,6 +249,10 @@ a{text-decoration:none;color:inherit;}
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
       Users
     </button>
+    <button class="ni" data-p="logins">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Daily Logins
+    </button>
     <button class="ni" data-p="orders">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z"/><path d="M3.3 8.3 12 13.3l8.7-5"/><path d="M12 13.3V21"/></svg>
       Orders
@@ -385,6 +389,55 @@ a{text-decoration:none;color:inherit;}
     <button class="btn bs btn-sm" id="userPrevPage" onclick="loadUsers(currentUserPage-1)" disabled>← Prev</button>
     <span style="font-size:.78rem;color:var(--muted)" id="userPageInfo">Page 1</span>
     <button class="btn bs btn-sm" id="userNextPage" onclick="loadUsers(currentUserPage+1)">Next →</button>
+  </div>
+</div>
+
+<!-- ═══ DAILY LOGINS ═══ -->
+<div class="ps" id="ps-logins">
+  <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div>
+      <h1 style="font-size:1.2rem;">Daily Logins</h1>
+      <p style="font-size:.82rem;color:var(--muted);margin-top:3px;">Unique people who signed in each day, plus exactly who logged in on a chosen day. Days use IST.</p>
+    </div>
+    <button class="btn bs btn-sm" onclick="loadLogins()">⟳ Refresh</button>
+  </div>
+
+  <div class="sg" id="loginSummary" style="margin-bottom:16px;">
+    <div class="sc"><div class="sl">Today — Unique Users</div><div class="sv" id="loginTodayUsers">—</div></div>
+    <div class="sc"><div class="sl">Today — Login Events</div><div class="sv" id="loginTodayEvents">—</div></div>
+    <div class="sc"><div class="sl">Yesterday — Unique Users</div><div class="sv" id="loginYesterdayUsers">—</div></div>
+    <div class="sc"><div class="sl">7-Day Avg / Day</div><div class="sv" id="loginAvg7">—</div></div>
+    <div class="sc"><div class="sl">Active Users (30 Days)</div><div class="sv" id="loginActive30">—</div></div>
+  </div>
+
+  <div style="background:var(--white);border:1px solid var(--bd);border-radius:var(--rm);padding:16px;margin-bottom:18px;">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Unique logins — last 30 days</div>
+      <div style="font-size:.7rem;color:var(--muted);" id="loginChartMax">—</div>
+    </div>
+    <div id="loginChart" style="display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--bd);padding-bottom:2px;">
+      <div style="font-size:.8rem;color:var(--muted);">Loading...</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:6px;">
+      <span id="loginChartStart">—</span>
+      <span>Today (IST)</span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+    <button class="btn bs btn-sm" onclick="shiftLoginDate(-1)">← Prev day</button>
+    <input class="fi" type="date" id="loginDate" style="max-width:170px;" onchange="loadLoginUsers(1)"/>
+    <button class="btn bs btn-sm" onclick="shiftLoginDate(1)">Next day →</button>
+    <button class="btn bs btn-sm" onclick="setLoginToday()">Today</button>
+    <span style="font-size:.78rem;color:var(--muted);" id="loginDayInfo">—</span>
+  </div>
+
+  <div id="loginUsersList"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
+
+  <div class="pagination">
+    <button class="btn bs btn-sm" id="loginPrevPage" onclick="loadLoginUsers(currentLoginPage-1)" disabled>← Prev</button>
+    <span style="font-size:.78rem;color:var(--muted)" id="loginPageInfo">Page 1</span>
+    <button class="btn bs btn-sm" id="loginNextPage" onclick="loadLoginUsers(currentLoginPage+1)">Next →</button>
   </div>
 </div>
 
@@ -858,6 +911,7 @@ document.querySelectorAll('.ni[data-p]').forEach(el => {
 function loadPage(n) {
   if (n==='overview') loadStats();
   else if (n==='users') loadUsers(1);
+  else if (n==='logins') loadLogins();
   else if (n==='orders') loadAdminOrders(1);
   else if (n==='reports') loadReports(1);
   else if (n==='squads') loadAdminSquads();
@@ -1081,6 +1135,150 @@ async function initAdmin() {
   // Deep links from push notifications: /admin?tab=users, /admin?tab=orders …
   const tab = new URLSearchParams(location.search).get('tab');
   if (tab && ADMIN_PAGES.includes(tab) && tab !== 'overview') gotoPage(tab);
+}
+
+// ════════════════════════════════════════════
+//  DAILY LOGINS
+// ════════════════════════════════════════════
+let currentLoginPage = 1;
+
+function istTodayKey() {
+  return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+function fmtIstDate(day) {
+  if (!day) return '—';
+  const d = new Date(day + 'T00:00:00+05:30');
+  if (isNaN(d.getTime())) return day;
+  return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+}
+
+function fmtIstTime(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+}
+
+function loginMethodLabel(method) {
+  return ({
+    password: 'Password',
+    google: 'Google',
+    phone: 'Phone OTP',
+    signup: 'Signup',
+    supabase: 'Supabase',
+    imported: 'Earlier login',
+  })[method] || method || '—';
+}
+
+async function loadLogins() {
+  try {
+    const r = await api('/admin/logins?days=30');
+    const d = r.data || {};
+    document.getElementById('loginTodayUsers').textContent = Number(d.todayUsers || 0).toLocaleString('en-IN');
+    document.getElementById('loginTodayEvents').textContent = Number(d.todayEvents || 0).toLocaleString('en-IN');
+    document.getElementById('loginYesterdayUsers').textContent = Number(d.yesterdayUsers || 0).toLocaleString('en-IN');
+    document.getElementById('loginAvg7').textContent = Number(d.avg7Users || 0).toLocaleString('en-IN');
+    document.getElementById('loginActive30').textContent = Number(d.activeLast30 || 0).toLocaleString('en-IN');
+    renderLoginChart(d.series || []);
+    const dateEl = document.getElementById('loginDate');
+    if (!dateEl.value) dateEl.value = istTodayKey();
+    loadLoginUsers(1);
+  } catch (e) {
+    notify(e.message || 'Failed to load daily logins', 'err');
+  }
+}
+
+function renderLoginChart(series) {
+  const el = document.getElementById('loginChart');
+  const startEl = document.getElementById('loginChartStart');
+  const maxEl = document.getElementById('loginChartMax');
+  if (!el) return;
+  if (!series.length) {
+    el.innerHTML = `<div style="font-size:.8rem;color:var(--muted);">No login data yet.</div>`;
+    return;
+  }
+  const max = Math.max(1, ...series.map(x => Number(x.users) || 0));
+  if (startEl) startEl.textContent = fmtIstDate(series[0].date);
+  if (maxEl) maxEl.textContent = `Peak ${max} user${max === 1 ? '' : 's'} / day`;
+  el.innerHTML = series.map(x => {
+    const users = Number(x.users) || 0;
+    const events = Number(x.events) || 0;
+    const h = Math.round((users / max) * 100);
+    return `<div title="${esc(fmtIstDate(x.date))} — ${users} unique user${users === 1 ? '' : 's'}, ${events} login${events === 1 ? '' : 's'}"
+      style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:4px;">
+      <div style="height:${users ? Math.max(h, 3) : 1}%;background:${users ? 'var(--violet)' : 'var(--bd)'};border-radius:3px 3px 0 0;opacity:${users ? 1 : .6};"></div>
+    </div>`;
+  }).join('');
+}
+
+function shiftLoginDate(delta) {
+  const dateEl = document.getElementById('loginDate');
+  const base = dateEl.value || istTodayKey();
+  const d = new Date(base + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + delta);
+  let next = d.toISOString().slice(0, 10);
+  const today = istTodayKey();
+  if (next > today) next = today;
+  dateEl.value = next;
+  loadLoginUsers(1);
+}
+
+function setLoginToday() {
+  document.getElementById('loginDate').value = istTodayKey();
+  loadLoginUsers(1);
+}
+
+async function loadLoginUsers(page) {
+  currentLoginPage = page;
+  const dateEl = document.getElementById('loginDate');
+  const day = dateEl && dateEl.value ? dateEl.value : istTodayKey();
+  if (dateEl && !dateEl.value) dateEl.value = day;
+  const el = document.getElementById('loginUsersList');
+  try {
+    const r = await api(`/admin/logins/users?date=${encodeURIComponent(day)}&page=${page}&limit=25`);
+    const rows = Array.isArray(r.data) ? r.data : [];
+    const total = Number(r.total) || 0;
+    const events = Number(r.events) || 0;
+    document.getElementById('loginDayInfo').textContent =
+      `${fmtIstDate(day)} · ${total} unique user${total === 1 ? '' : 's'} · ${events} login${events === 1 ? '' : 's'}`;
+    renderLoginUsers(rows, total > 0);
+    const pages = Math.max(1, Math.ceil(total / 25));
+    document.getElementById('loginPrevPage').disabled = page <= 1;
+    document.getElementById('loginNextPage').disabled = page >= pages;
+    document.getElementById('loginPageInfo').textContent = `Page ${page} of ${pages}`;
+  } catch (e) {
+    if (el) el.innerHTML = `<div class="empty"><div class="empty-sub">Failed to load login users</div></div>`;
+    notify(e.message || 'Failed to load login users', 'err');
+  }
+}
+
+function renderLoginUsers(rows, hasAny) {
+  const el = document.getElementById('loginUsersList');
+  if (!el) return;
+  if (!hasAny || !rows.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-title">No logins on this day</div><div class="empty-sub">Pick another date or check back later.</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>
+    <th>User</th><th>Logins</th><th>First login</th><th>Last login</th><th>Method</th>
+  </tr></thead><tbody>${rows.map(u => {
+    const name = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || 'Unknown';
+    const initial = (name[0] || '?').toUpperCase();
+    const avatar = u.profilePhoto
+      ? `<img src="${esc(u.profilePhoto)}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex:0 0 32px;"/>`
+      : `<div style="width:32px;height:32px;border-radius:50%;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex:0 0 32px;">${esc(initial)}</div>`;
+    const methods = (Array.isArray(u.methods) ? u.methods : []).map(loginMethodLabel).join(', ') || '—';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:9px;">${avatar}
+        <div class="tdt"><strong>${esc(name)}</strong><div style="font-size:.68rem;color:var(--muted);">${esc(u.email || '')}${u.ggId ? ' · ' + esc(u.ggId) : ''}</div></div>
+      </div></td>
+      <td><strong>${Number(u.logins) || 1}</strong></td>
+      <td style="white-space:nowrap;color:var(--muted);font-size:.75rem;">${esc(fmtIstTime(u.firstAt))}</td>
+      <td style="white-space:nowrap;color:var(--muted);font-size:.75rem;">${esc(fmtIstTime(u.lastAt))}</td>
+      <td><span class="pill" style="background:rgba(108,63,232,.1);color:var(--violet);">${esc(methods)}</span></td>
+    </tr>`;
+  }).join('')}</tbody></table></div>`;
 }
 
 // ════════════════════════════════════════════
