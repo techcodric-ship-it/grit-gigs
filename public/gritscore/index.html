@@ -1789,9 +1789,8 @@ document.addEventListener('DOMContentLoaded', function () {
   } catch (e) {}
 
   function initFirstTip() {
-    // GritScore onboarding hook is shown in feed near GritScore nav.
-    var key = 'gg_gs_tip';
-    try { localStorage.removeItem(key); } catch (e) {}
+    // GritScore onboarding is shown in the feed near the GritScore nav.
+    // Do not consume gg_gs_tip here; the feed cue clears it when dismissed.
   }
 
   wireResumePicker();

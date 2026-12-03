@@ -78,6 +78,11 @@ describe("first-user onboarding", () => {
     expect(feed).toContain("gg_next_steps_feed");
     expect(feed).toContain("gg_gs_tip");
   });
+
+  it("does not consume the GritScore feed cue on the GritScore page", () => {
+    const page = html("gritscore/index.html");
+    expect(page).not.toContain("try { localStorage.removeItem(key); } catch (e) {}");
+  });
 });
 
 describe("GritScore public landing indexability", () => {
