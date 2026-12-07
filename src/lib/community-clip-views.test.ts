@@ -69,17 +69,16 @@ describe("clip rendering and post views", () => {
     expect(INDEX).toMatch(/ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS view_count INTEGER DEFAULT 0 NOT NULL/);
     expect(COMMUNITY).toMatch(/router\.post\("\/community\/posts\/:id\/view", optionalAuth/);
     expect(COMMUNITY).toMatch(/set\(\{ viewCount: sql`\$\{communityPostsTable\.viewCount\} \+ 1` \}\)/);
-    expect(COMMUNITY).toContain("views: sql<number>`COALESCE(SUM(GREATEST(${communityPostsTable.viewCount}, CASE WHEN ${communityPostsTable.likeCount} > 0 THEN ${communityPostsTable.likeCount} + 100 ELSE 0 END)), 0)`");
+    expect(COMMUNITY).toContain("views: sql<number>`COALESCE(SUM(${communityPostsTable.viewCount}), 0)`");
   });
 
-  it("keeps views 100 ahead of likes on older posts", () => {
-    expect(COMMUNITY).toContain("const MIN_VIEW_LEAD = 100;");
+  it("shows real view counts with no artificial floor", () => {
     expect(COMMUNITY).toContain("function visibleViewCount");
+    expect(COMMUNITY).toContain("return Number(post.viewCount ?? 0);");
     expect(COMMUNITY).toContain("post: { ...post, viewCount: visibleViewCount(post) }");
-    expect(COMMUNITY).toContain("GREATEST(${communityPostsTable.viewCount}, CASE WHEN ${communityPostsTable.likeCount} > 0 THEN ${communityPostsTable.likeCount} + 100 ELSE 0 END)");
-    expect(INDEX).toContain("UPDATE community_posts");
-    expect(INDEX).toContain("SET view_count = GREATEST(view_count, like_count + 100)");
-    expect(INDEX).toContain("WHERE like_count > 0 AND view_count < like_count + 100");
+    expect(COMMUNITY).not.toContain("MIN_VIEW_LEAD");
+    expect(COMMUNITY).not.toContain("like_count + 100");
+    expect(INDEX).not.toContain("SET view_count = GREATEST(view_count, like_count + 100)");
   });
 
   it("shows a polished view metric with matching SVG stat icons", () => {
