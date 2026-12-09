@@ -890,26 +890,43 @@
     } catch (e) {}
   }
 
-  function openShareUrl(url, title, chatParam) {
+  function openShareUrl(url, title, chatParam, preview) {
     var m = document.getElementById('shareSheet');
     if (!m) {
       m = document.createElement('div');
       m.id = 'shareSheet';
       m.className = 'modal-backdrop';
-      m.innerHTML = '<div class="modal share-sheet" style="max-width:420px;"></div>';
+      m.innerHTML = '<div class="modal share-sheet" style="max-width:440px;"></div>';
       document.body.appendChild(m);
       m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('open'); });
     }
     var body = m.querySelector('.modal');
     var hasNative = !!navigator.share;
+    var previewHtml = '';
+    if (preview && preview.name) {
+      var avatar = preview.avatar || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(preview.name) + '&backgroundColor=6C3FE8&textColor=ffffff';
+      var thumb = '';
+      if (preview.thumbType === 'video' && preview.thumb) {
+        thumb = '<video class="share-card-thumb" src="' + esc(preview.thumb) + '#t=0.1" muted playsinline preload="metadata"></video>';
+      } else if (preview.thumb) {
+        thumb = '<img class="share-card-thumb" src="' + esc(preview.thumb) + '" alt=""/>';
+      } else {
+        thumb = '<div class="share-card-thumb share-card-thumb-fallback">' + esc(preview.kindLabel || 'Post') + '</div>';
+      }
+      previewHtml = '<div class="share-card" style="margin-bottom:12px;">' + thumb +
+        '<div class="share-card-meta"><div class="share-card-author"><img class="share-card-av" src="' + esc(avatar) + '" alt=""/><b>' + esc(preview.name) + '</b></div>' +
+        '<span class="share-card-kind">' + esc(preview.kindLabel || 'Post') + '</span>' +
+        '<span class="share-card-text">' + esc((preview.text || '').slice(0, 90)) + ((preview.text || '').length > 90 ? '...' : '') + '</span></div></div>';
+    }
     var html = '<div class="share-head">' +
       '<b>' + esc(title) + '</b>' +
-      '<button id="shareClose" aria-label="Close">✕</button></div>' +
+      '<button id="shareClose" aria-label="Close">?</button></div>' +
+      previewHtml +
       '<div class="share-url">' + esc(url) + '</div>' +
       '<div class="share-opts">' +
+      '<button class="share-opt" id="shareChat">Send in chat</button>' +
       '<button class="share-opt" id="shareCopy">Copy link</button>' +
-      '<button class="share-opt" id="shareChat">Share in chat</button>' +
-      (hasNative ? '<button class="share-opt" id="shareNative">More options…</button>' : '') +
+      (hasNative ? '<button class="share-opt" id="shareNative">More options...</button>' : '') +
       '</div>';
     body.innerHTML = html;
     m.classList.add('open');
@@ -923,20 +940,48 @@
     });
     var nat = document.getElementById('shareNative');
     if (nat) nat.addEventListener('click', function () {
-      navigator.share({ title: 'Grit&Gigs', text: 'Check this on Grit&Gigs', url: url }).catch(function () {});
+      navigator.share({ title: 'Grit&Gigs', text: (preview && preview.name ? (preview.kindLabel || 'Post') + ' by ' + preview.name + ' on Grit&Gigs' : 'Check this on Grit&Gigs'), url: url }).catch(function () {});
     });
   }
 
+  function postPreview(row) {
+    var p = row && (row.post || row) || {};
+    var author = (row && row.author) || {};
+    var name = [author.firstName, author.lastName].filter(Boolean).join(' ') || author.handle || 'Member';
+    var media = (p.media && p.media[0]) || null;
+    var thumb = media && media.url ? media.url : '';
+    var thumbType = '';
+    if (media) {
+      var t = String(media.type || '');
+      thumbType = (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(String(media.url || ''))) ? 'video' : 'image';
+    }
+    var kind = p.kind || 'POST';
+    return { name: name, avatar: avatarFor(author), text: String(p.content || '').trim(), kindLabel: kindCode(kind), thumb: thumb, thumbType: thumbType };
+  }
+
   function openShare(postId) {
-    openShareUrl(shareUrlFor(postId), 'Share post', 'share=' + encodeURIComponent(postId));
+    var url = shareUrlFor(postId);
+    openShareUrl(url, 'Send post', 'share=' + encodeURIComponent(postId), null);
+    api('/community/posts/' + encodeURIComponent(postId)).then(function (r) {
+      if (!r.ok) return;
+      var m = document.getElementById('shareSheet');
+      if (!m || !m.classList.contains('open')) return;
+      // re-render with preview
+      openShareUrl(url, 'Send post', 'share=' + encodeURIComponent(postId), postPreview(r.d.data));
+    }).catch(function () {});
   }
 
   function openShareProfile(userId) {
-    openShareUrl(
-      location.origin + '/profile.html?id=' + encodeURIComponent(userId),
-      'Share profile',
-      'shareprofile=' + encodeURIComponent(userId)
-    );
+    var url = location.origin + '/profile.html?id=' + encodeURIComponent(userId);
+    openShareUrl(url, 'Share profile', 'shareprofile=' + encodeURIComponent(userId), null);
+    api('/community/users/' + encodeURIComponent(userId)).then(function (r) {
+      if (!r.ok) return;
+      var m = document.getElementById('shareSheet');
+      if (!m || !m.classList.contains('open')) return;
+      var u = (r.d.data && r.d.data.user) || {};
+      var name = [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Member';
+      openShareUrl(url, 'Share profile', 'shareprofile=' + encodeURIComponent(userId), { name: name, avatar: avatarFor(u), text: u.tagline || 'Grit&Gigs profile', kindLabel: 'Profile', thumb: u.profilePhoto || '', thumbType: u.profilePhoto ? 'image' : '' });
+    }).catch(function () {});
   }
 
   function openLikers(postId) {

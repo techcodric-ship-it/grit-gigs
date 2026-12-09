@@ -257,19 +257,23 @@
     (m.attachments || []).forEach(function (a) {
       var u = a.url || '';
       var t = a.type || '';
-      if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(u)) {
-        atts += '<div class="att"><img src="' + c.esc(u) + '" alt=""/></div>';
+      if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u)) {
+        atts += '<div class="att"><a href="' + c.esc(u) + '" target="_blank" rel="noopener"><img src="' + c.esc(u) + '" alt="" loading="lazy"/></a></div>';
+      } else if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) {
+        atts += '<div class="att"><video src="' + c.esc(u) + '" controls playsinline preload="metadata" style="max-width:min(260px,100%);border-radius:16px;display:block;margin-top:4px;background:#000;"></video></div>';
       } else {
-        atts += '<div class="att"><a href="' + c.esc(u) + '" target="_blank" rel="noopener">' + c.esc(a.name || 'Attachment — open') + '</a></div>';
+        atts += '<div class="att"><a href="' + c.esc(u) + '" target="_blank" rel="noopener">' + c.esc(a.name || 'Attachment - open') + '</a></div>';
       }
     });
-    var av = '<img class="av" src="' + c.esc(c.avatarFor(sender)) + '" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--line,#eee);"/>';
+    var av = '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
     var el = document.createElement('div');
-    el.className = 'msg' + (mine ? ' mine' : '');
-    el.innerHTML = (mine ? '' : av) + '<div class="bubble">' + bubble + atts + '</div>' + '<div class="mt">' + c.timeAgo(m.createdAt || new Date().toISOString()) + '</div>';
+    el.className = 'msg-row' + (mine ? ' mine' : '');
+    el.innerHTML = (mine ? '' : av)
+      + '<div class="msg"><div class="bubble">' + bubble + atts + '</div><div class="mt">' + c.timeAgo(m.createdAt || new Date().toISOString()) + '</div></div>';
     $('thread').appendChild(el);
     return el;
   }
+
   function scrollBottom() { var t = $('thread'); t.scrollTop = t.scrollHeight; }
 
   // ── send ──
@@ -434,6 +438,22 @@
   }
 
   // ── share flow ──
+  // -- share flow --
+  function kindLabel(k) {
+    return { GIG: 'Gig', BARTER: 'Barter', WIN: 'Win', TIPS: 'Tip', POST: 'Post', REEL: 'Clip', CLIP: 'Clip', PROJECT: 'Project' }[k] || 'Post';
+  }
+  function isVideoMedia(m) {
+    if (!m) return false;
+    var t = String(m.type || '');
+    var u = String(m.url || '');
+    return /^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u);
+  }
+  function isImageMedia(m) {
+    if (!m) return false;
+    var t = String(m.type || '');
+    var u = String(m.url || '');
+    return /^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u);
+  }
   function loadShare() {
     if (shareProfileId) {
       if (!c.token()) { c.openLogin(); return; }
@@ -441,10 +461,16 @@
         if (!r.ok) return;
         var u = (r.d.data && r.d.data.user) || {};
         var nm = String(u.firstName || 'Member') + (u.lastName ? ' ' + u.lastName : '');
-        $('sharePreview').innerHTML = '👤 <b>' + c.esc(nm) + '</b> · ' + c.esc(u.tagline || 'profile on Grit&Gigs');
-        window._share = { kind: 'profile', id: shareProfileId, title: nm };
+        var av = c.avatarFor(u);
+        $('sharePreview').innerHTML =
+          '<div class="share-card">' +
+            '<img class="share-card-av" src="' + c.esc(av) + '" alt=""/>' +
+            '<div class="share-card-meta"><b>' + c.esc(nm) + '</b><span>' + c.esc(u.tagline || 'Grit&Gigs profile') + '</span></div>' +
+          '</div>';
+        window._share = { kind: 'profile', id: shareProfileId, title: nm, avatar: av, media: null };
         window._shareAuthorId = shareProfileId;
-        window._shareAuthorLabel = '💬 Message this member';
+        window._shareAuthorLabel = 'Message ' + nm;
+        window._shareAuthorAvatar = av;
         renderShareTargets();
         $('shareModal').classList.add('open');
       });
@@ -455,10 +481,31 @@
     c.api('/community/posts/' + sharePostId).then(function (r) {
       if (!r.ok) return;
       var row = r.d.data, p = row.post || row, author = row.author || {};
-      var preview = '<span class="kind-stamp">' + (p.kind || 'POST') + '</span> "' + c.esc(String(p.content || '').slice(0, 60)) + '" — by ' + c.esc(author.firstName || 'member');
-      $('sharePreview').innerHTML = preview;
-      window._share = { postId: sharePostId, kind: p.kind || 'POST', title: author.firstName || 'a member' };
-      window._shareAuthorLabel = null;
+      var authorName = String(author.firstName || 'Member') + (author.lastName ? ' ' + author.lastName : '');
+      var media = (p.media && p.media[0]) || null;
+      var kind = p.kind || 'POST';
+      var text = String(p.content || '').trim();
+      var thumb = '';
+      if (media && isImageMedia(media)) {
+        thumb = '<img class="share-card-thumb" src="' + c.esc(media.url) + '" alt=""/>';
+      } else if (media && isVideoMedia(media)) {
+        thumb = '<video class="share-card-thumb" src="' + c.esc(media.url) + '#t=0.1" muted playsinline preload="metadata"></video>';
+      } else {
+        thumb = '<div class="share-card-thumb share-card-thumb-fallback">' + c.esc(kindLabel(kind)) + '</div>';
+      }
+      $('sharePreview').innerHTML =
+        '<div class="share-card">' +
+          thumb +
+          '<div class="share-card-meta">' +
+            '<div class="share-card-author"><img class="share-card-av" src="' + c.esc(c.avatarFor(author)) + '" alt=""/><b>' + c.esc(authorName) + '</b></div>' +
+            '<span class="share-card-kind">' + c.esc(kindLabel(kind)) + '</span>' +
+            '<span class="share-card-text">' + c.esc(text.slice(0, 90) || 'Shared from Grit&Gigs') + (text.length > 90 ? '...' : '') + '</span>' +
+          '</div>' +
+        '</div>';
+      window._share = { postId: sharePostId, kind: kind, title: authorName, authorName: authorName, avatar: c.avatarFor(author), media: media, text: text };
+      window._shareAuthorId = author.id;
+      window._shareAuthorLabel = 'Message ' + (author.firstName || 'author');
+      window._shareAuthorAvatar = c.avatarFor(author);
       renderShareTargets();
       $('shareModal').classList.add('open');
     });
@@ -466,40 +513,70 @@
   function shareLinkText() {
     var s = window._share || {};
     if (s.kind === 'profile') {
-      return (s.title || 'Someone') + ' on Grit&Gigs:\n' + location.origin + '/profile.html?id=' + encodeURIComponent(s.id) + '\n';
+      return (s.title || 'Someone') + ' on Grit&Gigs\n' + location.origin + '/profile.html?id=' + encodeURIComponent(s.id);
     }
-    return 'Shared a ' + (s.kind || 'post') + ' with you on Grit&Gigs:\n' + location.origin + '/explore.html?post=' + encodeURIComponent(s.postId) + '\n';
+    var label = kindLabel(s.kind || 'POST');
+    var link = location.origin + '/explore.html?post=' + encodeURIComponent(s.postId);
+    return label + ' by ' + (s.authorName || 'a member') + ' on Grit&Gigs\n' + link;
+  }
+  function sharePayload(note) {
+    var s = window._share || {};
+    var text = shareLinkText() + (note ? '\n\n' + note : '');
+    var attachments = [];
+    if (s.media && s.media.url && (isImageMedia(s.media) || isVideoMedia(s.media))) {
+      attachments.push({
+        url: s.media.url,
+        type: s.media.type || (isVideoMedia(s.media) ? 'video/mp4' : 'image/jpeg'),
+        name: s.media.name || (isVideoMedia(s.media) ? 'clip.mp4' : 'image.jpg')
+      });
+    }
+    return { messageText: text, attachments: attachments };
   }
   function renderShareTargets() {
     var el = $('shareTargets');
     el.innerHTML = '';
     convs.forEach(function (cv) {
-      var row = document.createElement('div');
-      row.className = 'conv';
-      row.innerHTML = '<div class="cv"><div class="cname">' + c.esc(convName(cv)) + '</div></div>';
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'share-target';
+      row.innerHTML = '<img class="share-target-av" src="' + c.esc(convAvatar(cv) || c.avatarFor({ firstName: convName(cv) })) + '" alt=""/>' +
+        '<div class="share-target-meta"><div class="share-target-name">' + c.esc(convName(cv)) + '</div><div class="share-target-sub">' + c.esc(cv.isGroup ? ((cv.members && cv.members.length ? cv.members.length : 1) + ' members') : ((cv.otherUser && cv.otherUser.city) || 'Grit&Gigs member')) + '</div></div>' +
+        '<span class="share-target-send">Send</span>';
       row.addEventListener('click', function () { doShare(cv.id); });
       el.appendChild(row);
     });
-    var authorRow = document.createElement('div');
-    authorRow.className = 'conv';
-    authorRow.innerHTML = '<div class="cv"><div class="cname">' + c.esc(window._shareAuthorLabel || '💬 Message the author') + '</div></div>';
-    authorRow.addEventListener('click', function () {
-      var authorId = window._shareAuthorId;
-      if (!authorId) { $('shareErr').textContent = 'Author id unavailable'; return; }
-      c.api('/messages/conversations/with/' + authorId, { method: 'POST' }).then(function (r) {
-        if (!r.ok) { $('shareErr').textContent = r.d.message || 'Failed'; return; }
-        $('shareModal').classList.remove('open');
-        refreshConversations();
-        setTimeout(function () { openConv(r.d.data.conversation.id || r.d.data.id); }, 50);
-        setTimeout(function () { $('msgBox').value = shareLinkText(); $('msgBox').focus(); }, 150);
+    if (window._shareAuthorId) {
+      var authorRow = document.createElement('button');
+      authorRow.type = 'button';
+      authorRow.className = 'share-target';
+      var aName = window._shareAuthorLabel || 'Message author';
+      authorRow.innerHTML = '<img class="share-target-av" src="' + c.esc(window._shareAuthorAvatar || 'https://api.dicebear.com/9.x/initials/svg?seed=GG&backgroundColor=6C3FE8&textColor=ffffff') + '" alt=""/>' +
+        '<div class="share-target-meta"><div class="share-target-name">' + c.esc(aName) + '</div><div class="share-target-sub">Start a direct chat</div></div>' +
+        '<span class="share-target-send">Send</span>';
+      authorRow.addEventListener('click', function () {
+        var authorId = window._shareAuthorId;
+        if (!authorId) { $('shareErr').textContent = 'Author unavailable'; return; }
+        c.api('/messages/conversations/with/' + authorId, { method: 'POST' }).then(function (r) {
+          if (!r.ok) { $('shareErr').textContent = r.d.message || 'Failed'; return; }
+          var convId = (r.d.data && (r.d.data.conversation && r.d.data.conversation.id || r.d.data.id));
+          var note = ($('shareNote').value || '').trim();
+          var payload = sharePayload(note);
+          c.api('/messages/conversations/' + convId + '/messages', { method: 'POST', body: payload }).then(function (r2) {
+            if (!r2.ok) { $('shareErr').textContent = r2.d.message || 'Failed'; return; }
+            $('shareModal').classList.remove('open');
+            c.toast('Sent!');
+            refreshConversations();
+            setTimeout(function () { openConv(convId); }, 100);
+          });
+        });
       });
-    });
-    el.appendChild(authorRow);
+      el.appendChild(authorRow);
+    }
   }
   function doShare(convId) {
     var note = ($('shareNote').value || '').trim();
-    var text = shareLinkText() + (note ? note : '');
-    c.api('/messages/conversations/' + convId + '/messages', { method: 'POST', body: { messageText: text, attachments: [] } }).then(function (r) {
+    var payload = sharePayload(note);
+    c.api('/messages/conversations/' + convId + '/messages', { method: 'POST', body: payload }).then(function (r) {
       if (!r.ok) { $('shareErr').textContent = r.d.message || 'Failed'; return; }
       $('shareModal').classList.remove('open');
       c.toast('Sent!');

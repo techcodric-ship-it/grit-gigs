@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Messages — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=10"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=10"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=10"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=10"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/>
-<link rel="stylesheet" href="/assets/feed.css?v=47"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=48"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <style>
   .wrap{display:block;padding:76px 0 0;}
   .msg-wrap{display:flex;height:calc(100vh - 76px);align-items:stretch;background:#fff;}
@@ -45,15 +45,13 @@
   .mhead .acts button{background:none;border:none;border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:600;color:#6C3FE8;cursor:pointer;}
   .mhead .acts button:hover{background:#f4f2fb;}
   .thread{flex:1;overflow-y:auto;padding:20px 22px 10px;display:flex;flex-direction:column;gap:4px;}
-  .msg{max-width:70%;max-width:min(72%,520px);display:flex;flex-direction:column;gap:3px;align-items:flex-start;}
-  .msg.mine{align-self:flex-end;align-items:flex-end;}
-  .msg .bubble{background:#f1f3f5;color:#1a1a2e;border-radius:20px;border-top-left-radius:6px;padding:9px 14px;font-size:13.5px;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%;min-width:0;}
-  .msg.mine .bubble{background:#6C3FE8;color:#fff;border-radius:20px;border-top-right-radius:6px;}
+  .msg .bubble{background:#f1f3f5;color:#1a1a2e;border-radius:20px;border-top-left-radius:6px;padding:10px 14px;font-size:14px;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%;min-width:0;}
+  .msg-row.mine .bubble{background:#6C3FE8;color:#fff;border-radius:20px;border-top-right-radius:6px;}
   .msg .mt{font-size:10.5px;color:#b5b8c8;padding:0 6px;}
   .msg .att{max-width:100%;}
-  .msg .att img{max-width:min(260px,100%);height:auto;border-radius:16px;display:block;margin-top:4px;}
+  .msg .att img,.msg .att video{max-width:min(280px,100%);height:auto;border-radius:16px;display:block;margin-top:6px;}
   .msg .att a{color:#6C3FE8;font-size:12px;word-break:break-all;overflow-wrap:anywhere;}
-  .msg.mine .att a{color:#fff;text-decoration:underline;}
+  .msg-row.mine .att a{color:#e9ddff;text-decoration:underline;}
   .pend-atts{display:none;gap:6px;flex-wrap:wrap;padding:8px 14px 0;flex:0 0 100%;margin-bottom:2px;}
   .pend-chip{display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:4px 6px 4px 4px;background:#fff;border:1px solid #e6e3f5;border-radius:10px;font-size:12px;color:#1a1a2e;}
   .pend-chip img{width:22px;height:22px;object-fit:cover;border-radius:6px;flex:0 0 auto;}
@@ -88,16 +86,52 @@
   .share-bar{background:#faf6ff;border-bottom:1px solid #f0ebff;padding:10px 20px;font-size:13px;display:flex;gap:10px;align-items:center;color:#6C3FE8;}
   .share-bar b{font-size:13px;}
   .share-bar .x{margin-left:auto;cursor:pointer;font-weight:800;color:#8a8ea3;border:none;background:none;}
+  .share-card{display:flex;gap:12px;align-items:center;background:#faf8ff;border:1px solid #ece7fb;border-radius:14px;padding:10px;}
+  .share-card-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 64px;background:#eee;display:block;}
+  .share-card-thumb-fallback{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#6C3FE8;background:#f0e9ff;}
+  .share-card-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 44px;background:#eee;}
+  .share-card-meta{min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .share-card-meta b{font-size:14px;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .share-card-meta span{font-size:12px;color:#7a7f92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .share-card-author{display:flex;align-items:center;gap:8px;min-width:0;}
+  .share-card-author .share-card-av{width:22px;height:22px;flex-basis:22px;}
+  .share-card-kind{display:inline-flex;align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6C3FE8;background:#f0e9ff;border-radius:999px;padding:3px 8px;}
+  .share-card-text{white-space:normal;line-height:1.35;}
+  .share-target{width:100%;display:flex;align-items:center;gap:12px;padding:10px 8px;border:none;background:#fff;border-radius:12px;cursor:pointer;text-align:left;}
+  .share-target:hover{background:#faf8ff;}
+  .share-target + .share-target{border-top:1px solid #f3f1f8;}
+  .share-target-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 42px;background:#eee;}
+  .share-target-meta{min-width:0;flex:1;}
+  .share-target-name{font-size:14px;font-weight:600;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .share-target-sub{font-size:12px;color:#8a8ea3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .share-target-send{font-size:12px;font-weight:700;color:#6C3FE8;background:#f4f0ff;padding:7px 12px;border-radius:999px;flex:0 0 auto;}
+  .msg-row{display:flex;align-items:flex-end;gap:8px;max-width:min(78%,560px);}
+  .msg-row.mine{align-self:flex-end;flex-direction:row-reverse;}
+  .msg-row .msg-av{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;background:#f0eef7;}
+  .msg-row .msg{display:flex;flex-direction:column;gap:3px;align-items:flex-start;min-width:0;max-width:100%;}
+  .msg-row.mine .msg{align-items:flex-end;}
   .back{display:none;align-items:center;justify-content:center;}
   @media (max-width:820px){
     .wrap{padding:76px 0 0;}
-    .msg-wrap{height:calc(100vh - 76px);}
+    .msg-wrap{height:calc(100dvh - 76px);min-height:calc(100dvh - 76px);}
     .msg-list{width:100%;min-width:0;border-right:none;}
+    .msg-list .head{padding:14px 16px 8px;}
+    .msg-list .search{padding:10px 16px 6px;}
+    .conv{padding:10px 16px;}
     body.msg-open .msg-list{display:none;}
     body.msg-open .msg-main{width:100%;}
     .back{display:inline-flex;}
-    .composer{padding:10px 12px;}
-    .thread{padding:14px 12px 8px;}
+    .mhead{padding:10px 12px;gap:8px;}
+    .mhead .t .nm{font-size:14px;}
+    .mhead .t .sub{font-size:11px;}
+    .thread{padding:12px 10px 8px;gap:6px;}
+    .msg-row{max-width:88%;}
+    .msg .bubble{font-size:14px;padding:9px 12px;}
+    .composer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;align-items:flex-end;}
+    .composer label.att{width:36px;height:36px;flex-basis:36px;}
+    .composer textarea{min-height:40px;padding:10px 14px;font-size:15px;}
+    .composer button.send{width:40px;height:40px;flex-basis:40px;}
+    .share-target{padding:10px 4px;}
   }
   .conv{position:relative;}
   .ondot{position:absolute;box-sizing:border-box;width:11px;height:11px;border-radius:50%;background:#31d158;border:2px solid #fff;display:none;}
@@ -226,8 +260,8 @@
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=46"></script>
-  <script src="/assets/messages.js?v=13"></script>
+<script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=47"></script>
+  <script src="/assets/messages.js?v=14"></script>
 
 </body>
 </html>

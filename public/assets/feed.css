@@ -334,6 +334,18 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .share-opts { display: flex; flex-direction: column; gap: 8px; }
 .share-opts .share-opt { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 11px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .share-opts .share-opt:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.share-card{display:flex;gap:12px;align-items:center;background:#faf8ff;border:1px solid #ece7fb;border-radius:14px;padding:10px;}
+.share-card-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 64px;background:#eee;display:block;}
+.share-card-thumb-fallback{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#6C3FE8;background:#f0e9ff;}
+.share-card-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 44px;background:#eee;}
+.share-card-meta{min-width:0;display:flex;flex-direction:column;gap:3px;}
+.share-card-meta b{font-size:14px;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.share-card-meta span{font-size:12px;color:#7a7f92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.share-card-author{display:flex;align-items:center;gap:8px;min-width:0;}
+.share-card-author .share-card-av{width:22px;height:22px;flex-basis:22px;}
+.share-card-kind{display:inline-flex;align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6C3FE8;background:#f0e9ff;border-radius:999px;padding:3px 8px;}
+.share-card-text{white-space:normal;line-height:1.35;}
+@media (max-width:600px){ .share-sheet{padding:14px;} .share-card{gap:10px;} .share-card-thumb{width:56px;height:56px;flex-basis:56px;} }
 
 /* ── Google sign-in button (modals + landing) ── */
 .g-box { margin: 4px 0 12px; }
