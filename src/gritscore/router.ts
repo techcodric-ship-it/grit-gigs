@@ -18,7 +18,7 @@ import { sendNotificationEmail } from "../lib/email";
 import { logger } from "../lib/logger";
 import { trackPurchase } from "../lib/meta-capi";
 import { PROJECT_ROOT } from "../lib/root";
-import { uploadToSupabase } from "../lib/storage";
+import { isSupabaseConfigured, uploadToSupabase } from "../lib/storage";
 
 import {
   CARD_TEMPLATES,
@@ -775,6 +775,9 @@ async function requireOwnScan(req: Request, res: Response): Promise<GritScoreSca
 async function storeProofFile(file: { buffer: Buffer; originalname: string; mimetype?: string }): Promise<{ url: string; name: string }> {
   const uploaded = await uploadToSupabase(file.buffer, file.originalname, "gritscore", false, file.mimetype || "application/octet-stream");
   if (uploaded) return { url: uploaded, name: file.originalname };
+  if (isSupabaseConfigured()) {
+    throw new Error("Supabase upload failed");
+  }
   fs.mkdirSync(PROOF_DIR, { recursive: true });
   const extFromName = (path.extname(file.originalname).toLowerCase().match(/^\.[a-z0-9]{1,6}$/)?.[0]) ?? "";
   const ext = extFromName && extFromName !== ".bin"
