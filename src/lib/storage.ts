@@ -77,6 +77,9 @@ export async function uploadToSupabase(
   if (!client) return null;
 
   try {
+    if (!_bucketKnown && !retried) {
+      await ensureBucket();
+    }
     const ext = path.extname(originalName) || ".bin";
     const fileName = `${sanitizeSubfolder(subfolder)}/${Date.now()}-${uuid().slice(0, 8)}${ext}`;
 
@@ -90,7 +93,8 @@ export async function uploadToSupabase(
     if (error) {
       logger.error({ err: error, bucket: UPLOADS_BUCKET, fileName }, "Storage: upload failed");
       // If bucket might not exist, try to ensure it and retry once
-      if (!_bucketKnown && !retried) {
+      if (!retried) {
+        _bucketKnown = false;
         await ensureBucket();
         return uploadToSupabase(buffer, originalName, subfolder, true, contentType);
       }

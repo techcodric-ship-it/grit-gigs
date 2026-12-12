@@ -938,7 +938,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="gs-flip-art" aria-hidden="true"></div>' +
           '<div class="gs-flip-photo">' +
             '<span class="gs-flip-mono" aria-hidden="true">' + GS.esc(initialsOf(scan.displayName)) + '</span>' +
-            (scan.photoUrl ? '<img src="' + GS.esc(scan.photoUrl) + '" alt=""/>' : '') +
+            (scan.photoUrl ? '<img src="' + GS.esc(scan.photoUrl) + '" alt="" onerror="this.style.display=\'none\';this.onerror=null;"/>' : '') +
           '</div>' +
           GS.frontFx(template) +
           '<div class="gs-flip-brand"><i></i>GritScore</div>' +
@@ -1188,7 +1188,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // The small design cards must show the same face as the public card,
     // whichever design the owner previews or applies.
     var designAvatarHtml = scan.photoUrl
-      ? '<img src="' + GS.esc(scan.photoUrl) + '" alt=""/>'
+      ? '<img src="' + GS.esc(scan.photoUrl) + '" alt="" onerror="this.style.display=\'none\';this.onerror=null;var p=this.parentNode;if(p){var s=document.createElement(\'span\');s.textContent=' + JSON.stringify(String(initialsOf(scan.displayName) || 'GS')) + ';p.appendChild(s);}"/>'
       : '<span>' + GS.esc(initialsOf(scan.displayName)) + '</span>';
 
     var html = '';
@@ -1241,7 +1241,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<div class="gs-photo-edit">' +
         '<div class="gs-photo-preview" id="photoPreview">' +
           (scan.photoUrl
-            ? '<img src="' + GS.esc(scan.photoUrl) + '" alt="Current profile photo"/>'
+            ? '<img src="' + GS.esc(scan.photoUrl) + '" alt="Current profile photo" onerror="this.style.display=\'none\';this.onerror=null;this.parentNode.textContent=' + JSON.stringify(String(initialsOf(scan.displayName) || 'GS')) + ';"/>'
             : GS.esc(initialsOf(scan.displayName))) +
         '</div>' +
         '<div class="gs-photo-copy">' +

@@ -35,7 +35,7 @@ import {
 } from "./config";
 import { buildTips, computeScore, type ScoreComponents, type ScoreItemInput } from "./score";
 import { canShowExactScore, resolveVerificationTier, verificationLabel } from "./verify";
-import { looksLikeImage, safePhotoUrl } from "./photo";
+import { imageExtension, looksLikeImage, safePhotoUrl } from "./photo";
 import {
   alignExtraction,
   deterministicExtraction,
@@ -776,7 +776,10 @@ async function storeProofFile(file: { buffer: Buffer; originalname: string; mime
   const uploaded = await uploadToSupabase(file.buffer, file.originalname, "gritscore", false, file.mimetype || "application/octet-stream");
   if (uploaded) return { url: uploaded, name: file.originalname };
   fs.mkdirSync(PROOF_DIR, { recursive: true });
-  const ext = (path.extname(file.originalname).toLowerCase().match(/^\.[a-z0-9]{1,6}$/)?.[0]) ?? ".bin";
+  const extFromName = (path.extname(file.originalname).toLowerCase().match(/^\.[a-z0-9]{1,6}$/)?.[0]) ?? "";
+  const ext = extFromName && extFromName !== ".bin"
+    ? extFromName
+    : imageExtension(file.buffer, file.mimetype, file.originalname);
   const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
   fs.writeFileSync(path.join(PROOF_DIR, name), file.buffer);
   return { url: `/uploads/gritscore/${name}`, name: file.originalname };

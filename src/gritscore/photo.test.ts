@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { looksLikeImage, safePhotoUrl } from "./photo";
+import { imageExtension, looksLikeImage, safePhotoUrl } from "./photo";
 
 describe("safePhotoUrl", () => {
   it("keeps https URLs", () => {
@@ -49,5 +49,16 @@ describe("looksLikeImage", () => {
     expect(looksLikeImage(pad("<svg xmlns="))).toBe(false);
     expect(looksLikeImage(pad("GIF89a"))).toBe(false);
     expect(looksLikeImage(Buffer.from([0x89, 0x50]))).toBe(false);
+  });
+});
+
+describe("imageExtension", () => {
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(16)]);
+  it("uses a safe original extension", () => {
+    expect(imageExtension(jpeg, "image/jpeg", "me.png")).toBe(".png");
+  });
+  it("falls back to mime or bytes when name is missing/bin", () => {
+    expect(imageExtension(jpeg, "image/jpeg", "blob")).toBe(".jpg");
+    expect(imageExtension(jpeg, "", "blob")).toBe(".jpg");
   });
 });

@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="gs-flip-art" aria-hidden="true"></div>' +
           '<div class="gs-flip-photo">' +
             '<span class="gs-flip-mono" aria-hidden="true">' + GS.esc(initialsOf(scan.displayName)) + '</span>' +
-            (scan.photoUrl ? '<img id="gsFlipPhoto" src="' + GS.esc(scan.photoUrl) + '" alt="" loading="eager"/>' : '') +
+            (scan.photoUrl ? '<img id="gsFlipPhoto" src="' + GS.esc(scan.photoUrl) + '" alt="" loading="eager" onerror="this.style.display=\'none\';this.onerror=null;"/>' : '') +
           '</div>' +
           GS.frontFx(template) +
           '<div class="gs-flip-brand"><i></i>GritScore</div>' +
