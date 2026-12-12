@@ -194,14 +194,18 @@ router.post("/auth/verify-signup", async (req, res): Promise<void> => {
 router.post("/auth/resend-otp", otpLimiter, async (req, res): Promise<void> => {
   const { email } = req.body;
   if (!email) { res.status(400).json({ success: false, message: "Email required" }); return; }
-  const [user] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
+  const [user] = await db.select({ id: usersTable.id, emailVerified: usersTable.emailVerified }).from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
   if (!user) { res.status(404).json({ success: false, message: "No account found with this email" }); return; }
+  if (user.emailVerified) { res.json({ success: true, message: "Email is already verified. You can log in." }); return; }
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const signupToken = uuidv4();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-  await db.insert(passwordResetsTable).values({ userId: user.id, token: uuidv4(), expiresAt, otp });
+  // Invalidate prior unused signup/verification codes so the latest code is the one that works.
+  await db.update(passwordResetsTable).set({ used: true }).where(and(eq(passwordResetsTable.userId, user.id), eq(passwordResetsTable.used, false)));
+  await db.insert(passwordResetsTable).values({ userId: user.id, token: signupToken, expiresAt, otp });
   const sent = await sendOtpEmail(email.toLowerCase(), otp);
   if (!sent) { res.status(503).json({ success: false, message: "Email service unavailable. Please try again later." }); return; }
-  res.json({ success: true, message: "Verification code resent to your email" });
+  res.json({ success: true, message: "Verification code resent to your email", data: { signupToken, email: email.toLowerCase() } });
 });
 
 router.post("/auth/login", loginLimiter, async (req, res): Promise<void> => {

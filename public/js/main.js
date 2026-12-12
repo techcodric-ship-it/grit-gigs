@@ -307,6 +307,7 @@ document.getElementById('resendOtpLink')?.addEventListener('click', async () => 
   const link = document.getElementById('resendOtpLink');
   link.textContent = 'Sending...'; link.style.pointerEvents = 'none';
   const d = await api('/auth/resend-otp', { method: 'POST', body: JSON.stringify({ email: _signupData.email }) });
+  if (d && d.success && d.data && d.data.signupToken) _signupData.signupToken = d.data.signupToken;
   link.textContent = 'Resend'; link.style.pointerEvents = '';
   showToast(d.message || (d.success ? 'Code resent!' : 'Failed'), d.success ? 'success' : 'error');
 });

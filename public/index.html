@@ -1098,9 +1098,15 @@ main .fbox-cta .fb-btn{flex:none;margin:0;min-width:168px;height:52px;font-size:
 
   $('verifyResend').addEventListener('click', function () {
     var em = $('verifyEmail').textContent.trim();
+    $('verifyErr').textContent = 'Sending code...';
     post('/auth/resend-otp', { email: em }).then(function (d) {
-      $('verifyErr').textContent = d.success ? 'Code resent to your email.' : (d.message || 'Could not resend.');
-    });
+      if (d && d.success) {
+        if (d.data && d.data.signupToken) localStorage.setItem('signup_token', d.data.signupToken);
+        $('verifyErr').textContent = d.message || 'Code resent to your email.';
+      } else {
+        $('verifyErr').textContent = (d && d.message) || 'Could not resend.';
+      }
+    }).catch(function () { $('verifyErr').textContent = 'Network error. Try again.'; });
   });
   $('verifyBack').addEventListener('click', function () {
     showStep('stepAuth');
