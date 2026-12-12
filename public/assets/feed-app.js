@@ -679,7 +679,7 @@
         mediaHtml = '<div class="card-media"' + (mArr.length > 1 ? '' : '') + '>' +
           '<img src="' + esc(med.url) + '" loading="lazy" onerror="this.style.display=\'none\'" style="' + (kind === 'BARTER' ? 'aspect-ratio:1/1;object-fit:cover;' : '') + '"/>' +
           '<span class="kind-stamp">' + kind + '</span>' +
-          (kind === 'BARTER' ? '<span class="price-stamp">⟷ ' + (p.wantText ? esc(p.wantText) : 'Barter') + '</span>' : '') +
+          (kind === 'BARTER' ? '<span class="price-stamp">' + (p.wantText ? 'Needs: ' + esc(p.wantText) : 'Barter') + '</span>' : '') +
           '<div class="pv-overlay" style="position:absolute;inset:0;cursor:pointer;" data-open="' + esc(p.id) + '"></div></div>';
       }
     }
@@ -691,6 +691,9 @@
     var ws = kind === 'BARTER' ? workStatusInfo(row.workStatus) : null;
     var workBar = ws ? '<div class="work-state ' + ws.cls + '"><span class="ws-dot"></span>' + esc(ws.label) +
       (ws.note ? '<span class="ws-note">' + esc(ws.note) + '</span>' : '') + '</div>' : '';
+    var needLine = (kind === 'BARTER' && p.wantText)
+      ? '<div class="barter-need"><span class="barter-need-label">Needs:</span> <span class="barter-need-text">' + esc(p.wantText) + '</span></div>'
+      : '';
 
     // optional action buttons below media (for BARTER)
     var cta = '';

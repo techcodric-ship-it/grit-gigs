@@ -116,9 +116,9 @@ describe("clip rendering and post views", () => {
 
   it.each(CACHE_PAGES)("%s busts the feed asset cache", (page) => {
     const s = file(`public/${page}`);
-    expect(s).toMatch(/feed\.css\?v=48/);
-    expect(s).toMatch(/feed-app\.js\?v=47/);
-    expect(s).not.toMatch(/feed\.css\?v=47/);
-    expect(s).not.toMatch(/feed-app\.js\?v=46/);
+    expect(s).toMatch(/feed\.css\?v=49/);
+    expect(s).toMatch(/feed-app\.js\?v=48/);
+    expect(s).not.toMatch(/feed\.css\?v=48/);
+    expect(s).not.toMatch(/feed-app\.js\?v=47/);
   });
 });

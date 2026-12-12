@@ -166,6 +166,9 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .card-caption b { margin-right: 4px; }
 .card-caption .more { color: var(--dusk); font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
 .card-caption .tags a { color: var(--blue-2); font-weight: 500; }
+.barter-need { margin-top: 6px; font-size: 13px; color: #4A3E8F; line-height: 1.45; }
+.barter-need-label { font-weight: 700; color: #2E2368; margin-right: 4px; }
+.barter-need-text { font-weight: 500; }
 .card-comments { padding: 2px 16px 6px; font-size: 14px; }
 .card-comments .cmt { margin: 3px 0; }
 .card-comments .cmt .cmt-name { color: inherit; text-decoration: none; }
