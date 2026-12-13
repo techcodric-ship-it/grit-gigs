@@ -40,6 +40,14 @@ describe("barter need on feed cards", () => {
     expect(APP).toContain(".replace(/\\s*#[\\w-]+/g, '')");
   });
 
+  it("draws an exchange arrow between the two sides", () => {
+    expect(APP).toContain("class=\"barter-swap\"");
+    // Green up arrow, violet down arrow: an offer goes out, a need comes back.
+    expect(APP).toMatch(/barter-swap[\s\S]{0,400}stroke="#22C55E"/);
+    expect(APP).toMatch(/barter-swap[\s\S]{0,900}stroke="#6C3FE8"/);
+    expect(CSS).toMatch(/\.barter-swap \{[^}]*border-radius: 50%/);
+  });
+
   it("lets the author add a missing need instead of reposting", () => {
     expect(APP).toContain("data-addneed=");
     expect(APP).toContain("Add what you need");

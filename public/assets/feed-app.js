@@ -724,6 +724,7 @@
       }
       needLine = '<div class="barter-need' + (p.wantText ? '' : ' barter-need-empty') + '">' +
         '<div class="barter-trade-row"><span class="barter-need-label">Offers</span><span class="barter-need-text">' + esc(offerSummary(p)) + '</span></div>' +
+        '<div class="barter-swap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 10V3m0 0L8.5 6.5M12 3l3.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14v7m0 0-3.5-3.5M12 21l3.5-3.5" stroke="#6C3FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
         '<div class="barter-trade-row' + (p.wantText ? '' : ' empty') + '"><span class="barter-need-label">Needs</span>' + needRow + '</div>' +
         '</div>';
     }
