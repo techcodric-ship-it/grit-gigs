@@ -1,0 +1,66 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+// A barter post has two halves: what the poster offers and what they want in
+// return. The feed only showed the offer, so readers could not tell what to
+// bring to the trade. These checks pin the need row to the card, the composer
+// requirement, and the edit path for posts saved before the field existed.
+//
+// They are source-level, like the rest of this suite, because there is no
+// route or DOM harness to drive a real request through.
+
+const ROOT = resolve(__dirname, "..", "..");
+const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
+
+const APP = read("public/assets/feed-app.js");
+const CSS = read("public/assets/feed.css");
+const FEED = read("public/feed.html");
+const ROUTES = read("src/routes/community.ts");
+
+describe("barter need on feed cards", () => {
+  it("renders the need row between the work status and the actions", () => {
+    expect(APP).toContain("var needLine = '';");
+    expect(APP).toMatch(/workBar \+\s*\n\s*needLine \+/);
+  });
+
+  it("shows a need row on every barter card, even without a saved want", () => {
+    expect(APP).toMatch(/if \(kind === 'BARTER'\) \{/);
+    expect(APP).toContain("<span class=\"barter-need-label\">Needs</span>");
+    expect(APP).toContain("Not specified yet");
+  });
+
+  it("lets the author add a missing need instead of reposting", () => {
+    expect(APP).toContain("data-addneed=");
+    expect(APP).toContain("Add what you need");
+    expect(APP).toMatch(/api\('\/community\/posts\/' \+ p\.id, \{ method: 'PUT', body: \{ wantText: v\.trim\(\) \} \}\)/);
+  });
+
+  it("styles the row as a distinct block, not loose caption text", () => {
+    expect(CSS).toMatch(/\.barter-need \{[^}]*padding:/);
+    expect(CSS).toMatch(/\.barter-need \{[^}]*border-radius:/);
+    expect(CSS).toContain(".barter-need-label");
+    expect(CSS).toContain(".barter-need-add");
+  });
+});
+
+describe("barter need when posting", () => {
+  it("marks the field as required in the composer", () => {
+    expect(FEED).toContain("What you need in return *");
+  });
+
+  it("blocks a barter post with no need before it leaves the browser", () => {
+    expect(FEED).toContain("Say what you need in return.");
+    expect(FEED).toMatch(/currentKind === 'BARTER' && !\$\('pWantText'\)\.value\.trim\(\)/);
+  });
+
+  it("rejects a barter post with no need on the server too", () => {
+    expect(ROUTES).toContain("Barter posts need what you want in return.");
+    expect(ROUTES).toMatch(/k === "BARTER" && !\(wantText && String\(wantText\)\.trim\(\)\)/);
+  });
+
+  it("lets the author set the need on their own barter post", () => {
+    expect(ROUTES).toContain("Only barter posts can have a want");
+    expect(ROUTES).toMatch(/patch\.wantText = want\.slice\(0, 200\)/);
+  });
+});

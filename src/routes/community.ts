@@ -907,6 +907,12 @@ router.post("/community/posts", authenticate, async (req: Request, res: Response
     res.status(400).json({ success: false, message: "Post content is required" });
     return;
   }
+  // A barter with nothing wanted back is just an offer: the feed cannot show
+  // what the other side should bring, so the trade never closes.
+  if (k === "BARTER" && !(wantText && String(wantText).trim())) {
+    res.status(400).json({ success: false, message: "Barter posts need what you want in return." });
+    return;
+  }
 
   const cleanMedia: { type: "image" | "video" | "embed"; url: string }[] = Array.isArray(media)
     ? (media as { url?: string; type?: string }[])
@@ -1966,6 +1972,21 @@ router.put("/community/posts/:id", authenticate, async (req: Request, res: Respo
     patch.content = content;
   }
   if (req.body?.tags !== undefined) patch.tags = cleanTags(req.body.tags);
+  // A barter is two-sided. Older posts were saved when the composer did not
+  // ask what the poster wanted back; this lets the author add it in place
+  // instead of deleting a post and losing its likes and comments.
+  if (req.body?.wantText !== undefined) {
+    if (post.kind !== "BARTER") {
+      res.status(400).json({ success: false, message: "Only barter posts can have a want" });
+      return;
+    }
+    const want = String(req.body.wantText ?? "").trim();
+    if (!want) {
+      res.status(400).json({ success: false, message: "Say what you need in return" });
+      return;
+    }
+    patch.wantText = want.slice(0, 200);
+  }
   if (!Object.keys(patch).length) {
     res.status(400).json({ success: false, message: "Nothing to update" });
     return;

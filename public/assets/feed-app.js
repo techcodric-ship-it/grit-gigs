@@ -679,7 +679,7 @@
         mediaHtml = '<div class="card-media"' + (mArr.length > 1 ? '' : '') + '>' +
           '<img src="' + esc(med.url) + '" loading="lazy" onerror="this.style.display=\'none\'" style="' + (kind === 'BARTER' ? 'aspect-ratio:1/1;object-fit:cover;' : '') + '"/>' +
           '<span class="kind-stamp">' + kind + '</span>' +
-          (kind === 'BARTER' ? '<span class="price-stamp">' + (p.wantText ? 'Needs: ' + esc(p.wantText) : 'Barter') + '</span>' : '') +
+          (kind === 'BARTER' && p.wantText ? '<span class="price-stamp">Needs: ' + esc(p.wantText) + '</span>' : '') +
           '<div class="pv-overlay" style="position:absolute;inset:0;cursor:pointer;" data-open="' + esc(p.id) + '"></div></div>';
       }
     }
@@ -691,9 +691,20 @@
     var ws = kind === 'BARTER' ? workStatusInfo(row.workStatus) : null;
     var workBar = ws ? '<div class="work-state ' + ws.cls + '"><span class="ws-dot"></span>' + esc(ws.label) +
       (ws.note ? '<span class="ws-note">' + esc(ws.note) + '</span>' : '') + '</div>' : '';
-    var needLine = (kind === 'BARTER' && p.wantText)
-      ? '<div class="barter-need"><span class="barter-need-label">Needs:</span> <span class="barter-need-text">' + esc(p.wantText) + '</span></div>'
-      : '';
+    // Every barter post states both sides of the trade: what is offered (the
+    // post itself) and what the poster wants back. Older posts saved before
+    // the field existed keep the row and the author gets a one-tap way to add
+    // it, so a trade never reads as a one-sided offer.
+    var needLine = '';
+    if (kind === 'BARTER') {
+      if (p.wantText) {
+        needLine = '<div class="barter-need"><span class="barter-need-label">Needs</span><span class="barter-need-text">' + esc(p.wantText) + '</span></div>';
+      } else if (isMine) {
+        needLine = '<div class="barter-need barter-need-empty"><span class="barter-need-label">Needs</span><span class="barter-need-text">Not specified yet</span><button class="barter-need-add" data-addneed="' + esc(p.id) + '">Add what you need</button></div>';
+      } else {
+        needLine = '<div class="barter-need barter-need-empty"><span class="barter-need-label">Needs</span><span class="barter-need-text">Not specified yet - ask in the comments</span></div>';
+      }
+    }
 
     // optional action buttons below media (for BARTER)
     var cta = '';
@@ -732,6 +743,7 @@
       '</div>' +
       mediaHtml +
       workBar +
+      needLine +
       (cta ? '<div style="padding:0 16px 8px;">' + cta + '</div>' : '') +
       '<div class="card-actions">' +
         '<button class="like' + (row.likedByMe ? ' liked' : '') + '" data-like="' + esc(p.id) + '">' + HEART_ICON + '<span class="c">' + fmtCount(p.likeCount) + '</span></button>' +
@@ -827,6 +839,23 @@
     // offer → open dedicated composer child
     var offer = el.querySelector('[data-offer]');
     if (offer) offer.addEventListener('click', function () { if (!token) { openLogin(); return; } openOrderModal('BARTER', p); });
+
+    // Let the author fill in what they want back on an older barter post
+    // without deleting it and losing its likes, comments and views.
+    var addNeed = el.querySelector('[data-addneed]');
+    if (addNeed) addNeed.addEventListener('click', function () {
+      var v = prompt('What do you need in return?');
+      if (!v || !v.trim()) return;
+      addNeed.disabled = true;
+      api('/community/posts/' + p.id, { method: 'PUT', body: { wantText: v.trim() } }).then(function (r) {
+        addNeed.disabled = false;
+        if (!r.ok) { toast(r.d.message || 'Could not save', true); return; }
+        var box = addNeed.parentNode;
+        box.classList.remove('barter-need-empty');
+        box.innerHTML = '<span class="barter-need-label">Needs</span><span class="barter-need-text">' + esc(v.trim()) + '</span>';
+        toast('Added what you need');
+      });
+    });
 
     // expand long caption
     var more = el.querySelector('[data-more]');
