@@ -630,6 +630,23 @@
     COMPLETED: { label: 'Completed', cls: 'done', closed: true, cta: 'This work is completed', note: 'no longer accepting offers' }
   };
   function workStatusInfo(s) { return (s && WORK_STATES[s]) ? WORK_STATES[s] : null; }
+  // A barter card has to state both halves of the trade. The post body is
+  // the offer, but it is written as a sentence ("I offer web development"),
+  // so trim the lead-in and the trailing hashtags to leave a short label
+  // value. Falls back to the first line when the body does not match.
+  function offerSummary(p) {
+    var raw = String((p && p.content) || '');
+    var first = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean)[0] || raw.trim();
+    var s = first
+      .replace(/^i\s+(?:offer|can|will|do|am\s+offering)\s+/i, '')
+      .replace(/^(?:offering|offers?|i'?m\s+offering)\s*[:\-]?\s*/i, '')
+      .replace(/\s*#[\w-]+/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    if (!s) s = first;
+    if (s.length > 120) s = s.slice(0, 117).replace(/\s+\S*$/, '') + '...';
+    return s;
+  }
   function mediaOf(p) { return (p && p.media && p.media.length) ? p.media : []; }
   function primeMedia(row) {
     var p = row.post || row;
@@ -697,13 +714,18 @@
     // it, so a trade never reads as a one-sided offer.
     var needLine = '';
     if (kind === 'BARTER') {
+      var needRow;
       if (p.wantText) {
-        needLine = '<div class="barter-need"><span class="barter-need-label">Needs</span><span class="barter-need-text">' + esc(p.wantText) + '</span></div>';
+        needRow = '<span class="barter-need-text">' + esc(p.wantText) + '</span>';
       } else if (isMine) {
-        needLine = '<div class="barter-need barter-need-empty"><span class="barter-need-label">Needs</span><span class="barter-need-text">Not specified yet</span><button class="barter-need-add" data-addneed="' + esc(p.id) + '">Add what you need</button></div>';
+        needRow = '<span class="barter-need-text">Not specified yet</span><button class="barter-need-add" data-addneed="' + esc(p.id) + '">Add what you need</button>';
       } else {
-        needLine = '<div class="barter-need barter-need-empty"><span class="barter-need-label">Needs</span><span class="barter-need-text">Not specified yet - ask in the comments</span></div>';
+        needRow = '<span class="barter-need-text">Not specified yet - ask in the comments</span>';
       }
+      needLine = '<div class="barter-need' + (p.wantText ? '' : ' barter-need-empty') + '">' +
+        '<div class="barter-trade-row"><span class="barter-need-label">Offers</span><span class="barter-need-text">' + esc(offerSummary(p)) + '</span></div>' +
+        '<div class="barter-trade-row' + (p.wantText ? '' : ' empty') + '"><span class="barter-need-label">Needs</span>' + needRow + '</div>' +
+        '</div>';
     }
 
     // optional action buttons below media (for BARTER)

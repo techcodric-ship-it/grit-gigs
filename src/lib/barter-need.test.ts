@@ -30,6 +30,16 @@ describe("barter need on feed cards", () => {
     expect(APP).toContain("Not specified yet");
   });
 
+  it("puts the offer next to the need so the trade reads both ways", () => {
+    expect(APP).toContain("<span class=\"barter-need-label\">Offers</span>");
+    expect(APP).toMatch(/esc\(offerSummary\(p\)\)/);
+    expect(APP).toMatch(/function offerSummary/);
+    // The body is written as a sentence ("I offer web development"), so the
+    // lead-in and trailing tags are trimmed for the short label value.
+    expect(APP).toContain(".replace(/^i\\s+(?:offer|can|will|do|am\\s+offering)\\s+/i, '')");
+    expect(APP).toContain(".replace(/\\s*#[\\w-]+/g, '')");
+  });
+
   it("lets the author add a missing need instead of reposting", () => {
     expect(APP).toContain("data-addneed=");
     expect(APP).toContain("Add what you need");
@@ -40,6 +50,7 @@ describe("barter need on feed cards", () => {
     expect(CSS).toMatch(/\.barter-need \{[^}]*padding:/);
     expect(CSS).toMatch(/\.barter-need \{[^}]*border-radius:/);
     expect(CSS).toContain(".barter-need-label");
+    expect(CSS).toContain(".barter-trade-row");
     expect(CSS).toContain(".barter-need-add");
   });
 });
