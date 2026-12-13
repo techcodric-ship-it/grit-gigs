@@ -19,9 +19,19 @@ const FEED = read("public/feed.html");
 const ROUTES = read("src/routes/community.ts");
 
 describe("barter need on feed cards", () => {
-  it("renders the need row between the work status and the actions", () => {
+  it("renders the trade box after the caption, below the likes", () => {
     expect(APP).toContain("var needLine = '';");
-    expect(APP).toMatch(/workBar \+\s*\n\s*needLine \+/);
+    expect(APP).toMatch(/caption \+\s*\n\s*needLine \+/);
+    expect(APP).toContain("var captionHead = (kind === 'BARTER') ? '<div class=\"barter-sec-label\">What you offer</div>' : '';");
+  });
+
+  it("heads the box and colours each side of the trade", () => {
+    expect(APP).toContain("<div class=\"barter-trade-head\">The trade</div>");
+    expect(APP).toContain("barter-trade-row offers");
+    expect(APP).toContain("barter-trade-row needs");
+    expect(CSS).toContain(".barter-trade-head");
+    expect(CSS).toMatch(/\.barter-trade-row\.offers \.barter-need-label/);
+    expect(CSS).toMatch(/\.barter-trade-row\.needs \.barter-need-label/);
   });
 
   it("shows a need row on every barter card, even without a saved want", () => {

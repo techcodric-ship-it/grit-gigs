@@ -723,9 +723,10 @@
         needRow = '<span class="barter-need-text">Not specified yet - ask in the comments</span>';
       }
       needLine = '<div class="barter-need' + (p.wantText ? '' : ' barter-need-empty') + '">' +
-        '<div class="barter-trade-row"><span class="barter-need-label">Offers</span><span class="barter-need-text">' + esc(offerSummary(p)) + '</span></div>' +
+        '<div class="barter-trade-head">The trade</div>' +
+        '<div class="barter-trade-row offers"><span class="barter-need-label">Offers</span><span class="barter-need-text">' + esc(offerSummary(p)) + '</span></div>' +
         '<div class="barter-swap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 10V3m0 0L8.5 6.5M12 3l3.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14v7m0 0-3.5-3.5M12 21l3.5-3.5" stroke="#6C3FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
-        '<div class="barter-trade-row' + (p.wantText ? '' : ' empty') + '"><span class="barter-need-label">Needs</span>' + needRow + '</div>' +
+        '<div class="barter-trade-row needs' + (p.wantText ? '' : ' empty') + '"><span class="barter-need-label">Needs</span>' + needRow + '</div>' +
         '</div>';
     }
 
@@ -746,7 +747,8 @@
       if (capText.charCodeAt(cutAt - 1) >= 0xD800 && capText.charCodeAt(cutAt - 1) <= 0xDBFF) cutAt = 119;
     }
     var capLong = capText.length > cutAt;
-    var caption = '<div class="card-caption"><div><b>' + esc(author.firstName || 'Hustler') + '</b><span class="cap-short">' + esc(capText.slice(0, cutAt)) + '</span>' + (capLong ? '<span class="cap-rest" style="display:none">' + esc(capText.slice(cutAt)) + '</span><span class="more" data-more="' + esc(p.id) + '"> · more</span>' : '') + '</div>' +
+    var captionHead = (kind === 'BARTER') ? '<div class="barter-sec-label">What you offer</div>' : '';
+    var caption = '<div class="card-caption' + (kind === 'BARTER' ? ' barter-caption' : '') + '">' + captionHead + '<div><b>' + esc(author.firstName || 'Hustler') + '</b><span class="cap-short">' + esc(capText.slice(0, cutAt)) + '</span>' + (capLong ? '<span class="cap-rest" style="display:none">' + esc(capText.slice(cutAt)) + '</span><span class="more" data-more="' + esc(p.id) + '"> · more</span>' : '') + '</div>' +
       (tagsHtml ? '<div class="tags">' + tagsHtml + '</div>' : '') + '</div>';
 
     var commentsHtml = (row.comments || []).slice(0, 2).map(function (c) {
@@ -766,8 +768,6 @@
       '</div>' +
       mediaHtml +
       workBar +
-      needLine +
-      (cta ? '<div style="padding:0 16px 8px;">' + cta + '</div>' : '') +
       '<div class="card-actions">' +
         '<button class="like' + (row.likedByMe ? ' liked' : '') + '" data-like="' + esc(p.id) + '">' + HEART_ICON + '<span class="c">' + fmtCount(p.likeCount) + '</span></button>' +
         '<button data-open="' + esc(p.id) + '">' + COMMENT_ICON + '<span class="c">' + fmtCount(p.commentCount) + '</span></button>' +
@@ -776,6 +776,8 @@
       '</div>' +
       '<div class="card-likes">' + Number(p.likeCount || 0).toLocaleString('en-IN') + ' likes</div>' +
       caption +
+      needLine +
+      (cta ? '<div style="padding:0 16px 12px;">' + cta + '</div>' : '') +
       '<div class="card-comments">' + moreCmts + commentsHtml + '</div>' +
       '<div class="card-date">' + timeAgo(p.createdAt) + '</div>' +
       '<div class="card-comment-form"><input placeholder="Add a comment..." data-cmf="' + esc(p.id) + '"/><button data-cms="' + esc(p.id) + '">Post</button></div>';
