@@ -747,8 +747,12 @@
       if (capText.charCodeAt(cutAt - 1) >= 0xD800 && capText.charCodeAt(cutAt - 1) <= 0xDBFF) cutAt = 119;
     }
     var capLong = capText.length > cutAt;
-    var captionHead = (kind === 'BARTER') ? '<div class="barter-sec-label">What you offer</div>' : '';
-    var caption = '<div class="card-caption' + (kind === 'BARTER' ? ' barter-caption' : '') + '">' + captionHead + '<div><b>' + esc(author.firstName || 'Hustler') + '</b><span class="cap-short">' + esc(capText.slice(0, cutAt)) + '</span>' + (capLong ? '<span class="cap-rest" style="display:none">' + esc(capText.slice(cutAt)) + '</span><span class="more" data-more="' + esc(p.id) + '"> · more</span>' : '') + '</div>' +
+    var barterHead = isMine ? 'What you offer' : (author.firstName ? 'What ' + esc(author.firstName) + ' offers' : 'What they offer');
+    var captionHead = (kind === 'BARTER') ? '<div class="barter-sec-label">' + barterHead + '</div>' : '';
+    // On barter posts the heading already names who is offering, so the caption
+    // below it is just the offer text instead of "Ajithwebsite".
+    var captionName = (kind === 'BARTER') ? '' : '<b>' + esc(author.firstName || 'Hustler') + '</b>';
+    var caption = '<div class="card-caption' + (kind === 'BARTER' ? ' barter-caption' : '') + '">' + captionHead + '<div>' + captionName + '<span class="cap-short">' + esc(capText.slice(0, cutAt)) + '</span>' + (capLong ? '<span class="cap-rest" style="display:none">' + esc(capText.slice(cutAt)) + '</span><span class="more" data-more="' + esc(p.id) + '"> · more</span>' : '') + '</div>' +
       (tagsHtml ? '<div class="tags">' + tagsHtml + '</div>' : '') + '</div>';
 
     var commentsHtml = (row.comments || []).slice(0, 2).map(function (c) {

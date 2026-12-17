@@ -22,7 +22,12 @@ describe("barter need on feed cards", () => {
   it("renders the trade box after the caption, below the likes", () => {
     expect(APP).toContain("var needLine = '';");
     expect(APP).toMatch(/caption \+\s*\n\s*needLine \+/);
-    expect(APP).toContain("var captionHead = (kind === 'BARTER') ? '<div class=\"barter-sec-label\">What you offer</div>' : '';");
+  });
+
+  it("heads the offer in the right person on the card", () => {
+    expect(APP).toContain("var barterHead = isMine ? 'What you offer' : (author.firstName ? 'What ' + esc(author.firstName) + ' offers' : 'What they offer');");
+    expect(APP).not.toContain("'<div class=\"barter-sec-label\">What you offer</div>'");
+    expect(APP).toContain("var captionName = (kind === 'BARTER') ? '' : '<b>' + esc(author.firstName || 'Hustler') + '</b>';");
   });
 
   it("heads the box and colours each side of the trade", () => {
