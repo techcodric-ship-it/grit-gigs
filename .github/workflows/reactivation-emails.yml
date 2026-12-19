@@ -1,0 +1,49 @@
+﻿name: Reactivation emails (old users)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (print list only) or send (actually send emails)"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - send
+      limit:
+        description: "Number of users (max 100)"
+        required: true
+        default: "70"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run reactivation script on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 162.19.81.122
+          port: 20141
+          username: root
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            set -e
+            cd /opt/gritgigs
+            TOKEN="${{ github.token }}"
+            REPO="TechCodric-Ship-It/grit-gigs"
+            git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+            git fetch origin
+            git remote set-url origin "https://github.com/${REPO}.git"
+            git reset --hard origin/main
+            echo "USING: $(git log --oneline -1)"
+
+            # Script reads DATABASE_URL/RESEND_API_KEY/EMAIL_FROM/REPLY_TO from /opt/gritgigs/.env
+            if [ "${{ inputs.mode }}" = "send" ]; then
+              echo "MODE=send LIMIT=${{ inputs.limit }}"
+              node scripts/send-reactivation-old-users.js --send --limit=${{ inputs.limit }}
+            else
+              echo "MODE=dry-run LIMIT=${{ inputs.limit }}"
+              node scripts/send-reactivation-old-users.js --dry-run --limit=${{ inputs.limit }}
+            fi
