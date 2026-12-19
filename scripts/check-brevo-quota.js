@@ -21,9 +21,12 @@ async function main() {
   console.log('  account:', account.email || '(not returned)');
   console.log('  plan:', plan?.type || '(not returned)', 'credits:', plan?.credits ?? '(not returned)');
 
-  const report = await get('/smtp/statistics/events?days=1&limit=2500');
+  const checkEmail = (process.env.BREVO_CHECK_EMAIL || '').trim().toLowerCase();
+  const query = `/smtp/statistics/events?days=1&limit=2500${checkEmail ? `&email=${encodeURIComponent(checkEmail)}` : ''}`;
+  const report = await get(query);
   const events = Array.isArray(report.events) ? report.events : [];
-  const ours = events.filter((e) => e.subject === SUBJECT);
+  const ours = checkEmail ? events : events.filter((e) => e.subject === SUBJECT);
+  if (checkEmail) console.log(`  filtered to recipient: ${checkEmail}`);
   const byType = (list) => list.reduce((acc, e) => { acc[e.event] = (acc[e.event] || 0) + 1; return acc; }, {});
   const senders = [...new Set(ours.map((e) => e.from).filter(Boolean))];
   const recipients = new Set(ours.filter((e) => e.event === 'requests').map((e) => e.email));
