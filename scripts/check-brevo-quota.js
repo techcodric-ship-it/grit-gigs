@@ -32,6 +32,12 @@ async function main() {
   console.log('  today events by type:', JSON.stringify(byType(events)));
   console.log(`  reactivation events (subject "${SUBJECT}"): ${ours.length}`);
   console.log('  reactivation events by type:', JSON.stringify(byType(ours)));
+  const bySenderEvent = ours.reduce((acc, e) => {
+    const k = `${e.from || '(no from)'}|${e.event}`;
+    acc[k] = (acc[k] || 0) + 1;
+    return acc;
+  }, {});
+  console.log('  by sender+event:', JSON.stringify(bySenderEvent));
   console.log('  reactivation senders:', JSON.stringify(senders));
   console.log(`  unique recipients with a "requests" event: ${recipients.size}`);
   const errorReasons = ours.filter((e) => e.event === 'error').reduce((acc, e) => {
