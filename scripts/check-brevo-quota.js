@@ -34,6 +34,12 @@ async function main() {
   console.log('  reactivation events by type:', JSON.stringify(byType(ours)));
   console.log('  reactivation senders:', JSON.stringify(senders));
   console.log(`  unique recipients with a "requests" event: ${recipients.size}`);
+  const errorReasons = ours.filter((e) => e.event === 'error').reduce((acc, e) => {
+    const r = e.reason || '(no reason)';
+    acc[r] = (acc[r] || 0) + 1;
+    return acc;
+  }, {});
+  console.log('  error reasons:', JSON.stringify(errorReasons));
 }
 
 main().catch((e) => { console.error(e.message || e); process.exit(1); });
