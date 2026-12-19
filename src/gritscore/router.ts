@@ -1,4 +1,4 @@
-// GritScore API. Mounted at /api/gritscore *before* the terminal 404 in
+﻿// GritScore API. Mounted at /api/gritscore *before* the terminal 404 in
 // routes/index.ts (see app.ts). Public reads, owner writes, referee links and
 // admin tools share one router so the permission model is visible in one file.
 
@@ -348,8 +348,10 @@ function proofItemsFor(items: GritScoreItem[]): { title: string; label: string }
     }));
 }
 
-function cardTemplate(scan: GritScoreScan): CardTemplate {
-  return normaliseCardTemplate(scan.template);
+function cardTemplate(scan: GritScoreScan, ownerPro = false): CardTemplate {
+  const t = normaliseCardTemplate(scan.template);
+  if (!ownerPro && t !== DEFAULT_CARD_TEMPLATE) return DEFAULT_CARD_TEMPLATE;
+  return t;
 }
 
 class ContentEditError extends Error {
@@ -361,7 +363,7 @@ class ContentEditError extends Error {
  *  (a deal cancelled, a review removed) are dropped. */
 async function refreshBarterEvidence(scanId: string, userId: string, manualCount: number): Promise<void> {
   const drafts = await collectBarterEvidence(userId, MAX_BODY_ITEMS - manualCount);
-  if (!drafts) return; // read failed — keep existing derived rows, never wipe them
+  if (!drafts) return; // read failed â€” keep existing derived rows, never wipe them
   const existing = (await listItems(scanId)).filter((item) => item.sourceRef);
   const byRef = new Map(existing.map((item) => [item.sourceRef as string, item]));
   const desired = new Set(drafts.map((draft) => draft.sourceRef));
@@ -660,7 +662,7 @@ interface ScanView {
   publicUrl: string;
 }
 
-function scanView(scan: GritScoreScan, itemCount = 0): ScanView {
+function scanView(scan: GritScoreScan, itemCount = 0, ownerPro = false): ScanView {
   return {
     id: scan.id,
     slug: scan.slug,
@@ -672,7 +674,7 @@ function scanView(scan: GritScoreScan, itemCount = 0): ScanView {
     verificationLabel: verificationLabel(scan.verificationTier),
     isPublic: scan.isPublic,
     showExactScore: scan.showExactScore,
-    template: cardTemplate(scan),
+    template: cardTemplate(scan, ownerPro),
     photoUrl: safePhotoUrl(scan.photoUrl),
     portfolioLinks: normalisePortfolioLinks(scan.portfolioLinks),
     summary: scan.summary,
@@ -843,7 +845,7 @@ router.post(
         res.status(402).json({
           success: false,
           code: "PAYWALL",
-          message: `Free accounts get ${LIMITS.freeScans} scorecard. GritScore Pro (₹${GRITSCORE_PRO.priceInr} / ${GRITSCORE_PRO.days} days) unlocks unlimited rescans, the full breakdown and watermark-free cards.`,
+          message: `Free accounts get ${LIMITS.freeScans} scorecard. GritScore Pro (â‚¹${GRITSCORE_PRO.priceInr} / ${GRITSCORE_PRO.days} days) unlocks unlimited rescans, the full breakdown and watermark-free cards.`,
         });
         return;
       }
@@ -1115,7 +1117,7 @@ router.post(
       res.status(201).json({
         success: true,
         data: {
-          scan: scanView(saved.scan, saved.items.length),
+          scan: scanView(saved.scan, saved.items.length, pro),
           items: saved.items.map((item) => ({
             id: item.id,
             title: item.title,
@@ -1149,13 +1151,14 @@ router.post(
 router.get("/me", authenticate, gritDbGate, async (req: Request, res: Response): Promise<void> => {
   try {
     const scans = await Promise.all((await listScansForUser(req.user!.id)).map(ensureFreshScan));
-    const pro = await getActiveGritScorePro(req.user!.id);
+    const proRow = await getActiveGritScorePro(req.user!.id);
+    const pro = isProActive(proRow);
     res.json({
       success: true,
       data: {
-        scans: scans.map((s) => scanView(s, s.extracted?.items?.length ?? 0)),
-        isPro: isProActive(pro),
-        proExpiresAt: pro?.expiresAt ?? null,
+        scans: scans.map((s) => scanView(s, s.extracted?.items?.length ?? 0, pro)),
+        isPro: pro,
+        proExpiresAt: proRow?.expiresAt ?? null,
         priceInr: GRITSCORE_PRO.priceInr,
         days: GRITSCORE_PRO.days,
         freeScans: LIMITS.freeScans,
@@ -1181,7 +1184,7 @@ router.get("/scans/:id", authenticate, gritDbGate, async (req: Request, res: Res
     res.json({
       success: true,
       data: {
-        scan: scanView(scan, items.length),
+        scan: scanView(scan, items.length, pro),
         summary: scan.summary,
         skills: topSkills(scan, items),
         roles: scan.extracted?.roles ?? [],
@@ -1281,7 +1284,8 @@ router.patch("/scans/:id", authenticate, gritDbGate, writeLimiter, async (req: R
     }
 
     const [updated] = await db.update(gritscoreScansTable).set(patch).where(eq(gritscoreScansTable.id, scan.id)).returning();
-    res.json({ success: true, data: { scan: scanView(updated ?? scan) } });
+    const ownerPro = await isOwnerPro(req.user!.id);
+    res.json({ success: true, data: { scan: scanView(updated ?? scan, 0, ownerPro) } });
   } catch (err) {
     if (err instanceof ContentEditError) {
       res.status(err.status).json({ success: false, message: err.message });
@@ -1313,7 +1317,8 @@ router.post("/scans/:id/photo", authenticate, gritDbGate, writeLimiter, runPhoto
       .where(eq(gritscoreScansTable.id, scan.id))
       .returning();
     removeLocalFile(previous);
-    res.json({ success: true, data: { scan: scanView(updated ?? scan) } });
+    const ownerPro = await isOwnerPro(req.user!.id);
+    res.json({ success: true, data: { scan: scanView(updated ?? scan, 0, ownerPro) } });
   } catch (err) {
     logger.error({ err }, "[gritscore] photo upload failed");
     res.status(500).json({ success: false, message: "Could not save that photo" });
@@ -1331,7 +1336,8 @@ router.delete("/scans/:id/photo", authenticate, gritDbGate, writeLimiter, async 
       .where(eq(gritscoreScansTable.id, scan.id))
       .returning();
     removeLocalFile(previous);
-    res.json({ success: true, data: { scan: scanView(updated ?? scan) } });
+    const ownerPro = await isOwnerPro(req.user!.id);
+    res.json({ success: true, data: { scan: scanView(updated ?? scan, 0, ownerPro) } });
   } catch (err) {
     logger.error({ err }, "[gritscore] photo remove failed");
     res.status(500).json({ success: false, message: "Could not remove that photo" });
@@ -1370,7 +1376,7 @@ router.post("/scans/:id/recompute", authenticate, gritDbGate, writeLimiter, asyn
     res.json({
       success: true,
       data: {
-        scan: scanView(fresh ?? scan, items.length),
+        scan: scanView(fresh ?? scan, items.length, pro),
         components: result.components,
         tips: buildTips(result, input.items),
         rawScore: result.rawScore,
@@ -1434,7 +1440,7 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
       void sendNotificationEmail(
         email,
         `Confirm a work item for ${scan.displayName || "a Grit&Gigs member"}`,
-        `${scan.displayName || "A Grit&Gigs member"} listed "${item.title}" as work they did and named you as a referee. Confirming takes one tap and needs no account. If this is not accurate, decline — that is just as useful.`,
+        `${scan.displayName || "A Grit&Gigs member"} listed "${item.title}" as work they did and named you as a referee. Confirming takes one tap and needs no account. If this is not accurate, decline â€” that is just as useful.`,
         `/gritscore/referee?token=${token}`,
       ).catch((err: unknown) => logger.warn({ err }, "[gritscore] referee email failed"));
     }
@@ -1570,7 +1576,7 @@ async function publicPayload(scan: GritScoreScan, viewerId: string | null): Prom
       summary: scan.summary,
       skills: topSkills(scan, items).slice(0, 8),
       roles: scan.extracted?.roles?.slice(0, 5) ?? [],
-      template: cardTemplate(scan),
+      template: cardTemplate(scan, ownerPro),
       photoUrl: safePhotoUrl(scan.photoUrl),
       isProCard: ownerPro,
       watermark: !ownerPro,
@@ -1798,7 +1804,7 @@ router.get("/scans/:id/card.pdf", authenticate, gritDbGate, async (req: Request,
   }
 });
 
-// ---- Razorpay: ₹99 / 30 days ----------------------------------------------
+// ---- Razorpay: â‚¹99 / 30 days ----------------------------------------------
 
 function razorpayConfigured(): boolean {
   return Boolean(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);
@@ -1975,7 +1981,7 @@ router.get("/admin/overview", adminGuard, gritDbGate, async (_req: Request, res:
 });
 
 /** Pro oversight: who is active, when it expires, and every GritScore order in
- *  the ledger. Read-only — activation still only happens through a captured
+ *  the ledger. Read-only â€” activation still only happens through a captured
  *  Razorpay payment. */
 router.get("/admin/pro", adminGuard, gritDbGate, async (_req: Request, res: Response): Promise<void> => {
   try {
@@ -2148,3 +2154,5 @@ router.patch("/admin/config", adminGuard, gritDbGate, async (req: Request, res: 
 });
 
 export { router as gritscoreRouter };
+
+
