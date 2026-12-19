@@ -1,0 +1,36 @@
+name: Brevo sender (add / validate)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "add = create sender and send OTP email; validate = confirm OTP"
+        required: true
+        default: "add"
+        type: choice
+        options:
+          - add
+          - validate
+      sender_id:
+        description: "Sender ID from the 'add' run (only for validate)"
+        required: false
+      otp:
+        description: "6-digit OTP from the verification email (only for validate)"
+        required: false
+
+jobs:
+  manage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manage Brevo sender
+        run: |
+          if [ "${{ inputs.action }}" = "add" ]; then
+            node scripts/manage-brevo-sender.js add
+          else
+            node scripts/manage-brevo-sender.js validate "${{ inputs.sender_id }}" "${{ inputs.otp }}"
+          fi
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_SENDER_EMAIL: ${{ secrets.BREVO_SENDER_EMAIL }}
