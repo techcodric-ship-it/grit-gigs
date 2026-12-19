@@ -41,9 +41,9 @@ async function main() {
   }, {});
   console.log('  error reasons:', JSON.stringify(errorReasons));
 
-  const senders = await get('/senders');
+  const senderList = await get('/senders');
   console.log('  Brevo senders:', JSON.stringify(
-    (senders.senders || []).map((s) => ({ email: s.email, active: s.active, domain: s.domain })),
+    (senderList.senders || []).map((s) => ({ email: s.email, active: s.active, domain: s.domain })),
   ));
 }
 
