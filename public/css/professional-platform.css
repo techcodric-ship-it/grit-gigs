@@ -111,19 +111,20 @@ header .nav-logo-mark img, footer .nav-logo-mark img { width: 32px !important; h
   * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* ── Single-box logo: the SVG already carries the white box. ── */
-/* Don't draw a second box around it in the nav/footer. */
-.nav-logo-mark:has(img),
-.topnav .nav-logo-mark:has(img),
-header .nav-logo-mark:has(img),
-footer .nav-logo-mark:has(img) {
+/* ── Single-box logo: SVG owns the white box; nav/footer must not add one. ── */
+/* High specificity beats page-level inline !important rules on every page. */
+html body .nav-logo .nav-logo-mark:has(img),
+html body .nav-logo-mark:has(img),
+html body .topnav .nav-logo-mark:has(img),
+html body header .nav-logo-mark:has(img),
+html body footer .nav-logo-mark:has(img) {
   flex: 0 0 auto !important;
   width: auto !important; min-width: 0 !important; height: auto !important; max-height: none !important;
   padding: 0 !important; margin: 0 !important;
   background: transparent !important; border: 0 !important; box-shadow: none !important;
   border-radius: 0 !important; overflow: visible !important;
 }
-.nav-logo-mark:has(img) img {
+html body .nav-logo-mark:has(img) img {
   width: 32px !important; height: 32px !important;
   max-width: none !important; max-height: none !important;
   border-radius: 8px !important; object-fit: contain !important;

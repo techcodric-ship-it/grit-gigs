@@ -1,9 +1,15 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const read = (path: string): string =>
-  readFileSync(fileURLToPath(new URL(`../../public/${path}`, import.meta.url)), "utf8");
+const PUBLIC = fileURLToPath(new URL("../../public/", import.meta.url));
+const read = (path: string): string => readFileSync(join(PUBLIC, path), "utf8");
+
+const htmlPages = (dir = ""): string[] =>
+  readdirSync(join(PUBLIC, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? htmlPages(join(dir, e.name)) : e.name.endsWith(".html") ? [join(dir, e.name)] : [],
+  );
 
 describe("single-box Grit&Gigs logo", () => {
   it("has exactly one white rounded box and no inner stroked border", () => {
@@ -26,8 +32,19 @@ describe("single-box Grit&Gigs logo", () => {
   it("does not wrap the logo box in a second nav/footer box", () => {
     for (const sheet of ["assets/feed.css", "css/main.css", "css/professional-platform.css"]) {
       const css = read(sheet);
-      expect(css).toMatch(/\.nav-logo-mark:has\(img\)/);
+      // High specificity is required: many pages carry inline !important rules.
+      expect(css).toMatch(/html body \.nav-logo \.nav-logo-mark:has\(img\)/);
       expect(css).toMatch(/background: transparent !important/);
+    }
+  });
+
+  it("covers every page that renders the logo image", () => {
+    for (const page of htmlPages()) {
+      const s = read(page);
+      if (!/<div class="nav-logo-mark"><img/.test(s)) continue;
+      const shared = /feed\.css\?v=|css\/main\.css\?v=|professional-platform\.css\?v=/.test(s);
+      const local = /\.nav-logo-mark:has\(img\)/.test(s);
+      expect(shared || local, `${page} has no single-box nav rule`).toBe(true);
     }
   });
 
@@ -37,6 +54,8 @@ describe("single-box Grit&Gigs logo", () => {
     expect(page).toMatch(/\/logo-og\.png\?v=6/);
     expect(page).toMatch(/favicon-32\.png\?v=11/);
     expect(page).toMatch(/apple-touch-icon\.png\?v=5/);
+    expect(page).toMatch(/professional-platform\.css\?v=7/);
+    expect(read("feed.html")).toMatch(/feed\.css\?v=55/);
     expect(page).not.toMatch(/\/logo\.svg\?v=3/);
   });
 });
