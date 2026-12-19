@@ -40,6 +40,11 @@ async function main() {
     return acc;
   }, {});
   console.log('  error reasons:', JSON.stringify(errorReasons));
+
+  const senders = await get('/senders');
+  console.log('  Brevo senders:', JSON.stringify(
+    (senders.senders || []).map((s) => ({ email: s.email, active: s.active, domain: s.domain })),
+  ));
 }
 
 main().catch((e) => { console.error(e.message || e); process.exit(1); });
