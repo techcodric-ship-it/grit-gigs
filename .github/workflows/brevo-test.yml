@@ -1,0 +1,23 @@
+name: Brevo test email
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "Recipient for the one-off test send"
+        required: true
+        default: "tsagamingff@gmail.com"
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send one test email
+        run: node scripts/send-brevo-test.js
+        env:
+          TEST_TO: ${{ inputs.to }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_SENDER_EMAIL: ${{ secrets.BREVO_SENDER_EMAIL }}
+          REPLY_TO_EMAIL: gritandgigsofficial@gmail.com
