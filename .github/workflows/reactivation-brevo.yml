@@ -1,0 +1,56 @@
+name: Reactivation emails batch 2 (Brevo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (print next 70 only) or send (actually send via Brevo)"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - send
+      limit:
+        description: "Number of users (max 100)"
+        required: true
+        default: "70"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run Brevo reactivation script on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 162.19.81.122
+          port: 20141
+          username: root
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            set -e
+            cd /opt/gritgigs
+            TOKEN="${{ github.token }}"
+            REPO="TechCodric-Ship-It/grit-gigs"
+            git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+            git fetch origin
+            git remote set-url origin "https://github.com/${REPO}.git"
+            git reset --hard origin/main
+            echo "USING: $(git log --oneline -1)"
+
+            # Secrets are injected as env vars only — never printed, never written to disk.
+            export BREVO_API_KEY='${{ secrets.BREVO_API_KEY }}'
+            export BREVO_SENDER_EMAIL='${{ secrets.BREVO_SENDER_EMAIL }}'
+            export BREVO_SENDER_NAME='Grit&Gigs'
+            export REPLY_TO_EMAIL='gritandgigsofficial@gmail.com'
+            export REACTIVATED_BATCH1_EMAILS='${{ secrets.REACTIVATED_BATCH1_EMAILS }}'
+
+            # DATABASE_URL / APP_URL come from /opt/gritgigs/.env
+            if [ "${{ inputs.mode }}" = "send" ]; then
+              echo "MODE=send LIMIT=${{ inputs.limit }} PROVIDER=brevo"
+              node scripts/send-reactivation-brevo.js --send --limit=${{ inputs.limit }}
+            else
+              echo "MODE=dry-run LIMIT=${{ inputs.limit }} PROVIDER=brevo"
+              node scripts/send-reactivation-brevo.js --dry-run --limit=${{ inputs.limit }}
+            fi
