@@ -93,9 +93,20 @@
 #pricing.pricing-outside.show-back .pcard-flip { transform: rotateY(180deg); transition-delay: .15s; }
 
 #pricing .pcard-face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-#pricing .pcard-front { background: #11182B; color: #fff; }
+#pricing .pcard-front { background: #11182B; color: #fff; transform: rotateY(0deg); }
 #pricing .pcard-front::after { content:""; position:absolute; inset:0; z-index:1; background: linear-gradient(180deg, rgba(17,24,43,.42) 0%, rgba(17,24,43,.06) 30%, rgba(17,24,43,.68) 70%, #11182B 100%); }
 #pricing .pcard-back { transform: rotateY(180deg); background: #F7F5FF; color: #11182B; }
+/* Mobile/WebView fallback: some browsers show a mirrored front when backface-visibility fails. */
+#pricing .pcard-front { visibility: visible; transition: visibility 0s linear .4s; }
+#pricing .pcard-back { visibility: hidden; transition: visibility 0s linear .4s; }
+#pricing.pricing-outside.show-back .pcard-front { visibility: hidden; transition-delay: .65s; }
+#pricing.pricing-outside.show-back .pcard-back { visibility: visible; transition-delay: .65s; }
+@media (hover:hover) and (pointer:fine) {
+  #pricing.pricing-outside:hover .pcard-front,
+  #pricing.pricing-outside:focus-within .pcard-front { visibility: hidden; transition-delay: 1.35s; }
+  #pricing.pricing-outside:hover .pcard-back,
+  #pricing.pricing-outside:focus-within .pcard-back { visibility: visible; transition-delay: 1.35s; }
+}
 #pricing .pcard-brand { position:absolute; top:12px; left:14px; z-index:3; font:800 10px 'Syne',sans-serif; letter-spacing:.02em; display:flex; align-items:center; gap:5px; }
 #pricing .pcard-brand i { width:7px; height:7px; border-radius:2px; background:#8B6CFF; display:block; }
 #pricing .pcard-photo { position:absolute; inset:0; z-index:1; }
@@ -183,3 +194,4 @@
 @media (prefers-reduced-motion: reduce) {
   #pricing.pricing-outside *, #pricing.pricing-outside *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
 }
+
