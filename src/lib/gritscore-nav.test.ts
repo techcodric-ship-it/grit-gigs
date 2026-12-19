@@ -96,7 +96,7 @@ describe("GritScore public landing indexability", () => {
     expect(page).toContain('<link rel="canonical" href="https://www.gritandgigs.in/gritscore"/>');
     expect(page).toContain('<meta property="og:title"');
     expect(page).toContain('<meta name="twitter:card"');
-    expect(page).toContain('/logo-og.png?v=5');
+    expect(page).toContain('/logo-og.png?v=6');
   });
 
   it("ships parseable SoftwareApplication structured data", () => {

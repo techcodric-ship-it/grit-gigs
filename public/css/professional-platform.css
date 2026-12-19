@@ -110,3 +110,21 @@ header .nav-logo-mark img, footer .nav-logo-mark img { width: 32px !important; h
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ── Single-box logo: the SVG already carries the white box. ── */
+/* Don't draw a second box around it in the nav/footer. */
+.nav-logo-mark:has(img),
+.topnav .nav-logo-mark:has(img),
+header .nav-logo-mark:has(img),
+footer .nav-logo-mark:has(img) {
+  flex: 0 0 auto !important;
+  width: auto !important; min-width: 0 !important; height: auto !important; max-height: none !important;
+  padding: 0 !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 0 !important; overflow: visible !important;
+}
+.nav-logo-mark:has(img) img {
+  width: 32px !important; height: 32px !important;
+  max-width: none !important; max-height: none !important;
+  border-radius: 8px !important; object-fit: contain !important;
+}

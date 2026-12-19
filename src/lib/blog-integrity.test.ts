@@ -74,7 +74,7 @@ describe("blog posts", () => {
     const sheets = [...s.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
     expect(sheets.length, `${file} has no stylesheet`).toBeGreaterThan(0);
     for (const href of sheets) {
-      const rel = href.replace(/^\//, "");
+      const rel = href.split("?")[0].replace(/^\//, "");
       expect(existsSync(resolve(PUBLIC, rel)), `${file} stylesheet missing: ${href}`).toBe(true);
     }
   });

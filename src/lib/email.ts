@@ -86,7 +86,7 @@ export function layout(content: string): string {
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
         <tr>
           <td style="padding-right:10px;vertical-align:middle;">
-            <img src="${APP_URL}/favicon-192.png?v=10" width="40" height="40" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:10px;"/>
+            <img src="${APP_URL}/favicon-192.png?v=11" width="40" height="40" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:10px;"/>
           </td>
           <td style="vertical-align:middle;">
             <span class="logo-text">Grit<span>&amp;Gigs</span></span>
