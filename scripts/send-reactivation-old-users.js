@@ -122,7 +122,9 @@ async function sendOne(to, subject, html, text) {
     }),
   });
   const body = await res.text();
-  return { ok: res.ok, status: res.status, body: body.slice(0, 300) };
+  let id = null;
+  try { id = JSON.parse(body).id || null; } catch (_) { /* non-JSON error body */ }
+  return { ok: res.ok, status: res.status, body: body.slice(0, 300), id };
 }
 
 async function main() {
@@ -175,7 +177,7 @@ async function main() {
     const r = await sendOne(u.email, subject, html, text);
     if (r.ok) {
       sent++;
-      console.log(`SENT ${sent}/${rows.length}: ${u.email}`);
+      console.log(`SENT ${sent}/${rows.length}: ${u.email} | resend_id=${r.id || 'unknown'}`);
     } else {
       failed++;
       console.error(`FAILED: ${u.email} | ${r.status} | ${r.body}`);

@@ -1,0 +1,35 @@
+name: Reactivation emails batch 3 (Resend delivery check)
+
+on:
+  workflow_dispatch:
+    inputs:
+      email_ids:
+        description: "Comma-separated Resend email IDs from the send run"
+        required: true
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check Resend delivery events on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 162.19.81.122
+          port: 20141
+          username: root
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            set -e
+            cd /opt/gritgigs
+            TOKEN="${{ github.token }}"
+            REPO="TechCodric-Ship-It/grit-gigs"
+            git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+            git fetch origin
+            git remote set-url origin "https://github.com/${REPO}.git"
+            git reset --hard origin/main
+            echo "USING: $(git log --oneline -1)"
+
+            # Resend key stays in /opt/gritgigs/.env and is never printed.
+            export RESEND_EMAIL_IDS='${{ inputs.email_ids }}'
+            node scripts/check-resend-delivery.js
