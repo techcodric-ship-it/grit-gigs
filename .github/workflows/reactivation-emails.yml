@@ -43,6 +43,7 @@ jobs:
             export REPLY_TO_EMAIL='gritandgigsofficial@gmail.com'
             export REACTIVATED_BATCH1_EMAILS='${{ secrets.REACTIVATED_BATCH1_EMAILS }}'
             export REACTIVATED_BATCH2_EMAILS='${{ secrets.REACTIVATED_BATCH2_EMAILS }}'
+            export REACTIVATED_BATCH3_EMAILS='${{ secrets.REACTIVATED_BATCH3_EMAILS }}'
 
             # Script reads DATABASE_URL/RESEND_API_KEY/EMAIL_FROM from /opt/gritgigs/.env
             if [ "${{ inputs.mode }}" = "send" ]; then
