@@ -249,7 +249,7 @@ router.post("/community/quota/verify", authenticate, async (req, res): Promise<v
   }
 });
 
-// â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── helpers ────────────────────────────────────────────────────────────────
 // Gig and project posts are retired platform-wide. The rows stay in the DB
 // (orders, boosts and money records reference them) but they are hidden from
 // every read surface and no longer accepted on create.
@@ -838,7 +838,7 @@ router.get("/community/activity", optionalAuth, async (req: Request, res: Respon
   res.status(200).json({ success: true, data: { activity: activity.slice(0, limit) } });
 });
 
-// â”€â”€ GET /community/posts/:id â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── GET /community/posts/:id ─────────────────────────────────────────────
 router.get("/community/posts/:id", optionalAuth, async (req: Request, res: Response): Promise<void> => {
   const [post] = await db
     .select()
@@ -890,7 +890,7 @@ router.post("/community/posts/:id/view", optionalAuth, async (req: Request, res:
   });
 });
 
-// â”€â”€ POST /community/posts â€” create a post â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── POST /community/posts — create a post ────────────────────────────────
 router.post("/community/posts", authenticate, async (req: Request, res: Response): Promise<void> => {
   const { kind, content, tags, media, priceInr, priceMaxInr, deliveryDays, revisions, wantInr, wantText, coverUrl, location, isRemote } = req.body ?? {};
 
@@ -963,7 +963,7 @@ router.post("/community/posts", authenticate, async (req: Request, res: Response
   }
 });
 
-// â”€â”€ POST /community/posts/:id/like â€” toggle like â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── POST /community/posts/:id/like — toggle like ─────────────────────────
 router.post("/community/posts/:id/like", authenticate, async (req: Request, res: Response): Promise<void> => {
   const postId = String(req.params.id);
   const userId = req.user!.id;
@@ -1040,7 +1040,7 @@ router.get("/community/posts/:id/likers", optionalAuth, async (req: Request, res
   res.status(200).json({ success: true, data: { users, total: totalRow?.n ?? 0 } });
 });
 
-// â”€â”€ POST /community/posts/:id/comment â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── POST /community/posts/:id/comment ────────────────────────────────────
 router.post("/community/posts/:id/comment", authenticate, async (req: Request, res: Response): Promise<void> => {
   const content = String(req.body?.content || "").trim();
   if (!content) {
@@ -1094,7 +1094,7 @@ router.post("/community/posts/:id/comment", authenticate, async (req: Request, r
   }
 });
 
-// â”€â”€ GET /community/users/:id â€” public profile card for feed â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── GET /community/users/:id — public profile card for feed ──────────────
 router.get("/community/users/:id", optionalAuth, async (req: Request, res: Response): Promise<void> => {
   const [user] = await db
     .select({
@@ -1234,7 +1234,7 @@ router.get("/community/me/commented-posts", authenticate, async (req: Request, r
   res.status(200).json({ success: true, data: { posts: await renderPosts(ordered, meId) } });
 });
 
-// â”€â”€ POST /community/users/:id/follow â€” toggle follow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── POST /community/users/:id/follow — toggle follow ─────────────────────
 router.post("/community/users/:id/follow", authenticate, async (req: Request, res: Response): Promise<void> => {
   const targetId = String(req.params.id);
   const meId = req.user!.id;
@@ -1375,7 +1375,7 @@ router.delete("/community/users/:id/follower", authenticate, async (req: Request
   res.status(200).json({ success: true, data: { followers: Number(c?.c ?? 0) } });
 });
 
-// â”€â”€ GET /community/notifications â€” my feed notifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── GET /community/notifications — my feed notifications ──────────────
 router.get("/community/notifications", authenticate, async (req: Request, res: Response): Promise<void> => {
   try {
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
@@ -1396,7 +1396,7 @@ router.get("/community/notifications", authenticate, async (req: Request, res: R
   }
 });
 
-// â”€â”€ POST /community/notifications/read â€” mark all as read â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── POST /community/notifications/read — mark all as read ───────────────
 router.post("/community/notifications/read", authenticate, async (req: Request, res: Response): Promise<void> => {
   try {
     await db.update(notificationsTable).set({ isRead: true }).where(eq(notificationsTable.userId, req.user!.id));
@@ -1407,7 +1407,7 @@ router.post("/community/notifications/read", authenticate, async (req: Request, 
   }
 });
 
-// â”€â”€ POST /community/posts/:id/delete â€” author deletes post â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── POST /community/posts/:id/delete — author deletes post ───────────────
 // ── POST /community/posts/:id/order — create an order/proposal and DM the author ──
 router.post("/community/posts/:id/order", authenticate, async (req: Request, res: Response): Promise<void> => {
   const postId = String(req.params.id);

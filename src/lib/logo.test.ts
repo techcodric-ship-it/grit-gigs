@@ -58,4 +58,20 @@ describe("single-box Grit&Gigs logo", () => {
     expect(read("feed.html")).toMatch(/feed\.css\?v=55/);
     expect(page).not.toMatch(/\/logo\.svg\?v=3/);
   });
+
+  it("keeps the desktop pricing example card full size and uses the bust CSS", () => {
+    const page = read("index.html");
+    const css = read("css/pricing-reveal.css");
+    expect(page).toMatch(/pricing-reveal\.css\?v=5/);
+    expect(page).toMatch(/main #pricing\{max-width:940px/);
+    expect(css).toMatch(/flex: 1 1 260px; min-width: 220px/);
+  });
+
+  it("renders auth buttons without mojibake symbols", () => {
+    const page = read("index.html");
+    expect(page).toMatch(/function startLoading\(btn, txt\) \{ btn\.disabled = true; btn\.textContent = txt; \}/);
+    expect(page).toMatch(/Creating account'\);/);
+    expect(page).toMatch(/Log in with your email and password/);
+    expect(page).not.toMatch(/Creating accountâ|Logging inâ|All fields required â/);
+  });
 });

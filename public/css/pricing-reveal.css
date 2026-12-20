@@ -46,7 +46,7 @@
 
 /* Stage outside the box */
 #pricing .pricing-stage {
-  position: relative; flex: 1; min-width: 0; height: 560px;
+  position: relative; flex: 1 1 260px; min-width: 220px; height: 560px; perspective: 1400px;
   display: flex; align-items: center; justify-content: center;
   perspective: 1600px; z-index: 2; margin-left: -34px;
 }

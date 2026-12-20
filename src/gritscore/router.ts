@@ -363,7 +363,7 @@ class ContentEditError extends Error {
  *  (a deal cancelled, a review removed) are dropped. */
 async function refreshBarterEvidence(scanId: string, userId: string, manualCount: number): Promise<void> {
   const drafts = await collectBarterEvidence(userId, MAX_BODY_ITEMS - manualCount);
-  if (!drafts) return; // read failed â€” keep existing derived rows, never wipe them
+  if (!drafts) return; // read failed — keep existing derived rows, never wipe them
   const existing = (await listItems(scanId)).filter((item) => item.sourceRef);
   const byRef = new Map(existing.map((item) => [item.sourceRef as string, item]));
   const desired = new Set(drafts.map((draft) => draft.sourceRef));
@@ -845,7 +845,7 @@ router.post(
         res.status(402).json({
           success: false,
           code: "PAYWALL",
-          message: `Free accounts get ${LIMITS.freeScans} scorecard. GritScore Pro (â‚¹${GRITSCORE_PRO.priceInr} / ${GRITSCORE_PRO.days} days) unlocks unlimited rescans, the full breakdown and watermark-free cards.`,
+          message: `Free accounts get ${LIMITS.freeScans} scorecard. GritScore Pro (₹${GRITSCORE_PRO.priceInr} / ${GRITSCORE_PRO.days} days) unlocks unlimited rescans, the full breakdown and watermark-free cards.`,
         });
         return;
       }
@@ -1440,7 +1440,7 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
       void sendNotificationEmail(
         email,
         `Confirm a work item for ${scan.displayName || "a Grit&Gigs member"}`,
-        `${scan.displayName || "A Grit&Gigs member"} listed "${item.title}" as work they did and named you as a referee. Confirming takes one tap and needs no account. If this is not accurate, decline â€” that is just as useful.`,
+        `${scan.displayName || "A Grit&Gigs member"} listed "${item.title}" as work they did and named you as a referee. Confirming takes one tap and needs no account. If this is not accurate, decline — that is just as useful.`,
         `/gritscore/referee?token=${token}`,
       ).catch((err: unknown) => logger.warn({ err }, "[gritscore] referee email failed"));
     }
@@ -1804,7 +1804,7 @@ router.get("/scans/:id/card.pdf", authenticate, gritDbGate, async (req: Request,
   }
 });
 
-// ---- Razorpay: â‚¹99 / 30 days ----------------------------------------------
+// ---- Razorpay: ₹99 / 30 days ----------------------------------------------
 
 function razorpayConfigured(): boolean {
   return Boolean(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);
@@ -1981,7 +1981,7 @@ router.get("/admin/overview", adminGuard, gritDbGate, async (_req: Request, res:
 });
 
 /** Pro oversight: who is active, when it expires, and every GritScore order in
- *  the ledger. Read-only â€” activation still only happens through a captured
+ *  the ledger. Read-only — activation still only happens through a captured
  *  Razorpay payment. */
 router.get("/admin/pro", adminGuard, gritDbGate, async (_req: Request, res: Response): Promise<void> => {
   try {
