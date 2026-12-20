@@ -33,3 +33,4 @@ jobs:
             # Resend key stays in /opt/gritgigs/.env and is never printed.
             export RESEND_EMAIL_IDS='${{ inputs.email_ids }}'
             node scripts/check-resend-delivery.js
+            node scripts/resend-account-check.js
