@@ -67,7 +67,9 @@
   transition: opacity .55s ease, transform 1.05s var(--gg-ease-out), filter .8s ease;
   filter: drop-shadow(0 10px 18px rgba(24,16,60,.12));
   will-change: transform, opacity;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
 }
+#pricing .pcard-float:focus-visible { outline: 3px solid rgba(108,63,232,.45); outline-offset: 6px; border-radius: 22px; }
 #pricing.pricing-outside:hover .pcard-float,
 #pricing.pricing-outside:focus-within .pcard-float,
 #pricing.pricing-outside.open .pcard-float {
@@ -85,11 +87,8 @@
 #pricing.pricing-outside:focus-within .pcard-label,
 #pricing.pricing-outside.open .pcard-label { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Flip state is owned by JS: one automatic flip on hover/focus, then click/tap toggles. */
 #pricing .pcard-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1s var(--gg-ease); border-radius: 22px; }
-@media (hover:hover) and (pointer:fine) {
-  #pricing.pricing-outside:hover .pcard-flip,
-  #pricing.pricing-outside:focus-within .pcard-flip { transform: rotateY(180deg); transition-delay: .85s; }
-}
 #pricing.pricing-outside.show-back .pcard-flip { transform: rotateY(180deg); transition-delay: .15s; }
 
 #pricing .pcard-face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -97,14 +96,8 @@
 #pricing .pcard-front::after { content:""; position:absolute; inset:0; z-index:1; background: linear-gradient(180deg, rgba(17,24,43,.42) 0%, rgba(17,24,43,.06) 30%, rgba(17,24,43,.68) 70%, #11182B 100%); }
 #pricing .pcard-back { transform: rotateY(180deg) translateZ(1px); background: #F7F5FF; color: #11182B; z-index: 1; opacity: 0; transition: opacity 0s linear .45s; }
 /* Robust swap: don't rely on backface-visibility alone (mobile webviews can mirror the front). */
-#pricing.pricing-outside.show-back .pcard-front { opacity: 0; transition-delay: .6s; pointer-events: none; }
-#pricing.pricing-outside.show-back .pcard-back  { opacity: 1; transition-delay: .6s; pointer-events: auto; }
-@media (hover:hover) and (pointer:fine) {
-  #pricing.pricing-outside:hover .pcard-front,
-  #pricing.pricing-outside:focus-within .pcard-front { opacity: 0; transition-delay: 1.3s; pointer-events: none; }
-  #pricing.pricing-outside:hover .pcard-back,
-  #pricing.pricing-outside:focus-within .pcard-back  { opacity: 1; transition-delay: 1.3s; pointer-events: auto; }
-}
+#pricing.pricing-outside.show-back .pcard-front { opacity: 0; transition-delay: .15s; pointer-events: none; }
+#pricing.pricing-outside.show-back .pcard-back  { opacity: 1; transition-delay: .15s; pointer-events: auto; }
 #pricing .pcard-brand { position:absolute; top:12px; left:14px; z-index:3; font:800 10px 'Syne',sans-serif; letter-spacing:.02em; display:flex; align-items:center; gap:5px; }
 #pricing .pcard-brand i { width:7px; height:7px; border-radius:2px; background:#8B6CFF; display:block; }
 #pricing .pcard-photo { position:absolute; inset:0; z-index:1; }

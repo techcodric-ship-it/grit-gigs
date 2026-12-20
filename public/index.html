@@ -428,7 +428,7 @@
     .cta{padding:38px 20px;}
   }
 </style>
-<link rel="stylesheet" href="/css/professional-platform.css?v=7"/><link rel="stylesheet" href="/css/landing-social.css?v=5"/><link rel="stylesheet" href="/css/pricing-reveal.css?v=5"/>
+<link rel="stylesheet" href="/css/professional-platform.css?v=7"/><link rel="stylesheet" href="/css/landing-social.css?v=5"/><link rel="stylesheet" href="/css/pricing-reveal.css?v=6"/>
 <style>
 /* IG login hero (light) + feed. Header/footer untouched. */
 body{background:#FFFFFF;margin:0;}
@@ -845,14 +845,14 @@ main .fbox-cta .fb-btn{flex:none;margin:0;min-width:168px;height:52px;font-size:
         </ul>
         <a class="fb-btn" id="priceCta" href="/gritscore">Get GritScore Pro &rarr;</a>
         <p class="fb-note">Barter, community and messaging stay free forever. Pay once &mdash; no hidden charges.</p>
-        <span class="pricing-demo-hint"><i></i><span class="pricing-demo-hint-text">Hover to see the card</span></span>
+        <span class="pricing-demo-hint"><i></i><span class="pricing-demo-hint-text">Hover to see the card &middot; click to flip</span></span>
       </article>
 
-      <div class="pricing-stage" aria-hidden="true">
-        <div class="pcard-glow"></div>
-        <div class="pcard-float">
-          <div class="pcard-label">Preview user card &middot; front then back</div>
-          <div class="pcard-flip">
+      <div class="pricing-stage">
+        <div class="pcard-glow" aria-hidden="true"></div>
+        <div class="pcard-float" role="button" tabindex="0" aria-label="Flip example GritScore card" aria-pressed="false">
+          <div class="pcard-label" aria-hidden="true">Preview card &middot; click to flip</div>
+          <div class="pcard-flip" aria-hidden="true">
             <section class="pcard-face pcard-front">
               <div class="pcard-brand"><i></i>GritScore</div>
               <div class="pcard-photo"><img src="/assets/pricing-profile.jpg" alt="" loading="eager"/></div>
@@ -1254,30 +1254,70 @@ main .fbox-cta .fb-btn{flex:none;margin:0;min-width:168px;height:52px;font-size:
 })();
 </script>
 <script>
-// Touch / mobile: reveal the example card outside the box on scroll, then flip to back.
-// Desktop uses CSS :hover / :focus-within.
+// Example card: one automatic flip on hover/scroll, then click/tap flips it yourself.
 (function () {
   var card = document.getElementById('pricing');
-  if (!card || !('IntersectionObserver' in window)) return;
-  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (fine) return;
+  if (!card) return;
+  var float = card.querySelector('.pcard-float');
+  if (!float) return;
   var hint = card.querySelector('.pricing-demo-hint-text');
-  if (hint) hint.textContent = 'Scroll to see the card';
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var manual = false;
   var flipTimer = null;
-  function showBackSoon(){ clearTimeout(flipTimer); flipTimer = setTimeout(function(){ card.classList.add('show-back'); }, 950); }
-  function resetFlip(){ clearTimeout(flipTimer); card.classList.remove('show-back'); }
-  var io = new IntersectionObserver(function (entries) {
-    var on = entries[0].isIntersecting;
-    card.classList.toggle('open', on);
-    if (on) { showBackSoon(); } else { resetFlip(); }
-  }, { threshold: 0.35 });
-  io.observe(card);
-  card.addEventListener('click', function (e) {
-    if (e.target.closest('a, button')) return;
-    if (!card.classList.contains('open')) { card.classList.add('open'); showBackSoon(); return; }
+
+  if (hint) hint.textContent = fine ? 'Hover to see the card \u00b7 click to flip' : 'Scroll to see the card \u00b7 tap to flip';
+
+  function setBack(back) {
     clearTimeout(flipTimer);
-    card.classList.toggle('show-back');
+    card.classList.toggle('show-back', back);
+    float.setAttribute('aria-pressed', back ? 'true' : 'false');
+    float.setAttribute('aria-label', back ? 'Flip example GritScore card to front' : 'Flip example GritScore card to back');
+  }
+  function showBackSoon(delay) {
+    clearTimeout(flipTimer);
+    flipTimer = setTimeout(function () { setBack(true); }, delay || 900);
+  }
+  function resetFlip() {
+    clearTimeout(flipTimer);
+    if (!manual) setBack(false);
+  }
+  function toggleManual(e) {
+    if (e && e.target && e.target.closest && e.target.closest('a, button')) return;
+    if (!fine && !card.classList.contains('open')) {
+      card.classList.add('open');
+      showBackSoon(950);
+      return;
+    }
+    manual = true;
+    card.classList.add('manual-flip');
+    if (hint) hint.textContent = fine ? 'Click the card to flip' : 'Tap the card to flip';
+    setBack(!card.classList.contains('show-back'));
+  }
+
+  float.addEventListener('click', toggleManual);
+  float.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      toggleManual(e);
+    }
   });
+
+  if (fine) {
+    card.addEventListener('mouseenter', function () { if (!manual) showBackSoon(850); });
+    card.addEventListener('mouseleave', function () { if (!manual) resetFlip(); });
+    card.addEventListener('focusin', function () { if (!manual) showBackSoon(850); });
+    card.addEventListener('focusout', function (e) {
+      if (manual || card.contains(e.relatedTarget)) return;
+      resetFlip();
+    });
+  } else if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      var on = entries[0].isIntersecting;
+      card.classList.toggle('open', on);
+      if (on) { showBackSoon(950); } else { resetFlip(); }
+    }, { threshold: 0.35 });
+    io.observe(card);
+  }
 })();
 </script>
 

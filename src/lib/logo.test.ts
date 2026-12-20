@@ -62,9 +62,20 @@ describe("single-box Grit&Gigs logo", () => {
   it("keeps the desktop pricing example card full size and uses the bust CSS", () => {
     const page = read("index.html");
     const css = read("css/pricing-reveal.css");
-    expect(page).toMatch(/pricing-reveal\.css\?v=5/);
+    expect(page).toMatch(/pricing-reveal\.css\?v=6/);
     expect(page).toMatch(/main #pricing\{max-width:940px/);
     expect(css).toMatch(/flex: 1 1 260px; min-width: 220px/);
+  });
+
+  it("lets the example card flip once automatically, then manually", () => {
+    const page = read("index.html");
+    const css = read("css/pricing-reveal.css");
+    expect(page).toMatch(/pcard-float" role="button" tabindex="0"/);
+    expect(page).toMatch(/function toggleManual\(e\)/);
+    expect(page).toMatch(/manual = true;\s*card\.classList\.add\('manual-flip'\)/);
+    expect(page).toMatch(/mouseenter.*showBackSoon\(850\)/);
+    expect(css).not.toMatch(/:hover \.pcard-flip/);
+    expect(css).toMatch(/pcard-float:focus-visible/);
   });
 
   it("renders auth buttons without mojibake symbols", () => {
