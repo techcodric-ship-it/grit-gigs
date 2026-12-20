@@ -24,6 +24,13 @@ const DATABASE_URL = env.DATABASE_URL;
 const FROM_EMAIL = env.EMAIL_FROM || 'Grit&Gigs <team@gritandgigs.in>';
 const APP_URL = (env.APP_URL || 'https://www.gritandgigs.in').trim();
 const REPLY_TO = env.REPLY_TO_EMAIL || 'gritandgigsofficial@gmail.com';
+// Never email the same address twice across reactivation batches.
+const EXCLUDED = [
+  ...(process.env.REACTIVATED_BATCH1_EMAILS || '').split(','),
+  ...(process.env.REACTIVATED_BATCH2_EMAILS || '').split(','),
+]
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
 
 const SEND = process.argv.includes('--send');
 const DRY_RUN = !SEND;
@@ -136,6 +143,7 @@ async function main() {
     WHERE u.is_active = true
       AND u.email IS NOT NULL
       AND lower(u.email) <> $1
+      AND NOT (lower(u.email) = ANY($3::text[]))
       AND u.created_at < NOW() - INTERVAL '7 days'
     GROUP BY u.id, u.email, u.first_name, u.created_at, u.last_login_at
     HAVING COALESCE(MAX(p.created_at), '1970-01-01'::timestamptz) < NOW() - INTERVAL '30 days'
@@ -145,10 +153,10 @@ async function main() {
       u.created_at ASC
     LIMIT $2
     `,
-    [ADMIN_EMAIL, LIMIT]
+    [ADMIN_EMAIL, LIMIT, EXCLUDED]
   );
 
-  console.log(`${DRY_RUN ? 'DRY RUN' : 'SEND MODE'}: ${rows.length} users selected (limit ${LIMIT}).`);
+  console.log(`${DRY_RUN ? 'DRY RUN' : 'SEND MODE'}: ${rows.length} users selected (limit ${LIMIT}, excluded ${EXCLUDED.length}).`);
   rows.forEach((u, i) => {
     const name = (u.first_name || '').trim() || '(no name)';
     console.log(`${String(i + 1).padStart(2, '0')}. ${u.email} | ${name} | posts=${u.post_count} | last_login=${u.last_login_at || 'never'} | created=${u.created_at.toISOString().slice(0, 10)}`);
