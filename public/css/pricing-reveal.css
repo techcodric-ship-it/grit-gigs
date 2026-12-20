@@ -103,18 +103,27 @@
 #pricing .pcard-photo { position:absolute; inset:0; z-index:1; }
 #pricing .pcard-photo img { width:100%; height:100%; object-fit:cover; object-position:center 22%; display:block; }
 #pricing .pcard-photo-label { position:absolute; top:13px; right:14px; z-index:3; font-size:7px; color:rgba(255,255,255,.72); letter-spacing:.06em; text-transform:uppercase; }
-#pricing .pcard-ring { position:absolute; top:60px; left:50%; transform:translateX(-50%); width:118px; height:118px; z-index:2; }
+#pricing .pcard-ring { position:absolute; top:52px; left:50%; transform:translateX(-50%); width:132px; height:132px; z-index:2; }
 #pricing .pcard-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
-#pricing .pcard-ring circle { fill:none; stroke-width:6; }
+#pricing .pcard-ring circle { fill:none; stroke-width:7; }
 #pricing .pcard-ring .track { stroke:rgba(255,255,255,.12); }
-#pricing .pcard-ring .arc { stroke:#8B6CFF; stroke-linecap:round; stroke-dasharray:264; stroke-dashoffset:264; transition: stroke-dashoffset 1.4s var(--gg-ease) .5s; }
+#pricing .pcard-ring .arc { stroke:url(#gg-pricing-arc); stroke-linecap:round; stroke-dasharray:264; stroke-dashoffset:264; filter:drop-shadow(0 0 5px rgba(139,108,255,.55)); transition: stroke-dashoffset 1.4s var(--gg-ease) .5s; }
 #pricing.pricing-outside:hover .pcard-ring .arc,
 #pricing.pricing-outside:focus-within .pcard-ring .arc,
-#pricing.pricing-outside.open .pcard-ring .arc { stroke-dashoffset: 65; }
-#pricing .pcard-score { position:absolute; top:102px; left:50%; transform:translateX(-50%); z-index:3; text-align:center; }
-#pricing .pcard-score b { font:800 34px 'Syne',sans-serif; letter-spacing:-.04em; display:block; line-height:1; }
-#pricing .pcard-score small { font-size:9px; color:#B9C1D9; }
-#pricing .pcard-score em { display:block; font-style:normal; font-size:7px; color:#D8CFFB; margin-top:2px; }
+#pricing.pricing-outside.open .pcard-ring .arc { stroke-dashoffset: 46; }
+#pricing .pcard-score {
+  position:absolute; top:84px; left:50%; transform:translateX(-50%); z-index:3;
+  width:120px; padding:8px 8px 9px; text-align:center; border-radius:14px;
+  background:linear-gradient(180deg, rgba(20,27,48,.92), rgba(10,14,28,.88));
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 10px 26px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+}
+#pricing .pcard-score-eyebrow { display:block; font:800 7px/1 'Inter',sans-serif; letter-spacing:.17em; text-transform:uppercase; color:#9AA4C4; }
+#pricing .pcard-score-main { display:flex; align-items:baseline; justify-content:center; gap:3px; margin-top:3px; line-height:1; }
+#pricing .pcard-score-main b { font:800 30px/1 'Syne',sans-serif; letter-spacing:-.05em; color:#FFFFFF; }
+#pricing .pcard-score-den { font:700 10px/1 'Inter',sans-serif; color:#AEB7D4; letter-spacing:.02em; }
+#pricing .pcard-score-caption { display:block; font:700 6.5px/1 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#C4B5FD; margin-top:5px; }
 #pricing .pcard-info { position:absolute; left:14px; right:14px; bottom:14px; z-index:2; }
 #pricing .pcard-name { font:800 18px 'Syne',sans-serif; letter-spacing:-.02em; }
 #pricing .pcard-head { font-size:9px; color:#B9C1D9; margin-top:2px; }

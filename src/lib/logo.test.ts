@@ -62,7 +62,7 @@ describe("single-box Grit&Gigs logo", () => {
   it("keeps the desktop pricing example card full size and uses the bust CSS", () => {
     const page = read("index.html");
     const css = read("css/pricing-reveal.css");
-    expect(page).toMatch(/pricing-reveal\.css\?v=6/);
+    expect(page).toMatch(/pricing-reveal\.css\?v=7/);
     expect(page).toMatch(/main #pricing\{max-width:940px/);
     expect(css).toMatch(/flex: 1 1 260px; min-width: 220px/);
   });
@@ -76,6 +76,18 @@ describe("single-box Grit&Gigs logo", () => {
     expect(page).toMatch(/mouseenter.*showBackSoon\(850\)/);
     expect(css).not.toMatch(/:hover \.pcard-flip/);
     expect(css).toMatch(/pcard-float:focus-visible/);
+  });
+
+  it("presents the preview score as a polished metric panel", () => {
+    const page = read("index.html");
+    const css = read("css/pricing-reveal.css");
+    expect(page).toMatch(/pcard-score-eyebrow">GritScore</);
+    expect(page).toMatch(/pcard-score-main"><b>742<\/b><span class="pcard-score-den">\/ 900/);
+    expect(page).toMatch(/pcard-score-caption">Evidence score</);
+    expect(page).toMatch(/gg-pricing-arc/);
+    expect(css).toMatch(/\.pcard-score \{[^}]*backdrop-filter:blur\(7px\)/);
+    expect(css).toMatch(/\.pcard-score-main b \{ font:800 30px\/1 'Syne'/);
+    expect(page).not.toMatch(/<small>of 900<\/small>/);
   });
 
   it("renders auth buttons without mojibake symbols", () => {
