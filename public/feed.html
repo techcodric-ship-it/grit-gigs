@@ -559,7 +559,7 @@
       try { if (sessionStorage.getItem('gg_pending_nudge') === sig) return; } catch (e) {}
       var bits = [];
       if (ex) bits.push('<a href="/orders.html?tab=exchanges">' + ex + ' exchange' + (ex === 1 ? '' : 's') + ' waiting</a>');
-      if (of) bits.push('<a href="/orders.html?tab=community&status=PENDING">' + of + ' offer' + (of === 1 ? '' : 's') + ' waiting</a>');
+      if (of) bits.push('<a href="/orders.html?tab=community&status=PENDING">' + of + ' order' + (of === 1 ? '' : 's') + ' waiting</a>');
       host.innerHTML = '<div class="pn-copy"><span class="pn-label">Work waiting</span><b>' + bits.join(' <i>·</i> ') + '</b></div><button class="pn-x" type="button" aria-label="Dismiss">&times;</button>';
       host.style.display = '';
       host.querySelector('.pn-x').addEventListener('click', function () {
