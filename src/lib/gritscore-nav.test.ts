@@ -72,7 +72,7 @@ describe("first-user onboarding", () => {
     const feed = html("feed.html");
     expect(feed).toContain("newUserPostCue");
     expect(feed).toContain("feedGsCue");
-    expect(feed).toContain("Start your first post");
+    expect(feed).toContain("Post your first barter");
     expect(feed).toContain("Your skills deserve receipts.");
     expect(feed).toContain("Build a proof card people can actually trust");
     expect(feed).toContain("gg_next_steps_feed");

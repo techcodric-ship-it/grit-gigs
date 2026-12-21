@@ -5,9 +5,9 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, follow"/>
-<title>Grit&Gigs â€” Feed</title>
+<title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=56"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=57"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body class="feed-sidebar-page">
@@ -16,7 +16,7 @@
 <header class="topnav">
   <a class="nav-logo" href="/feed" title="Grit&Gigs home"><div class="nav-logo-mark"><img src="/logo.svg?v=4" alt="" width="32" height="32"></div><span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span></a>
   <div class="searchwrap">
-      <div class="searchbox"><input id="navSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="navSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barterâ€¦"/></div>
+      <div class="searchbox"><input id="navSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="navSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barter…"/></div>
       <div class="searchdrop" id="navSearchDrop" role="listbox" aria-label="Search suggestions"></div>
     </div>
   <div class="icons">
@@ -51,7 +51,7 @@
       <div class="sbh-head">
         <div class="sbh-badge">Start here</div>
         <div class="sbh-title">Post your first barter in 30 seconds.</div>
-        <div class="sbh-sub">Offer a skill. Ask for what you need. Let the right person find you ? no pitching, no payment.</div>
+        <div class="sbh-sub">Offer a skill. Ask for what you need. Let the right person find you — no pitching, no payment.</div>
       </div>
       <div class="sbh-steps">
         <div class="sbh-step"><b>1</b><span>What you can offer</span></div>
@@ -64,10 +64,12 @@
       </div>
     </div>
 
+    <div class="pending-nudge" id="pendingNudge" style="display:none;"></div>
+
     <div class="card" style="padding:10px 16px;margin-bottom:18px;">
       <div class="card-comment-form" style="border:none;padding:6px 0;">
         <img id="quickAv" class="av" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line);"/>
-        <input id="quickPost" placeholder="I can help withâ€¦ and I needâ€¦" readonly/>
+        <input id="quickPost" placeholder="I can help with… and I need…" readonly/>
         <button id="quickBtn" style="flex:0 0 auto;background:#6C3FE8;color:#fff;border:none;border-radius:10px;padding:9px 18px;font-weight:700;letter-spacing:-.01em;">Post a barter</button>
       </div>
     </div>
@@ -82,7 +84,7 @@
         <div id="suggestList"></div>
       </div>
       <div class="side-card" id="railUser"></div>
-      <p style="font-size:11px;color:var(--dusk);padding:0 4px;">Â© 2026 Grit&amp;Gigs</p>
+      <p style="font-size:11px;color:var(--dusk);padding:0 4px;">© 2026 Grit&amp;Gigs</p>
     </div>
   </aside>
 </div>
@@ -91,7 +93,7 @@
 <div class="modal-backdrop" id="composeModal">
   <div class="modal compose-modal">
     <h3 id="compTitle">Post a barter</h3>
-    <div class="sub" id="compSub">The fastest way to get help: offer what youâ€™re good at, ask for what you need.</div>
+    <div class="sub" id="compSub">The fastest way to get help: offer what you’re good at, ask for what you need.</div>
     <div class="kind-row" id="kindRow">
       <button class="kind" data-kind="POST">Post</button>
       <button class="kind on" data-kind="BARTER">Barter</button>
@@ -102,19 +104,19 @@
     <div class="barter-templates" id="barterTemplates">
       <div class="bt-head"><span>Quick start</span><small>tap a template</small></div>
       <div class="bt-chips">
-        <button type="button" class="bt-chip" data-offer="I can design a clean logo" data-need="a portfolio website">Logo â†” Website</button>
-        <button type="button" class="bt-chip" data-offer="I can edit short-form reels" data-need="a logo or brand kit">Reels â†” Branding</button>
-        <button type="button" class="bt-chip" data-offer="I can write/resume-polish your profile" data-need="help with coding or debugging">Resume â†” Coding</button>
-        <button type="button" class="bt-chip" data-offer="I can do social media captions/designs" data-need="video editing">Social â†” Video</button>
+        <button type="button" class="bt-chip" data-offer="I can design a clean logo" data-need="a portfolio website">Logo ↔ Website</button>
+        <button type="button" class="bt-chip" data-offer="I can edit short-form reels" data-need="a logo or brand kit">Reels ↔ Branding</button>
+        <button type="button" class="bt-chip" data-offer="I can write/resume-polish your profile" data-need="help with coding or debugging">Resume ↔ Coding</button>
+        <button type="button" class="bt-chip" data-offer="I can do social media captions/designs" data-need="video editing">Social ↔ Video</button>
       </div>
     </div>
     <div class="fld">
       <label id="contentLabel">What you offer</label>
-      <textarea id="pContent" rows="4" placeholder="I can design a clean logo / edit reels / build a landing pageâ€¦"></textarea>
+      <textarea id="pContent" rows="4" placeholder="I can design a clean logo / edit reels / build a landing page…"></textarea>
     </div>
     <div class="media-pick" id="mediaPick"></div>
     <div class="fld">
-      <label>Media <span style="font-weight:400;color:var(--muted,#888);">(optional â€” image or short video)</span></label>
+      <label>Media <span style="font-weight:400;color:var(--muted,#888);">(optional — image or short video)</span></label>
       <label class="choose-media" for="pFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7a1 1 0 0 0 .83-.45l.94-1.4A1 1 0 0 1 9.8 3.7h4.4a1 1 0 0 1 .83.45l.94 1.4a1 1 0 0 0 .83.45h1.7A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-9Z"/><circle cx="12" cy="13" r="3.5"/></svg>Choose files</label>
       <input type="file" id="pFile" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple hidden/>
     </div>
@@ -167,7 +169,7 @@
     <div class="fld"><label>Password</label><input type="password" id="loginPass" placeholder="Your password"/></div>
     <div class="err" id="loginErr"></div>
     <div class="actions"><button class="primary" id="loginSubmit">Sign in</button></div>
-    <div class="note">No account? <a href="#" id="gotoRegister">Create one here</a> â€” 30 seconds.</div>
+    <div class="note">No account? <a href="#" id="gotoRegister">Create one here</a> — 30 seconds.</div>
   </div>
 </div>
 
@@ -175,7 +177,7 @@
 <div class="modal-backdrop" id="registerModal">
   <div class="modal">
     <h3>Create your Grit&amp;Gigs account</h3>
-    <div class="sub">Join the grind â€” it's free.</div>
+    <div class="sub">Join the grind — it's free.</div>
     <div class="fld-row">
       <div class="fld"><label>First name</label><input type="text" id="regFirst" placeholder="Arjun"/></div>
       <div class="fld"><label>Last name</label><input type="text" id="regLast" placeholder="Kumar"/></div>
@@ -216,9 +218,9 @@
 <div class="modal-backdrop" id="orderModal">
   <div class="modal">
     <h3 id="orderTitle">Order</h3>
-    <div class="sub">Send your requirements â€” you'll get updates and revisions here.</div>
-    <div class="fld"><label>Requirements</label><textarea id="orderReq" rows="5" placeholder="Describe what you needâ€¦"></textarea></div>
-    <div class="fld" id="orderAmtRow"><label>Amount (â‚¹)</label><input type="number" id="orderAmt" placeholder="â‚¹"/></div>
+    <div class="sub">Send your requirements — you'll get updates and revisions here.</div>
+    <div class="fld"><label>Requirements</label><textarea id="orderReq" rows="5" placeholder="Describe what you need…"></textarea></div>
+    <div class="fld" id="orderAmtRow"><label>Amount (₹)</label><input type="number" id="orderAmt" placeholder="₹"/></div>
     <div class="err" id="orderErr"></div>
     <div class="actions">
       <button class="ghost" id="orderCancel">Cancel</button>
@@ -313,7 +315,7 @@
       th.innerHTML = (m.type === 'video'
         ? '<video src="' + c.esc(m.url) + '" muted preload="metadata"></video>'
         : '<img src="' + c.esc(m.url) + '" alt=""/>') +
-        '<button class="x" data-rm="' + i + '">Ã—</button>';
+        '<button class="x" data-rm="' + i + '">×</button>';
       box.appendChild(th);
     });
     var add = document.createElement('button');
@@ -334,7 +336,7 @@
     if (!files.length) return;
     var btn = $('composeSubmit');
     btn.disabled = true;
-    c.toast('Uploading mediaâ€¦');
+    c.toast('Uploading media…');
     doUpload(files, function (res, err) {
       btn.disabled = false;
       if (err) { c.toast(err, true); return; }
@@ -352,14 +354,14 @@
     $('barterTemplates').style.display = isBarter ? '' : 'none';
     $('contentLabel').textContent = (k === 'REEL') ? 'Clip caption' : (isBarter ? 'What you can offer' : 'Caption');
     $('pContent').placeholder =
-      isBarter ? 'Example: I can design a clean logo / edit reels / build a landing page?' :
-      k === 'REEL' ? 'Add a short video to show your hustle?' :
+      isBarter ? 'Example: I can design a clean logo / edit reels / build a landing page…' :
+      k === 'REEL' ? 'Add a short video to show your hustle…' :
       'Share a win, lesson, or question?';
     $('pWantText').placeholder = 'Example: a portfolio website, video edit, resume review?';
     $('compTitle').textContent = k === 'REEL' ? 'Post a clip' : isBarter ? 'Post a barter' : 'Share your grind';
     $('compSub').textContent = isBarter
-      ? 'The fastest way to get help: offer what you?re good at, ask for what you need.'
-      : 'Pick a type ? a photo or clip is optional, text-only posts are fine.';
+      ? 'The fastest way to get help: offer what you’re good at, ask for what you need.'
+      : 'Pick a type — a photo or clip is optional, text-only posts are fine.';
     $('composeSubmit').textContent = isBarter ? 'Post barter' : 'Post it';
     $('quotaNote').style.display = 'none';
   }
@@ -373,6 +375,19 @@
     syncKindFields();
   });
 
+  // Activation telemetry — once per browser session, best effort only.
+  var _actSession = (function(){
+    try {
+      var k = sessionStorage.getItem('gg_act_session');
+      if (!k) { k = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,10); sessionStorage.setItem('gg_act_session', k); }
+      return k;
+    } catch(e) { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,10); }
+  })();
+  function trackAct(event, refId, metadata) {
+    try {
+      c.api('/activation/event', { method: 'POST', body: JSON.stringify({ event: event, sessionKey: event + ':' + _actSession, refId: refId || undefined, metadata: metadata || {} }) }).catch(function () {});
+    } catch(e) {}
+  }
   function openCompose(kind) {
     if (!c.token()) { c.openLogin(); return; }
     resetComposer();
@@ -382,6 +397,7 @@
       syncKindFields();
     }
     $('composeModal').classList.add('open');
+    trackAct('compose_open', null, { kind: currentKind });
     setTimeout(function(){ try { $('pContent').focus(); } catch(e){} }, 60);
   }
   $('quickBtn').addEventListener('click', function(){ openCompose('BARTER'); });
@@ -441,7 +457,8 @@
       location: $('pLocation').value.trim() || undefined,
     };
     var btn = this;
-    btn.disabled = true; btn.textContent = 'Postingâ€¦';
+    if (body.kind === 'BARTER') trackAct('barter_post_submit', null, { kind: body.kind });
+    btn.disabled = true; btn.textContent = 'Posting…';
     c.api('/community/posts', { method: 'POST', body: body }).then(function (r) {
       btn.disabled = false; btn.textContent = 'Post it';
       if (!r.ok) {
@@ -453,6 +470,7 @@
       var postsEl = $('posts');
       postsEl.insertBefore(c.renderPost(r.d.data, { countImpression: true }), postsEl.firstChild);
       c.toast(body.kind === 'BARTER' ? 'Barter posted! People can now make you an offer.' : 'Posted! Go get noticed.');
+      if (body.kind === 'BARTER') showPossibleMatches(r.d.data, body);
       loadSuggest();
     });
   });
@@ -470,8 +488,9 @@
   var activeKind = '';
   function loadFeed(kind) {
     activeKind = kind || '';
-    postsEl.innerHTML = '<div class="loading">Loading feed?</div>';
+    postsEl.innerHTML = '<div class="loading">Loading feed…</div>';
     var url = '/community/feed?limit=25' + (activeKind ? '&kind=' + encodeURIComponent(activeKind) : '');
+    trackAct('feed_view', null, { kind: activeKind || 'ALL' });
     c.api(url).then(function (r) {
       if (!r.ok) { postsEl.innerHTML = '<div class="empty"><h3>Could not load the feed</h3><p>' + c.esc(r.d.message || '') + '</p></div>'; return; }
       var posts = (r.d.data && r.d.data.posts) || [];
@@ -480,7 +499,7 @@
         postsEl.innerHTML = '<div class="empty empty-cta">' +
           '<div class="empty-badge">' + (isBarter ? 'No barters yet' : 'Fresh feed') + '</div>' +
           '<h3>' + (isBarter ? 'Be the first barter on the feed.' : 'Start the first real post.') + '</h3>' +
-          '<p>' + (isBarter ? 'Post what you can offer and what you need. Someone out there has the exact opposite skill.' : 'A quick barter post works best ? say what you can do and what you need back.') + '</p>' +
+          '<p>' + (isBarter ? 'Post what you can offer and what you need. Someone out there has the exact opposite skill.' : 'A quick barter post works best — say what you can do and what you need back.') + '</p>' +
           '<button class="sbh-primary" id="emptyBarterBtn" type="button">Post a barter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>' +
         '</div>';
         var eb = document.getElementById('emptyBarterBtn');
@@ -494,6 +513,62 @@
     }).catch(function () { postsEl.innerHTML = '<div class="empty"><h3>Network error</h3></div>'; });
   }
 
+  function showPossibleMatches(postRow, body) {
+    var meId = (me && me.id) ? me.id : '';
+    var mine = String((body && body.wantText) || '') + ' ' + String((body && body.content) || '');
+    var words = mine.toLowerCase().match(/[a-z0-9]{3,}/g) || [];
+    var uniq = []; words.forEach(function(w){ if (uniq.indexOf(w) < 0 && ['the','and','for','with','can','need','website','logo','help','work','your','from','will'].indexOf(w) < 0) uniq.push(w); });
+    trackAct('barter_post_success', (postRow && (postRow.id || (postRow.post && postRow.post.id))) || null, { kind: 'BARTER' });
+    c.api('/community/feed?kind=BARTER&limit=25').then(function (r) {
+      if (!r.ok) return;
+      var rows = ((r.d.data && r.d.data.posts) || []).filter(function(x){
+        var p = x.post || x; return (!meId || String(p.userId||'') !== meId) && !p.isPaused && (p.status||'ACTIVE') === 'ACTIVE';
+      });
+      var scored = rows.map(function(x){
+        var p = x.post || x; var text = String(p.content||'').toLowerCase() + ' ' + String(p.wantText||'').toLowerCase() + ' ' + (p.tags||[]).join(' ').toLowerCase();
+        var score = 0; uniq.slice(0,8).forEach(function(w){ if (text.indexOf(w) >= 0) score += 2; });
+        return { row:x, score:score };
+      }).filter(function(x){ return x.score > 0; }).sort(function(a,b){ return b.score-a.score; }).slice(0,3);
+      if (!scored.length) return;
+      var host = document.createElement('div');
+      host.className = 'possible-matches';
+      host.innerHTML = '<div class="pm-head"><span>Possible matches</span><small>from live barters</small></div>';
+      scored.forEach(function(x){
+        var p = x.row.post || x.row; var a = x.row.author || {};
+        var need = p.wantText ? (' needs: ' + p.wantText) : '';
+        var it = document.createElement('button'); it.type='button'; it.className='pm-item';
+        it.innerHTML = '<img class="av" src="' + c.esc(c.avatarFor(a)) + '" alt=""/><span><b>' + c.esc(a.firstName||'Hustler') + '</b><em>' + c.esc(String(p.content||'').slice(0,80) + need) + '</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+        it.addEventListener('click', function(){ openOrderModal('BARTER', p); });
+        host.appendChild(it);
+      });
+      var anchor = document.getElementById('startBarterHero') || document.getElementById('posts');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
+    });
+  }
+  function loadPendingNudge() {
+    var host = $('pendingNudge');
+    if (!host) return;
+    host.style.display = 'none';
+    if (!me || !me.id) return;
+    c.api('/activation/pending-work').then(function (r) {
+      if (!r.ok) return;
+      var d = r.d.data || {};
+      var ex = Number(d.exchanges || 0), of = Number(d.offers || 0);
+      if (!ex && !of) return;
+      var sig = ex + ':' + of;
+      try { if (sessionStorage.getItem('gg_pending_nudge') === sig) return; } catch (e) {}
+      var bits = [];
+      if (ex) bits.push('<a href="/orders.html?tab=exchanges">' + ex + ' exchange' + (ex === 1 ? '' : 's') + ' waiting</a>');
+      if (of) bits.push('<a href="/orders.html?tab=community&status=PENDING">' + of + ' offer' + (of === 1 ? '' : 's') + ' waiting</a>');
+      host.innerHTML = '<div class="pn-copy"><span class="pn-label">Work waiting</span><b>' + bits.join(' <i>·</i> ') + '</b></div><button class="pn-x" type="button" aria-label="Dismiss">&times;</button>';
+      host.style.display = '';
+      host.querySelector('.pn-x').addEventListener('click', function () {
+        try { sessionStorage.setItem('gg_pending_nudge', sig); } catch (e) {}
+        host.style.display = 'none';
+      });
+    }).catch(function () {});
+  }
+
   function loadSuggest() {
     c.api('/community/feed?filter=top&limit=5').then(function (r) {
       if (!r.ok) return;
@@ -505,7 +580,7 @@
         var it = document.createElement('div');
         it.className = 'top-item';
         it.style.cursor = 'pointer';
-        it.innerHTML = '<img class="av" src="' + c.esc(c.avatarFor(a)) + '" alt=""/><div style="min-width:0;"><div class="nm">' + c.esc(a.firstName || 'Hustler') + '</div><div class="ct">' + Number(row.post.likeCount || 0).toLocaleString('en-IN') + ' likes â€” ' + (row.post.kind || 'POST') + '</div></div>';
+        it.innerHTML = '<img class="av" src="' + c.esc(c.avatarFor(a)) + '" alt=""/><div style="min-width:0;"><div class="nm">' + c.esc(a.firstName || 'Hustler') + '</div><div class="ct">' + Number(row.post.likeCount || 0).toLocaleString('en-IN') + ' likes — ' + (row.post.kind || 'POST') + '</div></div>';
         it.addEventListener('click', function () { c.openPost(row.post.id); });
         el.appendChild(it);
       });
@@ -541,6 +616,7 @@
 
   loadFeed('');
   loadSuggest();
+  loadPendingNudge();
 
   // One-time test grant for specific account (requested).
   try {
@@ -605,8 +681,8 @@
       var tip = mkTip({
         id: 'feedGsCue', eyebrow: 'GritScore',
         title: 'Your skills deserve receipts.',
-        body: 'Build a proof card people can actually trust â€” not just claims.',
-        cta: { href: '/gritscore', label: 'Build my first card â†’' }
+        body: 'Build a proof card people can actually trust — not just claims.',
+        cta: { href: '/gritscore', label: 'Build my first card →' }
       });
       function reposition() { place(tip, anchor, anchor === top ? 'below' : 'right'); }
       reposition();
@@ -624,7 +700,7 @@
       var tip = mkTip({
         id: 'newUserPostCue', eyebrow: '30 seconds',
         title: 'Post your first barter',
-        body: 'Say what you can offer and what you need. That?s how people find you here.',
+        body: 'Say what you can offer and what you need. That’s how people find you here.',
         cta: { label: 'Post a barter', href: '#' }
       });
       function reposition() { place(tip, card, 'below'); }
@@ -653,7 +729,7 @@
       ];
       $('quotaRows').innerHTML = rows.map(function (x) {
         var left = Math.max(0, x.limit - x.used) + x.bonus;
-        return '<div class="qrow"><div class="ql"><strong>' + x.label + '</strong><div class="sub">' + x.line + ' â€” <b>' + left + '</b> left this month' + (x.bonus ? ' (incl. ' + x.bonus + ' bought)' : '') + '</div></div><button class="primary" data-plan="' + x.plan + '" data-price="' + x.price + '">+5 more â‚¹' + x.price + '</button></div>';
+        return '<div class="qrow"><div class="ql"><strong>' + x.label + '</strong><div class="sub">' + x.line + ' — <b>' + left + '</b> left this month' + (x.bonus ? ' (incl. ' + x.bonus + ' bought)' : '') + '</div></div><button class="primary" data-plan="' + x.plan + '" data-price="' + x.price + '">+5 more ₹' + x.price + '</button></div>';
       }).join('');
       $('quotaRows').querySelectorAll('[data-plan]').forEach(function (b) {
         b.addEventListener('click', function () { qBuy(b.dataset.plan, Number(b.dataset.price)); });
@@ -666,7 +742,7 @@
     $('quotaErr').textContent = '';
     c.api('/community/quota/order', { method: 'POST', body: { planId: plan } }).then(function (r) {
       if (!r.ok) { $('quotaErr').textContent = r.d.message || 'Failed'; return; }
-      if (!window.Razorpay) { $('quotaErr').textContent = 'Payment not ready â€” try again in a bit.'; return; }
+      if (!window.Razorpay) { $('quotaErr').textContent = 'Payment not ready — try again in a bit.'; return; }
       var key = r.d.data.key, order = r.d.data.order.id;
       var rzp = new Razorpay({
         key: key,

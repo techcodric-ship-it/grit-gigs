@@ -1200,6 +1200,22 @@ $mig$
       `);
       await col(`CREATE INDEX IF NOT EXISTS idx_login_events_created ON login_events(created_at)`);
       await col(`CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, created_at)`);
+
+      // Activation funnel events — powers compose-open vs post-success diagnosis.
+      await col(`
+        CREATE TABLE IF NOT EXISTS activation_events (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+          user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+          event TEXT NOT NULL,
+          session_key TEXT,
+          ref_id UUID,
+          metadata JSONB DEFAULT '{}'::jsonb NOT NULL,
+          created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+        )
+      `);
+      await col(`CREATE INDEX IF NOT EXISTS idx_activation_events_created ON activation_events(created_at)`);
+      await col(`CREATE INDEX IF NOT EXISTS idx_activation_events_user_created ON activation_events(user_id, created_at)`);
+      await col(`CREATE UNIQUE INDEX IF NOT EXISTS idx_activation_events_session_unique ON activation_events(event, session_key)`);
       // Give the dashboard a starting point: before this table existed we only
       // stored each user's most recent login. Seed one row per user from that
       // timestamp, but only while the table is still empty so real events are

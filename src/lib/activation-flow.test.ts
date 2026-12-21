@@ -1,0 +1,75 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const ROOT = resolve(__dirname, "..", "..");
+const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
+
+const FEED = read("public/feed.html");
+const CSS = read("public/assets/feed.css");
+const ROUTE = read("src/routes/activation.ts");
+const ROUTES = read("src/routes/index.ts");
+const SCHEMA = read("src/db/schema/activation-events.ts");
+const BOOT = read("src/index.ts");
+const ORDERS = read("public/orders.html");
+
+describe("first-session activation telemetry", () => {
+  it("mounts the activation router and creates its table at boot", () => {
+    expect(ROUTES).toContain('import activationRouter from "./activation"');
+    expect(ROUTES).toContain("router.use(activationRouter)");
+    expect(SCHEMA).toContain('"activation_events"');
+    expect(BOOT).toContain("CREATE TABLE IF NOT EXISTS activation_events");
+    expect(BOOT).toContain("CREATE UNIQUE INDEX IF NOT EXISTS idx_activation_events_session_unique");
+  });
+
+  it("accepts only whitelisted, sanitised events", () => {
+    expect(ROUTE).toContain('router.post("/activation/event"');
+    expect(ROUTE).toContain('"barter_post_submit"');
+    expect(ROUTE).toContain('"barter_post_success"');
+    expect(ROUTE).toMatch(/test\(rawSessionKey\)/);
+    expect(ROUTE).toContain("const refId = rawRefId &&");
+  });
+
+  it("tracks compose opens, submits and success in the feed", () => {
+    expect(FEED).toContain("trackAct('compose_open'");
+    expect(FEED).toContain("trackAct('barter_post_submit'");
+    expect(FEED).toContain("trackAct('barter_post_success'");
+    expect(FEED).toContain("'/activation/event'");
+    expect(FEED).toContain("}).catch(function () {});");
+  });
+});
+
+describe("instant barter matches", () => {
+  it("suggests live ACTIVE barters after a successful post", () => {
+    expect(FEED).toContain("showPossibleMatches(r.d.data, body)");
+    expect(FEED).toContain("function showPossibleMatches");
+    expect(FEED).toContain("'/community/feed?kind=BARTER&limit=25'");
+    expect(FEED).toContain("(p.status||'ACTIVE') === 'ACTIVE'");
+    expect(FEED).not.toContain("(p.status||'OPEN') === 'OPEN'");
+    expect(CSS).toContain(".possible-matches");
+  });
+});
+
+describe("stale pending-work nudge", () => {
+  it("returns counts only, never names or emails", () => {
+    expect(ROUTE).toContain('router.get("/activation/pending-work"');
+    expect(ROUTE).toContain("AS exchanges");
+    expect(ROUTE).toContain("AS offers");
+    expect(ROUTE).toContain("authenticate, async");
+  });
+
+  it("shows a dismissible in-app banner without sending email", () => {
+    expect(FEED).toContain('id="pendingNudge"');
+    expect(FEED).toContain("loadPendingNudge()");
+    expect(FEED).toContain("gg_pending_nudge");
+    expect(FEED).toContain("/orders.html?tab=exchanges");
+    expect(FEED).toContain("/orders.html?tab=community&status=PENDING");
+    expect(CSS).toContain(".pending-nudge");
+    expect(ROUTE).not.toMatch(/sendNotificationEmail|sendResend|resend\.com/);
+  });
+
+  it("opens the waiting filter when the banner link is followed", () => {
+    expect(ORDERS).toContain("__q.get('status')");
+    expect(ORDERS).toContain("status = __st");
+  });
+});

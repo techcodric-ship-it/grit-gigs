@@ -16,3 +16,4 @@ export * from "./waitlist-leads";
 export * from "./community";
 export * from "./focus";
 export * from "./login-events";
+export * from "./activation-events";
