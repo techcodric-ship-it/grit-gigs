@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <script>try{if(!localStorage.getItem('se_token')){location.replace('/');}}catch(e){}</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, follow"/>
-<title>Profile — Grit&Gigs</title>
+<title>Profile â€” Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=55"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=56"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <style>
 .pcard{background:#fff;border:1px solid #ececf0;border-radius:16px;margin-bottom:14px;overflow:hidden}
 .pbanner{height:120px;background:linear-gradient(115deg,#111 0%,#2b2b33 55%,#eab308 175%)}
@@ -111,7 +111,7 @@
 <header class="topnav">
   <a class="nav-logo" href="/feed" title="Grit&Gigs home"><div class="nav-logo-mark"><img src="/logo.svg?v=4" alt="" width="32" height="32"></div><span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span></a>
   <div class="searchwrap">
-      <div class="searchbox"><input id="navSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="navSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barter…"/></div>
+      <div class="searchbox"><input id="navSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="navSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barterâ€¦"/></div>
       <div class="searchdrop" id="navSearchDrop" role="listbox" aria-label="Search suggestions"></div>
     </div>
   <div class="icons">
@@ -127,7 +127,7 @@
 
 <div class="wrap">
   <main style="width:100%;max-width:935px;">
-    <div class="loading" id="loading">Loading profile…</div>
+    <div class="loading" id="loading">Loading profileâ€¦</div>
 
     <div id="profileBody" style="display:none;">
       <div class="pcard">
@@ -213,7 +213,7 @@
   <div class="modal">
     <h3>Sign in</h3>
     <div class="fld"><label>Email</label><input type="email" id="loginEmail" placeholder="you@email.com"/></div>
-    <div class="fld"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+    <div class="fld"><label>Password</label><input type="password" id="loginPass" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"/></div>
     <div class="err" id="loginErr"></div>
     <div class="actions"><button class="primary" id="loginSubmit">Sign in</button></div>
     <div class="note">No account? <a href="#" id="gotoRegister">Create one here</a></div>
@@ -229,7 +229,7 @@
     </div>
     <div class="fld"><label>Email</label><input type="email" id="regEmail" placeholder="you@email.com"/></div>
     <div class="fld"><label>Phone (WhatsApp)</label><input type="tel" id="regPhone" placeholder="+91 98765 43210"/></div>
-    <div class="fld"><label>Password (8+ chars)</label><input type="password" id="regPass" placeholder="••••••••"/></div>
+    <div class="fld"><label>Password (8+ chars)</label><input type="password" id="regPass" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"/></div>
     <div class="err" id="regErr"></div>
     <div class="actions">
       <button class="ghost" id="regCancel">Cancel</button>
@@ -309,7 +309,7 @@
     if (!profId) return;
     flMode = mode;
     $('flTitle').textContent = mode === 'followers' ? 'Followers' : 'Following';
-    $('flList').innerHTML = '<div class="loading">Loading…</div>';
+    $('flList').innerHTML = '<div class="loading">Loadingâ€¦</div>';
     $('followModal').classList.add('open');
     loadFollowList();
   }
@@ -328,7 +328,7 @@
         if (!isSelf && c.token()) btns += '<button class="pbtn' + (u.isFollowing ? ' on' : '') + '" data-flfollow="' + c.esc(u.id) + '">' + (u.isFollowing ? 'Following' : 'Follow') + '</button>';
         if (own && flMode === 'followers' && !isSelf) btns += '<button class="pbtn danger" data-flremove="' + c.esc(u.id) + '">Remove</button>';
         var nm = c.esc(String(u.firstName || 'Hustler') + (u.lastName ? ' ' + u.lastName : ''));
-        var sub = c.esc([u.city, u.tagline].filter(Boolean).join(' · '));
+        var sub = c.esc([u.city, u.tagline].filter(Boolean).join(' Â· '));
         return '<div class="fl-row">' +
           '<a class="fl-av" href="/profile.html?id=' + c.esc(u.id) + '"><img src="' + c.esc(c.avatarFor(u)) + '" alt=""/></a>' +
           '<a class="fl-nm" href="/profile.html?id=' + c.esc(u.id) + '"><b>' + nm + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</a>' +
@@ -400,11 +400,11 @@
         img = '<img src="' + c.esc(med.url) + '" loading="lazy"/>';
       }
     } else {
-      img = '<div style="position:absolute;inset:0;display:grid;place-items:center;background:#efefef;font-size:30px;">' + (kind === 'CLIP' ? '▶' : '💬') + '</div>';
+      img = '<div style="position:absolute;inset:0;display:grid;place-items:center;background:#efefef;font-size:30px;">' + (kind === 'CLIP' ? 'â–¶' : 'ðŸ’¬') + '</div>';
     }
     div.innerHTML = img + '<span class="kindtag">' + kind + '</span>' +
-      ((kind === 'CLIP' || (med && med.type === 'video')) ? '<span class="reel-ic">▶</span>' : '') +
-      '<button class="tile-share" data-share="' + c.esc(p.id) + '" title="Share">↗</button>' +
+      ((kind === 'CLIP' || (med && med.type === 'video')) ? '<span class="reel-ic">â–¶</span>' : '') +
+      '<button class="tile-share" data-share="' + c.esc(p.id) + '" title="Share">â†—</button>' +
       '<div class="tile-stats"><span class="tstat">' + TILE_HEART + '<b>' + Number(p.likeCount || 0) + '</b></span><span class="tstat">' + TILE_COMMENT + '<b>' + Number(p.commentCount || 0) + '</b></span><span class="tstat views">' + TILE_EYE + '<b data-view-count="' + c.esc(p.id) + '">' + Number(p.viewCount || 0) + '</b></span></div>';
     div.addEventListener('click', function () { c.openPost(p.id); });
     var tb = div.querySelector('.tile-share');
@@ -490,7 +490,7 @@
   function kycFormHtml(rejectNote) {
     return (rejectNote ? '<div class="kycsub bad">' + c.esc(rejectNote) + '</div>' : '') +
       '<div class="kycdesc">Upload a government ID to get a <b>Verified</b> badge on your profile.</div>' +
-      '<div class="kycsub">Accepted: Aadhaar, PAN, Voter ID, Driving License, Passport or any other government ID — JPG, PNG or PDF up to 10 MB.</div>' +
+      '<div class="kycsub">Accepted: Aadhaar, PAN, Voter ID, Driving License, Passport or any other government ID â€” JPG, PNG or PDF up to 10 MB.</div>' +
       '<div class="kycform">' +
         '<div class="kycfields">' +
           '<div class="kycfield"><label for="kycDocType">Document type</label><select id="kycDocType">' +
@@ -505,7 +505,7 @@
                 '</svg>' +
               '</span>' +
               '<span class="kyc-drop-tx"><b id="kycDropName">Choose a file</b>' +
-              '<em>or drag &amp; drop — JPG, PNG, PDF up to 10 MB</em></span>' +
+              '<em>or drag &amp; drop â€” JPG, PNG, PDF up to 10 MB</em></span>' +
               '<span class="kyc-drop-btn">Browse</span>' +
             '</label>' +
             '<input type="file" id="kycFile" accept=".jpg,.jpeg,.png,.pdf" hidden/>' +
@@ -513,7 +513,7 @@
         '</div>' +
         '<div class="kycerr" id="kycErr"></div>' +
         '<div class="kycactions"><button class="kycbtn" id="kycSubmit">Submit for review</button>' +
-        '<span class="kycsub" style="margin:0;">Reviewed within 24 hours — you\'ll get an email once it\'s approved.</span></div>' +
+        '<span class="kycsub" style="margin:0;">Reviewed within 24 hours â€” you\'ll get an email once it\'s approved.</span></div>' +
       '</div>';
   }
 
@@ -552,7 +552,7 @@
       err.style.display = 'none'; err.textContent = '';
       if (!file) { err.textContent = 'Please choose your document file.'; err.style.display = 'block'; return; }
       if (file.size > 10 * 1024 * 1024) { err.textContent = 'File must be smaller than 10 MB.'; err.style.display = 'block'; return; }
-      btn.disabled = true; btn.textContent = 'Uploading…';
+      btn.disabled = true; btn.textContent = 'Uploadingâ€¦';
       var fd = new FormData();
       fd.append('docType', $('kycDocType').value);
       fd.append('file', file);
@@ -579,7 +579,7 @@
   function renderKyc(status, doc) {
     var body = $('kycBody');
     if (status === 'APPROVED') {
-      body.innerHTML = '<span class="kycdot ok">✓ Verified</span>' +
+      body.innerHTML = '<span class="kycdot ok">âœ“ Verified</span>' +
         '<div class="kycdesc">Your identity has been verified. The <b>Verified</b> badge is now visible on your profile.</div>';
       return;
     }
@@ -587,7 +587,7 @@
       var when = '';
       try { if (doc && doc.submittedAt) when = ' on ' + new Date(doc.submittedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'long' }); } catch (e) {}
       body.innerHTML = '<span class="kycdot pending">Under review</span>' +
-        '<div class="kycdesc">Your ' + c.esc((doc && doc.docType) || 'document') + ' was submitted' + when + ' and is being reviewed — usually within 24 hours.</div>' +
+        '<div class="kycdesc">Your ' + c.esc((doc && doc.docType) || 'document') + ' was submitted' + when + ' and is being reviewed â€” usually within 24 hours.</div>' +
         '<div class="kycsub">You\'ll receive an email once it\'s approved. You can keep using the platform while we review it.</div>';
       return;
     }
@@ -603,7 +603,7 @@
     var card = $('pKycCard');
     if (!own || !c.token()) { card.style.display = 'none'; return; }
     card.style.display = '';
-    $('kycBody').innerHTML = '<div class="kycsub">Loading…</div>';
+    $('kycBody').innerHTML = '<div class="kycsub">Loadingâ€¦</div>';
     if (u && u.kycVerified) { renderKyc('APPROVED', null); return; }
     c.api('/kyc/status').then(function (r) {
       var doc = (r.ok && r.d && r.d.data && r.d.data.kyc) || null;
@@ -644,16 +644,16 @@
         return;
       }
       card.style.display = '';
-      var head = '<div class="pempty" style="padding:8px 22px 10px;display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#6C3FE8;">' + (avg != null ? Number(avg).toFixed(1) : '—') + '★</b><span style="font-size:12.5px;color:var(--dusk,#8a8fa3);">' + cnt + ' review' + (cnt === 1 ? '' : 's') + '</span></div>';
+      var head = '<div class="pempty" style="padding:8px 22px 10px;display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#6C3FE8;">' + (avg != null ? Number(avg).toFixed(1) : 'â€”') + 'â˜…</b><span style="font-size:12.5px;color:var(--dusk,#8a8fa3);">' + cnt + ' review' + (cnt === 1 ? '' : 's') + '</span></div>';
       box.innerHTML = head + revs.slice(0, 10).map(function (x) {
         var fu = x.fromUser || {};
         var stars = '';
-        for (var s = 0; s < 5; s++) stars += s < Number(x.rating) ? '★' : '☆';
+        for (var s = 0; s < 5; s++) stars += s < Number(x.rating) ? 'â˜…' : 'â˜†';
         var nm = String(fu.firstName || 'Hustler') + (fu.lastName ? ' ' + fu.lastName : '');
         var sub = c.timeAgo(x.createdAt);
         return '<div class="fl-row" style="padding:10px 22px;">' +
           '<a class="fl-av" href="/profile.html?id=' + c.esc(x.reviewerId) + '"><img src="' + c.esc(c.avatarFor(fu)) + '" alt=""/></a>' +
-          '<a class="fl-nm" href="/profile.html?id=' + c.esc(x.reviewerId) + '"><b>' + c.esc(nm) + '</b><span style="color:#e6b800;">' + stars + ' · ' + c.esc(typeLabel[x.type] || 'Review') + ' · ' + c.esc(sub) + '</span>' + (x.reviewText ? '<span>' + c.esc(x.reviewText) + '</span>' : '') + '</a>' +
+          '<a class="fl-nm" href="/profile.html?id=' + c.esc(x.reviewerId) + '"><b>' + c.esc(nm) + '</b><span style="color:#e6b800;">' + stars + ' Â· ' + c.esc(typeLabel[x.type] || 'Review') + ' Â· ' + c.esc(sub) + '</span>' + (x.reviewText ? '<span>' + c.esc(x.reviewText) + '</span>' : '') + '</a>' +
           '</div>';
       }).join('');
     });
@@ -672,7 +672,7 @@
       $('pAv').src = c.avatarFor(u);
       $('pName').textContent = (u.firstName || 'Hustler') + (u.lastName ? ' ' + u.lastName : '');
       applyStats(d);
-      var bio = [u.tagline, u.bio].filter(Boolean).join(' — ');
+      var bio = [u.tagline, u.bio].filter(Boolean).join(' â€” ');
       $('pBio').textContent = bio || '';
       $('pBio').style.display = bio ? '' : 'none';
       $('pVerified').style.display = u.kycVerified ? '' : 'none';
@@ -712,7 +712,7 @@
         var btn = this;
         if (btn.dataset.busy) return;
         btn.dataset.busy = '1';
-        btn.textContent = 'Logging out…';
+        btn.textContent = 'Logging outâ€¦';
         var rt = null;
         try { rt = localStorage.getItem('se_refresh'); } catch (e) {}
         var done = function () {
@@ -755,7 +755,7 @@
             $('pFollowers').textContent = Number($('pFollowers').textContent) + (rr.d.data.following ? 1 : -1);
           });
         };
-        // Anyone can message anyone — the only rules are "logged in" and
+        // Anyone can message anyone â€” the only rules are "logged in" and
         // "not yourself" (the server enforces the same pair).
         msgBtn.style.display = '';
         msgBtn.onclick = function () {

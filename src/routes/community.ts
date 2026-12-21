@@ -10,6 +10,7 @@ import { getCommunityQuota, consumeProposal, grantQuotaBundle, QUOTA_PLANS, FREE
 import { resolveGigAmount, canAfford } from "../lib/wallet-guards";
 import { areConnected } from "../lib/connections";
 import { PLATFORM_COMMISSION_PCT } from "../lib/subscriptions";
+import { notifyAllUsersNewListing } from "../lib/email";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -956,6 +957,11 @@ router.post("/community/posts", authenticate, async (req: Request, res: Response
     const [row] = await renderPosts([post], req.user!.id);
     emitToRoom(req, `user:${req.user!.id}`, "community:stats", { userId: req.user!.id });
     emitGlobal(req, "community:post", { postId: post.id, authorId: req.user!.id, kind: post.kind });
+    if (k === "BARTER") {
+      const want = wantText ? String(wantText).trim().slice(0, 120) : "";
+      const title = want ? `${String(content).trim().slice(0, 70)} ↔ needs ${want}` : String(content).trim().slice(0, 120);
+      notifyAllUsersNewListing("barter", title, req.user!.firstName || "Someone", "/feed", req.user!.email || undefined);
+    }
     res.status(201).json({ success: true, data: row });
   } catch (err) {
     logger.error({ err }, "Failed to create community post");
