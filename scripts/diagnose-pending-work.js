@@ -30,9 +30,6 @@ async function main() {
       sum(case when created_at < now() - interval '24 hours' then 1 else 0 end)::int as older_24h,
       sum(case when created_at < now() - interval '72 hours' then 1 else 0 end)::int as older_72h
     from community_orders where status='PENDING' group by kind, status order by orders desc`);
-  await q('stale_orders_recipients', `
-    select count(distinct seller_id)::int as sellers_with_pending_orders
-    from community_orders where status='PENDING' and created_at < now() - interval '24 hours'`);
   await q('activation_events', `
     select event, count(*)::int as total, count(distinct user_id)::int as users
     from activation_events where created_at >= now() - interval '7 days' group by event order by total desc`);

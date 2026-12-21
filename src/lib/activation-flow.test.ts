@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const ROOT = resolve(__dirname, "..", "..");
@@ -71,5 +71,10 @@ describe("stale pending-work nudge", () => {
   it("opens the waiting filter when the banner link is followed", () => {
     expect(ORDERS).toContain("__q.get('status')");
     expect(ORDERS).toContain("status = __st");
+  });
+
+  it("keeps diagnostics local — no temporary SSH workflow in the repo", () => {
+    expect(existsSync(resolve(ROOT, ".github/workflows/diagnose-activation.yml"))).toBe(false);
+    expect(existsSync(resolve(ROOT, ".github/workflows/diagnose-pending-work.yml"))).toBe(false);
   });
 });
