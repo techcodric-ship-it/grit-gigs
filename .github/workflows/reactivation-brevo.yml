@@ -47,6 +47,7 @@ jobs:
             export REACTIVATED_BATCH1_EMAILS='${{ secrets.REACTIVATED_BATCH1_EMAILS }}'
             export REACTIVATED_BATCH2_EMAILS='${{ secrets.REACTIVATED_BATCH2_EMAILS }}'
             export REACTIVATED_BATCH3_EMAILS='${{ secrets.REACTIVATED_BATCH3_EMAILS }}'
+            export REACTIVATED_BATCH4_EMAILS='${{ secrets.REACTIVATED_BATCH4_EMAILS }}'
 
             # DATABASE_URL / APP_URL come from /opt/gritgigs/.env
             if [ "${{ inputs.mode }}" = "send" ]; then

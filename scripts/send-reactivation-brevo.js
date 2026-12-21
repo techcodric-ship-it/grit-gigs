@@ -33,6 +33,7 @@ const EXCLUDED = [
   ...(process.env.REACTIVATED_BATCH1_EMAILS || '').split(','),
   ...(process.env.REACTIVATED_BATCH2_EMAILS || '').split(','),
   ...(process.env.REACTIVATED_BATCH3_EMAILS || '').split(','),
+  ...(process.env.REACTIVATED_BATCH4_EMAILS || '').split(','),
 ]
   .map((s) => s.trim().toLowerCase())
   .filter(Boolean);
