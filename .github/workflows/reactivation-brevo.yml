@@ -1,10 +1,10 @@
-name: Reactivation emails batch 2 (Brevo)
+name: Reactivation emails (Brevo)
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run (print next 70 only) or send (actually send via Brevo)"
+        description: "dry-run (print selected users only) or send (actually send via Brevo)"
         required: true
         default: "dry-run"
         type: choice
@@ -12,9 +12,9 @@ on:
           - dry-run
           - send
       limit:
-        description: "Number of users (max 100)"
+        description: "Number of users (max 500)"
         required: true
-        default: "70"
+        default: "300"
 
 jobs:
   run:
@@ -45,6 +45,8 @@ jobs:
             export BREVO_SENDER_NAME='Grit&Gigs'
             export REPLY_TO_EMAIL='gritandgigsofficial@gmail.com'
             export REACTIVATED_BATCH1_EMAILS='${{ secrets.REACTIVATED_BATCH1_EMAILS }}'
+            export REACTIVATED_BATCH2_EMAILS='${{ secrets.REACTIVATED_BATCH2_EMAILS }}'
+            export REACTIVATED_BATCH3_EMAILS='${{ secrets.REACTIVATED_BATCH3_EMAILS }}'
 
             # DATABASE_URL / APP_URL come from /opt/gritgigs/.env
             if [ "${{ inputs.mode }}" = "send" ]; then

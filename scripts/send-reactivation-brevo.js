@@ -1,10 +1,10 @@
-// Reactivation batch 2 — sent through Brevo instead of Resend.
+// Reactivation emails sent through Brevo.
 //
 //   node scripts/send-reactivation-brevo.js --dry-run --limit=70
-//   node scripts/send-reactivation-brevo.js --send --limit=70
+//   node scripts/send-reactivation-brevo.js --send --limit=300
 //
 // Default is DRY RUN. Nothing is sent unless --send is passed.
-// Excludes the 70 users already emailed in batch 1 (REACTIVATED_BATCH1_EMAILS).
+// Excludes users already emailed in prior batches (REACTIVATED_BATCH1/2/3_EMAILS).
 
 const { readFileSync } = require('fs');
 const { resolve } = require('path');
@@ -28,15 +28,19 @@ const SENDER_EMAIL = rawSender.includes('<') ? rawSender.match(/<([^>]+)>/)[1] :
 const SENDER_NAME = process.env.BREVO_SENDER_NAME || 'Grit&Gigs';
 const REPLY_TO = process.env.REPLY_TO_EMAIL || env.REPLY_TO_EMAIL || 'gritandgigsofficial@gmail.com';
 const APP_URL = (env.APP_URL || 'https://www.gritandgigs.in').trim();
-const EXCLUDED = (process.env.REACTIVATED_BATCH1_EMAILS || '')
-  .split(',')
+// Never email the same address twice across reactivation batches.
+const EXCLUDED = [
+  ...(process.env.REACTIVATED_BATCH1_EMAILS || '').split(','),
+  ...(process.env.REACTIVATED_BATCH2_EMAILS || '').split(','),
+  ...(process.env.REACTIVATED_BATCH3_EMAILS || '').split(','),
+]
   .map((s) => s.trim().toLowerCase())
   .filter(Boolean);
 
 const SEND = process.argv.includes('--send');
 const DRY_RUN = !SEND;
 const limitArg = process.argv.find((a) => a.startsWith('--limit='));
-const LIMIT = Math.min(100, Math.max(1, Number(limitArg ? limitArg.split('=')[1] : 70) || 70));
+const LIMIT = Math.min(500, Math.max(1, Number(limitArg ? limitArg.split('=')[1] : 70) || 70));
 const ADMIN_EMAIL = 'amuthavananfl@gmail.com';
 
 if (SEND && !BREVO_API_KEY) { console.error('Missing BREVO_API_KEY (GitHub secret / env)'); process.exit(1); }
