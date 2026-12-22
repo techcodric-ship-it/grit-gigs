@@ -136,7 +136,22 @@ async function requireGroupOwner(req: Request, res: Response, next: NextFunction
 
 const router: IRouter = Router();
 
-router.post("/messages/upload", authenticate, upload.array("files", 10), async (req, res): Promise<void> => {
+function runMessageUpload(req: Request, res: Response, next: NextFunction): void {
+  upload.array("files", 10)(req, res, (err: unknown) => {
+    if (err) {
+      const msg = err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE"
+        ? "File too large — max 20 MB per file"
+        : err instanceof multer.MulterError && err.code === "LIMIT_FILE_COUNT"
+          ? "Too many files — max 10 at a time"
+          : err instanceof Error ? err.message : "Upload rejected";
+      res.status(400).json({ success: false, message: msg });
+      return;
+    }
+    next();
+  });
+}
+
+router.post("/messages/upload", authenticate, runMessageUpload, async (req, res): Promise<void> => {
   const files = (req.files as Express.Multer.File[]) ?? [];
   if (!files.length) {
     res.status(400).json({ success: false, message: "No files uploaded" });
@@ -144,7 +159,7 @@ router.post("/messages/upload", authenticate, upload.array("files", 10), async (
   }
   const result: { name: string; url: string; size: number; mimeType: string }[] = [];
   for (const f of files) {
-    const supabaseUrl = await uploadToSupabase(fs.readFileSync(f.path), f.originalname, "messages");
+    const supabaseUrl = await uploadToSupabase(fs.readFileSync(f.path), f.originalname, "messages", false, f.mimetype || "application/octet-stream");
     if (!supabaseUrl) {
       result.push({ name: f.originalname, url: `/uploads/messages/${f.filename}`, size: f.size, mimeType: f.mimetype });
     } else {

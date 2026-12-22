@@ -518,7 +518,9 @@
       } else if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) {
         atts += '<div class="att"><video src="' + c.esc(u) + '" controls playsinline preload="metadata" style="max-width:min(260px,100%);border-radius:16px;display:block;margin-top:4px;background:#000;"></video></div>';
       } else {
-        atts += '<div class="att"><a href="' + c.esc(u) + '" target="_blank" rel="noopener">' + c.esc(a.name || 'Attachment - open') + '</a></div>';
+        atts += '<div class="att"><a class="file-chip" href="' + c.esc(u) + '" target="_blank" rel="noopener" download>'
+          + '<span class="file-ico">\u{1F4C4}</span><span class="file-meta"><b>' + c.esc(a.name || 'Attachment') + '</b>'
+          + (a.size ? '<small>' + fmtSize(a.size) + '</small>' : '') + '</span><span class="file-dl">\u2193</span></a></div>';
       }
     });
     var when = new Date(m.createdAt || Date.now());
@@ -624,22 +626,41 @@
   // ── attachments ──
   function handleAttach(files) {
     if (!files.length) return;
+    if (!activeConv) { c.toast('Open a chat first, then attach', true); return; }
+    if (files.length > 10) { c.toast('Max 10 files at a time', true); return; }
+    for (var i = 0; i < files.length; i++) {
+      if (files[i].size > 20 * 1024 * 1024) { c.toast('"' + files[i].name + '" is too large — max 20 MB per file', true); return; }
+    }
     var fd = new FormData();
-    for (var i = 0; i < files.length; i++) fd.append('files', files[i]);
+    for (var j = 0; j < files.length; j++) fd.append('files', files[j]);
     c.toast('Uploading…');
     fetch(API + '/messages/upload', { method: 'POST', headers: { 'Authorization': 'Bearer ' + c.token() }, body: fd })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d.success) { c.toast(d.message || 'Upload failed', true); return; }
-        var atts = (d.data ? d.data.files : []) || [];
-        if (atts.length) {
-          var attachedFiles = atts.map(function (f) { return { name: f.name || 'File', url: f.url, type: f.mimeType || '' }; });
-          window._pendingAtts = (window._pendingAtts || []).concat(attachedFiles);
-          renderPendingAtts();
-          c.toast('Attached ' + attachedFiles.length + ' file(s) — press Send');
-        }
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = null;
+          try { d = JSON.parse(t); } catch (e) {}
+          if (!r.ok || !d || !d.success) throw new Error((d && d.message) || ('Upload failed (' + r.status + ')'));
+          return d;
+        });
       })
-      .catch(function () { c.toast('Network error', true); });
+      .then(function (d) {
+        var atts = (d.data ? d.data.files : []) || [];
+        if (!atts.length) { c.toast('Upload failed — no files received', true); return; }
+        var attachedFiles = atts.map(function (f) { return { name: f.name || 'File', url: f.url, type: f.mimeType || '', size: f.size || 0 }; });
+        window._pendingAtts = (window._pendingAtts || []).concat(attachedFiles);
+        renderPendingAtts();
+        c.toast('Attached ' + attachedFiles.length + ' file(s) — press Send');
+        var sb = $('sendBtn'); if (sb) sb.focus();
+      })
+      .catch(function (e) { c.toast((e && e.message) || 'Network error — upload failed', true); });
+  }
+
+  function fmtSize(n) {
+    n = Number(n) || 0;
+    if (!n) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
   function renderPendingAtts() {
