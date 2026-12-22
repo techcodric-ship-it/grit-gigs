@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Profile — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=74"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=5" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=75"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=5" defer></script>
 <style>
 .pcard{background:#fff;border:1px solid #ececf0;border-radius:16px;margin-bottom:14px;overflow:hidden}
 .pbanner{height:120px;background:linear-gradient(115deg,#111 0%,#2b2b33 55%,#eab308 175%)}
@@ -128,6 +128,24 @@ body{background:#f5f4fa}
 .pbtn:hover{transform:translateY(-1px);border-color:var(--pv);background:#f4f1ff}
 .pbtn.on,.pbtn.view{background:linear-gradient(120deg,var(--pv),var(--pv2));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(108,63,232,.32)}
 .pbtn.on:hover,.pbtn.view:hover{background:linear-gradient(120deg,#5a34c6,var(--pv));border-color:transparent}
+
+/* Profile action buttons */
+.pactions{gap:10px}
+.pactions .pbtn{height:42px;min-height:42px;padding:0 20px;justify-content:center;font-size:13.5px;font-weight:700}
+.pactions .pbtn svg{width:16px;height:16px}
+.pactions .pbtn:active{transform:translateY(0) scale(.97)}
+.pbtn-follow{background:linear-gradient(120deg,#8B6CFF,#6C3FE8);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(108,63,232,.32)}
+.pbtn-follow:hover{background:linear-gradient(120deg,#7c5cf5,#5a34c6);border-color:transparent;color:#fff;box-shadow:0 12px 26px rgba(108,63,232,.4)}
+.pbtn-follow.on{background:#F1F0F6;border-color:#E3E0EF;color:#6B6780;box-shadow:none}
+.pbtn-follow.on svg{display:none}
+.pbtn-follow.on::before{content:"✓";font-weight:800;color:#6C3FE8}
+.pbtn-follow.on:hover{background:#E7E4F2;border-color:#D8D2EC;color:#4A4660}
+.pbtn-msg{background:#fff;border:1.5px solid rgba(108,63,232,.45);color:#5B32C8}
+.pbtn-msg:hover{background:#F4F1FF;border-color:#6C3FE8;color:#5B32C8;box-shadow:0 8px 20px rgba(108,63,232,.16)}
+.pbtn-share{background:#fff;border:1.5px solid rgba(23,20,43,.14);color:var(--pink)}
+.pbtn-share:hover{background:#F7F6FC;border-color:rgba(108,63,232,.45);color:#5B32C8}
+@media(max-width:640px){.pactions .pbtn{flex:1 1 auto;padding:0 14px}}
+@media(prefers-reduced-motion:reduce){.pactions .pbtn{transition:none}}
 .ggid{min-height:32px}
 .pstats{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:16px 22px 0;padding:0;background:#f7f6fc;border:1px solid var(--pline);border-radius:16px;overflow:hidden}
 .pstats>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 6px;color:var(--pmut);border-right:1px solid var(--pline);min-width:0}
@@ -229,9 +247,9 @@ body{background:#f5f4fa}
             </div>
             <div class="pmeta" id="pMeta"></div>
             <div class="pactions">
-              <button class="pbtn" id="pBtn" style="display:none;">Follow</button>
-              <button class="pbtn" id="pMsgBtn" style="display:none;">Message</button>
-              <button class="pbtn" id="pShareBtn" style="display:none;">Share</button>
+              <button class="pbtn pbtn-follow" id="pBtn" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Follow</span></button>
+              <button class="pbtn pbtn-msg" id="pMsgBtn" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Message</span></button>
+              <button class="pbtn pbtn-share" id="pShareBtn" style="display:none;" aria-label="Share profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Share</span></button>
               <button class="pbtn view" id="pViewBtn" style="display:none;">View profile</button>
               <a class="pbtn ghost" id="pEditBtn" href="/settings.html" style="display:none;text-decoration:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Edit profile</a>
               <button class="pbtn" id="pLogoutBtn" type="button" style="display:none;">Log out</button>
@@ -991,13 +1009,13 @@ body{background:#f5f4fa}
       var msgBtn = $('pMsgBtn');
       if (c.token() && curMe && curMe.id !== profId) {
         btn.style.display = '';
-        btn.textContent = d.following ? 'Following' : 'Follow';
+        btn.querySelector('span').textContent = d.following ? 'Following' : 'Follow';
         btn.classList.toggle('on', !!d.following);
         btn.onclick = function () {
           if (!c.token()) { c.openLogin(); return; }
           c.api('/community/users/' + encodeURIComponent(profId) + '/follow', { method: 'POST' }).then(function (rr) {
             if (!rr.ok) { c.toast(rr.d.message || 'Failed', true); return; }
-            btn.textContent = rr.d.data.following ? 'Following' : 'Follow';
+            btn.querySelector('span').textContent = rr.d.data.following ? 'Following' : 'Follow';
             btn.classList.toggle('on', rr.d.data.following);
             $('pFollowers').textContent = Number($('pFollowers').textContent) + (rr.d.data.following ? 1 : -1);
           });

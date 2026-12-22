@@ -17,6 +17,7 @@
   --story-c: #ee2a7b;
   --radius: 12px;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --topnav-h: 52px;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -31,7 +32,7 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .topnav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between;
-  height: 52px; padding: 0 20px; background: var(--card);
+  height: var(--topnav-h); box-sizing: border-box; padding: 0 20px; background: var(--card);
   border-bottom: 1px solid var(--line);
 }
 .topnav .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -111,7 +112,7 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 }
 
 /* ── layout ── */
-.wrap { max-width: 935px; margin: 0 auto; padding: 76px 16px 60px; display: flex; justify-content: center; }
+.wrap { max-width: 935px; margin: 0 auto; padding: calc(var(--topnav-h) + 24px) 16px 60px; display: flex; justify-content: center; }
 .col-main { width: 100%; max-width: 630px; }
 .col-side { width: 285px; margin-left: 28px; display: none; }
 @media (min-width: 1000px) { .col-side { display: block; } }
@@ -1030,6 +1031,7 @@ html body .nav-logo-mark:has(img) img {
 .post-card .card-head .follow { background: #F0EAFF; color: #5B32C8; }
 .post-card .card-head .follow:hover { background: #6C3FE8; color: #fff; }
 .post-card .card-head .follow.on { background: #F1F0F6; color: #6B6780; }
+.post-card .card-head .follow.on::before { content: "✓ "; color: #6C3FE8; font-weight: 800; }
 .post-card .card-head .follow.on:hover { background: #E7E4F2; color: #4A4660; }
 .post-card .card-head .del { background: #FDECEF; color: #C22B3C; }
 .post-card .card-head .del:hover { background: #FBD9DE; }
