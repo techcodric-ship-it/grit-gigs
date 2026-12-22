@@ -81,7 +81,7 @@
       socket = io('/', { auth: { token: c.token() } });
       socket.on('message:new', function (m) {
         if (activeConv && m.conversationId === activeConv.id) {
-          if (renderMessage(m) && m.senderId !== meId) markRead(activeConv.id);
+          if (renderMessage(m, true) && m.senderId !== meId) markRead(activeConv.id);
         }
         refreshConversations();
       });
@@ -210,7 +210,7 @@
         ? '<div class="av" style="display:flex;align-items:center;justify-content:center;background:#f0e9ff;color:#6C3FE8;font-weight:800;">👥</div>'
         : '<img class="av" src="' + c.esc(convAvatar(cv)) + '" alt=""/>' + (onlineNow ? '<i class="ondot live"></i>' : '');
       var item = document.createElement('div');
-      item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '');
+      item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '') + (unread ? ' unread' : '');
       item.innerHTML = av +
         '<div class="cv"><div class="cname">' + c.esc(name) + (cv.isGroup ? ' <span style="color:var(--blue,#5599ff);font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' +
         '<div class="clast">' + c.esc(last) + '</div></div>' +
@@ -254,7 +254,7 @@
     showChatUi();
     if (isMobile()) document.body.classList.add('msg-open');
     $('thread').innerHTML = '<div class="loading">Loading messages…</div>';
-    seenMsgIds = {};
+    seenMsgIds = {}; lastDateKey = '';
     window._pendingAtts = [];
     renderPendingAtts();
     $('msgBox').value = '';
@@ -293,7 +293,16 @@
     if (bk) bk.addEventListener('click', function () { closeConversation(); });
   }
 
-  function renderMessage(m) {
+  var lastDateKey = '';
+  function dateLabel(d) {
+    var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = Math.round((today - day) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  }
+  function renderMessage(m, animate) {
     if (m && m.id) {
       if (seenMsgIds[m.id]) return null;
       seenMsgIds[m.id] = 1;
@@ -313,16 +322,24 @@
         atts += '<div class="att"><a href="' + c.esc(u) + '" target="_blank" rel="noopener">' + c.esc(a.name || 'Attachment - open') + '</a></div>';
       }
     });
+    var when = new Date(m.createdAt || Date.now());
+    var key = when.getFullYear() + '-' + when.getMonth() + '-' + when.getDate();
+    if (key !== lastDateKey) {
+      lastDateKey = key;
+      var sep = document.createElement('div');
+      sep.className = 'date-sep'; sep.textContent = dateLabel(when);
+      $('thread').appendChild(sep);
+    }
     var av = '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
     var el = document.createElement('div');
-    el.className = 'msg-row' + (mine ? ' mine' : '');
+    el.className = 'msg-row' + (mine ? ' mine' : '') + (animate ? ' pop' : '');
     el.innerHTML = (mine ? '' : av)
       + '<div class="msg"><div class="bubble">' + bubble + atts + '</div><div class="mt">' + c.timeAgo(m.createdAt || new Date().toISOString()) + '</div></div>';
     $('thread').appendChild(el);
     return el;
   }
 
-  function scrollBottom() { var t = $('thread'); t.scrollTop = t.scrollHeight; }
+  function scrollBottom(smooth) { var t = $('thread'); if (smooth && t.scrollTo) t.scrollTo({ top: t.scrollHeight, behavior: 'smooth' }); else t.scrollTop = t.scrollHeight; }
 
   // ── send ──
   function sendMessage() {
@@ -351,13 +368,13 @@
           saved.messageText = 'Sent file' + (names ? ': ' + names : '');
         }
         if (saved.attachments && saved.attachments.length) saved.attachments = atts;
-        renderMessage(saved);
+        renderMessage(saved, true);
       } else {
         var attNames = atts.map(function (a) { return a.name; }).join(', ');
         if (!text) text = 'Sent file' + (attNames ? ': ' + attNames : '');
-        renderMessage({ senderId: meId, sender: me, messageText: text, attachments: atts, createdAt: new Date().toISOString() });
+        renderMessage({ senderId: meId, sender: me, messageText: text, attachments: atts, createdAt: new Date().toISOString() }, true);
       }
-      scrollBottom();
+      scrollBottom(true);
       refreshConversations();
     }).catch(function () {
       sending = false;
