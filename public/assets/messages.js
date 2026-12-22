@@ -549,14 +549,15 @@
         + '<div class="shared-body"><div class="shared-text" style="margin:0 0 12px;">Loading shared '
         + (legacy.type === 'shared_profile' ? 'profile' : 'post') + '&hellip;</div></div></div>';
     }
+    var timeHtml = c.timeAgo(m.createdAt || new Date().toISOString());
     var bubbleHtml = (noteText || atts || (!cardsHtml && !legacy))
-      ? '<div class="bubble">' + c.esc(noteText) + atts + '</div>' : '';
+      ? '<div class="bubble">' + c.esc(noteText) + atts + '<span class="mt in">' + timeHtml + '</span></div>' : '';
     var av = mine ? '' : '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
     var el = document.createElement('div');
     el.className = 'msg-row' + (mine ? ' mine' : '') + (grouped ? ' grp-follow' : '') + (animate ? ' pop' : '');
     el.innerHTML = av
       + '<div class="msg">' + nameHtml + bubbleHtml + cardsHtml
-      + '<div class="mt">' + c.timeAgo(m.createdAt || new Date().toISOString()) + '</div></div>';
+      + (bubbleHtml ? '' : '<div class="mt">' + timeHtml + '</div>') + '</div>';
     $('thread').appendChild(el);
     wireSharedClips(el);
     lastMsgMeta = { senderId: m.senderId, when: when, el: el };
@@ -780,7 +781,7 @@
     var term = ($('groupPeopleSearch').value || '').trim();
     el.innerHTML = '';
     if (!groupCreate.people.length) {
-      el.innerHTML = '<div class="people-empty"><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
         + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers to add them.') + '</div>';
       return;
     }
@@ -973,7 +974,7 @@
       var el = $('gdInviteList');
       el.innerHTML = '';
       if (!eligible.length) {
-        el.innerHTML = '<div class="people-empty"><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+        el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
           + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers to add them.') + '</div>';
         return;
       }
