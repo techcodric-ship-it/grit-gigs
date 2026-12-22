@@ -70,7 +70,15 @@
     <section class="gs-panel" id="panelPro" hidden>
       <div class="gs-card">
         <h2 class="gs-h2">GritScore Pro</h2>
-        <p class="gs-muted gs-small" style="margin:0 0 16px;">Read-only oversight. Pro activates only after Razorpay confirms a captured payment — there is no manual grant path.</p>
+        <p class="gs-muted gs-small" style="margin:0 0 16px;">Paid Pro activates after Razorpay confirms a captured payment. Admins can also grant or revoke Pro below for testing and support.</p>
+        <h3 class="gs-h2" style="font-size:1rem;margin-bottom:10px;">Grant Pro (testing/support)</h3>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px;">
+          <div class="gs-field" style="flex:1 1 240px;margin:0;"><label class="gs-label" for="grantEmail">User email</label><input class="gs-input" id="grantEmail" type="email" placeholder="user@example.com"/></div>
+          <div class="gs-field" style="flex:0 1 110px;margin:0;"><label class="gs-label" for="grantDays">Days</label><input class="gs-input" id="grantDays" type="number" min="1" max="365" value="30"/></div>
+          <button class="gs-btn" type="button" id="grantBtn">Grant Pro</button>
+          <button class="gs-btn ghost" type="button" id="revokeBtn">Revoke</button>
+        </div>
+        <div id="grantMsg" class="gs-alert" style="margin-bottom:16px;" hidden></div>
         <div id="proSummary" class="gs-grid gs-3" style="margin-bottom:16px;"></div>
         <h3 class="gs-h2" style="font-size:1rem;margin-bottom:10px;">Entitlements</h3>
         <div id="proEntitlements"><p class="gs-muted gs-small">Loading…</p></div>
@@ -389,6 +397,46 @@ document.addEventListener('DOMContentLoaded', function () {
       $('proEntitlements').innerHTML = '<p class="gs-muted gs-small" style="margin:0;">Could not load.</p>';
     });
   }
+
+  // ---- Grant / revoke Pro --------------------------------------------------
+  function proAction(path, body, btn) {
+    var msg = $('grantMsg');
+    msg.hidden = true;
+    btn.disabled = true;
+    api(path, { method: 'POST', body: body }).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok || !res.data.success) {
+        msg.className = 'gs-alert bad';
+        msg.textContent = (res.data && res.data.message) || 'Something went wrong';
+        msg.hidden = false;
+        return;
+      }
+      var d = res.data.data || {};
+      msg.className = 'gs-alert ok';
+      msg.textContent = d.isPro
+        ? 'Pro granted to ' + d.email + ' until ' + new Date(d.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '.'
+        : 'Pro revoked for ' + d.email + '.';
+      msg.hidden = false;
+      loadPro();
+    }).catch(function (e) {
+      btn.disabled = false;
+      msg.className = 'gs-alert bad';
+      msg.textContent = e.message || 'Something went wrong';
+      msg.hidden = false;
+    });
+  }
+
+  $('grantBtn').addEventListener('click', function () {
+    var email = $('grantEmail').value.trim();
+    var days = Number($('grantDays').value) || 30;
+    if (!email) { GS.toast('Enter the user email'); return; }
+    proAction('/admin/pro/grant', { email: email, days: days }, this);
+  });
+  $('revokeBtn').addEventListener('click', function () {
+    var email = $('grantEmail').value.trim();
+    if (!email) { GS.toast('Enter the user email'); return; }
+    proAction('/admin/pro/revoke', { email: email }, this);
+  });
 
   // ---- Config --------------------------------------------------------------
   function fillWeights(weights) {

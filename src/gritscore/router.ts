@@ -1981,8 +1981,8 @@ router.get("/admin/overview", adminGuard, gritDbGate, async (_req: Request, res:
 });
 
 /** Pro oversight: who is active, when it expires, and every GritScore order in
- *  the ledger. Read-only — activation still only happens through a captured
- *  Razorpay payment. */
+ *  the ledger. Paid activation happens through Razorpay; admins can also
+ *  grant/revoke below for testing and support. */
 router.get("/admin/pro", adminGuard, gritDbGate, async (_req: Request, res: Response): Promise<void> => {
   try {
     const entitlements = await db
@@ -2027,6 +2027,101 @@ router.get("/admin/pro", adminGuard, gritDbGate, async (_req: Request, res: Resp
   } catch (err) {
     logger.error({ err }, "[gritscore] admin pro list failed");
     res.status(500).json({ success: false, message: "Could not load Pro data" });
+  }
+});
+
+/** Admin grant/revoke for testing and support. Grant creates or extends the
+ *  single ACTIVE entitlement (unique index on user+kind where ACTIVE);
+ *  pricePaidInr 0 marks it as not a purchase. */
+async function findUserByEmail(email: string) {
+  const escaped = email.replace(/[%_\\]/g, (c) => "\\" + c);
+  const rows = await db
+    .select({ id: usersTable.id, email: usersTable.email })
+    .from(usersTable)
+    .where(ilike(usersTable.email, escaped))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+router.post("/admin/pro/grant", adminGuard, gritDbGate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const email = String(req.body?.email ?? "").trim().toLowerCase();
+    const daysRaw = req.body?.days === undefined ? 30 : Number(req.body.days);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ success: false, message: "Enter a valid email" });
+      return;
+    }
+    if (!Number.isFinite(daysRaw) || daysRaw < 1 || daysRaw > 365) {
+      res.status(400).json({ success: false, message: "Days must be between 1 and 365" });
+      return;
+    }
+    const days = Math.floor(daysRaw);
+    const user = await findUserByEmail(email);
+    if (!user) {
+      res.status(404).json({ success: false, message: "No account with that email" });
+      return;
+    }
+    const now = new Date();
+    const [existing] = await db
+      .select()
+      .from(gritscoreEntitlementsTable)
+      .where(and(
+        eq(gritscoreEntitlementsTable.userId, user.id),
+        eq(gritscoreEntitlementsTable.kind, "GRITSCORE_PRO"),
+        eq(gritscoreEntitlementsTable.status, "ACTIVE"),
+      ))
+      .limit(1);
+    let expiresAt: Date;
+    if (existing) {
+      const base = existing.expiresAt.getTime() > now.getTime() ? existing.expiresAt : now;
+      expiresAt = new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
+      await db
+        .update(gritscoreEntitlementsTable)
+        .set({ expiresAt, pricePaidInr: existing.pricePaidInr })
+        .where(eq(gritscoreEntitlementsTable.id, existing.id));
+    } else {
+      expiresAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+      await db.insert(gritscoreEntitlementsTable).values({
+        userId: user.id,
+        kind: "GRITSCORE_PRO",
+        status: "ACTIVE",
+        pricePaidInr: 0,
+        startedAt: now,
+        expiresAt,
+      });
+    }
+    res.json({ success: true, data: { email: user.email, isPro: true, expiresAt } });
+  } catch (err) {
+    logger.error({ err }, "[gritscore] admin pro grant failed");
+    res.status(500).json({ success: false, message: "Could not grant Pro" });
+  }
+});
+
+router.post("/admin/pro/revoke", adminGuard, gritDbGate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const email = String(req.body?.email ?? "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ success: false, message: "Enter a valid email" });
+      return;
+    }
+    const user = await findUserByEmail(email);
+    if (!user) {
+      res.status(404).json({ success: false, message: "No account with that email" });
+      return;
+    }
+    const now = new Date();
+    await db
+      .update(gritscoreEntitlementsTable)
+      .set({ status: "REVOKED", expiresAt: now })
+      .where(and(
+        eq(gritscoreEntitlementsTable.userId, user.id),
+        eq(gritscoreEntitlementsTable.kind, "GRITSCORE_PRO"),
+        eq(gritscoreEntitlementsTable.status, "ACTIVE"),
+      ));
+    res.json({ success: true, data: { email: user.email, isPro: false, expiresAt: now } });
+  } catch (err) {
+    logger.error({ err }, "[gritscore] admin pro revoke failed");
+    res.status(500).json({ success: false, message: "Could not revoke Pro" });
   }
 });
 
