@@ -833,6 +833,72 @@ html.feat-anim main .fbox-grid .fbox,html.feat-anim main .fbox-cta{opacity:0;tra
 html.feat-anim main .fbox-grid .fbox.in,html.feat-anim main .fbox-cta.in{opacity:1;translate:0 0;transition:opacity .7s ease,translate .7s cubic-bezier(.22,1,.36,1);}
 @media (prefers-reduced-motion:reduce){html.feat-anim main .fbox-grid .fbox,html.feat-anim main .fbox-cta{opacity:1;translate:none;}}
 </style>
+
+<style id="flip-back-design">
+/* Flip card back — attractive, original white/purple only */
+main .flip-back{
+  padding:26px 26px 24px;isolation:isolate;
+  background:
+    radial-gradient(240px 180px at 108% -8%,rgba(108,63,232,.16),transparent 68%),
+    radial-gradient(200px 160px at -12% 112%,rgba(108,63,232,.10),transparent 68%),
+    linear-gradient(165deg,#FFFFFF 0%,#FBFAFF 58%,#F3EFFF 100%);
+}
+main .flip-back::before{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(108,63,232,.20) 1.2px,transparent 1.3px);
+  background-size:18px 18px;
+  -webkit-mask-image:linear-gradient(200deg,transparent 55%,#000 100%);
+  mask-image:linear-gradient(200deg,transparent 55%,#000 100%);
+}
+main .flip-back::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,#6C3FE8,#C4B5FD);
+}
+main .flip-back-title{margin:0 0 6px;font:800 21px/1.25 Inter,sans-serif;letter-spacing:-.02em;color:#111114;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+main .flip-back-line{width:52px;height:4px;border-radius:99px;background:linear-gradient(90deg,#6C3FE8,#C4B5FD);margin:10px 0 16px;transition:width .7s cubic-bezier(.22,1,.36,1) .25s;}
+main .fbox-grid .fbox:hover .flip-back-line,main .fbox-grid .fbox.flipped .flip-back-line{width:118px;}
+main .flip-back .fb-body p{font-size:15.5px;line-height:1.72;color:#3E3E47;}
+main .flip-back .fb-body p::first-letter{font-weight:800;color:#6C3FE8;}
+main .flip-back-dots{display:flex;gap:6px;margin-top:18px;}
+main .flip-back-dots i{width:7px;height:7px;border-radius:50%;background:#D9CFFB;}
+main .flip-back-dots i:first-child{background:#6C3FE8;width:22px;border-radius:99px;}
+main .flip-back .fb-link{
+  align-self:stretch;justify-content:center;text-align:center;
+  padding:15px 18px;font-size:15px;border:1px solid #E1D7FD;
+  transition:background .3s ease,color .3s ease,transform .3s ease,box-shadow .3s ease;
+}
+main .flip-back .fb-link:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(108,63,232,.30);}
+@media (max-width:600px){
+  main .flip-back{padding:22px 20px 20px;}
+  main .flip-back-title{font-size:19px;}
+}
+</style>
+
+<style id="flip-back-icons">
+/* Flip back icons */
+main .flip-back-head{display:flex;align-items:center;gap:14px;}
+main .flip-back-icon{
+  flex:none;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#7C4DFF,#5430C9);
+  box-shadow:0 14px 28px rgba(108,63,232,.34),inset 0 1px 0 rgba(255,255,255,.38);
+  animation:flipIconFloat 3.6s ease-in-out infinite;
+}
+main .flip-back-icon svg{width:27px;height:27px;stroke-width:2;}
+main .flip-back-head .flip-back-title{margin:0;font-size:19px;}
+main .flip-back-watermark{
+  position:absolute;right:-16px;bottom:52px;z-index:-1;color:rgba(108,63,232,.075);pointer-events:none;
+  transform:rotate(-9deg);
+}
+main .flip-back-watermark svg{width:132px;height:132px;stroke-width:1.4;}
+main .flip-back-mini{display:flex;gap:8px;margin-top:16px;}
+main .flip-back-mini span{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#6C3FE8;
+  background:rgba(255,255,255,.78);border:1px solid #E1D7FD;box-shadow:0 6px 16px rgba(108,63,232,.10);
+}
+main .flip-back-mini svg{width:17px;height:17px;stroke-width:2.1;}
+@keyframes flipIconFloat{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-5px) rotate(-3deg);}}
+@media (prefers-reduced-motion:reduce){main .flip-back-icon{animation:none;}}
+</style>
 </head>
 <body>
 
@@ -1518,7 +1584,23 @@ html.feat-anim main .fbox-grid .fbox.in,html.feat-anim main .fbox-cta.in{opacity
 <script>
 /* Feature flip cards: restructure + tap to flip on touch */
 (function () {
-  document.querySelectorAll('main .fbox-grid .fbox').forEach(function (card) {
+  var ICONS = [
+    '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>',
+    '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+    '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>'
+  ];
+  var MINI = [
+    '<path d="M20 6 9 17l-5-5"/>',
+    '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
+    '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/>'
+  ];
+  function svg(paths) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+  document.querySelectorAll('main .fbox-grid .fbox').forEach(function (card, idx) {
     if (card.querySelector('.flip-inner')) return;
     var media = card.querySelector('.fb-media');
     var body = card.querySelector('.fb-body');
@@ -1532,7 +1614,22 @@ html.feat-anim main .fbox-grid .fbox.in,html.feat-anim main .fbox-cta.in{opacity
     var hint = document.createElement('div'); hint.className = 'flip-hint';
     hint.innerHTML = '<i>&#8635;</i> Hover / tap to flip';
     front.appendChild(media); front.appendChild(titleWrap); front.appendChild(hint);
-    back.appendChild(body);
+    var backTitle = title.cloneNode(true);
+    backTitle.className = 'flip-back-title';
+    var line = document.createElement('div'); line.className = 'flip-back-line';
+    var dots = document.createElement('div'); dots.className = 'flip-back-dots';
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    body.insertBefore(dots, body.querySelector('.fb-link'));
+    var head = document.createElement('div'); head.className = 'flip-back-head';
+    var icon = document.createElement('div'); icon.className = 'flip-back-icon';
+    icon.innerHTML = svg(ICONS[idx] || ICONS[0]);
+    head.appendChild(icon); head.appendChild(backTitle);
+    var wm = document.createElement('div'); wm.className = 'flip-back-watermark';
+    wm.innerHTML = svg(ICONS[idx] || ICONS[0]);
+    var mini = document.createElement('div'); mini.className = 'flip-back-mini';
+    mini.innerHTML = MINI.map(function (m) { return '<span>' + svg(m) + '</span>'; }).join('');
+    body.insertBefore(mini, dots);
+    back.appendChild(head); back.appendChild(line); back.appendChild(body); back.appendChild(wm);
     inner.appendChild(front); inner.appendChild(back);
     card.appendChild(inner);
     card.addEventListener('click', function (e) {
