@@ -2119,7 +2119,12 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   background: var(--c, var(--gs-flip-accent));
   transition: width 1s cubic-bezier(0.3, 0.7, 0.1, 1) 0.4s;
 }
-.gs-flip.loaded .gs-flip-track i { width: var(--v, 0%); }
+/* Proof bars run when the card flips to the back, every time. */
+.gs-flip.flipped .gs-flip-track i { width: var(--v, 0%); }
+.gs-flip-bar:nth-child(1) .gs-flip-track i { transition-delay: 0.45s; }
+.gs-flip-bar:nth-child(2) .gs-flip-track i { transition-delay: 0.6s; }
+.gs-flip-bar:nth-child(3) .gs-flip-track i { transition-delay: 0.75s; }
+.gs-flip:not(.flipped) .gs-flip-track i { transition-duration: 0.25s; transition-delay: 0s; }
 
 .gs-flip-items { display: grid; gap: 2.2cqw; }
 .gs-flip-item {
