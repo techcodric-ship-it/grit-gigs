@@ -75,11 +75,20 @@ describe("stale pending-work nudge", () => {
     expect(ORDERS).toContain("status = __st");
   });
 
-  it("retries a transient feed load and offers a manual retry", () => {
-    expect(FEED).toContain("if (!loadFeed._retried)");
-    expect(FEED).toContain("setTimeout(function () { loadFeed(activeKind); }, 700)");
+  it("retries a transient feed load once, without an infinite loop", () => {
+    expect(FEED).toContain("function loadFeed(kind, isRetry)");
+    expect(FEED).toContain("if (!isRetry) {");
+    expect(FEED).toContain("setTimeout(function () { loadFeed(activeKind, true); }, 700)");
     expect(FEED).toContain('id="feedRetryBtn"');
     expect(FEED).toContain("console.warn('feed load failed'");
+    expect(FEED).not.toContain("loadFeed._retried");
+  });
+
+  it("uses c.me() instead of an undefined global me in feed handlers", () => {
+    expect(FEED).not.toContain("if (!me || !me.id) return;");
+    expect(FEED).not.toContain("if (me && me.id && posts.some");
+    expect(FEED).not.toContain("var meId = (me && me.id)");
+    expect((FEED.match(/var signedIn = c\.me\(\);/g) || []).length).toBe(3);
   });
 
   it("hides the first-barter hero once the user already has a BARTER post", () => {

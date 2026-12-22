@@ -492,14 +492,13 @@
   // -- feed --
   var postsEl = $('posts');
   var activeKind = '';
-  function loadFeed(kind) {
+  function loadFeed(kind, isRetry) {
     activeKind = kind || '';
     postsEl.innerHTML = '<div class="loading">Loading feed…</div>';
     var url = '/community/feed?limit=25' + (activeKind ? '&kind=' + encodeURIComponent(activeKind) : '');
     trackAct('feed_view', null, { kind: activeKind || 'ALL' });
     c.api(url).then(function (r) {
       if (!r.ok) { postsEl.innerHTML = '<div class="empty"><h3>Could not load the feed</h3><p>' + c.esc(r.d.message || '') + '</p></div>'; return; }
-      loadFeed._retried = false;
       var posts = (r.d.data && r.d.data.posts) || [];
       if (!posts.length) {
         var isBarter = activeKind === 'BARTER';
@@ -514,21 +513,20 @@
         return;
       }
       postsEl.innerHTML = '';
-      if (me && me.id && posts.some(function (row) {
+      var signedIn = c.me();
+      if (signedIn && signedIn.id && posts.some(function (row) {
         var p = row.post || row;
-        return String(p.userId || '') === String(me.id) && p.kind === 'BARTER';
+        return String(p.userId || '') === String(signedIn.id) && p.kind === 'BARTER';
       })) hideBarterHero();
       // Each BARTER / PROJECT post carries its own work status, so the state of
       // the work is visible right on the post rather than in a separate list.
       posts.forEach(function (row) { postsEl.appendChild(c.renderPost(row, { countImpression: true })); });
     }).catch(function (err) {
       console.warn('feed load failed', err);
-      if (!loadFeed._retried) {
-        loadFeed._retried = true;
-        setTimeout(function () { loadFeed(activeKind); }, 700);
+      if (!isRetry) {
+        setTimeout(function () { loadFeed(activeKind, true); }, 700);
         return;
       }
-      loadFeed._retried = false;
       postsEl.innerHTML = '<div class="empty empty-cta"><div class="empty-badge">Connection hiccup</div><h3>Network error</h3><p>Could not reach the feed just now. Your posts are safe — try again.</p><button class="sbh-primary" id="feedRetryBtn" type="button">Try again</button></div>';
       var rb = $('feedRetryBtn');
       if (rb) rb.addEventListener('click', function () { loadFeed(activeKind); });
@@ -536,7 +534,8 @@
   }
 
   function showPossibleMatches(postRow, body) {
-    var meId = (me && me.id) ? me.id : '';
+    var signedIn = c.me();
+    var meId = (signedIn && signedIn.id) ? signedIn.id : '';
     var mine = String((body && body.wantText) || '') + ' ' + String((body && body.content) || '');
     var words = mine.toLowerCase().match(/[a-z0-9]{3,}/g) || [];
     var uniq = []; words.forEach(function(w){ if (uniq.indexOf(w) < 0 && ['the','and','for','with','can','need','website','logo','help','work','your','from','will'].indexOf(w) < 0) uniq.push(w); });
@@ -581,7 +580,8 @@
     var host = $('pendingNudge');
     if (!host) return;
     host.style.display = 'none';
-    if (!me || !me.id) return;
+    var signedIn = c.me();
+    if (!signedIn || !signedIn.id) return;
     c.api('/activation/pending-work').then(function (r) {
       if (!r.ok) return;
       var d = r.d.data || {};
