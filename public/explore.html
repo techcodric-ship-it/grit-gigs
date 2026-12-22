@@ -160,7 +160,7 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
     if (kind) url += '&kind=' + encodeURIComponent(kind);
     if (q) url += '&q=' + encodeURIComponent(q);
 
-    // Wins/Tips/Posts/Reels come from the feed. Barter also shows real work —
+    // Wins/Tips/Posts/Clips come from the feed. Barter also shows real work —
     // completed and in-progress exchanges — which lives outside the feed, so
     // ask for that too.
     var wantsWork = !kind || kind === 'BARTER';

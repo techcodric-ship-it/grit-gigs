@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, and, desc, count, countDistinct, sql, inArray, or, ilike, gt, gte, ne, not, notInArray, type SQL } from "drizzle-orm";
-import { db, usersTable, notificationsTable, communityPostsTable, communityLikesTable, communityCommentsTable, communityFollowsTable, conversationsTable, messagesTable, communityOrdersTable, communityOrderDeliveriesTable, communityOrderReviewsTable, transactionsTable, freelanceWalletsTable, searchLogsTable, projectsTable, projectBidsTable, barterMatchesTable, barterRequestsTable } from "../db";
+import { db, pool, usersTable, notificationsTable, communityPostsTable, communityLikesTable, communityCommentsTable, communityFollowsTable, conversationsTable, messagesTable, communityOrdersTable, communityOrderDeliveriesTable, communityOrderReviewsTable, transactionsTable, freelanceWalletsTable, searchLogsTable, projectsTable, projectBidsTable, barterMatchesTable, barterRequestsTable } from "../db";
 import { authenticate, optionalAuth } from "../middlewares/authenticate";
 import { logger } from "../lib/logger";
 import { uploadToSupabase } from "../lib/storage";
@@ -44,7 +44,7 @@ function emitGlobal(req: Request, event: string, payload: Record<string, unknown
   }
 }
 
-// ——— media uploads (images + short video reels) ———
+// ——— media uploads (images + short video clips) ———
 const communityUploadsDir = path.join(PROJECT_ROOT, "uploads", "community");
 if (!fs.existsSync(communityUploadsDir)) fs.mkdirSync(communityUploadsDir, { recursive: true });
 
@@ -1198,10 +1198,28 @@ router.get("/community/users/:id", optionalAuth, async (req: Request, res: Respo
     following = !!f;
   }
 
+  // Public GritScore card (best-effort: table may not exist on old DBs).
+  let gritScore: { score: number | null; tier: string | null; slug: string } | null = null;
+  try {
+    const gs = await pool.query(
+      `SELECT score, tier, slug, show_exact_score FROM gritscore_scans
+       WHERE user_id = $1 AND is_public = TRUE AND status = 'READY'
+       ORDER BY score DESC NULLS LAST LIMIT 1`,
+      [user.id],
+    );
+    if (gs.rows[0]) {
+      gritScore = {
+        score: gs.rows[0].show_exact_score ? gs.rows[0].score : null,
+        tier: gs.rows[0].tier,
+        slug: gs.rows[0].slug,
+      };
+    }
+  } catch { /* no card */ }
+
   res.status(200).json({
     success: true,
     data: {
-      user,
+      user: { ...user, gritScore },
       posts: Number(postStats?.posts ?? 0),
       likes: Number(postStats?.likes ?? 0) + Number(likesGiven?.c ?? 0),
       comments: Number(postStats?.comments ?? 0) + Number(commentsMade?.c ?? 0),

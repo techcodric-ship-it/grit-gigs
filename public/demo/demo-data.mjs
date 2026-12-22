@@ -44,7 +44,7 @@ export const COMPLETED_PROJECTS = [
     bids: 11,
     days: 9,
     deliveredOn: "28 Aug 2026",
-    scope: ["12 posts/month", "Reels", "Reply handling", "Monthly report"],
+    scope: ["12 posts/month", "Clips", "Reply handling", "Monthly report"],
     note: "Milestone released per month after approval. No disputes raised.",
   },
   {

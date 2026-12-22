@@ -106,7 +106,7 @@ export const DEMO_PEOPLE: DemoPerson[] = [
     tagline: "Social media manager for local businesses",
     bio: "I run Instagram and WhatsApp channels for restaurants and clinics. Reporting monthly, no vanity metrics.",
     city: "Pune",
-    skillsOffered: ["Social media", "Content calendar", "Reels editing"],
+    skillsOffered: ["Social media", "Content calendar", "Clip editing"],
     skillsNeeded: ["Web development", "SEO"],
     avatarSeed: "priya-menon",
   },
@@ -200,7 +200,7 @@ const RAW_LISTINGS: DemoListingInput[] = [
   workStatus: "PENDING",
     content:
       "Looking for someone to run Instagram and WhatsApp for a dermatology clinic in Baner. Roughly 12 posts a month, mostly before-and-after with consent forms. Budget is monthly, not per post, and I want a simple monthly report.",
-    tags: ["social media", "reels", "local business"],
+    tags: ["social media", "clips", "local business"],
     priceInr: 12000,
     deliveryDays: 30,
     location: "Pune",
@@ -287,7 +287,7 @@ const RAW_LISTINGS: DemoListingInput[] = [
     status: "SOLD",
   workStatus: "COMPLETED",
     content:
-      "Offering 15 edited reels for anyone who can teach me SQL properly. I have copied queries from stack overflow for two years and still cannot write a join from memory. Remote sessions, twice a week, an hour each.",
+      "Offering 15 edited clips for anyone who can teach me SQL properly. I have copied queries from stack overflow for two years and still cannot write a join from memory. Remote sessions, twice a week, an hour each.",
     tags: ["barter", "video", "sql"],
     wantText: "SQL coaching, two sessions a week",
     wantInr: 8000,

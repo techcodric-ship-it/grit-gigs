@@ -165,14 +165,14 @@
       <div class="bt-head"><span>Quick start</span><small>tap a template</small></div>
       <div class="bt-chips">
         <button type="button" class="bt-chip" data-offer="I can design a clean logo" data-need="a portfolio website">Logo ↔ Website</button>
-        <button type="button" class="bt-chip" data-offer="I can edit short-form reels" data-need="a logo or brand kit">Reels ↔ Branding</button>
+        <button type="button" class="bt-chip" data-offer="I can edit short-form clips" data-need="a logo or brand kit">Clips ↔ Branding</button>
         <button type="button" class="bt-chip" data-offer="I can write/resume-polish your profile" data-need="help with coding or debugging">Resume ↔ Coding</button>
         <button type="button" class="bt-chip" data-offer="I can do social media captions/designs" data-need="video editing">Social ↔ Video</button>
       </div>
     </div>
     <div class="fld">
       <label id="contentLabel">What you offer</label>
-      <textarea id="pContent" rows="4" placeholder="I can design a clean logo / edit reels / build a landing page…"></textarea>
+      <textarea id="pContent" rows="4" placeholder="I can design a clean logo / edit clips / build a landing page…"></textarea>
     </div>
     <div class="media-pick" id="mediaPick"></div>
     <div class="fld">
@@ -420,7 +420,7 @@
     $('barterTemplates').style.display = isBarter ? '' : 'none';
     $('contentLabel').textContent = (k === 'REEL') ? 'Clip caption' : (isBarter ? 'What you can offer' : 'Caption');
     $('pContent').placeholder =
-      isBarter ? 'Example: I can design a clean logo / edit reels / build a landing page…' :
+      isBarter ? 'Example: I can design a clean logo / edit clips / build a landing page…' :
       k === 'REEL' ? 'Add a short video to show your hustle…' :
       'Share a win, lesson, or question?';
     $('pWantText').placeholder = 'Example: a portfolio website, video edit, resume review?';
@@ -892,7 +892,7 @@
   if (values.length < 2) return;
   var pairs = [
     ['Logo design', 'Landing page'],
-    ['Reels editing', 'Logo design'],
+    ['Clip editing', 'Logo design'],
     ['Resume polish', 'Coding help'],
     ['Social captions', 'Video editing']
   ];
