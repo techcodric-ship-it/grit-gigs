@@ -126,6 +126,7 @@
 #pricing .pcard-score-caption { display:block; font:700 6.5px/1 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#C4B5FD; margin-top:5px; }
 #pricing .pcard-info { position:absolute; left:14px; right:14px; bottom:14px; z-index:2; }
 #pricing .pcard-name { font:800 18px 'Syne',sans-serif; letter-spacing:-.02em; }
+#pricing .pcard-pro-tick { display:inline-block; width:.72em; height:.72em; margin-left:.14em; vertical-align:-.04em; flex:none; }
 #pricing .pcard-head { font-size:9px; color:#B9C1D9; margin-top:2px; }
 #pricing .pcard-rate { font-size:8px; color:#D8CFFB; margin-top:5px; display:flex; align-items:center; gap:4px; }
 #pricing .pcard-rate b { color:#F4EBFF; }

@@ -13,8 +13,8 @@ body.explorepage{background:#f5f4fa}
 body.explorepage .wrap{padding-top:76px}
 body.explorepage .topnav .searchwrap{display:none}
 .ex-head{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}
-.ex-head .ic{width:28px;height:28px;flex:none;display:grid;place-items:center;color:#262626}
-.ex-head .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ex-head .ic{width:36px;height:36px;flex:none;display:grid;place-items:center;color:#262626}
+.ex-head .ic svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ex-head h1{margin:0;font-size:24px;letter-spacing:-.02em;color:#17142b}
 .ex-head p{margin:1px 0 0;font-size:13px;color:#6b6880}
 body.explorepage .exploresearch{display:block;margin:0 0 12px}
@@ -61,7 +61,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
  .grid.clips{grid-template-columns:repeat(2,1fr);gap:8px}
  .grid.clips .tile{aspect-ratio:3/4}
  .tile-info{padding:26px 9px 36px}.tile-info .tt{font-size:12px}.tile-info .tr{display:none}
- .ex-head h1{font-size:21px}.ex-sort label{display:none}
+ .ex-head h1{font-size:21px}.ex-head .ic{width:32px;height:32px}.ex-head .ic svg{width:30px;height:30px}.ex-sort label{display:none}
  .ex-bar{flex-wrap:wrap}.ex-tabs{flex:1 1 100%}.ex-sort{margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){.grid .tile,.ex-skel{animation:none}.grid .tile,.grid .tile img{transition:none}}
@@ -90,7 +90,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
 
 <div class="wrap">
   <main style="width:100%;max-width:935px;">
-    <div class="ex-head"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg></span><div><h1>Explore</h1><p>Barter, clips and wins from the community</p></div></div>
+    <div class="ex-head"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></span><div><h1>Explore</h1><p>Barter, clips and wins from the community</p></div></div>
     <div class="exploresearch">
       <div class="searchwrap">
         <div class="searchbox"><input id="exploreSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="exploreSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barter."/></div>

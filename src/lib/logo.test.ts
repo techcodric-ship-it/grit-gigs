@@ -62,7 +62,7 @@ describe("single-box Grit&Gigs logo", () => {
   it("keeps the desktop pricing example card full size and uses the bust CSS", () => {
     const page = read("index.html");
     const css = read("css/pricing-reveal.css");
-    expect(page).toMatch(/pricing-reveal\.css\?v=7/);
+    expect(page).toMatch(/pricing-reveal\.css\?v=8/);
     expect(page).toMatch(/main #pricing\{max-width:940px/);
     expect(css).toMatch(/flex: 1 1 260px; min-width: 220px/);
   });
