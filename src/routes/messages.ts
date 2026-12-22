@@ -1,5 +1,5 @@
-import { Router, type IRouter } from "express";
-import { uploadToSupabase } from "../lib/storage";
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
+import { uploadToSupabase, deleteFromSupabase } from "../lib/storage";
 import { PROJECT_ROOT } from "../lib/root";
 import multer from "multer";
 import path from "path";
@@ -20,6 +20,8 @@ import {
   projectsTable,
   squadsTable,
   squadMembersTable,
+  communityPostsTable,
+  communityFollowsTable,
 } from "../db";
 import { eq, or, and, desc, ne, inArray, sql } from "drizzle-orm";
 import { authenticate } from "../middlewares/authenticate";
@@ -36,6 +38,101 @@ const storage = multer.diskStorage({
   },
 });
 const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 } });
+
+// Group photo: same image-only 5 MB pattern as the profile banner in users.ts.
+// Local fallback lands in uploads/messages (this router's upload dir);
+// Supabase uploads go to the "groups" folder.
+const groupPhotoUpload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(String(file.originalname || "")).toLowerCase();
+    const okExt = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"].includes(ext);
+    const okMime = String(file.mimetype || "").startsWith("image/");
+    if (!okExt || !okMime) {
+      cb(new Error("Only image files (JPG, PNG, WebP, GIF or AVIF) are allowed for the group photo"));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+function runGroupPhotoUpload(req: Request, res: Response, next: NextFunction): void {
+  groupPhotoUpload.single("photo")(req, res, (err: unknown) => {
+    if (err) {
+      const msg = err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE"
+        ? "Group photo is larger than 5 MB"
+        : err instanceof Error ? err.message : "Group photo upload rejected";
+      res.status(400).json({ success: false, message: msg });
+      return;
+    }
+    next();
+  });
+}
+
+async function removeStoredGroupPhoto(url: string | null | undefined): Promise<void> {
+  if (!url) return;
+  try {
+    if (url.startsWith("/uploads/messages/")) {
+      await fs.promises.unlink(path.join(uploadsDir, path.basename(url)));
+    } else {
+      await deleteFromSupabase(url);
+    }
+  } catch { /* best-effort cleanup only */ }
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FOLLOW_ONLY_ERROR = "You can only add people who follow you or people you follow.";
+
+function fullName(u: { firstName?: string | null; lastName?: string | null }): string {
+  return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim();
+}
+
+/**
+ * Ids (from `candidateIds`, or everyone when omitted) who follow `meId`
+ * OR whom `meId` follows — either direction counts as a connection.
+ */
+async function followConnectedIds(meId: string, candidateIds?: string[]): Promise<Set<string>> {
+  const valid = candidateIds?.filter((id) => UUID_RE.test(id));
+  if (candidateIds && !valid?.length) return new Set();
+  const rows = await db
+    .select({ followerId: communityFollowsTable.followerId, followingId: communityFollowsTable.followingId })
+    .from(communityFollowsTable)
+    .where(
+      valid?.length
+        ? or(
+            and(eq(communityFollowsTable.followerId, meId), inArray(communityFollowsTable.followingId, valid)),
+            and(eq(communityFollowsTable.followingId, meId), inArray(communityFollowsTable.followerId, valid)),
+          )
+        : or(eq(communityFollowsTable.followerId, meId), eq(communityFollowsTable.followingId, meId)),
+    );
+  const connected = new Set<string>();
+  for (const r of rows) {
+    const other = r.followerId === meId ? r.followingId : r.followerId;
+    if (other !== meId) connected.add(other);
+  }
+  return connected;
+}
+
+type CommunityGroupRow = typeof communityGroupsTable.$inferSelect;
+
+/** Loads the group and rejects non-owners before any upload is accepted. */
+async function requireGroupOwner(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const groupId = String(req.params.groupId || "");
+  const [group] = UUID_RE.test(groupId)
+    ? await db.select().from(communityGroupsTable).where(eq(communityGroupsTable.id, groupId)).limit(1)
+    : [];
+  if (!group) {
+    res.status(404).json({ success: false, message: "Group not found" });
+    return;
+  }
+  if (group.ownerId !== req.user!.id) {
+    res.status(403).json({ success: false, message: "Only the group owner can change the group photo" });
+    return;
+  }
+  (req as Request & { communityGroup?: CommunityGroupRow }).communityGroup = group;
+  next();
+}
 
 const router: IRouter = Router();
 
@@ -204,6 +301,17 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
     : [];
   const participantUserMap = new Map(projectedParticipants.map(u => [u.id, u]));
 
+  // Community groups carry their own photo; squad/project group chats have no
+  // community_groups row and simply get nulls below.
+  const groupConvIds = conversations.filter(c => c.isGroup).map(c => c.id);
+  const communityGroupRows = groupConvIds.length
+    ? await db
+        .select({ id: communityGroupsTable.id, conversationId: communityGroupsTable.conversationId, photoUrl: communityGroupsTable.photoUrl })
+        .from(communityGroupsTable)
+        .where(inArray(communityGroupsTable.conversationId, groupConvIds))
+    : [];
+  const communityGroupByConv = new Map(communityGroupRows.map(g => [g.conversationId, g]));
+
   const result = conversations.map(c => {
     if (c.isGroup) {
       const members = (participantsByConv.get(c.id) ?? []).map(p => participantUserMap.get(p.userId)).filter(Boolean);
@@ -213,6 +321,8 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
         otherUser: null,
         isGroup: true,
         groupName: c.groupName ?? "Circle Chat",
+        groupPhoto: communityGroupByConv.get(c.id)?.photoUrl ?? null,
+        communityGroupId: communityGroupByConv.get(c.id)?.id ?? null,
         members,
         clientId: teamProj ? teamProj.userId : null,
         client: teamProj ? teamProj.user : null,
@@ -468,9 +578,13 @@ router.get("/messages/squad/:squadId/group", authenticate, async (req, res): Pro
 router.post("/messages/conversations/:conversationId/messages", authenticate, async (req, res): Promise<void> => {
   const convId = String(req.params.conversationId);
   const { messageText, attachments } = req.body || {};
+  const sharedPostId = typeof req.body?.sharedPostId === "string" && req.body.sharedPostId.trim() ? req.body.sharedPostId.trim() : null;
+  const sharedProfileId = typeof req.body?.sharedProfileId === "string" && req.body.sharedProfileId.trim() ? req.body.sharedProfileId.trim() : null;
   const hasAtts = Array.isArray(attachments) && attachments.length > 0;
 
-  if (!messageText?.trim() && !hasAtts) { res.status(400).json({ success: false, message: "Message cannot be empty" }); return; }
+  if (sharedPostId && sharedProfileId) { res.status(400).json({ success: false, message: "Share only one post or profile at a time" }); return; }
+  // A shared post/profile is the message; the note (messageText) is optional.
+  if (!messageText?.trim() && !hasAtts && !sharedPostId && !sharedProfileId) { res.status(400).json({ success: false, message: "Message cannot be empty" }); return; }
 
   const [conv] = await db.select().from(conversationsTable).where(eq(conversationsTable.id, convId));
   if (!conv) { res.status(404).json({ success: false, message: "Conversation not found" }); return; }
@@ -484,18 +598,121 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
   if (!conv.isGroup && conv.user1Id !== req.user!.id && conv.user2Id !== req.user!.id) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
   if (conv.isGroup && !isGroupMember) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
 
+  // Rich share: the snapshot is built here from the live post/profile row —
+  // a client-supplied snapshot is never trusted or stored.
+  let sharedSnapshot: Record<string, unknown> | null = null;
+  let sharedLabel: string | null = null;
+  if (sharedPostId) {
+    const [row] = UUID_RE.test(sharedPostId)
+      ? await db
+          .select({
+            id: communityPostsTable.id,
+            kind: communityPostsTable.kind,
+            content: communityPostsTable.content,
+            media: communityPostsTable.media,
+            coverUrl: communityPostsTable.coverUrl,
+            priceInr: communityPostsTable.priceInr,
+            priceMaxInr: communityPostsTable.priceMaxInr,
+            deliveryDays: communityPostsTable.deliveryDays,
+            revisions: communityPostsTable.revisions,
+            wantInr: communityPostsTable.wantInr,
+            wantText: communityPostsTable.wantText,
+            location: communityPostsTable.location,
+            authorId: usersTable.id,
+            authorFirstName: usersTable.firstName,
+            authorLastName: usersTable.lastName,
+            authorPhoto: usersTable.profilePhoto,
+          })
+          .from(communityPostsTable)
+          .innerJoin(usersTable, eq(usersTable.id, communityPostsTable.userId))
+          .where(eq(communityPostsTable.id, sharedPostId))
+          .limit(1)
+      : [];
+    if (!row) { res.status(404).json({ success: false, message: "Shared post not found" }); return; }
+    const mediaList = Array.isArray(row.media) ? row.media.filter((m) => m && typeof m.url === "string" && m.url) : [];
+    const firstMedia = mediaList[0];
+    const firstImage = mediaList.find((m) => m.type === "image");
+    // Title/offer mirror the feed card: first non-empty content line, with
+    // "I offer …" phrasing and hashtags stripped for the offer side.
+    const firstLine = (row.content || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean)[0] || "";
+    const offerText = firstLine
+      .replace(/^i\s+(?:offer|can|will|do|am\s+offering)\s+/i, "")
+      .replace(/^(?:offering|offers?|i'?m\s+offering)\s*[:\-]?\s*/i, "")
+      .replace(/\s*#[\w-]+/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim()
+      .slice(0, 120) || null;
+    const needText = row.wantText?.trim().slice(0, 200) || null;
+    sharedSnapshot = {
+      type: "shared_post",
+      postId: row.id,
+      kind: row.kind,
+      title: firstLine.slice(0, 120) || null,
+      text: (row.content || "").trim().slice(0, 500),
+      offerText,
+      needText,
+      wantText: needText,
+      priceInr: row.priceInr ?? null,
+      priceMaxInr: row.priceMaxInr ?? null,
+      wantInr: row.wantInr ?? null,
+      location: row.location?.trim().slice(0, 120) || null,
+      deliveryDays: row.deliveryDays ?? null,
+      revisions: row.revisions ?? null,
+      author: {
+        id: row.authorId,
+        name: fullName({ firstName: row.authorFirstName, lastName: row.authorLastName }),
+        avatar: row.authorPhoto ?? null,
+      },
+      media: firstMedia ? { url: firstMedia.url, type: firstMedia.type || "image" } : null,
+      coverUrl: row.coverUrl || firstImage?.url || null,
+      url: `/explore.html?post=${row.id}`,
+    };
+    const kindLabel: Record<string, string> = {
+      POST: "Shared a post",
+      GIG: "Shared a Gig post",
+      BARTER: "Shared a Barter post",
+      WIN: "Shared a Win post",
+      TIPS: "Shared a Tips post",
+      REEL: "Shared a Reel",
+      PROJECT: "Shared a Project post",
+    };
+    sharedLabel = kindLabel[row.kind] ?? "Shared a post";
+  } else if (sharedProfileId) {
+    const [profile] = UUID_RE.test(sharedProfileId)
+      ? await db
+          .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, tagline: usersTable.tagline })
+          .from(usersTable)
+          .where(eq(usersTable.id, sharedProfileId))
+          .limit(1)
+      : [];
+    if (!profile) { res.status(404).json({ success: false, message: "Shared profile not found" }); return; }
+    sharedSnapshot = {
+      type: "shared_profile",
+      userId: profile.id,
+      name: fullName(profile),
+      avatar: profile.profilePhoto ?? null,
+      tagline: profile.tagline ?? null,
+      url: `/profile.html?id=${profile.id}`,
+    };
+    sharedLabel = "Shared a profile";
+  }
+
   const isGroup = conv.isGroup ?? false;
   const recipientId = !isGroup ? (conv.user1Id === req.user!.id ? conv.user2Id : conv.user1Id) : null;
 
   // Contact details (email, phone) are stored exactly as written so people can
   // actually exchange them in messages. They used to be replaced with [hidden].
   const finalText = (messageText || "").trim();
+  const finalAttachments = [
+    ...(Array.isArray(attachments) ? attachments : []),
+    ...(sharedSnapshot ? [sharedSnapshot] : []),
+  ];
 
   const [message] = await db.insert(messagesTable).values({
     conversationId: convId,
     senderId: req.user!.id,
     messageText: finalText,
-    attachments: attachments ?? [],
+    attachments: finalAttachments,
   }).returning();
 
   await db.update(conversationsTable).set({ lastMessageAt: new Date() }).where(eq(conversationsTable.id, convId));
@@ -506,12 +723,16 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
 
   // Attachment-only messages store an <svg> placeholder and system messages use
   // simple markdown; scrub both so the notification shows real text, not code.
-  const notifText = (finalText || "")
+  const noteText = (finalText || "")
     .replace(/<svg[^>]*>[\s\S]*?<\/svg>\s*Attachment/gi, "[Attachment]")
     .replace(/<[^>]*>/g, "")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 80) || (hasAtts ? "[Attachment]" : "");
+    .trim();
+  // A rich share reads as "Shared a Barter post" (+ the sender's note), never
+  // as a raw link or markup.
+  const notifText = sharedLabel
+    ? (noteText ? `${sharedLabel}: ${noteText}` : sharedLabel).slice(0, 120)
+    : noteText.slice(0, 80) || (hasAtts ? "[Attachment]" : "");
   const notificationMsg = isGroup && notifText ? `${req.user!.firstName}: ${notifText}` : notifText;
 
   let groupParticipants: { userId: string }[] = [];
@@ -573,6 +794,61 @@ router.put("/messages/conversations/:conversationId/read", authenticate, async (
   res.json({ success: true, message: "Messages marked as read" });
 });
 
+// People the caller may add to a group: everyone who follows them OR whom
+// they follow (union, self excluded), for the group member picker.
+router.get("/messages/follow-connections", authenticate, async (req, res): Promise<void> => {
+  const me = req.user!.id;
+  const q = String(req.query.q || "").trim().toLowerCase();
+  const rawLimit = parseInt(String(req.query.limit || "100"), 10);
+  const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 200) : 100;
+
+  const rows = await db
+    .select({ followerId: communityFollowsTable.followerId, followingId: communityFollowsTable.followingId })
+    .from(communityFollowsTable)
+    .where(or(eq(communityFollowsTable.followerId, me), eq(communityFollowsTable.followingId, me)));
+
+  const relationById = new Map<string, { followsMe: boolean; iFollow: boolean }>();
+  for (const r of rows) {
+    if (r.followerId === me && r.followingId !== me) {
+      const cur = relationById.get(r.followingId) ?? { followsMe: false, iFollow: false };
+      cur.iFollow = true;
+      relationById.set(r.followingId, cur);
+    } else if (r.followingId === me && r.followerId !== me) {
+      const cur = relationById.get(r.followerId) ?? { followsMe: false, iFollow: false };
+      cur.followsMe = true;
+      relationById.set(r.followerId, cur);
+    }
+  }
+
+  const ids = [...relationById.keys()];
+  const people = ids.length
+    ? await db
+        .select({
+          id: usersTable.id,
+          firstName: usersTable.firstName,
+          lastName: usersTable.lastName,
+          profilePhoto: usersTable.profilePhoto,
+          tagline: usersTable.tagline,
+          city: usersTable.city,
+        })
+        .from(usersTable)
+        .where(inArray(usersTable.id, ids))
+    : [];
+
+  const relationRank = { Mutual: 0, Follower: 1, Following: 2 } as const;
+  const connections = people
+    .map((p) => {
+      const rel = relationById.get(p.id)!;
+      const relation = rel.followsMe && rel.iFollow ? "Mutual" : rel.followsMe ? "Follower" : "Following";
+      return { ...p, relation } as typeof p & { relation: keyof typeof relationRank };
+    })
+    .filter((p) => !q || fullName(p).toLowerCase().includes(q))
+    .sort((a, b) => relationRank[a.relation] - relationRank[b.relation] || fullName(a).localeCompare(fullName(b)))
+    .slice(0, limit);
+
+  res.json({ success: true, data: { connections, users: connections } });
+});
+
 // ── Community group chat ──
 router.post("/messages/groups", authenticate, async (req, res): Promise<void> => {
   const name = String(req.body?.name || "").trim().slice(0, 60);
@@ -581,18 +857,52 @@ router.post("/messages/groups", authenticate, async (req, res): Promise<void> =>
     return;
   }
   const description = String(req.body?.description || "").trim().slice(0, 200) || null;
+  const me = req.user!.id;
+  // Optional founding members. Every one must follow the creator or be
+  // followed by them; validated before anything is created so a rejected
+  // request leaves no orphan group behind.
+  let memberIds: string[] = [];
+  if (req.body?.memberIds !== undefined) {
+    if (!Array.isArray(req.body.memberIds)) {
+      res.status(400).json({ success: false, message: "memberIds must be an array of user ids" });
+      return;
+    }
+    const requested: string[] = req.body.memberIds.map((id: unknown) => String(id ?? "").trim()).filter(Boolean);
+    memberIds = [...new Set(requested)].filter((id) => id !== me);
+    if (memberIds.length > 100) {
+      res.status(400).json({ success: false, message: "You can add at most 100 members at a time" });
+      return;
+    }
+    if (memberIds.length) {
+      const connected = await followConnectedIds(me, memberIds);
+      if (memberIds.some((id) => !connected.has(id))) {
+        res.status(403).json({ success: false, message: FOLLOW_ONLY_ERROR });
+        return;
+      }
+    }
+  }
   try {
-    const me = req.user!.id;
     const [conv] = await db
       .insert(conversationsTable)
       .values({ user1Id: me, user2Id: me, isGroup: true, groupName: name, lastMessageAt: new Date() })
       .returning();
-    await db.insert(conversationParticipantsTable).values({ conversationId: conv.id, userId: me });
+    await db.insert(conversationParticipantsTable).values(
+      [me, ...memberIds].map((userId) => ({ conversationId: conv.id, userId })),
+    );
     const [group] = await db
       .insert(communityGroupsTable)
       .values({ name, description, ownerId: me, conversationId: conv.id })
       .returning();
-    res.status(201).json({ success: true, data: { group, conversationId: conv.id } });
+    if (memberIds.length) {
+      await db.insert(notificationsTable).values(memberIds.map((userId) => ({
+        userId,
+        type: "NEW_MESSAGE",
+        title: "You were added to a group",
+        message: `${req.user!.firstName} added you to ${name}`,
+        linkUrl: "/messages",
+      })));
+    }
+    res.status(201).json({ success: true, data: { group: { ...group, photoUrl: group.photoUrl ?? null }, conversationId: conv.id, memberIds } });
   } catch (err) {
     res.status(500).json({ success: false, message: "Failed to create group" });
   }
@@ -624,6 +934,7 @@ router.get("/messages/groups", authenticate, async (req, res): Promise<void> => 
     data: {
       groups: groups.map((g) => ({
         ...g,
+        photoUrl: g.photoUrl ?? null,
         memberCount: memberCounts.get(g.conversationId) ?? 0,
         joined: myGroups.has(g.conversationId),
       })),
@@ -651,7 +962,57 @@ router.get("/messages/groups/:groupId", authenticate, async (req, res): Promise<
     .from(conversationParticipantsTable)
     .innerJoin(usersTable, eq(usersTable.id, conversationParticipantsTable.userId))
     .where(eq(conversationParticipantsTable.conversationId, group.conversationId));
-  res.json({ success: true, data: { group, members } });
+  res.json({ success: true, data: { group: { ...group, photoUrl: group.photoUrl ?? null }, members } });
+});
+
+router.post(
+  "/messages/groups/:groupId/photo",
+  authenticate,
+  requireGroupOwner,
+  runGroupPhotoUpload,
+  async (req, res): Promise<void> => {
+    const group = (req as Request & { communityGroup?: CommunityGroupRow }).communityGroup!;
+    if (!req.file) {
+      res.status(400).json({ success: false, message: "No group photo uploaded" });
+      return;
+    }
+    try {
+      const supabaseUrl = await uploadToSupabase(
+        fs.readFileSync(req.file.path),
+        req.file.originalname,
+        "groups",
+        false,
+        req.file.mimetype,
+      );
+      const photoUrl = supabaseUrl || `/uploads/messages/${req.file.filename}`;
+      await db
+        .update(communityGroupsTable)
+        .set({ photoUrl })
+        .where(eq(communityGroupsTable.id, group.id));
+      if (supabaseUrl) {
+        // The local copy was only a staging file for the Supabase upload.
+        fs.promises.unlink(req.file.path).catch(() => {});
+      }
+      if (group.photoUrl && group.photoUrl !== photoUrl) {
+        void removeStoredGroupPhoto(group.photoUrl);
+      }
+      res.json({ success: true, data: { photoUrl }, photoUrl });
+    } catch (err: unknown) {
+      fs.promises.unlink(req.file.path).catch(() => {});
+      const msg = err instanceof Error ? err.message : String(err);
+      res.status(500).json({ success: false, message: msg });
+    }
+  },
+);
+
+router.delete("/messages/groups/:groupId/photo", authenticate, requireGroupOwner, async (req, res): Promise<void> => {
+  const group = (req as Request & { communityGroup?: CommunityGroupRow }).communityGroup!;
+  await db
+    .update(communityGroupsTable)
+    .set({ photoUrl: null })
+    .where(eq(communityGroupsTable.id, group.id));
+  void removeStoredGroupPhoto(group.photoUrl);
+  res.json({ success: true, data: { photoUrl: null }, photoUrl: null });
 });
 
 router.post("/messages/groups/:groupId/join", authenticate, async (req, res): Promise<void> => {
@@ -682,11 +1043,14 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
     res.status(400).json({ success: false, message: "Paste a member's profile id to invite" });
     return;
   }
-  const [group] = await db
-    .select()
-    .from(communityGroupsTable)
-    .where(eq(communityGroupsTable.id, String(req.params.groupId)))
-    .limit(1);
+  const groupId = String(req.params.groupId);
+  const [group] = UUID_RE.test(groupId)
+    ? await db
+        .select()
+        .from(communityGroupsTable)
+        .where(eq(communityGroupsTable.id, groupId))
+        .limit(1)
+    : [];
   if (!group) {
     res.status(404).json({ success: false, message: "Group not found" });
     return;
@@ -695,7 +1059,9 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
     res.status(403).json({ success: false, message: "Only the group owner can send invites" });
     return;
   }
-  const [u] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, inviteeId)).limit(1);
+  const [u] = UUID_RE.test(inviteeId)
+    ? await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, inviteeId)).limit(1)
+    : [];
   if (!u) {
     res.status(404).json({ success: false, message: "User not found" });
     return;
@@ -705,6 +1071,15 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
     .from(conversationParticipantsTable)
     .where(and(eq(conversationParticipantsTable.conversationId, group.conversationId), eq(conversationParticipantsTable.userId, inviteeId)))
     .limit(1);
+  // Already a member (e.g. joined the open group): inviting again is a no-op,
+  // even if they are not a follow connection of the owner.
+  if (!existing) {
+    const connected = await followConnectedIds(req.user!.id, [inviteeId]);
+    if (!connected.has(inviteeId)) {
+      res.status(403).json({ success: false, message: FOLLOW_ONLY_ERROR });
+      return;
+    }
+  }
   if (!existing) {
     await db.insert(conversationParticipantsTable).values({ conversationId: group.conversationId, userId: inviteeId });
     await db.insert(notificationsTable).values({

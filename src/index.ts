@@ -496,6 +496,16 @@ app.set("io", io);
             joined_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
           );
 
+          CREATE TABLE IF NOT EXISTS community_groups (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            name TEXT NOT NULL,
+            description TEXT,
+            photo_url TEXT,
+            owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            conversation_id UUID NOT NULL UNIQUE REFERENCES conversations(id) ON DELETE CASCADE,
+            created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+          );
+
           CREATE TABLE IF NOT EXISTS saved_items (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1056,6 +1066,8 @@ $mig$
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS resume_name VARCHAR(255)`);
       // ── Profile banner / cover photo ──
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS banner_photo TEXT`);
+      // ── Community group photo (table may predate the column in prod) ──
+      await col(`ALTER TABLE community_groups ADD COLUMN IF NOT EXISTS photo_url TEXT`);
       // ── Unique DiceBear avatar for every user (based on UUID id) ─────────
       // Replaces old name-based DiceBear avatars and fills missing ones.
       // Custom uploaded photos (non-DiceBear URLs) are left untouched.

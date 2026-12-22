@@ -123,12 +123,49 @@
   }
   function convAvatar(cv) {
     if (!cv.isGroup) return c.avatarFor(cv.otherUser || {});
-    return '';
+    return groupPhotoOf(cv);
   }
   function strip(html) {
     var d = document.createElement('div');
     d.innerHTML = String(html || '');
     return d.textContent || '';
+  }
+  function groupPhotoOf(o) {
+    if (!o) return '';
+    return o.groupPhoto || o.photoUrl || o.groupPhotoUrl || (o.group && (o.group.photoUrl || o.group.groupPhoto)) || '';
+  }
+  function initialOf(name) {
+    var s = String(name || '').replace(/[^A-Za-z0-9]/g, '');
+    return (s.charAt(0) || 'G').toUpperCase();
+  }
+  // Group avatar: photo when we have one, violet initial tile otherwise.
+  function groupAvatarHtml(name, photo, cls) {
+    if (photo) return '<img class="' + cls + '" src="' + c.esc(photo) + '" alt=""/>';
+    return '<div class="' + cls + ' grp-tile" aria-hidden="true">' + c.esc(initialOf(name)) + '</div>';
+  }
+  function sharedAttachmentOf(msg) {
+    var atts = (msg && msg.attachments) || [];
+    for (var i = 0; i < atts.length; i++) {
+      if (atts[i] && (atts[i].type === 'shared_post' || atts[i].type === 'shared_profile')) return atts[i];
+    }
+    return null;
+  }
+  function lastPreview(cv) {
+    var lm = cv.lastMessage;
+    if (!lm) return 'Say hello';
+    var shared = sharedAttachmentOf(lm);
+    if (shared) {
+      if (shared.type === 'shared_profile') return 'Shared a profile';
+      var k = String(shared.kind || '').toUpperCase();
+      return (k === 'REEL' || k === 'CLIP') ? 'Shared a clip' : 'Shared a post';
+    }
+    if (lm.messageText) {
+      var legacy = detectLegacyShare(lm.messageText);
+      if (legacy) return legacy.type === 'shared_profile' ? 'Shared a profile' : (/^\s*Clip\b/i.test(lm.messageText) ? 'Shared a clip' : 'Shared a post');
+      return strip(lm.messageText).slice(0, 60);
+    }
+    if (lm.attachments && lm.attachments.length) return '[Attachment]';
+    return 'Say hello';
   }
 
   function refreshConversations() {
@@ -202,17 +239,17 @@
     }
     filtered.forEach(function (cv) {
       var unread = Number(cv.unreadCount || 0);
-      var last = (cv.lastMessage && cv.lastMessage.messageText) ? strip(cv.lastMessage.messageText).slice(0, 60) : (cv.lastMessage && cv.lastMessage.attachments && cv.lastMessage.attachments.length ? '[Attachment]' : 'Say hello');
+      var last = lastPreview(cv);
       var lastAt = cv.lastMessage ? c.timeAgo(cv.lastMessage.createdAt) : '';
       var name = convName(cv);
       var onlineNow = isOnlineConv(cv);
       var av = cv.isGroup
-        ? '<div class="av" style="display:flex;align-items:center;justify-content:center;background:#f0e9ff;color:#6C3FE8;font-weight:800;">👥</div>'
+        ? groupAvatarHtml(name, groupPhotoOf(cv), 'av')
         : '<img class="av" src="' + c.esc(convAvatar(cv)) + '" alt=""/>' + (onlineNow ? '<i class="ondot live"></i>' : '');
       var item = document.createElement('div');
       item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '') + (unread ? ' unread' : '');
       item.innerHTML = av +
-        '<div class="cv"><div class="cname">' + c.esc(name) + (cv.isGroup ? ' <span style="color:var(--blue,#5599ff);font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' +
+        '<div class="cv"><div class="cname">' + c.esc(name) + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' +
         '<div class="clast">' + c.esc(last) + '</div></div>' +
         '<div class="cmeta">' + (lastAt ? '<div>' + c.esc(lastAt) + '</div>' : '') + (unread ? '<div class="badge">' + unread + '</div>' : '') + '</div>';
       item.addEventListener('click', function () { openConv(cv.id); });
@@ -224,7 +261,7 @@
   function isMobile() { return !!window.matchMedia && window.matchMedia('(max-width: 820px)').matches; }
   function showChatUi() {
     $('msgEmpty').style.display = 'none';
-    $('thread').style.display = 'block';
+    $('thread').style.display = 'flex';
     $('composer').style.display = 'flex';
     $('mhead').style.display = 'flex';
   }
@@ -247,14 +284,14 @@
     if (!cv) return;
     activeConv = cv;
     activeGroupId = null;
-    if (cv.isGroup) activeGroupId = cv.conversationId || cv.id;
+    if (cv.isGroup) activeGroupId = cv.communityGroupId || cv.groupId || cv.conversationId || cv.id;
     joinConversation(convId);
     renderConversations();
     renderHeader(cv);
     showChatUi();
     if (isMobile()) document.body.classList.add('msg-open');
     $('thread').innerHTML = '<div class="loading">Loading messages…</div>';
-    seenMsgIds = {}; lastDateKey = '';
+    seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null;
     window._pendingAtts = [];
     renderPendingAtts();
     $('msgBox').value = '';
@@ -267,7 +304,7 @@
       scrollBottom();
     });
     markRead(convId);
-    if (cv.isGroup && cv.groupId) { activeGroupId = cv.groupId; }
+    if (cv.isGroup && (cv.communityGroupId || cv.groupId)) { activeGroupId = cv.communityGroupId || cv.groupId; }
   }
 
   function renderHeader(cv) {
@@ -276,8 +313,9 @@
     var av = '';
     var acts = '';
     if (cv.isGroup) {
-      av = '<div class="av" style="display:flex;align-items:center;justify-content:center;background:#f0e9ff;color:#6C3FE8;font-weight:800;">👥</div>';
-      var mem = (cv.members && cv.members.length ? cv.members.length : 1) + ' members';
+      av = groupAvatarHtml(name, groupPhotoOf(cv), 'av');
+      var memCount = cv.memberCount || (cv.members && cv.members.length) || 1;
+      var mem = memCount + (memCount === 1 ? ' member' : ' members');
       sub = mem;
       acts = '<button data-gd="1">Info</button>';
     } else {
@@ -294,6 +332,9 @@
   }
 
   var lastDateKey = '';
+  // Last painted row, for consecutive same-sender grouping (name on the
+  // first of a run, avatar on the last).
+  var lastMsgMeta = null;
   function dateLabel(d) {
     var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -302,6 +343,151 @@
     if (diff === 1) return 'Yesterday';
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
   }
+  // ── rich shared post / profile cards ──
+  function safeShareUrl(u, fallback) {
+    var s = String(u || '').trim();
+    if (/^\/(?!\/)/.test(s) || /^https?:\/\//i.test(s)) return s;
+    return fallback || '#';
+  }
+  function personName(o, fallback) {
+    if (!o) return fallback || 'Member';
+    if (o.name) return String(o.name);
+    var n = (String(o.firstName || '') + ' ' + String(o.lastName || '')).trim();
+    return n || fallback || 'Member';
+  }
+  function sharedMediaOf(a) {
+    var m = a.media || null;
+    var cover = a.coverUrl || a.thumbnailUrl || a.thumbnail || a.imageUrl || a.posterUrl || (m && (m.coverUrl || m.thumbnailUrl || m.thumbnail || m.posterUrl || m.poster)) || '';
+    if (!m && (a.mediaUrl || a.videoUrl)) m = { url: a.mediaUrl || a.videoUrl, type: a.mediaType || '' };
+    if (!m && cover) m = { url: cover, type: 'image/jpeg' };
+    if (m && cover && !m.coverUrl) m = { url: m.url, type: m.type, coverUrl: cover };
+    return m;
+  }
+  function sharedLinesHtml(a) {
+    var offer = a.offer || a.offerText || a.giving || a.have || a.barterOffer || '';
+    var need = a.need || a.needText || a.seeking || a.want || a.barterNeed || '';
+    var out = '';
+    if (offer) out += '<div class="shared-line"><span>Offers</span><p>' + c.esc(offer) + '</p></div>';
+    if (need) out += '<div class="shared-line"><span>Needs</span><p>' + c.esc(need) + '</p></div>';
+    return out ? '<div class="shared-lines">' + out + '</div>' : '';
+  }
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  function sharedCardHtml(a) {
+    if (a.type === 'shared_profile') {
+      var purl = safeShareUrl(a.url, '/profile.html?id=' + encodeURIComponent(a.userId || a.id || ''));
+      var pav = a.avatar || a.profilePhoto || c.avatarFor({ firstName: personName(a) });
+      return '<a class="shared-card" href="' + c.esc(purl) + '">'
+        + '<div class="shared-profile-head"><img src="' + c.esc(pav) + '" alt=""/>'
+        + '<div class="shared-profile-meta"><b>' + c.esc(personName(a)) + '</b>'
+        + (a.tagline || a.city ? '<span>' + c.esc(a.tagline || a.city) + '</span>' : '<span>Grit&amp;Gigs profile</span>')
+        + '</div><span class="shared-kind">Profile</span></div>'
+        + '<div class="shared-foot"><span>View profile</span><span aria-hidden="true">&rarr;</span></div></a>';
+    }
+    var author = a.author || {};
+    var aname = personName(author);
+    var aav = author.avatar || author.profilePhoto || c.avatarFor(author.firstName ? author : { firstName: aname });
+    var media = sharedMediaOf(a);
+    var isVid = media && isVideoMedia(media);
+    var isImg = media && !isVid && (isImageMedia(media) || media.coverUrl);
+    var url = safeShareUrl(a.url, '/explore.html?post=' + encodeURIComponent(a.postId || a.id || ''));
+    var title = String(a.title || '').trim();
+    var text = String(a.text || a.content || '').trim();
+    if (title && text.indexOf(title) === 0) text = text.slice(title.length).replace(/^[\s:–—-]+/, '');
+    var mediaHtml = '';
+    if (isVid) {
+      var poster = media.coverUrl || media.poster || '';
+      mediaHtml = '<div class="shared-media shared-clip"><video src="' + c.esc(media.url) + '#t=0.1"'
+        + (poster ? ' poster="' + c.esc(poster) + '"' : '')
+        + ' controls playsinline preload="metadata"></video>'
+        + '<button type="button" class="shared-play-btn" aria-label="Play clip"><i>' + PLAY_SVG + '</i></button></div>';
+    } else if (isImg) {
+      mediaHtml = '<div class="shared-media"><img src="' + c.esc(media.coverUrl || media.url) + '" alt="" loading="lazy"/></div>';
+    }
+    var bodyHtml = '<div class="shared-body">'
+      + '<div class="shared-author"><img src="' + c.esc(aav) + '" alt=""/><b>' + c.esc(aname) + '</b>'
+      + '<span class="shared-kind">' + c.esc(kindLabel(a.kind || (isVid ? 'CLIP' : 'POST'))) + '</span></div>'
+      + (title ? '<div class="shared-title">' + c.esc(title) + '</div>' : '')
+      + (text ? '<div class="shared-text">' + c.esc(text) + '</div>' : '')
+      + sharedLinesHtml(a)
+      + '</div>'
+      + '<div class="shared-foot"><span>View post</span><span aria-hidden="true">&rarr;</span></div>';
+    if (isVid) {
+      // Video plays inline; author/title/footer tap through to the post.
+      return '<div class="shared-card">' + mediaHtml
+        + '<a class="shared-open" href="' + c.esc(url) + '">' + bodyHtml + '</a></div>';
+    }
+    return '<a class="shared-card" href="' + c.esc(url) + '">' + mediaHtml + bodyHtml + '</a>';
+  }
+  function wireSharedClips(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('.shared-clip').forEach(function (box) {
+      var video = box.querySelector('video');
+      var btn = box.querySelector('.shared-play-btn');
+      if (!video || !btn) return;
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        btn.style.display = 'none';
+        var p = video.play();
+        if (p && p.catch) p.catch(function () { btn.style.display = ''; });
+      });
+      video.addEventListener('pause', function () { if (!video.ended) btn.style.display = ''; });
+      video.addEventListener('play', function () { btn.style.display = 'none'; });
+    });
+  }
+
+  // Old shares were plain text: "<Kind> by <name> on Grit&Gigs\n<post url>"
+  // (plus an optional note, and often a duplicate media attachment). Detect
+  // those links, strip the boilerplate, and upgrade them to the same card
+  // by fetching the post/profile preview once per id (cached promise).
+  var legacyShareCache = {};
+  function detectLegacyShare(text) {
+    var s = String(text || '');
+    var m = s.match(/(?:https?:\/\/[^\s]+?)?\/(?:explore|feed)(?:\.html)?\?(?:[^\s]*?&)?post=([A-Za-z0-9_-]+)[^\s]*/i)
+      || s.match(/(?:https?:\/\/[^\s]+?)?\/posts?\/([A-Za-z0-9_-]+)/i);
+    if (m) return { type: 'shared_post', id: m[1], matched: m[0] };
+    m = s.match(/(?:https?:\/\/[^\s]+?)?\/profile(?:\.html)?\?(?:[^\s]*?&)?id=([A-Za-z0-9_-]+)[^\s]*/i)
+      || s.match(/(?:https?:\/\/[^\s]+?)?\/profile\/([A-Za-z0-9_-]+)/i);
+    if (m) return { type: 'shared_profile', id: m[1], matched: m[0] };
+    return null;
+  }
+  function legacyNoteText(text, matched) {
+    var s = String(text || '').replace(matched, ' ');
+    s = s.replace(/^\s*(?:Gig|Barter|Win|Tip|Post|Clip|Project)\s+by\s+.+?\s+on\s+Grit&Gigs\s*$/gim, ' ');
+    s = s.replace(/^\s*.+?\s+on\s+Grit&Gigs\s*$/gim, ' ');
+    return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function fetchLegacyShare(legacy) {
+    var key = legacy.type + ':' + legacy.id;
+    if (legacyShareCache[key]) return legacyShareCache[key];
+    var req;
+    if (legacy.type === 'shared_profile') {
+      req = c.api('/community/users/' + encodeURIComponent(legacy.id)).then(function (r) {
+        if (!r.ok) return null;
+        var u = (r.d.data && r.d.data.user) || r.d.data || {};
+        if (!u || (!u.id && !u.firstName)) return null;
+        return { type: 'shared_profile', userId: u.id || legacy.id, name: personName(u), avatar: u.profilePhoto || '', tagline: u.tagline || u.city || '', url: '/profile.html?id=' + encodeURIComponent(u.id || legacy.id) };
+      });
+    } else {
+      req = c.api('/community/posts/' + encodeURIComponent(legacy.id)).then(function (r) {
+        if (!r.ok) return null;
+        var row = r.d.data || {}, p = row.post || row, author = row.author || p.author || {};
+        if (!p || (!p.id && !p.content && !p.kind)) return null;
+        var media = (p.media && p.media[0]) || null;
+        if (!media && (p.videoUrl || p.mediaUrl)) media = { url: p.videoUrl || p.mediaUrl, type: p.mediaType || '' };
+        return {
+          type: 'shared_post', postId: p.id || legacy.id, kind: p.kind || 'POST',
+          title: p.title || '', text: p.content || p.text || '',
+          offer: p.offer || p.offerText || p.giving || '', need: p.need || p.needText || p.seeking || '',
+          coverUrl: p.coverUrl || p.thumbnailUrl || p.imageUrl || '',
+          author: { id: author.id, name: personName(author), avatar: author.profilePhoto || author.avatar || '' },
+          media: media, url: '/explore.html?post=' + encodeURIComponent(p.id || legacy.id)
+        };
+      });
+    }
+    legacyShareCache[key] = req.catch(function () { return null; });
+    return legacyShareCache[key];
+  }
+
   function renderMessage(m, animate) {
     if (m && m.id) {
       if (seenMsgIds[m.id]) return null;
@@ -309,9 +495,22 @@
     }
     var mine = m.senderId === meId;
     var sender = m.sender || {};
-    var bubble = c.esc(m.messageText || '');
+    var allAtts = m.attachments || [];
+    var sharedAtts = allAtts.filter(function (a) { return a && (a.type === 'shared_post' || a.type === 'shared_profile'); });
+    var regularAtts = allAtts.filter(function (a) { return !a || (a.type !== 'shared_post' && a.type !== 'shared_profile'); });
+    var rawText = String(m.messageText || '');
+    var legacy = sharedAtts.length ? null : detectLegacyShare(rawText);
+    var noteText = legacy ? legacyNoteText(rawText, legacy.matched) : rawText.trim();
+    if (legacy) {
+      // Old shares duplicated the post media as a plain attachment; the
+      // card shows it, so drop image/video duplicates (keep real files).
+      regularAtts = regularAtts.filter(function (a) {
+        var u = a.url || '', t = a.type || '';
+        return !(/^image\//.test(t) || /^video\//.test(t) || /\.(png|jpe?g|webp|gif|avif|mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u));
+      });
+    }
     var atts = '';
-    (m.attachments || []).forEach(function (a) {
+    regularAtts.forEach(function (a) {
       var u = a.url || '';
       var t = a.type || '';
       if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u)) {
@@ -324,18 +523,56 @@
     });
     var when = new Date(m.createdAt || Date.now());
     var key = when.getFullYear() + '-' + when.getMonth() + '-' + when.getDate();
-    if (key !== lastDateKey) {
+    var newDay = key !== lastDateKey;
+    if (newDay) {
       lastDateKey = key;
       var sep = document.createElement('div');
       sep.className = 'date-sep'; sep.textContent = dateLabel(when);
       $('thread').appendChild(sep);
     }
-    var av = '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
+    var inGroup = !!(activeConv && activeConv.isGroup);
+    var grouped = !newDay && lastMsgMeta && lastMsgMeta.senderId === m.senderId
+      && Math.abs(when - lastMsgMeta.when) < 5 * 60 * 1000;
+    if (grouped && lastMsgMeta.el) {
+      // Avatar belongs on the last row of a run: hide the previous one,
+      // keeping its spacer so bubbles stay aligned.
+      var prevAv = lastMsgMeta.el.querySelector('.msg-av');
+      if (prevAv) prevAv.classList.add('msg-av-spacer');
+      lastMsgMeta.el.classList.add('grp-cont');
+    }
+    var senderName = personName(sender, '');
+    var nameHtml = (inGroup && !mine && !grouped && senderName)
+      ? '<div class="msg-sender">' + c.esc(senderName) + '</div>' : '';
+    var cardsHtml = sharedAtts.map(sharedCardHtml).join('');
+    if (legacy) {
+      cardsHtml += '<div class="shared-card shared-loading" data-legacy="1"><div class="shared-media"><div class="shared-shimmer"></div></div>'
+        + '<div class="shared-body"><div class="shared-text" style="margin:0 0 12px;">Loading shared '
+        + (legacy.type === 'shared_profile' ? 'profile' : 'post') + '&hellip;</div></div></div>';
+    }
+    var bubbleHtml = (noteText || atts || (!cardsHtml && !legacy))
+      ? '<div class="bubble">' + c.esc(noteText) + atts + '</div>' : '';
+    var av = mine ? '' : '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
     var el = document.createElement('div');
-    el.className = 'msg-row' + (mine ? ' mine' : '') + (animate ? ' pop' : '');
-    el.innerHTML = (mine ? '' : av)
-      + '<div class="msg"><div class="bubble">' + bubble + atts + '</div><div class="mt">' + c.timeAgo(m.createdAt || new Date().toISOString()) + '</div></div>';
+    el.className = 'msg-row' + (mine ? ' mine' : '') + (grouped ? ' grp-follow' : '') + (animate ? ' pop' : '');
+    el.innerHTML = av
+      + '<div class="msg">' + nameHtml + bubbleHtml + cardsHtml
+      + '<div class="mt">' + c.timeAgo(m.createdAt || new Date().toISOString()) + '</div></div>';
     $('thread').appendChild(el);
+    wireSharedClips(el);
+    lastMsgMeta = { senderId: m.senderId, when: when, el: el };
+    if (legacy) {
+      var placeholder = el.querySelector('[data-legacy]');
+      var fallbackHtml = '<div class="bubble">' + c.esc(rawText.trim()) + atts + '</div>';
+      fetchLegacyShare(legacy).then(function (snap) {
+        if (!placeholder || !placeholder.parentNode) return;
+        if (!snap) { var nb = el.querySelector('.bubble'); if (nb) nb.parentNode.removeChild(nb); }
+        var wrap = document.createElement('div');
+        wrap.innerHTML = snap ? sharedCardHtml(snap) : fallbackHtml;
+        var node = wrap.firstChild;
+        placeholder.parentNode.replaceChild(node, placeholder);
+        wireSharedClips(el);
+      });
+    }
     return el;
   }
 
@@ -438,39 +675,245 @@
   function renderGroups() {
     var el = $('groupPane');
     el.innerHTML = '<button class="primary" id="grpNew" style="margin-bottom:4px;">+ Create group</button>' +
-      (groups.length ? '' : '<div style="padding:20px;text-align:center;color:var(--dusk,#6b7280);font-size:13px;">No groups yet. Create one or join an open group.</div>');
+      (groups.length ? '' : '<div style="padding:20px;text-align:center;color:#8a8ea3;font-size:13px;">No groups yet. Create one or join an open group.</div>');
     $('grpNew').addEventListener('click', function () { openGroupModal(); });
     if (!groups.length) return;
     groups.forEach(function (g) {
       var card = document.createElement('div');
       card.className = 'grp';
-      card.innerHTML = '<div class="gi">' + c.esc((g.name || '?').charAt(0).toUpperCase()) + '</div>' +
-        '<div class="gn"><b>' + c.esc(g.name) + '</b><div>' + c.esc(g.description || '') + ' · ' + g.memberCount + ' members</div></div>' +
-        (g.joined ? '<button class="in">Joined</button><button class="open" data-gopen="' + g.conversationId + '">Open</button>' : '<button class="join" data-gjoin="' + g.id + '">Join</button>');
+      var count = g.memberCount != null ? g.memberCount : ((g.members && g.members.length) || 0);
+      var sub = (g.description ? g.description + ' · ' : '') + count + (count === 1 ? ' member' : ' members');
+      card.innerHTML = groupAvatarHtml(g.name, groupPhotoOf(g), 'gi') +
+        '<div class="gn"><b>' + c.esc(g.name) + '</b><div>' + c.esc(sub) + '</div></div>' +
+        (g.joined ? '<button class="in">Joined</button><button class="open" data-gopen="' + c.esc(g.conversationId || '') + '">Open</button>' : '<button class="join" data-gjoin="' + c.esc(g.id) + '">Join</button>');
       var jb = card.querySelector('[data-gjoin]');
       if (jb) jb.addEventListener('click', function () {
+        jb.disabled = true;
         c.api('/messages/groups/' + g.id + '/join', { method: 'POST' }).then(function (r) {
+          jb.disabled = false;
           if (!r.ok) { c.toast(r.d.message || 'Failed', true); return; }
           c.toast('Joined!');
           loadGroups();
           refreshConversations();
           c.api('/community/quota').catch(function () {});
-        });
+        }).catch(function () { jb.disabled = false; c.toast('Network error', true); });
       });
       var ob = card.querySelector('[data-gopen]');
-      if (ob) ob.addEventListener('click', function () { openConv(g.conversationId); });
+      if (ob) ob.addEventListener('click', function () { if (g.conversationId) openConv(g.conversationId); });
       el.appendChild(card);
     });
   }
+
+  // ── follow connections (only people you can add to groups) ──
+  function relationLabel(p) {
+    var r = String(p.relation || '').toLowerCase();
+    if (r === 'mutual' || r === 'both' || (p.isFollowing && (p.isFollower || p.followsYou))) return 'Mutual';
+    if (r === 'following' || p.isFollowing) return 'Following';
+    if (r === 'follower' || r === 'follows_you' || r === 'followsyou' || p.isFollower || p.followsYou) return 'Follows you';
+    return r ? r.charAt(0).toUpperCase() + r.slice(1).replace(/_/g, ' ') : '';
+  }
+  function normalizePerson(p) {
+    return {
+      id: p.id || p.userId,
+      name: personName(p),
+      avatar: p.profilePhoto || p.avatar || c.avatarFor(p),
+      relation: relationLabel(p),
+      sub: p.tagline || p.city || ''
+    };
+  }
+  function fetchFollowConnections(q) {
+    var path = '/messages/follow-connections' + (q ? '?q=' + encodeURIComponent(q) : '');
+    return c.api(path).then(function (r) {
+      if (!r.ok) throw new Error((r.d && r.d.message) || 'Could not load people');
+      var d = r.d.data || {};
+      var list = d.connections || d.users || (Array.isArray(d) ? d : []) || [];
+      return list.map(normalizePerson).filter(function (p) { return p.id && p.id !== meId; });
+    });
+  }
+  function personRowHtml(p) {
+    return '<img class="pav" src="' + c.esc(p.avatar) + '" alt=""/>'
+      + '<div class="person-meta"><div class="person-name">' + c.esc(p.name) + '</div>'
+      + (p.sub ? '<div class="person-sub">' + c.esc(p.sub) + '</div>' : '') + '</div>'
+      + (p.relation ? '<span class="rel-chip">' + c.esc(p.relation) + '</span>' : '');
+  }
+
+  // ── create group ──
+  var groupCreate = { photoFile: null, photoUrl: '', selected: {}, people: [], seq: 0, busy: false };
+  function setGroupPhotoPreview(file) {
+    if (groupCreate.photoUrl) URL.revokeObjectURL(groupCreate.photoUrl);
+    groupCreate.photoFile = file || null;
+    groupCreate.photoUrl = file ? URL.createObjectURL(file) : '';
+    var img = $('groupPhotoPreview'), fb = $('groupPhotoFallback');
+    if (file) {
+      img.src = groupCreate.photoUrl; img.style.display = 'block'; fb.style.display = 'none';
+      $('groupPhotoHint').textContent = 'Group photo added';
+      $('groupPhotoRemove').style.display = '';
+    } else {
+      img.removeAttribute('src'); img.style.display = 'none'; fb.style.display = 'flex';
+      fb.textContent = initialOf($('groupName').value);
+      $('groupPhotoHint').textContent = 'Add a group photo (optional)';
+      $('groupPhotoRemove').style.display = 'none';
+    }
+  }
+  function renderSelectedChips() {
+    var ids = Object.keys(groupCreate.selected);
+    var box = $('groupSelChips');
+    box.className = 'sel-chips' + (ids.length ? ' on' : '');
+    box.innerHTML = '';
+    ids.forEach(function (id) {
+      var p = groupCreate.selected[id];
+      var chip = document.createElement('span');
+      chip.className = 'sel-chip';
+      chip.innerHTML = '<img src="' + c.esc(p.avatar) + '" alt=""/><span>' + c.esc(p.name) + '</span>'
+        + '<button type="button" aria-label="Remove ' + c.esc(p.name) + '">&times;</button>';
+      chip.querySelector('button').addEventListener('click', function () {
+        delete groupCreate.selected[id];
+        renderSelectedChips();
+        renderGroupPeople();
+      });
+      box.appendChild(chip);
+    });
+    $('groupSelCount').textContent = ids.length ? ids.length + ' selected' : '';
+  }
+  function renderGroupPeople() {
+    var el = $('groupPeopleList');
+    var term = ($('groupPeopleSearch').value || '').trim();
+    el.innerHTML = '';
+    if (!groupCreate.people.length) {
+      el.innerHTML = '<div class="people-empty"><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+        + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers to add them.') + '</div>';
+      return;
+    }
+    groupCreate.people.forEach(function (p) {
+      var sel = !!groupCreate.selected[p.id];
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'person-row' + (sel ? ' sel' : '');
+      row.setAttribute('aria-pressed', sel ? 'true' : 'false');
+      row.innerHTML = personRowHtml(p) + '<span class="person-check">' + (sel ? '&#10003;' : '') + '</span>';
+      row.addEventListener('click', function () {
+        if (groupCreate.selected[p.id]) delete groupCreate.selected[p.id];
+        else groupCreate.selected[p.id] = p;
+        renderSelectedChips();
+        renderGroupPeople();
+      });
+      el.appendChild(row);
+    });
+  }
+  function loadGroupPeople() {
+    var seq = ++groupCreate.seq;
+    var term = ($('groupPeopleSearch').value || '').trim();
+    $('groupPeopleList').innerHTML = '<div class="people-empty">Loading people…</div>';
+    fetchFollowConnections(term).then(function (people) {
+      if (seq !== groupCreate.seq) return;
+      groupCreate.people = people;
+      renderGroupPeople();
+    }).catch(function (e) {
+      if (seq !== groupCreate.seq) return;
+      $('groupPeopleList').innerHTML = '<div class="people-empty"><b>Could not load people</b>' + c.esc((e && e.message) || 'Try again in a moment.') + '</div>';
+    });
+  }
+  function updateGroupCounters() {
+    $('groupNameCount').textContent = $('groupName').value.length + '/80';
+    $('groupDescCount').textContent = $('groupDesc').value.length + '/200';
+    if (!groupCreate.photoFile) $('groupPhotoFallback').textContent = initialOf($('groupName').value);
+  }
   function openGroupModal() {
+    groupCreate.selected = {}; groupCreate.people = []; groupCreate.busy = false;
     $('groupName').value = '';
     $('groupDesc').value = '';
+    $('groupPeopleSearch').value = '';
     $('groupErr').textContent = '';
+    $('groupPhotoFile').value = '';
+    setGroupPhotoPreview(null);
+    renderSelectedChips();
+    updateGroupCounters();
+    var ok = $('groupOk');
+    ok.disabled = false; ok.textContent = 'Create group';
+    $('groupCancel').disabled = false;
     $('groupModal').classList.add('open');
+    loadGroupPeople();
   }
+  function uploadGroupPhoto(groupId, file) {
+    var fd = new FormData();
+    fd.append('photo', file);
+    return fetch(API + '/messages/groups/' + encodeURIComponent(groupId) + '/photo', {
+      method: 'POST', headers: { 'Authorization': 'Bearer ' + c.token() }, body: fd
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || d.success === false) throw new Error(d.message || 'Photo upload failed');
+        var data = d.data || {};
+        return data.photoUrl || (data.group && data.group.photoUrl) || data.url || '';
+      });
+    });
+  }
+  function applyGroupPhoto(groupId, photoUrl) {
+    groups.forEach(function (g) { if (g.id === groupId) g.photoUrl = photoUrl || ''; });
+    convs.forEach(function (cv) {
+      if (cv.isGroup && (cv.communityGroupId === groupId || cv.groupId === groupId)) cv.groupPhoto = photoUrl || '';
+    });
+    renderGroups();
+    renderConversations();
+    if (activeConv && activeConv.isGroup && (activeConv.communityGroupId === groupId || activeConv.groupId === groupId)) {
+      activeConv.groupPhoto = photoUrl || '';
+      renderHeader(activeConv);
+    }
+  }
+  function createGroup() {
+    if (groupCreate.busy) return;
+    var name = ($('groupName').value || '').trim();
+    if (!name) { $('groupErr').textContent = 'Give your group a name'; $('groupName').focus(); return; }
+    groupCreate.busy = true;
+    $('groupErr').textContent = '';
+    var ok = $('groupOk');
+    ok.disabled = true; ok.textContent = 'Creating…';
+    $('groupCancel').disabled = true;
+    var memberIds = Object.keys(groupCreate.selected);
+    var photoFile = groupCreate.photoFile;
+    c.api('/messages/groups', {
+      method: 'POST',
+      body: { name: name, description: ($('groupDesc').value || '').trim(), memberIds: memberIds }
+    }).then(function (r) {
+      if (!r.ok) throw new Error((r.d && r.d.message) || 'Could not create group');
+      var d = r.d.data || {};
+      var group = d.group || {};
+      var gid = group.id || d.id || d.groupId;
+      var convId = d.conversationId || group.conversationId || null;
+      var finish = function (photoFailed) {
+        groupCreate.busy = false;
+        $('groupModal').classList.remove('open');
+        c.toast(photoFailed ? 'Group created, but the photo could not be uploaded' : 'Group created!', !!photoFailed);
+        loadGroups();
+        refreshConversations().then(function () { if (convId) openConv(convId); });
+      };
+      if (photoFile && gid) {
+        ok.textContent = 'Uploading photo…';
+        uploadGroupPhoto(gid, photoFile).then(function (url) {
+          if (url) applyGroupPhoto(gid, url);
+          finish(false);
+        }).catch(function () { finish(true); });
+      } else {
+        finish(false);
+      }
+    }).catch(function (e) {
+      groupCreate.busy = false;
+      ok.disabled = false; ok.textContent = 'Create group';
+      $('groupCancel').disabled = false;
+      $('groupErr').textContent = (e && e.message) || 'Could not create group';
+    });
+  }
+
+  // ── group info ──
+  var groupDetail = { id: null, group: null, members: [], isOwner: false, seq: 0, photoBusy: false };
   function findGroupId(id) {
     var found = null;
     groups.forEach(function (g) { if (!found && (g.id === id || g.conversationId === id)) found = g.id; });
+    if (found) return Promise.resolve(found);
+    convs.forEach(function (cv) {
+      if (!found && cv.isGroup && (cv.id === id || cv.conversationId === id) && (cv.communityGroupId || cv.groupId)) {
+        found = cv.communityGroupId || cv.groupId;
+      }
+    });
     if (found) return Promise.resolve(found);
     return c.api('/messages/groups').then(function (r) {
       var gs = (r.d && r.d.data && r.d.data.groups) || [];
@@ -480,26 +923,167 @@
       return hit;
     });
   }
+  function renderGroupDetail() {
+    var g = groupDetail.group || {};
+    var photo = groupPhotoOf(g);
+    $('gdName').textContent = g.name || 'Group';
+    $('gdDesc').textContent = g.description || '';
+    $('gdDesc').style.display = g.description ? '' : 'none';
+    var count = groupDetail.members.length || g.memberCount || 0;
+    $('gdMeta').textContent = count + (count === 1 ? ' member' : ' members');
+    var img = $('gdPhotoImg'), fb = $('gdPhotoFallback');
+    if (photo) { img.src = photo; img.style.display = 'block'; fb.style.display = 'none'; }
+    else { img.removeAttribute('src'); img.style.display = 'none'; fb.style.display = 'flex'; fb.textContent = initialOf(g.name); }
+    var circle = $('gdPhotoCircle');
+    circle.classList.toggle('clickable', groupDetail.isOwner);
+    if (groupDetail.isOwner) circle.setAttribute('for', 'gdPhotoFile'); else circle.removeAttribute('for');
+    $('gdPhotoBadge').style.display = groupDetail.isOwner ? 'flex' : 'none';
+    $('gdPhotoActs').className = 'gd-photo-acts' + (groupDetail.isOwner ? ' on' : '');
+    $('gdPhotoRemove').style.display = photo ? '' : 'none';
+    // Invite stays owner-only (backend enforces it too).
+    $('gdInviteWrap').style.display = groupDetail.isOwner ? '' : 'none';
+    $('gdMembersHead').textContent = 'Members · ' + count;
+    var box = $('gdMembers');
+    box.innerHTML = '';
+    if (!groupDetail.members.length) {
+      box.innerHTML = '<div class="people-empty">No members yet.</div>';
+    }
+    groupDetail.members.forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'member-row';
+      var chips = '';
+      if (m.id === g.ownerId) chips += '<span class="role-chip owner">Owner</span>';
+      if (m.id === meId) chips += '<span class="role-chip you">You</span>';
+      row.innerHTML = '<img src="' + c.esc(c.avatarFor(m)) + '" alt=""/>'
+        + '<div class="member-meta"><div class="member-name">' + c.esc(personName(m)) + '</div>'
+        + ((m.tagline || m.city) ? '<div class="member-sub">' + c.esc(m.tagline || m.city) + '</div>' : '') + '</div>' + chips;
+      box.appendChild(row);
+    });
+  }
+  function loadInvitePeople() {
+    if (!groupDetail.isOwner) return;
+    var seq = ++groupDetail.seq;
+    var term = ($('gdInviteSearch').value || '').trim();
+    var memberIds = {};
+    groupDetail.members.forEach(function (m) { memberIds[m.id] = 1; });
+    $('gdInviteList').innerHTML = '<div class="people-empty">Loading people…</div>';
+    fetchFollowConnections(term).then(function (people) {
+      if (seq !== groupDetail.seq) return;
+      var eligible = people.filter(function (p) { return !memberIds[p.id]; });
+      var el = $('gdInviteList');
+      el.innerHTML = '';
+      if (!eligible.length) {
+        el.innerHTML = '<div class="people-empty"><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+          + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers to add them.') + '</div>';
+        return;
+      }
+      eligible.forEach(function (p) {
+        var row = document.createElement('div');
+        row.className = 'person-row static';
+        row.innerHTML = personRowHtml(p) + '<button type="button" class="person-add">Add</button>';
+        var btn = row.querySelector('.person-add');
+        btn.addEventListener('click', function () {
+          if (btn.disabled) return;
+          btn.disabled = true; btn.textContent = 'Adding…';
+          $('gdErr').textContent = '';
+          c.api('/messages/groups/' + groupDetail.id + '/invite', { method: 'POST', body: { userId: p.id } }).then(function (r) {
+            if (!r.ok) {
+              btn.disabled = false; btn.textContent = 'Add';
+              $('gdErr').textContent = (r.d && r.d.message) || 'Could not add ' + p.name;
+              return;
+            }
+            btn.textContent = 'Added';
+            btn.classList.add('added');
+            c.toast(p.name + ' added to the group');
+            refreshConversations();
+            loadGroups();
+            // Refresh member rows without closing the modal or losing search.
+            c.api('/messages/groups/' + groupDetail.id).then(function (r2) {
+              if (!r2.ok || !$('groupDetailModal').classList.contains('open')) return;
+              groupDetail.group = r2.d.data.group || groupDetail.group;
+              groupDetail.members = r2.d.data.members || groupDetail.members;
+              renderGroupDetail();
+            }).catch(function () {});
+          }).catch(function () {
+            btn.disabled = false; btn.textContent = 'Add';
+            $('gdErr').textContent = 'Network error — could not add ' + p.name;
+          });
+        });
+        el.appendChild(row);
+      });
+    }).catch(function (e) {
+      if (seq !== groupDetail.seq) return;
+      $('gdInviteList').innerHTML = '<div class="people-empty"><b>Could not load people</b>' + c.esc((e && e.message) || 'Try again in a moment.') + '</div>';
+    });
+  }
   function openGroupDetail(groupId) {
     if (!groupId) return;
     findGroupId(groupId).then(function (gid) {
-      if (!gid) { c.toast('Could not load group details', true); return; }
+      if (!gid) { c.toast('Could not load group details', true); return null; }
       activeGroupId = gid;
+      groupDetail.id = gid;
       return c.api('/messages/groups/' + gid);
     }).then(function (r) {
       if (!r) return;
       if (!r.ok) { c.toast('Could not load group details', true); return; }
-      var d = r.d.data;
-      $('gdName').textContent = d.group.name;
-      $('gdDesc').textContent = d.group.description || '';
-      $('gdMembers').innerHTML = (d.members || []).map(function (m) {
-        return '<div class="m"><img src="' + c.esc(c.avatarFor(m)) + '" alt=""/><span>' + c.esc(String(m.firstName || '') + ' ' + String(m.lastName || '')) + '</span></div>';
-      }).join('') || '<div style="color:var(--dusk,#6b7280);font-size:13px;">No members yet.</div>';
-      var isOwner = d.group.ownerId === meId;
-      $('gdInviteWrap').style.display = isOwner ? 'flex' : 'none';
+      var d = r.d.data || {};
+      groupDetail.group = d.group || {};
+      groupDetail.members = d.members || [];
+      groupDetail.isOwner = groupDetail.group.ownerId === meId;
       $('gdErr').textContent = '';
+      $('gdInviteSearch').value = '';
+      renderGroupDetail();
       $('groupDetailModal').classList.add('open');
+      loadInvitePeople();
     }).catch(function () { c.toast('Could not load group details', true); });
+  }
+  function setGroupPhotoBusy(busy, label) {
+    groupDetail.photoBusy = busy;
+    var change = $('gdPhotoChange'), remove = $('gdPhotoRemove');
+    change.classList.toggle('disabled', busy);
+    change.textContent = busy ? (label || 'Working…') : 'Change photo';
+    remove.disabled = busy;
+  }
+  function changeGroupPhoto(file) {
+    if (!file || !groupDetail.id || groupDetail.photoBusy) return;
+    setGroupPhotoBusy(true, 'Uploading…');
+    $('gdErr').textContent = '';
+    uploadGroupPhoto(groupDetail.id, file).then(function (url) {
+      setGroupPhotoBusy(false);
+      if (url) {
+        groupDetail.group.photoUrl = url;
+        applyGroupPhoto(groupDetail.id, url);
+        renderGroupDetail();
+        c.toast('Group photo updated');
+      } else {
+        openGroupDetail(groupDetail.id);
+        loadGroups(); refreshConversations();
+        c.toast('Group photo updated');
+      }
+    }).catch(function (e) {
+      setGroupPhotoBusy(false);
+      $('gdErr').textContent = (e && e.message) || 'Could not upload photo';
+    });
+  }
+  function removeGroupPhoto() {
+    if (!groupDetail.id || groupDetail.photoBusy) return;
+    setGroupPhotoBusy(true, 'Removing…');
+    $('gdErr').textContent = '';
+    fetch(API + '/messages/groups/' + encodeURIComponent(groupDetail.id) + '/photo', {
+      method: 'DELETE', headers: { 'Authorization': 'Bearer ' + c.token() }
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || d.success === false) throw new Error(d.message || 'Could not remove photo');
+        setGroupPhotoBusy(false);
+        groupDetail.group.photoUrl = '';
+        applyGroupPhoto(groupDetail.id, '');
+        renderGroupDetail();
+        c.toast('Group photo removed');
+      });
+    }).catch(function (e) {
+      setGroupPhotoBusy(false);
+      $('gdErr').textContent = (e && e.message) || 'Could not remove photo';
+    });
   }
 
   // ── share flow ──
@@ -575,27 +1159,12 @@
       $('shareModal').classList.add('open');
     });
   }
-  function shareLinkText() {
-    var s = window._share || {};
-    if (s.kind === 'profile') {
-      return (s.title || 'Someone') + ' on Grit&Gigs\n' + location.origin + '/profile.html?id=' + encodeURIComponent(s.id);
-    }
-    var label = kindLabel(s.kind || 'POST');
-    var link = location.origin + '/explore.html?post=' + encodeURIComponent(s.postId);
-    return label + ' by ' + (s.authorName || 'a member') + ' on Grit&Gigs\n' + link;
-  }
   function sharePayload(note) {
     var s = window._share || {};
-    var text = shareLinkText() + (note ? '\n\n' + note : '');
-    var attachments = [];
-    if (s.media && s.media.url && (isImageMedia(s.media) || isVideoMedia(s.media))) {
-      attachments.push({
-        url: s.media.url,
-        type: s.media.type || (isVideoMedia(s.media) ? 'video/mp4' : 'image/jpeg'),
-        name: s.media.name || (isVideoMedia(s.media) ? 'clip.mp4' : 'image.jpg')
-      });
-    }
-    return { messageText: text, attachments: attachments };
+    // Server snapshots the post/profile into a rich attachment; the
+    // message text is the user's note only (no link, no media copy).
+    if (s.kind === 'profile') return { messageText: note || '', sharedProfileId: s.id };
+    return { messageText: note || '', sharedPostId: s.postId };
   }
   function renderShareTargets() {
     var el = $('shareTargets');
@@ -604,8 +1173,12 @@
       var row = document.createElement('button');
       row.type = 'button';
       row.className = 'share-target';
-      row.innerHTML = '<img class="share-target-av" src="' + c.esc(convAvatar(cv) || c.avatarFor({ firstName: convName(cv) })) + '" alt=""/>' +
-        '<div class="share-target-meta"><div class="share-target-name">' + c.esc(convName(cv)) + '</div><div class="share-target-sub">' + c.esc(cv.isGroup ? ((cv.members && cv.members.length ? cv.members.length : 1) + ' members') : ((cv.otherUser && cv.otherUser.city) || 'Grit&Gigs member')) + '</div></div>' +
+      var targetAv = cv.isGroup
+        ? groupAvatarHtml(convName(cv), groupPhotoOf(cv), 'share-target-av')
+        : '<img class="share-target-av" src="' + c.esc(convAvatar(cv)) + '" alt=""/>';
+      var targetCount = cv.memberCount || (cv.members && cv.members.length) || 1;
+      row.innerHTML = targetAv +
+        '<div class="share-target-meta"><div class="share-target-name">' + c.esc(convName(cv)) + '</div><div class="share-target-sub">' + c.esc(cv.isGroup ? (targetCount + (targetCount === 1 ? ' member' : ' members')) : ((cv.otherUser && cv.otherUser.city) || 'Grit&Gigs member')) + '</div></div>' +
         '<span class="share-target-send">Send</span>';
       row.addEventListener('click', function () { doShare(cv.id); });
       el.appendChild(row);
@@ -720,33 +1293,41 @@
   $('#newChatCancel').addEventListener('click', function () { $('newChatModal').classList.remove('open'); });
   $('#newChatModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
 
-  $('#groupOk').addEventListener('click', function () {
-    var name = ($('groupName').value || '').trim();
-    if (!name) { $('groupErr').textContent = 'Give your group a name'; return; }
-    c.api('/messages/groups', { method: 'POST', body: { name: name, description: ($('groupDesc').value || '').trim() } }).then(function (r) {
-      if (!r.ok) { $('groupErr').textContent = r.d.message || 'Failed'; return; }
-      $('groupModal').classList.remove('open');
-      c.toast('Group created!');
-      loadGroups();
-      refreshConversations().then(function () { openConv(r.d.data.conversationId); });
-    });
+  $('#groupOk').addEventListener('click', createGroup);
+  $('#groupCancel').addEventListener('click', function () { if (!groupCreate.busy) $('groupModal').classList.remove('open'); });
+  $('#groupModal').addEventListener('click', function (e) { if (e.target === this && !groupCreate.busy) this.classList.remove('open'); });
+  $('#groupName').addEventListener('input', updateGroupCounters);
+  $('#groupDesc').addEventListener('input', updateGroupCounters);
+  $('#groupPhotoFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (f && !/^image\//.test(f.type || '')) { $('groupErr').textContent = 'Choose an image for the group photo'; this.value = ''; return; }
+    if (f && f.size > 10 * 1024 * 1024) { $('groupErr').textContent = 'Group photo must be under 10 MB'; this.value = ''; return; }
+    $('groupErr').textContent = '';
+    setGroupPhotoPreview(f || null);
   });
-  $('#groupCancel').addEventListener('click', function () { $('groupModal').classList.remove('open'); });
-  $('#groupModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+  $('#groupPhotoRemove').addEventListener('click', function () {
+    $('groupPhotoFile').value = '';
+    setGroupPhotoPreview(null);
+  });
+  var groupSearchTimer = null;
+  $('#groupPeopleSearch').addEventListener('input', function () {
+    clearTimeout(groupSearchTimer);
+    groupSearchTimer = setTimeout(loadGroupPeople, 250);
+  });
 
-  $('#gdInviteOk').addEventListener('click', function () {
-    var id = ($('gdInviteId').value || '').trim();
-    if (!id || !activeGroupId) return;
-    $('gdErr').textContent = '';
-    resolveGgId(id).then(function (uid) {
-      return c.api('/messages/groups/' + activeGroupId + '/invite', { method: 'POST', body: { userId: uid } });
-    }).then(function (r) {
-      if (!r.ok) { $('gdErr').textContent = r.d.message || 'Failed'; return; }
-      $('gdInviteId').value = '';
-      c.toast('Invite sent!');
-      if ($('groupDetailModal').classList.contains('open')) openGroupDetail(activeGroupId);
-    }).catch(function (e) { $('gdErr').textContent = (e && e.message) || 'Could not find that user'; });
+  var gdSearchTimer = null;
+  $('#gdInviteSearch').addEventListener('input', function () {
+    clearTimeout(gdSearchTimer);
+    gdSearchTimer = setTimeout(loadInvitePeople, 250);
   });
+  $('#gdPhotoFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (f && !/^image\//.test(f.type || '')) { $('gdErr').textContent = 'Choose an image for the group photo'; return; }
+    if (f && f.size > 10 * 1024 * 1024) { $('gdErr').textContent = 'Group photo must be under 10 MB'; return; }
+    changeGroupPhoto(f);
+  });
+  $('#gdPhotoRemove').addEventListener('click', removeGroupPhoto);
   $('#gdClose').addEventListener('click', function () { $('groupDetailModal').classList.remove('open'); });
   $('#groupDetailModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
 

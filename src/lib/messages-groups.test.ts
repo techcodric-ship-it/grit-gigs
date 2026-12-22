@@ -1,0 +1,132 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+// Messaging/group improvements: rich post/profile shares into chat, community
+// group photos, and follow-only group membership. Source-level, matching the
+// rest of this suite (no route harness to drive requests through); the guards
+// asserted here are the ones that would be easy to drop by accident — the
+// server-built snapshot, owner-only photo, and the follow restriction.
+
+const ROOT = resolve(__dirname, "..", "..");
+const routes = readFileSync(resolve(ROOT, "src", "routes", "messages.ts"), "utf8");
+const schema = readFileSync(resolve(ROOT, "src", "db", "schema", "messages.ts"), "utf8");
+const index = readFileSync(resolve(ROOT, "src", "index.ts"), "utf8");
+
+function routeBlock(name: string): string {
+  const start = routes.indexOf(name);
+  expect(start, `${name} not found in messages.ts`).toBeGreaterThan(-1);
+  const end = routes.indexOf("\nrouter.", start + 10);
+  return routes.slice(start, end === -1 ? routes.length : end);
+}
+
+describe("rich share into chat", () => {
+  const block = routeBlock('router.post("/messages/conversations/:conversationId/messages"');
+
+  it("accepts sharedPostId / sharedProfileId and allows an empty note", () => {
+    expect(block).toContain("req.body?.sharedPostId");
+    expect(block).toContain("req.body?.sharedProfileId");
+    expect(block).toMatch(/!sharedPostId && !sharedProfileId/);
+  });
+
+  it("builds the snapshot server-side, never from the client body", () => {
+    expect(block).toContain('type: "shared_post"');
+    expect(block).toContain('type: "shared_profile"');
+    expect(block).toContain("communityPostsTable");
+    expect(block).not.toMatch(/req\.body\?*\.(snapshot|sharedSnapshot|attachment)/);
+    // Appended to whatever attachments the client already sent.
+    expect(block).toMatch(/\.\.\.\(sharedSnapshot \? \[sharedSnapshot\] : \[\]\)/);
+  });
+
+  it("snapshot carries the rich-card fields, capped", () => {
+    for (const field of ["title:", "offerText", "needText", "wantText: needText", "priceInr:", "wantInr:", "location:", "deliveryDays:", "revisions:", "coverUrl:", "media:"]) {
+      expect(block, field).toContain(field);
+    }
+    expect(block).toContain("row.coverUrl || firstImage?.url || null");
+    expect(block).toContain("slice(0, 500)");
+    expect(block).toContain("`/explore.html?post=${row.id}`");
+    expect(block).toContain("`/profile.html?id=${profile.id}`");
+  });
+
+  it("404s a missing post/profile and notifies with a label, not a link", () => {
+    expect(block).toContain('"Shared post not found"');
+    expect(block).toContain('"Shared profile not found"');
+    expect(block).toContain('"Shared a Barter post"');
+    expect(block).toContain('"Shared a profile"');
+    expect(block).toMatch(/sharedLabel\s*\?/);
+  });
+});
+
+describe("group photo", () => {
+  it("schema + startup migration carry photo_url", () => {
+    expect(schema).toContain('photoUrl: text("photo_url")');
+    expect(index).toContain("CREATE TABLE IF NOT EXISTS community_groups");
+    expect(index).toContain("ALTER TABLE community_groups ADD COLUMN IF NOT EXISTS photo_url TEXT");
+  });
+
+  it("upload is owner-only, image-only, 5 MB, field 'photo'", () => {
+    expect(routes).toContain('groupPhotoUpload.single("photo")');
+    expect(routes).toMatch(/groupPhotoUpload = multer\(\{\s*\n\s*storage,\s*\n\s*limits: \{ fileSize: 5 \* 1024 \* 1024 \}/);
+    expect(routes).toContain('"Only the group owner can change the group photo"');
+    const post = routeBlock('"/messages/groups/:groupId/photo"');
+    expect(post).toContain("authenticate");
+    expect(post).toContain("requireGroupOwner");
+    expect(post).toContain('"groups"'); // Supabase folder
+    expect(post).toContain("photoUrl");
+  });
+
+  it("DELETE clears the photo, owner-only", () => {
+    const del = routeBlock('router.delete("/messages/groups/:groupId/photo"');
+    expect(del).toContain("requireGroupOwner");
+    expect(del).toContain("photoUrl: null");
+  });
+
+  it("conversations list exposes groupPhoto + communityGroupId", () => {
+    const list = routeBlock('router.get("/messages/conversations"');
+    expect(list).toContain("groupPhoto:");
+    expect(list).toContain("communityGroupId:");
+    expect(list).toContain("communityGroupsTable.conversationId");
+  });
+});
+
+describe("follow restriction", () => {
+  it("follow-connections is the follower-or-following union with relation", () => {
+    const block = routeBlock('router.get("/messages/follow-connections"');
+    expect(block).toContain("authenticate");
+    expect(block).toContain('"Mutual"');
+    expect(block).toContain('"Follower"');
+    expect(block).toContain('"Following"');
+    // Self excluded in both directions.
+    expect(block).toContain("r.followingId !== me");
+    expect(block).toContain("r.followerId !== me");
+  });
+
+  it("group create validates memberIds before creating anything", () => {
+    const block = routeBlock('router.post("/messages/groups"');
+    expect(block).toContain("followConnectedIds(me, memberIds)");
+    expect(block).toContain("FOLLOW_ONLY_ERROR");
+    expect(routes).toContain(
+      '"You can only add people who follow you or people you follow."',
+    );
+    expect(block.indexOf("followConnectedIds")).toBeLessThan(
+      block.indexOf("insert(conversationsTable)"),
+    );
+  });
+
+  it("invite enforces the same rule but stays idempotent for members", () => {
+    const block = routeBlock('router.post("/messages/groups/:groupId/invite"');
+    expect(block).toContain('"Only the group owner can send invites"');
+    expect(block).toContain("followConnectedIds(req.user!.id, [inviteeId])");
+    expect(block).toContain("FOLLOW_ONLY_ERROR");
+    // Existing-member check runs before the follow check.
+    expect(block.indexOf("const [existing]")).toBeLessThan(
+      block.indexOf("followConnectedIds"),
+    );
+  });
+
+  it("joining an open group is untouched by the restriction", () => {
+    const block = routeBlock('router.post("/messages/groups/:groupId/join"');
+    expect(block).not.toContain("followConnectedIds");
+    expect(block).not.toContain("FOLLOW_ONLY_ERROR");
+  });
+});

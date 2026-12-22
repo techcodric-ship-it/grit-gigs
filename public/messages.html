@@ -224,6 +224,151 @@
     .thread{scroll-behavior:auto;}
     .conv,.composer button.send,.composer label.att,.msg-list .head button.primary{transition:none!important;}
   }
+
+  /* ── Alignment fix: bubbles, avatars, time, composer ── */
+  .msg-wrap,.msg-list,.msg-main,.thread,.composer,.mhead{box-sizing:border-box;max-width:100%;}
+  .msg-wrap{width:100%;overflow:hidden;}
+  .msg-main{flex:1 1 auto;min-width:0;}
+  .thread{display:flex;flex-direction:column;align-items:stretch;overflow-x:hidden;padding:20px 24px 14px;}
+  .msg-row{display:flex;align-items:flex-end;gap:8px;width:fit-content;max-width:min(65%,560px);align-self:flex-start;margin:3px 0;box-sizing:border-box;}
+  .msg-row.mine{align-self:flex-end;margin-left:auto;margin-right:0;flex-direction:row;}
+  .msg-row.grp-follow{margin-top:-1px;}
+  .msg-row .msg{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;max-width:100%;flex:0 1 auto;}
+  .msg-row.mine .msg{align-items:flex-end;}
+  .msg .bubble{width:fit-content;max-width:100%;box-sizing:border-box;}
+  .msg-row .msg-av{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;background:#f0eef7;margin-bottom:17px;}
+  .msg-row .msg-av-spacer{width:28px;flex:0 0 28px;visibility:hidden;}
+  .msg-sender{font-size:12px;font-weight:700;color:#6C3FE8;line-height:1.2;padding:0 4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .msg .mt{font-size:10.5px;line-height:14px;height:14px;color:#a3a7bc;padding:0 4px;width:fit-content;}
+  .msg-row.mine .mt{text-align:right;}
+  .msg .att{max-width:100%;}
+  .msg .att img,.msg .att video{max-width:min(280px,100%);}
+  .composer{width:100%;}
+  .thread .date-sep{align-self:center;}
+  .pend-atts{box-sizing:border-box;max-width:100%;}
+  .composer textarea{min-width:0;flex:1 1 auto;}
+  .composer button.send{flex:0 0 44px;}
+  .composer label.att{flex:0 0 42px;}
+
+  /* group photo / initial tiles */
+  .grp-tile{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f0e9ff,#e4d9ff);color:#6C3FE8;font-weight:800;}
+  .conv .av.grp-tile{font-size:19px;border:2px solid #f0ebff;}
+  .mhead .av.grp-tile{font-size:16px;border:2px solid #f0ebff;flex:0 0 42px;}
+  .grp img.gi{object-fit:cover;padding:0;background:#f0e9ff;}
+  .share-target-av.grp-tile{font-size:16px;}
+
+  /* ── Rich shared post / profile card in thread ── */
+  .shared-card{display:block;width:min(360px,100%);max-width:100%;box-sizing:border-box;background:#fff;border:1px solid #e7e0fb;border-radius:18px;overflow:hidden;text-decoration:none;color:#1a1a2e;box-shadow:0 8px 24px rgba(60,40,140,.10);transition:transform .15s,box-shadow .15s,border-color .15s;}
+  a.shared-card:hover{transform:translateY(-1px);border-color:#c9b8f7;box-shadow:0 12px 28px rgba(108,63,232,.16);}
+  .msg-row.mine .shared-card{border-color:#d9ccfb;}
+  .shared-media{position:relative;aspect-ratio:4/3;background:#f0e9ff;overflow:hidden;}
+  .shared-media img,.shared-media video{width:100%;height:100%;object-fit:cover;display:block;}
+  .shared-open{display:block;text-decoration:none;color:inherit;}
+  .shared-play-btn{position:absolute;inset:0;width:100%;height:100%;border:none;background:rgba(26,16,64,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+  .shared-play-btn i{width:54px;height:54px;border-radius:50%;background:rgba(108,63,232,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(40,20,110,.4);}
+  .shared-play-btn svg{width:22px;height:22px;fill:#fff;margin-left:3px;}
+  .shared-title{font-size:15px;font-weight:800;color:#1a1a2e;line-height:1.35;margin-top:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+  .shared-lines{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+  .shared-line{display:flex;gap:8px;align-items:flex-start;background:#faf8ff;border:1px solid #f1edfb;border-radius:10px;padding:7px 10px;}
+  .shared-line span{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6C3FE8;padding-top:2px;}
+  .shared-line p{margin:0;font-size:12.5px;line-height:1.4;color:#33364d;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .shared-shimmer{position:absolute;inset:0;background:linear-gradient(100deg,#f0eef7 40%,#faf8ff 50%,#f0eef7 60%);background-size:200% 100%;animation:skShimmer 1.3s infinite;}
+  .shared-body{padding:12px 14px 0;}
+  .shared-author{display:flex;align-items:center;gap:8px;min-width:0;}
+  .shared-author img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px;background:#f0eef7;}
+  .shared-author b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;}
+  .shared-kind{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6C3FE8;background:#f0e9ff;border-radius:999px;padding:3px 8px;}
+  .shared-text{font-size:13.5px;line-height:1.45;color:#33364d;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+  .shared-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 14px;border-top:1px solid #f1edfb;font-size:12.5px;font-weight:700;color:#6C3FE8;background:#fcfaff;}
+  .shared-profile-head{display:flex;align-items:center;gap:12px;padding:14px 14px 0;}
+  .shared-profile-head img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 56px;background:#f0eef7;border:2px solid #f0ebff;}
+  .shared-profile-meta{min-width:0;flex:1;}
+  .shared-profile-meta b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .shared-profile-meta span{font-size:12.5px;color:#7a7f92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;line-height:1.4;}
+
+  /* ── Group create / info modals (white + violet) ── */
+  #groupModal .modal,#groupDetailModal .modal{max-width:min(520px,100%);width:100%;box-sizing:border-box;border-radius:24px;padding:24px;background:#fff;box-shadow:0 24px 60px rgba(40,20,110,.22);}
+  #groupModal h3,#groupDetailModal h3{font-size:20px;font-weight:800;letter-spacing:-.01em;color:#1a1a2e;margin:0 0 4px;}
+  #groupModal .sub,#groupDetailModal .sub{color:#7a7f92;font-size:13px;line-height:1.45;}
+  #groupModal .primary,#groupDetailModal .primary{background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;border:none;border-radius:999px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(108,63,232,.28);}
+  #groupModal .primary:hover:not(:disabled),#groupDetailModal .primary:hover:not(:disabled){background:linear-gradient(120deg,#8B6CFF,#6C3FE8);filter:brightness(1.05);}
+  #groupModal .primary:disabled,#groupDetailModal .primary:disabled{opacity:.55;cursor:default;box-shadow:none;}
+  #groupModal .ghost,#groupDetailModal .ghost{border-radius:999px;background:#f5f4fa;border:1px solid #ece9f7;color:#1a1a2e;font-weight:600;cursor:pointer;}
+  #groupModal .ghost:disabled,#groupDetailModal .ghost:disabled{opacity:.55;cursor:default;}
+  #groupModal .fld label,#groupDetailModal .fld label{font-size:12.5px;font-weight:700;color:#33364d;margin-bottom:6px;}
+  #groupModal .fld input[type=text],#groupModal .fld textarea,#groupDetailModal .fld input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #e6e1f5;border-radius:14px;padding:11px 14px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#1a1a2e;transition:border-color .15s,box-shadow .15s;}
+  #groupModal .fld input[type=text]:focus,#groupModal .fld textarea:focus,#groupDetailModal .fld input[type=text]:focus{border-color:#6C3FE8;box-shadow:0 0 0 3px rgba(108,63,232,.14);}
+  #groupModal .fld textarea{resize:vertical;min-height:64px;}
+  .fld-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .fld-count{font-size:11px;color:#a3a7bc;font-weight:600;}
+  .grp-photo-pick{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 16px;}
+  .grp-photo-circle{position:relative;width:88px;height:88px;border-radius:50%;cursor:pointer;flex:0 0 88px;}
+  .grp-photo-circle img,.grp-photo-circle .grp-tile{width:88px;height:88px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:30px;border:2px solid #f0ebff;box-sizing:border-box;}
+  .grp-photo-badge{position:absolute;right:0;bottom:2px;width:30px;height:30px;border-radius:50%;background:linear-gradient(130deg,#8B6CFF,#6C3FE8);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(108,63,232,.35);}
+  .grp-photo-badge svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .grp-photo-hint{font-size:12px;color:#8a8ea3;font-weight:600;}
+  .grp-photo-remove{border:none;background:none;color:#c0392b;font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 6px;}
+  .people-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px;}
+  .people-head label{font-size:12.5px;font-weight:700;color:#33364d;}
+  .people-count{font-size:11.5px;color:#6C3FE8;font-weight:700;}
+  .people-helper{font-size:12px;color:#8a8ea3;margin:3px 0 10px;line-height:1.45;}
+  .people-search{margin-bottom:10px;}
+  .sel-chips{display:none;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .sel-chips.on{display:flex;}
+  .sel-chip{display:inline-flex;align-items:center;gap:6px;background:#f0e9ff;color:#4c2bb3;border:1px solid #e0d3fb;border-radius:999px;padding:3px 6px 3px 4px;font-size:12px;font-weight:600;max-width:100%;}
+  .sel-chip img{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:0 0 20px;}
+  .sel-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sel-chip button{border:none;background:none;color:#6C3FE8;font-size:15px;line-height:1;cursor:pointer;padding:0 3px;border-radius:50%;flex:0 0 auto;}
+  .people-list{max-height:248px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;border:1px solid #f1edfb;border-radius:16px;padding:6px;scrollbar-width:thin;}
+  .people-empty{padding:22px 16px;text-align:center;color:#8a8ea3;font-size:13px;line-height:1.5;}
+  .people-empty b{color:#33364d;display:block;margin-bottom:2px;}
+  .person-row{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;padding:9px 10px;border:1.5px solid transparent;border-radius:13px;background:#fff;text-align:left;font-family:inherit;cursor:pointer;transition:background .14s,border-color .14s;}
+  .person-row:hover{background:#faf8ff;}
+  .person-row.sel{background:#f4f0ff;border-color:#d9ccfb;}
+  .person-row.static{cursor:default;}
+  .person-row.static:hover{background:#fff;}
+  .person-row img.pav{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 42px;background:#f0eef7;}
+  .person-meta{flex:1;min-width:0;}
+  .person-name{font-size:14px;font-weight:600;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .person-sub{font-size:12px;color:#8a8ea3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+  .rel-chip{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#6C3FE8;background:#f0e9ff;border-radius:999px;padding:3px 8px;white-space:nowrap;}
+  .person-check{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid #ddd6f5;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;box-sizing:border-box;}
+  .person-row.sel .person-check{background:linear-gradient(130deg,#8B6CFF,#6C3FE8);border-color:#6C3FE8;}
+  .person-add{flex:0 0 auto;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;box-shadow:0 4px 12px rgba(108,63,232,.28);}
+  .person-add:disabled{opacity:.55;cursor:default;box-shadow:none;}
+  .person-add.added{background:#e5f5ec;color:#1a7f37;box-shadow:none;}
+  .gd-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;margin-bottom:6px;}
+  .gd-head .grp-photo-circle{width:80px;height:80px;flex-basis:80px;cursor:default;}
+  .gd-head .grp-photo-circle.clickable{cursor:pointer;}
+  .gd-head .grp-photo-circle img,.gd-head .grp-photo-circle .grp-tile{width:80px;height:80px;font-size:28px;}
+  .gd-meta{font-size:12.5px;color:#8a8ea3;font-weight:600;}
+  .gd-photo-acts{display:none;gap:8px;align-items:center;justify-content:center;margin:8px 0 4px;flex-wrap:wrap;}
+  .gd-photo-acts.on{display:flex;}
+  .gd-photo-acts label,.gd-photo-acts button{font-size:12.5px;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;border:1px solid #e0d3fb;background:#f4f0ff;color:#6C3FE8;font-family:inherit;}
+  .gd-photo-acts button.danger{background:#fff;border-color:#f3d2d2;color:#c0392b;}
+  .gd-photo-acts button:disabled,.gd-photo-acts label.disabled{opacity:.55;cursor:default;pointer-events:none;}
+  .gd-section{margin-top:16px;}
+  .gd-section h4{margin:0 0 8px;font-size:13px;font-weight:800;color:#1a1a2e;letter-spacing:.01em;}
+  .member-rows{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto;scrollbar-width:thin;}
+  .member-row{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:13px;}
+  .member-row:hover{background:#faf8ff;}
+  .member-row img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px;background:#f0eef7;}
+  .member-meta{flex:1;min-width:0;}
+  .member-name{font-size:14px;font-weight:600;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .member-sub{font-size:12px;color:#8a8ea3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+  .role-chip{flex:0 0 auto;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+  .role-chip.owner{background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;}
+  .role-chip.you{background:#f0e9ff;color:#6C3FE8;border:1px solid #e0d3fb;}
+  @media (max-width:820px){
+    .thread{padding:14px 12px 10px;}
+    .msg-row{max-width:78%;}
+    .composer{padding:10px 10px calc(10px + env(safe-area-inset-bottom));}
+    .composer label.att{flex-basis:40px;}
+    .composer button.send{flex-basis:40px;}
+    #groupModal .modal,#groupDetailModal .modal{padding:20px 18px;border-radius:20px;}
+    .people-list{max-height:220px;}
+    .shared-card{width:min(340px,100%);}
+  }
 </style>
 </head>
 <body>
@@ -298,8 +443,32 @@
 <div class="modal-backdrop" id="groupModal">
   <div class="modal">
     <h3>New group</h3>
-    <div class="fld"><label>Group name</label><input type="text" id="groupName" placeholder="Logo designers of India"/></div>
-    <div class="fld"><label>What's it about (optional)</label><input type="text" id="groupDesc" placeholder="Share work, referrals and tips"/></div>
+    <div class="sub">Name it, add a photo, and bring your people in.</div>
+    <div class="grp-photo-pick">
+      <label class="grp-photo-circle" for="groupPhotoFile" title="Add a group photo">
+        <span class="grp-tile" id="groupPhotoFallback">G</span>
+        <img id="groupPhotoPreview" alt="" style="display:none;"/>
+        <span class="grp-photo-badge"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.2"/></svg></span>
+      </label>
+      <input type="file" id="groupPhotoFile" accept="image/*" style="display:none;"/>
+      <span class="grp-photo-hint" id="groupPhotoHint">Add a group photo (optional)</span>
+      <button type="button" class="grp-photo-remove" id="groupPhotoRemove" style="display:none;">Remove photo</button>
+    </div>
+    <div class="fld">
+      <div class="fld-head"><label for="groupName">Group name</label><span class="fld-count" id="groupNameCount">0/80</span></div>
+      <input type="text" id="groupName" maxlength="80" placeholder="Logo designers of India"/>
+    </div>
+    <div class="fld">
+      <div class="fld-head"><label for="groupDesc">What's it about (optional)</label><span class="fld-count" id="groupDescCount">0/200</span></div>
+      <textarea id="groupDesc" maxlength="200" rows="2" placeholder="Share work, referrals and tips"></textarea>
+    </div>
+    <div class="fld">
+      <div class="people-head"><label>Add people</label><span class="people-count" id="groupSelCount"></span></div>
+      <div class="people-helper">Only people you follow or who follow you can be added.</div>
+      <div class="sel-chips" id="groupSelChips"></div>
+      <div class="people-search"><input type="text" id="groupPeopleSearch" placeholder="Search your followers &amp; following…"/></div>
+      <div class="people-list" id="groupPeopleList"><div class="people-empty">Loading people…</div></div>
+    </div>
     <div class="err" id="groupErr"></div>
     <div class="actions">
       <button class="ghost" id="groupCancel">Cancel</button>
@@ -308,18 +477,33 @@
   </div>
 </div>
 
-<!-- group detail modal -->
+<!-- group detail / info modal -->
 <div class="modal-backdrop" id="groupDetailModal">
   <div class="modal">
-    <h3 id="gdName"></h3>
-    <div class="sub" id="gdDesc"></div>
-    <div class="members" id="gdMembers"></div>
-    <div class="fld" id="gdInviteWrap" style="display:none;margin-top:12px;">
-      <label>Invite member (profile id or G&amp;G ID)</label>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="gdInviteId" placeholder="Paste profile id or G&amp;G ID…" style="flex:1;"/>
-        <button class="primary" id="gdInviteOk">Invite</button>
+    <div class="gd-head">
+      <label class="grp-photo-circle" id="gdPhotoCircle" title="Group photo">
+        <span class="grp-tile" id="gdPhotoFallback">G</span>
+        <img id="gdPhotoImg" alt="" style="display:none;"/>
+        <span class="grp-photo-badge" id="gdPhotoBadge" style="display:none;"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.2"/></svg></span>
+      </label>
+      <input type="file" id="gdPhotoFile" accept="image/*" style="display:none;"/>
+      <h3 id="gdName"></h3>
+      <div class="sub" id="gdDesc" style="margin:0;"></div>
+      <div class="gd-meta" id="gdMeta"></div>
+      <div class="gd-photo-acts" id="gdPhotoActs">
+        <label for="gdPhotoFile" id="gdPhotoChange">Change photo</label>
+        <button type="button" class="danger" id="gdPhotoRemove" style="display:none;">Remove photo</button>
       </div>
+    </div>
+    <div class="gd-section">
+      <h4 id="gdMembersHead">Members</h4>
+      <div class="member-rows" id="gdMembers"></div>
+    </div>
+    <div class="gd-section fld" id="gdInviteWrap">
+      <h4>Invite people</h4>
+      <div class="people-helper">Only people you follow or who follow you can be added.</div>
+      <div class="people-search"><input type="text" id="gdInviteSearch" placeholder="Search your followers &amp; following…"/></div>
+      <div class="people-list" id="gdInviteList"><div class="people-empty">Loading people…</div></div>
     </div>
     <div class="err" id="gdErr"></div>
     <div class="actions"><button class="ghost" id="gdClose">Close</button></div>
@@ -343,7 +527,7 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=58"></script>
-  <script src="/assets/messages.js?v=16"></script>
+  <script src="/assets/messages.js?v=17"></script>
 
 </body>
 </html>

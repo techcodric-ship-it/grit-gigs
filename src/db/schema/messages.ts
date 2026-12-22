@@ -65,6 +65,7 @@ export const communityGroupsTable = pgTable("community_groups", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   description: text("description"),
+  photoUrl: text("photo_url"),
   ownerId: uuid("owner_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
