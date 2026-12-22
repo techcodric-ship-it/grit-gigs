@@ -30,25 +30,28 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span>What you need back</span>');
     expect(FEED).toContain('<span>Get offers in feed</span>');
     expect(CSS).toContain(".start-barter-hero");
-    expect(FEED).toMatch(/feed\.css\?v=61/);
+    expect(FEED).toMatch(/feed\.css\?v=62/);
     expect(CSS).not.toContain(".story.active .lbl{color:#4c2ab8");
   });
 
-  it("uses a crisp two-column editorial hero with no glass or glow effects", () => {
-    expect(FEED).toContain('<div class="sbh-main">');
-    expect(FEED).toContain('<div class="sbh-rail">');
-    expect(FEED).toContain('<div class="sbh-rail-label">How it works</div>');
-    expect(CSS).toContain("display:grid; grid-template-columns:minmax(0,1.4fr) minmax(250px,.85fr)");
-    expect(CSS).toContain("background:#fff; border:1px solid #e7e3ef; border-radius:14px;");
-    expect(CSS).toContain(".start-barter-hero .sbh-accent{position:absolute;left:0;top:0;bottom:0;width:3px;background:#6C3FE8;}");
-    expect(CSS).toContain(".sbh-rail{display:flex;flex-direction:column;justify-content:center;padding:24px 26px;background:#faf9fd;border-left:1px solid #eeeaf7;}");
-    expect(CSS).toContain(".sbh-step:last-child{border-bottom:0;}");
+  it("uses a product-preview activation hero with a full-width step track and no glass", () => {
+    expect(FEED).toContain('<div class="sbh-top">');
+    expect(FEED).toContain('<div class="sbh-preview" aria-hidden="true">');
+    expect(FEED).toContain('<span>Example barter</span><span class="sbh-preview-tag">No payment</span>');
+    expect(FEED).toContain('<span class="sbh-tile-label">You offer</span><b>Logo design</b>');
+    expect(FEED).toContain('<span class="sbh-tile-label">You need</span><b>Landing page</b>');
+    expect(FEED).toContain('<div class="sbh-swap-icon">');
+    expect(CSS).toContain(".sbh-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);}");
+    expect(CSS).toContain(".sbh-preview{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px 24px;background:#f8f6fd;border-left:1px solid #ebe6f7;}");
+    expect(CSS).toContain(".sbh-swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;}");
+    expect(CSS).toContain(".sbh-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #eeeaf7;background:#fff;}");
+    expect(CSS).toContain(".sbh-step:last-child{border-right:0;}");
     expect(CSS).toContain("@media (max-width:760px){");
     const heroCss = CSS.slice(CSS.indexOf("/* === Activation / barter-first hero"), CSS.indexOf("/* Composer barter templates"));
     expect(heroCss).not.toContain("backdrop-filter");
     expect(heroCss).not.toContain("radial-gradient");
+    expect(heroCss).not.toContain(".sbh-rail");
     expect(heroCss).not.toContain(".start-barter-hero::before");
-    expect(heroCss).not.toContain(".start-barter-hero::after");
   });
 
   it("ships no mojibake in public HTML, CSS or JS", () => {

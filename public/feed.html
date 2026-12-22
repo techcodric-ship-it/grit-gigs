@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=61"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=62"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body class="feed-sidebar-page">
@@ -48,24 +48,31 @@
 
     <div class="card start-barter-hero" id="startBarterHero">
       <div class="sbh-accent" aria-hidden="true"></div>
-      <div class="sbh-main">
-        <div class="sbh-head">
-          <div class="sbh-badge">Start here</div>
-          <div class="sbh-title">Post your first barter in 30 seconds.</div>
-          <div class="sbh-sub">Offer a skill. Ask for what you need. Let the right person find you — no pitching, no payment.</div>
+      <div class="sbh-top">
+        <div class="sbh-main">
+          <div class="sbh-head">
+            <div class="sbh-badge">Start here</div>
+            <div class="sbh-title">Post your first barter in 30 seconds.</div>
+            <div class="sbh-sub">Offer a skill. Ask for what you need. Let the right person find you — no pitching, no payment.</div>
+          </div>
+          <div class="sbh-actions">
+            <button class="sbh-primary" id="heroBarterBtn" type="button">Post a barter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+            <button class="sbh-secondary" id="heroBrowseBtn" type="button">Browse barters</button>
+          </div>
         </div>
-        <div class="sbh-actions">
-          <button class="sbh-primary" id="heroBarterBtn" type="button">Post a barter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
-          <button class="sbh-secondary" id="heroBrowseBtn" type="button">Browse barters</button>
+        <div class="sbh-preview" aria-hidden="true">
+          <div class="sbh-preview-top"><span>Example barter</span><span class="sbh-preview-tag">No payment</span></div>
+          <div class="sbh-swap">
+            <div class="sbh-tile"><span class="sbh-tile-label">You offer</span><b>Logo design</b></div>
+            <div class="sbh-swap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg></div>
+            <div class="sbh-tile sbh-tile-need"><span class="sbh-tile-label">You need</span><b>Landing page</b></div>
+          </div>
         </div>
       </div>
-      <div class="sbh-rail">
-        <div class="sbh-rail-label">How it works</div>
-        <div class="sbh-steps">
-          <div class="sbh-step"><b>1</b><span>What you can offer</span></div>
-          <div class="sbh-step"><b>2</b><span>What you need back</span></div>
-          <div class="sbh-step"><b>3</b><span>Get offers in feed</span></div>
-        </div>
+      <div class="sbh-steps">
+        <div class="sbh-step"><b>1</b><span>What you can offer</span></div>
+        <div class="sbh-step"><b>2</b><span>What you need back</span></div>
+        <div class="sbh-step"><b>3</b><span>Get offers in feed</span></div>
       </div>
     </div>
 
