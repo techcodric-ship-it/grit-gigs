@@ -68,14 +68,14 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
       const logoPath = path.join(PROJECT_ROOT, "public", "favicon-192.png");
       let textX = left;
       if (fs.existsSync(logoPath)) {
-        doc.image(logoPath, left, 42, { width: 40, height: 40 });
-        textX = left + 50;
+        doc.image(logoPath, left, 44, { width: 36, height: 36 });
+        textX = left + 44;
       }
       // Lockup on ONE line, same baseline, never wraps.
-      doc.font("Helvetica-Bold").fontSize(20);
+      doc.font("Helvetica-Bold").fontSize(22);
       const gritW = doc.widthOfString("Grit");
-      doc.fillColor(INK).text("Grit", textX, 48, { lineBreak: false });
-      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 48, { lineBreak: false });
+      doc.fillColor(INK).text("Grit", textX, 50, { lineBreak: false });
+      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 50, { lineBreak: false });
       doc.font("Helvetica").fontSize(9).fillColor(MUTED)
         .text("gritandgigs.in", textX, 72);
       doc.font("Helvetica-Bold").fontSize(15).fillColor(INK)
@@ -194,11 +194,11 @@ export function generateTransactionReceiptPdf(data: ReceiptData): Promise<Buffer
       const left = 48, right = doc.page.width - 48, width = right - left;
       const logoPath = path.join(PROJECT_ROOT, "public", "favicon-192.png");
       let textX = left;
-      if (fs.existsSync(logoPath)) { doc.image(logoPath, left, 42, { width: 40, height: 40 }); textX = left + 50; }
-      doc.font("Helvetica-Bold").fontSize(20);
+      if (fs.existsSync(logoPath)) { doc.image(logoPath, left, 44, { width: 36, height: 36 }); textX = left + 44; }
+      doc.font("Helvetica-Bold").fontSize(22);
       const gritW = doc.widthOfString("Grit");
-      doc.fillColor(INK).text("Grit", textX, 48, { lineBreak: false });
-      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 48, { lineBreak: false });
+      doc.fillColor(INK).text("Grit", textX, 50, { lineBreak: false });
+      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 50, { lineBreak: false });
       doc.font("Helvetica").fontSize(9).fillColor(MUTED).text("gritandgigs.in", textX, 72);
       doc.font("Helvetica-Bold").fontSize(15).fillColor(INK).text("Payment Receipt", left, 50, { width, align: "right" });
       doc.moveTo(left, 98).lineTo(right, 98).strokeColor(VIOLET).lineWidth(2).stroke();

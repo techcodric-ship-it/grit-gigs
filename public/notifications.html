@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <script>try{if(!localStorage.getItem('se_token')){location.replace('/');}}catch(e){}</script>
@@ -9,12 +9,58 @@
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
 <link rel="stylesheet" href="/assets/feed.css?v=71"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=5" defer></script>
 <style>
-.readall{display:inline-flex;align-items:center;gap:6px;border:1px solid #e4e2ee;background:#fff;color:#4b5563;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease;}
+/* Inbox / Activity — professional White+Violet */
+.act-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #ece9f7;border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(60,40,140,.07);}
+.act-title{display:flex;align-items:center;gap:10px;min-width:0;}
+.act-title h4{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#17142b;text-transform:none;}
+.act-chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#efeaff;color:#5b35c9;font-size:11.5px;font-weight:800;white-space:nowrap;}
+.act-chip[hidden]{display:none;}
+.readall{display:inline-flex;align-items:center;gap:6px;border:1px solid #e4e2ee;background:#fff;color:#4b5563;font-size:12.5px;font-weight:700;padding:9px 15px;min-height:40px;border-radius:999px;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease;flex:0 0 auto;}
 .readall:hover{background:#6C3FE8;border-color:#6C3FE8;color:#fff;box-shadow:0 4px 12px rgba(108,63,232,.28);transform:translateY(-1px);}
 .readall:active{transform:translateY(0);box-shadow:none;}
 .readall:focus-visible{outline:2px solid #6C3FE8;outline-offset:2px;}
 .readall.busy{opacity:.7;pointer-events:none;}
 .readall svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}
+.ntf-group{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a87a0;margin:18px 4px 8px;}
+.ntf-group:first-child{margin-top:2px;}
+.ntf-card{background:#fff;border:1px solid #ece9f7;border-radius:18px;box-shadow:0 10px 30px rgba(60,40,140,.06);overflow:hidden;}
+.ntf{display:flex;align-items:flex-start;gap:13px;padding:15px 16px;border-bottom:1px solid #f1eef9;background:#fff;position:relative;animation:ntfIn .45s cubic-bezier(.3,.7,.1,1) both;animation-delay:var(--d,0ms);transition:background .15s ease,transform .15s ease;}
+.ntf:last-child{border-bottom:0;}
+.ntf[role="button"]{cursor:pointer;}
+.ntf:hover{background:#faf8ff;}
+.ntf:active{transform:scale(.995);}
+@keyframes ntfIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.ntf.unread{background:linear-gradient(90deg,rgba(108,63,232,.07),rgba(108,63,232,.02));}
+.ntf.unread:hover{background:linear-gradient(90deg,rgba(108,63,232,.1),rgba(108,63,232,.03));}
+.ntf .ico{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;}
+.ntf .ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ntf .ico svg.fill{fill:currentColor;stroke:none;}
+.ico-pink{background:#fdeef4;color:#e11d63;}
+.ico-amber{background:#fdf3e0;color:#d97706;}
+.ico-green{background:#e6f6ee;color:#1b8458;}
+.ico-violet{background:#efeaff;color:#6C3FE8;}
+.ico-blue{background:#e8f0fe;color:#2563eb;}
+.ico-grey{background:#f1f0f6;color:#6b7280;}
+.ntf .tx{flex:1;min-width:0;font-size:14px;color:#5b5872;line-height:1.45;}
+.ntf .tx b{display:block;font-weight:700;color:#17142b;font-size:14.5px;letter-spacing:-.01em;margin-bottom:1px;}
+.ntf .msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.ntf .ago{font-size:11.5px;color:#a09cb4;margin-top:4px;font-weight:600;}
+.ntf .dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#6C3FE8;margin-top:7px;box-shadow:0 0 0 4px rgba(108,63,232,.14);}
+.ntf-empty{text-align:center;background:#fff;border:1px solid #ece9f7;border-radius:18px;padding:44px 20px;box-shadow:0 10px 30px rgba(60,40,140,.06);}
+.ntf-empty .ring{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#efeaff;color:#6C3FE8;display:grid;place-items:center;}
+.ntf-empty .ring svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.ntf-empty h3{margin:0 0 6px;color:#17142b;font-size:17px;}
+.ntf-empty p{margin:0;color:#8a87a0;font-size:13.5px;line-height:1.55;}
+.ntf-empty .pbtn{margin-top:16px;min-height:42px;}
+.ntf-skel{background:#fff;border:1px solid #ece9f7;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(60,40,140,.06);}
+.ntf-skel .row{display:flex;gap:13px;padding:15px 16px;border-bottom:1px solid #f1eef9;}
+.ntf-skel .row:last-child{border-bottom:0;}
+.sk{border-radius:8px;background:linear-gradient(90deg,#f1eef9 25%,#e6e1f7 50%,#f1eef9 75%);background-size:200% 100%;animation:skShine 1.3s ease-in-out infinite;}
+.sk-c{width:42px;height:42px;flex:0 0 42px;border-radius:50%;}
+.sk-l{height:12px;margin-bottom:8px;}
+@keyframes skShine{from{background-position:200% 0;}to{background-position:-200% 0;}}
+@media(max-width:560px){.act-head{padding:14px}.act-title h4{font-size:17px}.ntf{padding:14px}.ntf .ico{width:38px;height:38px;flex-basis:38px}}
+@media(prefers-reduced-motion:reduce){.ntf,.sk{animation:none}.readall{transition:none}}
 </style>
 </head>
 <body>
@@ -40,11 +86,11 @@
 
 <div class="wrap">
   <main style="width:100%;max-width:600px;">
-    <div class="side-card" style="display:flex;align-items:center;justify-content:space-between;">
-      <h4 style="margin:0;">Activity</h4>
+    <div class="act-head">
+      <div class="act-title"><h4>Activity</h4><span class="act-chip" id="unreadChip" hidden></span></div>
       <button class="readall" id="readAll" type="button" style="display:none;" title="Mark all notifications as read"><svg viewBox="0 0 24 24"><path d="M2 13l4 4L14 8"/><path d="M11 15l2 2L22 7"/></svg><span>Mark all read</span></button>
     </div>
-    <div id="ntfList"></div>
+    <div id="ntfList"><div class="ntf-skel" aria-hidden="true"><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:55%"></div><div class="sk sk-l" style="width:85%"></div><div class="sk sk-l" style="width:25%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:55%"></div><div class="sk sk-l" style="width:85%"></div><div class="sk sk-l" style="width:25%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:55%"></div><div class="sk sk-l" style="width:85%"></div><div class="sk sk-l" style="width:25%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:55%"></div><div class="sk sk-l" style="width:85%"></div><div class="sk sk-l" style="width:25%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:55%"></div><div class="sk sk-l" style="width:85%"></div><div class="sk sk-l" style="width:25%;margin:0"></div></div></div></div></div>
   </main>
 </div>
 
@@ -123,33 +169,77 @@
   });
 
   var list = $('ntfList');
-  var ico = { COMMUNITY_LIKE: '❤', COMMUNITY_COMMENT: '💬', COMMUNITY_FOLLOW: '👤', ORDER: '📦', PROJECT: '📋', BARTER: '↔', OTHER: '🔔' };
+  var ICONS = {
+    heart: ['ico-pink', '<svg class="fill" viewBox="0 0 24 24"><path d="M12 20.3 4.9 13a4.7 4.7 0 0 1 6.6-6.6l.5.5.5-.5A4.7 4.7 0 0 1 19 13Z"/></svg>'],
+    star: ['ico-amber', '<svg class="fill" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8Z"/></svg>'],
+    badge: ['ico-green', '<svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m8.6 11.9 2.3 2.3 4.5-4.6"/></svg>'],
+    swap: ['ico-violet', '<svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 12 4 4-4 4"/><path d="M21 16H8"/></svg>'],
+    chat: ['ico-blue', '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/></svg>'],
+    user: ['ico-violet', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>'],
+    box: ['ico-amber', '<svg viewBox="0 0 24 24"><path d="M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z"/><path d="M3.3 8.3 12 13.3l8.7-5"/><path d="M12 13.3V21"/></svg>'],
+    mail: ['ico-blue', '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>'],
+    bell: ['ico-grey', '<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>']
+  };
+  function iconFor(n) {
+    var t = ((n.type || '') + ' ' + (n.title || '') + ' ' + (n.message || '')).toLowerCase();
+    if (/like/.test(t)) return ICONS.heart;
+    if (/review|rated|star/.test(t)) return ICONS.star;
+    if (/referee|verified|confirmed|kyc/.test(t)) return ICONS.badge;
+    if (/barter|offer|swap|exchange|match/.test(t)) return ICONS.swap;
+    if (/comment|replied|reply/.test(t)) return ICONS.chat;
+    if (/follow/.test(t)) return ICONS.user;
+    if (/order|deliver|gig|project/.test(t)) return ICONS.box;
+    if (/message|inbox/.test(t)) return ICONS.mail;
+    return ICONS.bell;
+  }
+  var BELL = '<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+  function emptyState(title, sub, btn) {
+    return '<div class="ntf-empty"><div class="ring">' + BELL + '</div><h3>' + title + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + (btn || '') + '</div>';
+  }
+  function groupOf(d) {
+    var now = new Date(); var day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var t = new Date(d); if (isNaN(t)) return 'Earlier';
+    if (t >= day) return 'Today';
+    if (t >= new Date(day - 864e5)) return 'Yesterday';
+    return 'Earlier';
+  }
   function load() {
-    if (!c.token()) { list.innerHTML = '<div class="empty"><h3>Sign in to see activity</h3><button class="pbtn" id="here">Sign in</button></div>'; var h = $('here'); if (h) h.addEventListener('click', function () { c.openLogin(); }); return; }
-    list.innerHTML = '<div class="loading">Loading…</div>';
+    if (!c.token()) { list.innerHTML = emptyState('Sign in to see activity', '', '<button class="pbtn" id="here">Sign in</button>'); var h = $('here'); if (h) h.addEventListener('click', function () { c.openLogin(); }); return; }
     c.api('/community/notifications?limit=40').then(function (r) {
-      if (!r.ok) { list.innerHTML = '<div class="empty"><h3>Could not load</h3></div>'; return; }
+      if (!r.ok) { list.innerHTML = emptyState('Could not load'); return; }
       var d = r.d.data;
       var items = d.notifications || [];
       $('readAll').style.display = items.length ? '' : 'none';
-      if (!items.length) { list.innerHTML = '<div class="empty"><h3>Nothing yet.</h3><p>Likes, comments, follows and orders will show here.</p></div>'; return; }
+      if (!items.length) { list.innerHTML = emptyState('Nothing yet.', 'Likes, comments, follows and orders will show here.'); return; }
+      var chip = $('unreadChip');
+      if (chip && d.unread > 0) { chip.textContent = d.unread + ' new'; chip.hidden = false; }
       list.innerHTML = '';
-      items.forEach(function (n) {
+      var card = null; var lastGroup = '';
+      items.forEach(function (n, i) {
+        var g = groupOf(n.createdAt);
+        if (g !== lastGroup) {
+          lastGroup = g;
+          var h = document.createElement('div'); h.className = 'ntf-group'; h.textContent = g; list.appendChild(h);
+          card = document.createElement('div'); card.className = 'ntf-card'; list.appendChild(card);
+        }
         var el = document.createElement('div');
         el.className = 'ntf' + (n.isRead ? '' : ' unread');
-        var target = n.linkUrl || '#';
-        var icon = ico[n.type] || ico.OTHER;
-        el.innerHTML = '<span class="ico">' + icon + '</span>' +
-          '<div class="tx"><b>' + c.esc(n.title) + '</b><br/>' + c.esc(n.message) + '<div class="ago">' + c.timeAgo(n.createdAt) + '</div></div>';
+        el.style.setProperty('--d', Math.min(i, 12) * 45 + 'ms');
+        var icon = iconFor(n);
+        el.innerHTML = '<span class="ico ' + icon[0] + '">' + icon[1] + '</span>' +
+          '<div class="tx"><b>' + c.esc(n.title) + '</b><span class="msg">' + c.esc(n.message) + '</span><div class="ago">' + c.timeAgo(n.createdAt) + '</div></div>' +
+          (n.isRead ? '' : '<span class="dot" aria-label="Unread"></span>');
         if (n.linkUrl && n.linkUrl !== '#') {
-          el.style.cursor = 'pointer';
+          el.setAttribute('role', 'button');
+          el.setAttribute('tabindex', '0');
           el.addEventListener('click', function () { location.href = n.linkUrl; });
+          el.addEventListener('keydown', function (e) { if (e.key === 'Enter') location.href = n.linkUrl; });
         }
-        list.appendChild(el);
+        card.appendChild(el);
       });
       // mark read
       if (d.unread > 0) { c.api('/community/notifications/read', { method: 'POST' }); }
-    }).catch(function () { list.innerHTML = '<div class="empty"><h3>Network error</h3></div>'; });
+    }).catch(function () { list.innerHTML = emptyState('Network error'); });
   }
 
   $('readAll').addEventListener('click', function () {
@@ -164,7 +254,8 @@
       btn.disabled = false;
       lbl.textContent = 'Mark all read';
       if (!r.ok) { c.toast(r.d.message || 'Could not mark as read', true); return; }
-      list.querySelectorAll('.ntf').forEach(function (x) { x.classList.remove('unread'); });
+      list.querySelectorAll('.ntf').forEach(function (x) { x.classList.remove('unread'); var dt = x.querySelector('.dot'); if (dt) dt.remove(); });
+      var ch = $('unreadChip'); if (ch) ch.hidden = true;
       btn.style.display = 'none';
       var bx = $('notifBadge'); if (bx) bx.style.display = 'none';
       c.toast('All caught up');
