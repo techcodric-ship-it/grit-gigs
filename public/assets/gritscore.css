@@ -1723,7 +1723,9 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 [data-gs-template="spider"] .gs-flip-name.n-long,
 [data-gs-template="carbon"] .gs-flip-name.n-long { font-size: 6.4cqw; }
 [data-gs-template="spider"] .gs-flip-name.n-xlong,
-[data-gs-template="carbon"] .gs-flip-name.n-xlong { font-size: 5.4cqw; }
+[data-gs-template="carbon"] .gs-flip-name.n-xlong { font-size: 5.2cqw; }
+[data-gs-template="spider"] .gs-flip-name.n-xxlong,
+[data-gs-template="carbon"] .gs-flip-name.n-xxlong { font-size: 4.3cqw; }
 
 /* ---- Front --------------------------------------------------------------- */
 .gs-flip-photo {
@@ -1844,13 +1846,14 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   line-height: 1.05;
   font-weight: 800;
   letter-spacing: -0.02em;
-  max-width: 56cqw;
-  overflow-wrap: anywhere;
+  max-width: 64cqw;
+  white-space: nowrap;
   color: var(--gs-flip-front-ink);
 }
 /* Long names step down instead of pushing the trust row off the card. */
 .gs-flip-name.n-long { font-size: 7cqw; letter-spacing: -0.015em; }
 .gs-flip-name.n-xlong { font-size: 5.8cqw; letter-spacing: -0.01em; }
+.gs-flip-name.n-xxlong { font-size: 4.6cqw; letter-spacing: -0.01em; }
 .gs-flip-head {
   margin-top: 1.6cqw;
   max-width: 56cqw;
