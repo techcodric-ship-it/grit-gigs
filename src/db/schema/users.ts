@@ -48,6 +48,7 @@ export const usersTable = pgTable("users", {
   role: userRoleEnum("role").default("USER").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   lastLoginAt: timestamp("last_login_at"),
+  lastSeenAt: timestamp("last_seen_at"),
   referralCode: varchar("referral_code", { length: 20 }),
   referredBy: uuid("referred_by").references(() => usersTable.id, { onDelete: "set null" }),
   onboardingComplete: boolean("onboarding_complete").default(false).notNull(),

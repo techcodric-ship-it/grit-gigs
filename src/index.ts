@@ -1068,6 +1068,12 @@ $mig$
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS banner_photo TEXT`);
       // ── Community group photo (table may predate the column in prod) ──
       await col(`ALTER TABLE community_groups ADD COLUMN IF NOT EXISTS photo_url TEXT`);
+      // ── Presence + message requests ──
+      await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ`);
+      await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS request_status TEXT DEFAULT 'accepted' NOT NULL`);
+      await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS requester_id UUID REFERENCES users(id) ON DELETE SET NULL`);
+      await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS requested_at TIMESTAMPTZ`);
+      await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS request_responded_at TIMESTAMPTZ`);
       // ── Unique DiceBear avatar for every user (based on UUID id) ─────────
       // Replaces old name-based DiceBear avatars and fills missing ones.
       // Custom uploaded photos (non-DiceBear URLs) are left untouched.

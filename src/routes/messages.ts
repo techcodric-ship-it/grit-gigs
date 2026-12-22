@@ -114,6 +114,40 @@ async function followConnectedIds(meId: string, candidateIds?: string[]): Promis
   return connected;
 }
 
+/** Mutual follow = both follow each other; auto-accepts message requests. */
+async function isMutualFollow(a: string, b: string): Promise<boolean> {
+  const rows = await db
+    .select({ followerId: communityFollowsTable.followerId })
+    .from(communityFollowsTable)
+    .where(or(
+      and(eq(communityFollowsTable.followerId, a), eq(communityFollowsTable.followingId, b)),
+      and(eq(communityFollowsTable.followerId, b), eq(communityFollowsTable.followingId, a)),
+    ));
+  return rows.length >= 2;
+}
+
+type ConvRow = typeof conversationsTable.$inferSelect;
+
+/** Request state from the caller's point of view. */
+function requestState(conv: ConvRow, meId: string): "accepted" | "pending_incoming" | "pending_outgoing" | "declined" {
+  if (conv.isGroup || !conv.requestStatus || conv.requestStatus === "accepted") return "accepted";
+  if (conv.requestStatus === "declined") return "declined";
+  return conv.requesterId === meId ? "pending_outgoing" : "pending_incoming";
+}
+
+async function notifyMessageRequest(req: Request, recipientId: string, convId: string): Promise<void> {
+  const name = req.user!.firstName;
+  await db.insert(notificationsTable).values({
+    userId: recipientId,
+    type: "MESSAGE_REQUEST",
+    title: `Message request from ${name}`,
+    message: `${name} wants to message you. Accept to start chatting.`,
+    linkUrl: "/messages.html",
+  }).catch(() => {});
+  const io = req.app.get("io");
+  if (io) io.to(`user:${recipientId}`).emit("message:request", { conversationId: convId, requestStatus: "pending", fromUserId: req.user!.id });
+}
+
 type CommunityGroupRow = typeof communityGroupsTable.$inferSelect;
 
 /** Loads the group and rejects non-owners before any upload is accepted. */
@@ -193,7 +227,12 @@ router.get("/messages/online-users", authenticate, async (req, res): Promise<voi
   } else {
     result = onlineIds.filter(id => id !== adminId);
   }
-  res.json({ success: true, data: { onlineUserIds: result } });
+  const presence: Record<string, { online: boolean; lastSeenAt: string | null }> = {};
+  if (result.length) {
+    const rows = await db.select({ id: usersTable.id, lastSeenAt: usersTable.lastSeenAt }).from(usersTable).where(inArray(usersTable.id, result));
+    for (const r of rows) presence[r.id] = { online: true, lastSeenAt: r.lastSeenAt ? new Date(r.lastSeenAt).toISOString() : null };
+  }
+  res.json({ success: true, data: { onlineUserIds: result, presence } });
 });
 
 router.get("/messages/conversations", authenticate, async (req, res): Promise<void> => {
@@ -231,14 +270,14 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
   }
   const conversations = ordered.sort((a, b) => new Date(b.lastMessageAt ?? 0).getTime() - new Date(a.lastMessageAt ?? 0).getTime());
 
-  if (!conversations.length) { res.json({ success: true, data: { conversations: [] } }); return; }
+  if (!conversations.length) { res.json({ success: true, data: { conversations: [], requestCount: 0 } }); return; }
 
   const myId = req.user!.id;
   const otherIds = conversations.filter(c => !c.isGroup).map(c => c.user1Id === myId ? c.user2Id : c.user1Id);
   const convIds = conversations.map(c => c.id);
 
   const [users, lastMsgs, unreadCounts, participantRows] = await Promise.all([
-    db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified, role: usersTable.role, isActive: usersTable.isActive })
+    db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified, role: usersTable.role, isActive: usersTable.isActive, city: usersTable.city, tagline: usersTable.tagline, lastSeenAt: usersTable.lastSeenAt })
       .from(usersTable).where(inArray(usersTable.id, otherIds)),
     (async () => {
       const res = await pool.query(
@@ -356,7 +395,18 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
   const directUsers = result.map(c => c.otherUser).filter(Boolean);
   await attachPlanBadges(directUsers);
 
-  res.json({ success: true, data: { conversations: result } });
+  const ioMap = (req.app.get("io") as unknown as { onlineUsers?: Map<string, Set<string>> })?.onlineUsers;
+  for (const c of result as Array<Record<string, unknown>>) {
+    const other = c.otherUser as { id: string; lastSeenAt?: Date | string | null; isOnline?: boolean } | null;
+    if (other) {
+      other.isOnline = !!(ioMap && ioMap.get(other.id)?.size);
+      if (other.lastSeenAt) other.lastSeenAt = new Date(other.lastSeenAt).toISOString();
+    }
+    c.requestState = requestState(c as unknown as ConvRow, myId);
+  }
+  const requestCount = conversations.filter(c => requestState(c, myId) === "pending_incoming").length;
+
+  res.json({ success: true, data: { conversations: result, requestCount } });
 });
 
 router.post("/messages/conversations/with/:userId", authenticate, async (req, res): Promise<void> => {
@@ -421,8 +471,36 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
     )
     .limit(1) : [null];
 
+  const firstText = typeof req.body?.messageText === "string" ? req.body.messageText.trim().slice(0, 2000) : "";
   if (existing) {
-    res.json({ success: true, data: { conversation: existing } });
+    const state = requestState(existing, req.user!.id);
+    if (state === "accepted" || state === "pending_incoming") {
+      res.json({ success: true, data: { conversation: existing, requestStatus: existing.requestStatus, requestState: state } });
+      return;
+    }
+    if (state === "pending_outgoing") {
+      // Allow attaching the first request message if none was sent yet.
+      if (firstText) {
+        const [sent] = await db.select({ id: messagesTable.id }).from(messagesTable)
+          .where(and(eq(messagesTable.conversationId, existing.id), eq(messagesTable.senderId, req.user!.id))).limit(1);
+        if (!sent) {
+          await db.insert(messagesTable).values({ conversationId: existing.id, senderId: req.user!.id, messageText: firstText, attachments: [] });
+          await db.update(conversationsTable).set({ lastMessageAt: new Date() }).where(eq(conversationsTable.id, existing.id));
+          await notifyMessageRequest(req, otherId, existing.id);
+        }
+      }
+      res.json({ success: true, data: { conversation: existing, requestStatus: "pending", requestState: state } });
+      return;
+    }
+    // Declined: starting again sends a fresh request (requester = caller).
+    const [reset] = await db.update(conversationsTable).set({
+      requestStatus: "pending", requesterId: req.user!.id, requestedAt: new Date(), requestRespondedAt: null, lastMessageAt: new Date(),
+    }).where(eq(conversationsTable.id, existing.id)).returning();
+    if (firstText) {
+      await db.insert(messagesTable).values({ conversationId: existing.id, senderId: req.user!.id, messageText: firstText, attachments: [] });
+      await notifyMessageRequest(req, otherId, existing.id);
+    }
+    res.json({ success: true, data: { conversation: reset, requestStatus: "pending", requestState: "pending_outgoing" } });
     return;
   }
 
@@ -448,12 +526,18 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
     }
   }
 
-  // Anyone can start a conversation with anyone (Instagram-style). Context
-  // validations above still apply when a bid/order/match context is provided.
-  // Determine context for the new conversation
+  // Message requests (Reddit-style): a brand-new direct chat starts as a
+  // request the recipient must accept. Auto-accepted when: work context
+  // (order/match/bid), mutual follow, or either side is an admin.
   const matchId = reqMatchId ?? null;
   const orderId = reqOrderId ?? null;
   const projectBidId = reqBidId ?? null;
+  let autoAccept = !!(matchId || orderId || projectBidId);
+  if (!autoAccept) {
+    const [other] = await db.select({ role: usersTable.role }).from(usersTable).where(eq(usersTable.id, otherId)).limit(1);
+    if (!other) { res.status(404).json({ success: false, message: "User not found" }); return; }
+    autoAccept = other.role === "ADMIN" || req.user!.role === "ADMIN" || await isMutualFollow(req.user!.id, otherId);
+  }
 
   const [conv] = await db
     .insert(conversationsTable)
@@ -464,11 +548,52 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
       orderId,
       projectBidId,
       lastMessageAt: new Date(),
+      requestStatus: autoAccept ? "accepted" : "pending",
+      requesterId: autoAccept ? null : req.user!.id,
+      requestedAt: autoAccept ? null : new Date(),
     })
     .returning();
 
-  res.status(201).json({ success: true, data: { conversation: conv } });
+  if (!autoAccept && firstText) {
+    await db.insert(messagesTable).values({ conversationId: conv.id, senderId: req.user!.id, messageText: firstText, attachments: [] });
+    await notifyMessageRequest(req, otherId, conv.id);
+  }
+
+  res.status(201).json({ success: true, data: { conversation: conv, requestStatus: conv.requestStatus, requestState: requestState(conv, req.user!.id), created: true } });
 });
+
+// ── Accept / decline a message request (recipient only) ──
+async function respondToRequest(req: Request, res: Response, accept: boolean): Promise<void> {
+  const convId = String(req.params.conversationId);
+  const [conv] = UUID_RE.test(convId)
+    ? await db.select().from(conversationsTable).where(eq(conversationsTable.id, convId)).limit(1)
+    : [];
+  if (!conv || conv.isGroup) { res.status(404).json({ success: false, message: "Conversation not found" }); return; }
+  if (conv.user1Id !== req.user!.id && conv.user2Id !== req.user!.id) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
+  if (conv.requestStatus !== "pending") { res.status(400).json({ success: false, message: "This request was already answered" }); return; }
+  if (conv.requesterId === req.user!.id) { res.status(403).json({ success: false, message: "Only the recipient can answer this request" }); return; }
+  const [updated] = await db.update(conversationsTable).set({
+    requestStatus: accept ? "accepted" : "declined",
+    requestRespondedAt: new Date(),
+  }).where(eq(conversationsTable.id, convId)).returning();
+  const requesterId = conv.requesterId;
+  if (requesterId) {
+    await db.insert(notificationsTable).values({
+      userId: requesterId,
+      type: accept ? "MESSAGE_REQUEST_ACCEPTED" : "MESSAGE_REQUEST_DECLINED",
+      title: accept ? "Message request accepted" : "Message request declined",
+      message: accept
+        ? `${req.user!.firstName} accepted your message request. You can chat now.`
+        : `${req.user!.firstName} declined your message request.`,
+      linkUrl: "/messages.html",
+    }).catch(() => {});
+    const io = req.app.get("io");
+    if (io) io.to(`user:${requesterId}`).emit(accept ? "message:request-accepted" : "message:request-declined", { conversationId: convId, requestStatus: updated.requestStatus });
+  }
+  res.json({ success: true, data: { conversation: updated, requestStatus: updated.requestStatus, requestState: requestState(updated, req.user!.id) } });
+}
+router.post("/messages/conversations/:conversationId/request/accept", authenticate, async (req, res): Promise<void> => { await respondToRequest(req, res, true); });
+router.post("/messages/conversations/:conversationId/request/decline", authenticate, async (req, res): Promise<void> => { await respondToRequest(req, res, false); });
 
 // ── Create or get admin support conversation for the current user ──
 router.post("/messages/admin-conversation", authenticate, async (req, res): Promise<void> => {
@@ -530,13 +655,19 @@ router.get("/messages/conversations/:conversationId/messages", authenticate, asy
   const senderMap = new Map(senders.map(s => [s.id, admin && s.id === admin.id ? { ...s, firstName: "Grit&Gigs", lastName: "Admin" } : s]));
   const result = messages.map(m => ({ ...m, sender: senderMap.get(m.senderId) ?? null }));
 
-  db.update(messagesTable)
-    .set({ readAt: new Date() })
-    .where(and(eq(messagesTable.conversationId, convId), ne(messagesTable.senderId, req.user!.id)))
-    .catch(() => {});
+  if (!conv.requestStatus || conv.requestStatus === "accepted") {
+    db.update(messagesTable)
+      .set({ readAt: new Date() })
+      .where(and(eq(messagesTable.conversationId, convId), ne(messagesTable.senderId, req.user!.id), sql`${messagesTable.readAt} IS NULL`))
+      .then(() => {
+        const io = req.app.get("io");
+        if (io) io.to(`conv:${convId}`).emit("message:read", { conversationId: convId, readerId: req.user!.id, readAt: new Date().toISOString() });
+      })
+      .catch(() => {});
+  }
 
   const otherUserId = !conv.isGroup ? (conv.user1Id === req.user!.id ? conv.user2Id : conv.user1Id) : null;
-  res.json({ success: true, data: { messages: result, page: parseInt(page), otherUserId, conversation: { id: conv.id, isGroup: conv.isGroup ?? false, groupName: conv.groupName ?? null } } });
+  res.json({ success: true, data: { messages: result, page: parseInt(page), otherUserId, conversation: { id: conv.id, isGroup: conv.isGroup ?? false, groupName: conv.groupName ?? null, requestStatus: conv.requestStatus, requesterId: conv.requesterId, requestState: requestState(conv, req.user!.id) } } });
 });
 
 // ── Get or create the group chat for a Grit Circle ─────────────────────────
@@ -613,6 +744,30 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
   if (!conv.isGroup && conv.user1Id !== req.user!.id && conv.user2Id !== req.user!.id) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
   if (conv.isGroup && !isGroupMember) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
 
+  // Message-request gate: pending chats allow exactly one first message from
+  // the requester (the request itself); the recipient must accept before
+  // replying; declined chats accept nothing until a fresh request is sent.
+  let isFirstRequestMessage = false;
+  if (!conv.isGroup && conv.requestStatus && conv.requestStatus !== "accepted") {
+    if (conv.requestStatus === "declined") {
+      res.status(403).json({ success: false, code: "MESSAGE_REQUEST_DECLINED", message: "This message request was declined. Send a new request to try again." });
+      return;
+    }
+    if (conv.requesterId !== req.user!.id) {
+      res.status(403).json({ success: false, code: "MESSAGE_REQUEST_NOT_ACCEPTED", message: "Accept the message request before replying." });
+      return;
+    }
+    const since = conv.requestedAt ? new Date(conv.requestedAt) : new Date(0);
+    const [sent] = await db.select({ id: messagesTable.id, createdAt: messagesTable.createdAt }).from(messagesTable)
+      .where(and(eq(messagesTable.conversationId, convId), eq(messagesTable.senderId, req.user!.id)))
+      .orderBy(desc(messagesTable.createdAt)).limit(1);
+    if (sent && new Date(sent.createdAt) >= since) {
+      res.status(403).json({ success: false, code: "MESSAGE_REQUEST_PENDING", message: "Your message request is waiting to be accepted. You can chat once they accept." });
+      return;
+    }
+    isFirstRequestMessage = true;
+  }
+
   // Rich share: the snapshot is built here from the live post/profile row —
   // a client-supplied snapshot is never trusted or stored.
   let sharedSnapshot: Record<string, unknown> | null = null;
@@ -688,7 +843,7 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
       BARTER: "Shared a Barter post",
       WIN: "Shared a Win post",
       TIPS: "Shared a Tips post",
-      REEL: "Shared a Reel",
+      REEL: "Shared a clip",
       PROJECT: "Shared a Project post",
     };
     sharedLabel = kindLabel[row.kind] ?? "Shared a post";
@@ -765,6 +920,8 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
         linkUrl: "/dashboard#inbox",
       })));
     }
+  } else if (recipientId && isFirstRequestMessage) {
+    await notifyMessageRequest(req, recipientId, convId);
   } else if (recipientId) {
     await db.insert(notificationsTable).values({
       userId: recipientId,
@@ -803,9 +960,12 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
 
 router.put("/messages/conversations/:conversationId/read", authenticate, async (req, res): Promise<void> => {
   const convId = String(req.params.conversationId);
+  const readAt = new Date();
   await db.update(messagesTable)
-    .set({ readAt: new Date() })
-    .where(and(eq(messagesTable.conversationId, convId), ne(messagesTable.senderId, req.user!.id)));
+    .set({ readAt })
+    .where(and(eq(messagesTable.conversationId, convId), ne(messagesTable.senderId, req.user!.id), sql`${messagesTable.readAt} IS NULL`));
+  const io = req.app.get("io");
+  if (io) io.to(`conv:${convId}`).emit("message:read", { conversationId: convId, readerId: req.user!.id, readAt: readAt.toISOString() });
   res.json({ success: true, message: "Messages marked as read" });
 });
 

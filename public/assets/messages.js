@@ -13,6 +13,12 @@
   var me = c.me();
   if (me && me.id) meId = me.id;
   var onlineIds = {};
+  var presence = {}; // userId -> { online, lastSeenAt }
+  var requestCount = 0;
+  var activeTab = 'chats';
+  // Open pending-outgoing conv with no message yet: composer is enabled for
+  // the first (request) message only, then locks until accepted.
+  var awaitingFirstMessage = false;
   var typingFrom = null;
   var typingTimer = null;
   var lastTypingEmit = 0;
@@ -81,8 +87,34 @@
       socket = io('/', { auth: { token: c.token() } });
       socket.on('message:new', function (m) {
         if (activeConv && m.conversationId === activeConv.id) {
-          if (renderMessage(m, true) && m.senderId !== meId) markRead(activeConv.id);
+          if (renderMessage(m, true) && m.senderId !== meId && !isPendingIncoming(activeConv)) markRead(activeConv.id);
+          scrollBottom(true);
         }
+        refreshConversations();
+      });
+      socket.on('message:read', function (d) {
+        if (!d || !activeConv || d.conversationId !== activeConv.id) return;
+        if (d.readerId && d.readerId === meId) return;
+        document.querySelectorAll('#thread .msg-row.mine').forEach(function (row) { row.setAttribute('data-read', '1'); });
+        updateTicks();
+      });
+      socket.on('message:request', function (d) {
+        refreshConversations().then(function () {
+          if (d && d.conversationId && (!activeConv || activeConv.id !== d.conversationId)
+            && String(d.requestStatus || 'pending') === 'pending') {
+            var cv = findConv(d.conversationId);
+            if (cv && isPendingIncoming(cv)) c.toast('New message request from ' + convName(cv));
+          }
+        });
+      });
+      socket.on('message:request-accepted', function (d) {
+        refreshConversations().then(function () {
+          var cv = d && d.conversationId ? findConv(d.conversationId) : null;
+          if (cv && !cv.isGroup && cv.requesterId === meId) c.toast(convName(cv) + ' accepted your message request');
+          else if (!d || !d.conversationId) c.toast('Your message request was accepted');
+        });
+      });
+      socket.on('message:request-declined', function () {
         refreshConversations();
       });
       socket.on('notification:new', function (n) {
@@ -97,11 +129,13 @@
       socket.on('user:online', function (d) {
         if (!d || !d.userId) return;
         onlineIds[d.userId] = 1;
+        presence[d.userId] = { online: true, lastSeenAt: d.lastSeenAt || (presence[d.userId] || {}).lastSeenAt || null };
         refreshPresenceUi();
       });
       socket.on('user:offline', function (d) {
         if (!d || !d.userId) return;
         delete onlineIds[d.userId];
+        presence[d.userId] = { online: false, lastSeenAt: d.lastSeenAt || new Date().toISOString() };
         refreshPresenceUi();
       });
       socket.on('connect', loadOnline);
@@ -124,6 +158,61 @@
   function convAvatar(cv) {
     if (!cv.isGroup) return c.avatarFor(cv.otherUser || {});
     return groupPhotoOf(cv);
+  }
+  // ── message requests + presence ──
+  function reqStatus(cv) {
+    if (!cv || cv.isGroup) return 'accepted';
+    var st = String(cv.requestStatus || 'accepted').toLowerCase();
+    return (st === 'pending' || st === 'declined') ? st : 'accepted';
+  }
+  function isPendingIncoming(cv) { return reqStatus(cv) === 'pending' && cv.requesterId !== meId; }
+  function isPendingOutgoing(cv) { return reqStatus(cv) === 'pending' && cv.requesterId === meId; }
+  function isDeclined(cv) { return reqStatus(cv) === 'declined'; }
+  function findConv(id) {
+    for (var i = 0; i < convs.length; i++) if (convs[i].id === id) return convs[i];
+    return null;
+  }
+  function findDirectConv(userId) {
+    for (var i = 0; i < convs.length; i++) {
+      var cv = convs[i];
+      if (!cv.isGroup && cv.otherUser && cv.otherUser.id === userId) return cv;
+    }
+    return null;
+  }
+  function presenceOf(user) {
+    if (!user || !user.id) return { online: false, lastSeenAt: null };
+    var pr = presence[user.id] || {};
+    return {
+      online: !!(onlineIds[user.id] || pr.online || user.isOnline),
+      lastSeenAt: pr.lastSeenAt || user.lastSeenAt || null
+    };
+  }
+  function lastSeenLabel(ts) {
+    var d = new Date(ts);
+    if (!ts || isNaN(d)) return '';
+    var sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    if (sec < 60) return 'Active just now';
+    if (sec < 3600) return 'Active ' + Math.floor(sec / 60) + 'm ago';
+    if (sec < 86400) return 'Active ' + Math.floor(sec / 3600) + 'h ago';
+    return 'Active ' + Math.floor(sec / 86400) + 'd ago';
+  }
+  function presenceLabel(user, fallback) {
+    var pr = presenceOf(user);
+    if (pr.online) return 'Online';
+    var seen = lastSeenLabel(pr.lastSeenAt);
+    return seen || fallback || 'Grit&Gigs member';
+  }
+  function seedPresence(cv) {
+    var o = cv && cv.otherUser;
+    if (!o || !o.id) return;
+    if (o.isOnline) onlineIds[o.id] = 1;
+    if (o.lastSeenAt || o.isOnline) {
+      var cur = presence[o.id] || {};
+      presence[o.id] = {
+        online: !!(cur.online || o.isOnline || onlineIds[o.id]),
+        lastSeenAt: o.lastSeenAt || cur.lastSeenAt || null
+      };
+    }
   }
   function strip(html) {
     var d = document.createElement('div');
@@ -172,25 +261,65 @@
     if (!c.token()) { renderNotAuthed(); return Promise.resolve(); }
     return c.api('/messages/conversations').then(function (r) {
       if (!r.ok) return;
-      convs = (r.d.data && r.d.data.conversations) || [];
-      renderConversations();
+      var data = r.d.data || {};
+      convs = data.conversations || [];
+      convs.forEach(seedPresence);
+      requestCount = data.requestCount != null
+        ? Number(data.requestCount) || 0
+        : convs.filter(isPendingIncoming).length;
+      syncActiveConv();
+      renderActivePane();
       bumpMsgBadge();
+      updateHeaderSub();
+      updateTicks();
     });
+  }
+  // Keep the open conversation's request status / presence in step with the
+  // freshest list copy (accept/decline can land via socket or another tab).
+  function syncActiveConv() {
+    if (!activeConv) return;
+    var fresh = findConv(activeConv.id);
+    if (!fresh) return;
+    var wasStatus = reqStatus(activeConv);
+    activeConv = fresh;
+    if (reqStatus(fresh) !== 'pending') awaitingFirstMessage = false;
+    if (wasStatus !== reqStatus(fresh)) {
+      renderHeader(fresh);
+      if (reqStatus(fresh) === 'accepted') markRead(fresh.id);
+    }
+    renderRequestBanner();
   }
   function bumpMsgBadge() {
     var n = 0;
-    convs.forEach(function (cv) { n += Number(cv.unreadCount || 0); });
+    convs.forEach(function (cv) { if (!isPendingIncoming(cv)) n += Number(cv.unreadCount || 0); });
     var b = $('msgBadge');
     if (b) { b.style.display = n > 0 ? '' : 'none'; b.textContent = n > 9 ? '9+' : n; }
+    var rb = $('reqBadge');
+    if (rb) {
+      rb.textContent = requestCount > 9 ? '9+' : requestCount;
+      rb.classList.toggle('on', requestCount > 0);
+    }
+  }
+  function renderActivePane() {
+    if (activeTab === 'requests') renderRequests();
+    else if (activeTab === 'chats') renderConversations();
   }
 
   function loadOnline() {
     if (!c.token()) return Promise.resolve();
     return c.api('/messages/online-users').then(function (r) {
       if (!r.ok) return;
-      var ids = (r.d.data && r.d.data.onlineUserIds) || [];
+      var data = r.d.data || {};
+      var ids = data.onlineUserIds || [];
       onlineIds = {};
       ids.forEach(function (id) { onlineIds[id] = 1; });
+      var map = data.presence || {};
+      Object.keys(map).forEach(function (id) {
+        var pr = map[id] || {};
+        if (pr.online) onlineIds[id] = 1;
+        presence[id] = { online: !!pr.online, lastSeenAt: pr.lastSeenAt || (presence[id] || {}).lastSeenAt || null };
+      });
+      Object.keys(presence).forEach(function (id) { presence[id].online = !!onlineIds[id]; });
       refreshPresenceUi();
     }).catch(function () {});
   }
@@ -202,11 +331,21 @@
     }, 20000);
   }
   function isOnlineConv(cv) {
-    return !!(cv && !cv.isGroup && cv.otherUser && onlineIds[cv.otherUser.id]);
+    return !!(cv && !cv.isGroup && cv.otherUser && presenceOf(cv.otherUser).online);
   }
   function refreshPresenceUi() {
-    if (convs.length) renderConversations();
+    if (convs.length) renderActivePane();
     updateHeaderSub();
+    updateTicks();
+    document.querySelectorAll('[data-presence-id]').forEach(function (dot) {
+      dot.classList.toggle('live', !!onlineIds[dot.getAttribute('data-presence-id')]);
+    });
+    var piDot = $('piDot');
+    if (piDot && typeof profileInfo !== 'undefined' && profileInfo && profileInfo.userId) {
+      var on = !!onlineIds[profileInfo.userId];
+      piDot.classList.toggle('live', on);
+      if (profileInfo.user) setProfilePresence(profileInfo.user);
+    }
   }
   function showTyping(name) {
     typingFrom = name;
@@ -217,12 +356,18 @@
   function updateHeaderSub() {
     var sub = document.querySelector('#mhead .sub');
     if (!sub || !activeConv) return;
+    if (!activeConv.isGroup && activeConv.otherUser) {
+      headerSubBase = presenceLabel(activeConv.otherUser,
+        activeConv.otherUser.city || activeConv.otherUser.tagline || 'Grit&Gigs member');
+    }
     if (typingFrom) {
       sub.textContent = typingFrom + ' is typing';
       sub.classList.add('typing');
+      sub.classList.remove('online');
     } else {
       sub.classList.remove('typing');
       sub.textContent = headerSubBase;
+      sub.classList.toggle('online', isOnlineConv(activeConv));
     }
     var dot = document.querySelector('#mhead .ondot');
     if (dot) dot.classList.toggle('live', isOnlineConv(activeConv));
@@ -232,9 +377,17 @@
     var el = $('convList');
     el.innerHTML = '';
     var term = ($('convSearch').value || '').trim().toLowerCase();
-    var filtered = convs.filter(function (cv) { return !term || convName(cv).toLowerCase().indexOf(term) !== -1; });
+    // Incoming requests live in the Requests tab; requests I declined stay
+    // hidden. Outgoing pending + declined-by-them stay in Chats, chipped.
+    var visible = convs.filter(function (cv) {
+      if (isPendingIncoming(cv)) return false;
+      if (isDeclined(cv) && cv.requesterId !== meId) return false;
+      return true;
+    });
+    var filtered = visible.filter(function (cv) { return !term || convName(cv).toLowerCase().indexOf(term) !== -1; });
     if (!filtered.length) {
-      el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--dusk,#6b7280);font-size:13px;">No chats yet. Message someone from their profile, or share a post!</div>';
+      el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--dusk,#6b7280);font-size:13px;">'
+        + (term ? 'No chats match that search.' : 'No chats yet. Tap + New to message someone you follow, or share a post!') + '</div>';
       return;
     }
     filtered.forEach(function (cv) {
@@ -246,14 +399,102 @@
       var av = cv.isGroup
         ? groupAvatarHtml(name, groupPhotoOf(cv), 'av')
         : '<img class="av" src="' + c.esc(convAvatar(cv)) + '" alt=""/>' + (onlineNow ? '<i class="ondot live"></i>' : '');
+      var chip = isPendingOutgoing(cv) ? '<span class="req-chip">Request sent</span>'
+        : isDeclined(cv) ? '<span class="req-chip declined">Declined</span>' : '';
       var item = document.createElement('div');
       item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '') + (unread ? ' unread' : '');
       item.innerHTML = av +
-        '<div class="cv"><div class="cname">' + c.esc(name) + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' +
+        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
         '<div class="clast">' + c.esc(last) + '</div></div>' +
         '<div class="cmeta">' + (lastAt ? '<div>' + c.esc(lastAt) + '</div>' : '') + (unread ? '<div class="badge">' + unread + '</div>' : '') + '</div>';
       item.addEventListener('click', function () { openConv(cv.id); });
       el.appendChild(item);
+    });
+  }
+
+  // ── requests tab ──
+  function renderRequests() {
+    var el = $('requestPane');
+    if (!el) return;
+    el.innerHTML = '';
+    var term = ($('convSearch').value || '').trim().toLowerCase();
+    var incoming = convs.filter(isPendingIncoming)
+      .filter(function (cv) { return !term || convName(cv).toLowerCase().indexOf(term) !== -1; });
+    if (!incoming.length) {
+      el.innerHTML = '<div class="req-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>'
+        + '<b>' + (term ? 'No matching requests' : 'No message requests') + '</b>'
+        + (term ? 'No request matches that search.' : 'When someone you don\'t follow yet messages you, their request will land here.') + '</div>';
+      return;
+    }
+    incoming.forEach(function (cv) {
+      var name = convName(cv);
+      var lastAt = cv.lastMessage ? c.timeAgo(cv.lastMessage.createdAt) : '';
+      var row = document.createElement('div');
+      row.className = 'req-row' + (activeConv && activeConv.id === cv.id ? ' on' : '');
+      row.innerHTML = '<span class="av-wrap"><img class="av" src="' + c.esc(convAvatar(cv)) + '" alt=""/>'
+        + '<i class="ondot' + (isOnlineConv(cv) ? ' live' : '') + '" data-presence-id="' + c.esc(cv.otherUser ? cv.otherUser.id : '') + '"></i></span>'
+        + '<div class="req-meta"><div class="req-name">' + c.esc(name) + '</div>'
+        + '<div class="req-preview">' + c.esc(lastPreview(cv)) + '</div>'
+        + '<div class="req-acts" style="margin-top:8px;"><button type="button" class="btn-violet" data-req-accept="1">Accept</button>'
+        + '<button type="button" class="btn-ghost" data-req-decline="1">Decline</button></div></div>'
+        + (lastAt ? '<div class="req-time">' + c.esc(lastAt) + '</div>' : '');
+      row.addEventListener('click', function () { openConv(cv.id); });
+      row.querySelector('[data-req-accept]').addEventListener('click', function (e) {
+        e.stopPropagation(); acceptRequest(cv.id, this);
+      });
+      row.querySelector('[data-req-decline]').addEventListener('click', function (e) {
+        e.stopPropagation(); declineRequest(cv.id, this);
+      });
+      el.appendChild(row);
+    });
+  }
+  function setRequestStatus(convId, status, conversation) {
+    var cv = findConv(convId);
+    if (cv) {
+      cv.requestStatus = status;
+      if (conversation && conversation.requesterId) cv.requesterId = conversation.requesterId;
+    }
+    if (activeConv && activeConv.id === convId) {
+      activeConv.requestStatus = status;
+      if (status !== 'pending') awaitingFirstMessage = false;
+      renderRequestBanner();
+      if (status === 'accepted') markRead(convId);
+    }
+  }
+  function acceptRequest(convId, btn) {
+    if (btn) btn.disabled = true;
+    c.api('/messages/conversations/' + convId + '/request/accept', { method: 'POST', body: {} }).then(function (r) {
+      if (!r.ok) {
+        if (btn) btn.disabled = false;
+        c.toast((r.d && r.d.message) || 'Could not accept request', true);
+        refreshConversations();
+        return;
+      }
+      setRequestStatus(convId, 'accepted', r.d.data && r.d.data.conversation);
+      c.toast('Request accepted — say hello!');
+      refreshConversations();
+      var box = $('msgBox');
+      if (activeConv && activeConv.id === convId && box) box.focus();
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      c.toast('Network error — could not accept', true);
+    });
+  }
+  function declineRequest(convId, btn) {
+    if (btn) btn.disabled = true;
+    c.api('/messages/conversations/' + convId + '/request/decline', { method: 'POST', body: {} }).then(function (r) {
+      if (!r.ok) {
+        if (btn) btn.disabled = false;
+        c.toast((r.d && r.d.message) || 'Could not decline request', true);
+        refreshConversations();
+        return;
+      }
+      setRequestStatus(convId, 'declined', r.d.data && r.d.data.conversation);
+      c.toast('Request declined');
+      refreshConversations();
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      c.toast('Network error — could not decline', true);
     });
   }
 
@@ -269,13 +510,15 @@
     if (activeConv) leaveConversation(activeConv.id);
     activeConv = null;
     activeGroupId = null;
+    awaitingFirstMessage = false;
+    renderRequestBanner();
     document.body.classList.remove('msg-open');
     $('mhead').style.display = 'none';
     if ($('barterBanner')) $('barterBanner').style.display = 'none';
     $('thread').style.display = 'none';
     $('composer').style.display = 'none';
     $('msgEmpty').style.display = '';
-    renderConversations();
+    renderActivePane();
   }
   function openConv(convId) {
     if (activeConv) leaveConversation(activeConv.id);
@@ -284,11 +527,13 @@
     if (!cv) return;
     activeConv = cv;
     activeGroupId = null;
+    awaitingFirstMessage = false;
     if (cv.isGroup) activeGroupId = cv.communityGroupId || cv.groupId || cv.conversationId || cv.id;
     joinConversation(convId);
-    renderConversations();
+    renderActivePane();
     renderHeader(cv);
     showChatUi();
+    renderRequestBanner();
     if (isMobile()) document.body.classList.add('msg-open');
     $('thread').innerHTML = '<div class="loading">Loading messages…</div>';
     seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null;
@@ -300,10 +545,26 @@
       if (!r.ok) { $('thread').innerHTML = '<div class="empty">Could not load messages</div>'; return; }
       $('thread').innerHTML = '';
       var msgs = (r.d.data && r.d.data.messages) || [];
+      var meta = r.d.data && r.d.data.conversation;
+      if (meta && meta.requestStatus) {
+        cv.requestStatus = meta.requestStatus;
+        if (meta.requesterId) cv.requesterId = meta.requesterId;
+        renderHeader(cv);
+      }
       msgs.forEach(function (m) { renderMessage(m); });
+      // Pending outgoing with no first message yet = request-compose
+      // state: composer open for exactly one message, then it locks.
+      // (After a decline + re-request the old thread remains, so count
+      // only my messages sent since this request started.)
+      var since = cv.requestedAt ? new Date(cv.requestedAt).getTime() : 0;
+      var sentFirst = msgs.some(function (m) {
+        return m.senderId === meId && new Date(m.createdAt || 0).getTime() >= since;
+      });
+      awaitingFirstMessage = isPendingOutgoing(cv) && !sentFirst;
+      renderRequestBanner();
       scrollBottom();
     });
-    markRead(convId);
+    if (!isPendingIncoming(cv)) markRead(convId);
     if (cv.isGroup && (cv.communityGroupId || cv.groupId)) { activeGroupId = cv.communityGroupId || cv.groupId; }
   }
 
@@ -311,24 +572,79 @@
     var name = convName(cv);
     var sub = '';
     var av = '';
-    var acts = '';
     if (cv.isGroup) {
       av = groupAvatarHtml(name, groupPhotoOf(cv), 'av');
       var memCount = cv.memberCount || (cv.members && cv.members.length) || 1;
-      var mem = memCount + (memCount === 1 ? ' member' : ' members');
-      sub = mem;
-      acts = '<button data-gd="1">Info</button>';
+      sub = memCount + (memCount === 1 ? ' member' : ' members');
     } else {
       av = '<span class="avw"><img class="av" src="' + c.esc(convAvatar(cv)) + '" alt=""/><i class="ondot' + (isOnlineConv(cv) ? ' live' : '') + '"></i></span>';
-      sub = (cv.otherUser && cv.otherUser.city) ? cv.otherUser.city : 'Grit&Gigs member';
+      sub = presenceLabel(cv.otherUser, (cv.otherUser && (cv.otherUser.city || cv.otherUser.tagline)) || 'Grit&Gigs member');
     }
     headerSubBase = sub;
-    $('mhead').innerHTML = '<button data-back="1" class="back">‹ Back</button>' + av + '<div class="t"><div class="nm">' + c.esc(name) + '</div><div class="sub">' + c.esc(sub) + '</div></div>' +
-      '<div class="acts">' + acts + '</div>';
-    var gd = $('mhead').querySelector('[data-gd]');
-    if (gd) gd.addEventListener('click', function () { openGroupDetail(activeGroupId); });
+    $('mhead').innerHTML = '<button data-back="1" class="back">‹ Back</button>'
+      + '<button type="button" class="mhead-id" data-head-id="1" title="' + (cv.isGroup ? 'Group info' : 'View profile info') + '">'
+      + av + '<span class="t"><span class="nm" style="display:block;">' + c.esc(name) + '</span>'
+      + '<span class="sub' + (isOnlineConv(cv) ? ' online' : '') + '" style="display:block;">' + c.esc(sub) + '</span></span></button>';
+    var hid = $('mhead').querySelector('[data-head-id]');
+    if (hid) hid.addEventListener('click', function () {
+      if (cv.isGroup) openGroupDetail(activeGroupId || cv.communityGroupId || cv.groupId || cv.id);
+      else if (cv.otherUser && cv.otherUser.id) openProfileInfo(cv.otherUser.id, cv.otherUser);
+    });
     var bk = $('mhead').querySelector('[data-back]');
     if (bk) bk.addEventListener('click', function () { closeConversation(); });
+  }
+
+  // ── request banner + composer lock ──
+  function composerLocked() {
+    if (!activeConv || activeConv.isGroup) return false;
+    if (reqStatus(activeConv) === 'accepted') return false;
+    if (isPendingOutgoing(activeConv) && awaitingFirstMessage) return false;
+    return true;
+  }
+  function renderRequestBanner() {
+    var banner = $('requestBanner');
+    var composer = $('composer');
+    if (!banner || !composer) return;
+    var box = $('msgBox'), btn = $('sendBtn'), att = $('attFile');
+    var locked = composerLocked();
+    composer.classList.toggle('locked', locked);
+    if (box) {
+      box.disabled = locked;
+      box.placeholder = !locked
+        ? (awaitingFirstMessage && activeConv ? 'Write your message request…' : 'Message…')
+        : isPendingIncoming(activeConv) ? 'Accept the request to reply…'
+        : isDeclined(activeConv) ? 'Request declined'
+        : 'Waiting for acceptance…';
+    }
+    if (btn) btn.disabled = locked || sending;
+    if (att) att.disabled = locked;
+    if (!activeConv || activeConv.isGroup || reqStatus(activeConv) === 'accepted') {
+      banner.className = 'request-banner';
+      banner.innerHTML = '';
+      return;
+    }
+    var name = convName(activeConv);
+    var first = name.split(' ')[0];
+    var html = '';
+    if (isPendingIncoming(activeConv)) {
+      html = '<div class="rb-text"><b>' + c.esc(name) + '</b> wants to message you. Accept to start chatting, or decline the request.</div>'
+        + '<div class="rb-acts"><button type="button" class="btn-violet" data-rb-accept="1">Accept</button>'
+        + '<button type="button" class="btn-ghost" data-rb-decline="1">Decline</button></div>';
+    } else if (isPendingOutgoing(activeConv) && awaitingFirstMessage) {
+      html = '<div class="rb-text">Send a message request to <b>' + c.esc(name) + '</b> — write one message and ' + c.esc(first) + ' can accept or decline it.</div>';
+    } else if (isPendingOutgoing(activeConv)) {
+      html = '<div class="rb-text">Waiting for <b>' + c.esc(name) + '</b> to accept your message request. You can chat once they accept.</div>';
+    } else if (isDeclined(activeConv) && activeConv.requesterId === meId) {
+      html = '<div class="rb-text"><b>Request declined.</b> ' + c.esc(name) + ' declined your message request. You can send a new request from New chat or their profile.</div>';
+    } else if (isDeclined(activeConv)) {
+      html = '<div class="rb-text">You declined this message request.</div>';
+    }
+    banner.innerHTML = html;
+    banner.className = 'request-banner' + (html ? ' on' : '');
+    var acc = banner.querySelector('[data-rb-accept]');
+    if (acc) acc.addEventListener('click', function () { acceptRequest(activeConv.id, acc); });
+    var dec = banner.querySelector('[data-rb-decline]');
+    if (dec) dec.addEventListener('click', function () { declineRequest(activeConv.id, dec); });
   }
 
   var lastDateKey = '';
@@ -488,6 +804,29 @@
     return legacyShareCache[key];
   }
 
+  // ── delivery / read ticks (own messages) ──
+  // readAt -> violet double tick; other person online -> grey double tick
+  // (delivered); otherwise a single grey tick (sent).
+  function tickHtml(m) {
+    if (!m || m.senderId !== meId) return '';
+    var read = !!m.readAt;
+    var delivered = read || isOnlineConv(activeConv);
+    var label = read ? 'Read' : delivered ? 'Delivered' : 'Sent';
+    return '<span class="tick' + (read ? ' read' : '') + '" data-tick="1" title="' + label + '" aria-label="' + label + '">'
+      + (delivered ? '&#10003;&#10003;' : '&#10003;') + '</span>';
+  }
+  function updateTicks() {
+    var otherOnline = isOnlineConv(activeConv);
+    document.querySelectorAll('#thread .msg-row.mine [data-tick]').forEach(function (tick) {
+      var row = tick.closest ? tick.closest('.msg-row') : null;
+      var read = !!(row && row.getAttribute('data-read') === '1');
+      tick.className = 'tick' + (read ? ' read' : '');
+      tick.innerHTML = (read || otherOnline) ? '&#10003;&#10003;' : '&#10003;';
+      var label = read ? 'Read' : otherOnline ? 'Delivered' : 'Sent';
+      tick.title = label;
+      tick.setAttribute('aria-label', label);
+    });
+  }
   function renderMessage(m, animate) {
     if (m && m.id) {
       if (seenMsgIds[m.id]) return null;
@@ -510,15 +849,19 @@
       });
     }
     var atts = '';
+    var lastAttKind = '';
     regularAtts.forEach(function (a) {
       var u = a.url || '';
       var t = a.type || '';
       if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u)) {
-        atts += '<div class="att"><a href="' + c.esc(u) + '" target="_blank" rel="noopener"><img src="' + c.esc(u) + '" alt="" loading="lazy"/></a></div>';
+        lastAttKind = 'image';
+        atts += '<div class="att att-img"><a href="' + c.esc(u) + '" target="_blank" rel="noopener"><img src="' + c.esc(u) + '" alt="" loading="lazy"/></a></div>';
       } else if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) {
-        atts += '<div class="att"><video src="' + c.esc(u) + '" controls playsinline preload="metadata" style="max-width:min(260px,100%);border-radius:16px;display:block;margin-top:4px;background:#000;"></video></div>';
+        lastAttKind = 'video';
+        atts += '<div class="att att-video"><video src="' + c.esc(u) + '" controls playsinline preload="metadata"></video></div>';
       } else {
-        atts += '<div class="att"><a class="file-chip" href="' + c.esc(u) + '" target="_blank" rel="noopener" download>'
+        lastAttKind = 'file';
+        atts += '<div class="att att-file"><a class="file-chip" href="' + c.esc(u) + '" target="_blank" rel="noopener" download>'
           + '<span class="file-ico">\u{1F4C4}</span><span class="file-meta"><b>' + c.esc(a.name || 'Attachment') + '</b>'
           + (a.size ? '<small>' + fmtSize(a.size) + '</small>' : '') + '</span><span class="file-dl">\u2193</span></a></div>';
       }
@@ -551,12 +894,17 @@
         + '<div class="shared-body"><div class="shared-text" style="margin:0 0 12px;">Loading shared '
         + (legacy.type === 'shared_profile' ? 'profile' : 'post') + '&hellip;</div></div></div>';
     }
-    var timeHtml = c.timeAgo(m.createdAt || new Date().toISOString());
+    if (regularAtts.length && /^Sent file(:.*)?$/i.test(noteText)) noteText = '';
+    var timeHtml = c.timeAgo(m.createdAt || new Date().toISOString()) + tickHtml(m);
+    var bubbleCls = 'bubble';
+    if (atts && !noteText) bubbleCls += lastAttKind === 'file' ? ' file-bubble' : ' media-bubble';
+    else if (atts) bubbleCls += ' has-media';
     var bubbleHtml = (noteText || atts || (!cardsHtml && !legacy))
-      ? '<div class="bubble">' + c.esc(noteText) + atts + '<span class="mt in">' + timeHtml + '</span></div>' : '';
+      ? '<div class="' + bubbleCls + '">' + c.esc(noteText) + atts + '<span class="mt in">' + timeHtml + '</span></div>' : '';
     var av = mine ? '' : '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
     var el = document.createElement('div');
     el.className = 'msg-row' + (mine ? ' mine' : '') + (grouped ? ' grp-follow' : '') + (animate ? ' pop' : '');
+    if (mine && m.readAt) el.setAttribute('data-read', '1');
     el.innerHTML = av
       + '<div class="msg">' + nameHtml + bubbleHtml + cardsHtml
       + (bubbleHtml ? '' : '<div class="mt">' + timeHtml + '</div>') + '</div>';
@@ -565,7 +913,7 @@
     lastMsgMeta = { senderId: m.senderId, when: when, el: el };
     if (legacy) {
       var placeholder = el.querySelector('[data-legacy]');
-      var fallbackHtml = '<div class="bubble">' + c.esc(rawText.trim()) + atts + '</div>';
+      var fallbackHtml = '<div class="bubble">' + c.esc(rawText.trim()) + atts + '<span class="mt in">' + timeHtml + '</span></div>';
       fetchLegacyShare(legacy).then(function (snap) {
         if (!placeholder || !placeholder.parentNode) return;
         if (!snap) { var nb = el.querySelector('.bubble'); if (nb) nb.parentNode.removeChild(nb); }
@@ -584,6 +932,8 @@
   // ── send ──
   function sendMessage() {
     if (!activeConv) return;
+    if (composerLocked()) { renderRequestBanner(); return; }
+    var wasFirstRequest = isPendingOutgoing(activeConv) && awaitingFirstMessage;
     var text = $('msgBox').value.trim();
     var atts = window._pendingAtts || [];
     if (!text && !atts.length) return;
@@ -594,8 +944,25 @@
     btn.disabled = true;
     c.api('/messages/conversations/' + activeConv.id + '/messages', { method: 'POST', body: { messageText: text, attachments: atts } }).then(function (r) {
       sending = false;
-      btn.disabled = false;
-      if (!r.ok) { c.toast(r.d.message || 'Failed to send', true); return; }
+      if (!r.ok) {
+        var code = r.d && (r.d.code || (r.d.data && r.d.data.code));
+        if (code === 'MESSAGE_REQUEST_PENDING') {
+          awaitingFirstMessage = false;
+          setRequestStatus(activeConv.id, 'pending');
+          c.toast('Message request already sent — waiting for them to accept', true);
+        } else if (code === 'MESSAGE_REQUEST_NOT_ACCEPTED') {
+          setRequestStatus(activeConv.id, 'pending');
+          c.toast('Accept the message request first', true);
+        } else if (code === 'MESSAGE_REQUEST_DECLINED') {
+          setRequestStatus(activeConv.id, 'declined');
+          c.toast('Request declined', true);
+        } else {
+          c.toast((r.d && r.d.message) || 'Failed to send', true);
+        }
+        renderRequestBanner();
+        refreshConversations();
+        return;
+      }
       $('msgBox').value = '';
       window._pendingAtts = [];
       renderPendingAtts();
@@ -603,22 +970,25 @@
       var saved = (r.d.data && r.d.data.message) || null;
       if (saved && saved.id) {
         if (!saved.sender) saved.sender = me;
-        if (typeof saved.messageText !== 'string' || !saved.messageText) {
-          var names = atts.map(function (a) { return a.name; }).join(', ');
-          saved.messageText = 'Sent file' + (names ? ': ' + names : '');
+        if ((typeof saved.messageText !== 'string' || !saved.messageText) && !atts.length) {
+          saved.messageText = 'Sent file';
         }
         if (saved.attachments && saved.attachments.length) saved.attachments = atts;
         renderMessage(saved, true);
       } else {
-        var attNames = atts.map(function (a) { return a.name; }).join(', ');
-        if (!text) text = 'Sent file' + (attNames ? ': ' + attNames : '');
+        if (!text && !atts.length) text = 'Sent file';
         renderMessage({ senderId: meId, sender: me, messageText: text, attachments: atts, createdAt: new Date().toISOString() }, true);
       }
       scrollBottom(true);
+      if (wasFirstRequest) {
+        awaitingFirstMessage = false;
+        c.toast('Message request sent');
+      }
+      renderRequestBanner();
       refreshConversations();
     }).catch(function () {
       sending = false;
-      btn.disabled = false;
+      renderRequestBanner();
       c.toast('Network error — message not sent', true);
     });
   }
@@ -735,13 +1105,30 @@
     return r ? r.charAt(0).toUpperCase() + r.slice(1).replace(/_/g, ' ') : '';
   }
   function normalizePerson(p) {
-    return {
+    var person = {
       id: p.id || p.userId,
       name: personName(p),
       avatar: p.profilePhoto || p.avatar || c.avatarFor(p),
       relation: relationLabel(p),
-      sub: p.tagline || p.city || ''
+      sub: p.tagline || p.city || '',
+      tagline: p.tagline || '',
+      city: p.city || '',
+      isOnline: !!p.isOnline,
+      lastSeenAt: p.lastSeenAt || null
     };
+    if (person.id && presence[person.id]) {
+      person.isOnline = person.isOnline || !!presence[person.id].online;
+      person.lastSeenAt = person.lastSeenAt || presence[person.id].lastSeenAt || null;
+    }
+    if (person.id && (person.isOnline || person.lastSeenAt)) {
+      if (person.isOnline) onlineIds[person.id] = 1;
+      var cur = presence[person.id] || {};
+      presence[person.id] = {
+        online: !!(cur.online || person.isOnline),
+        lastSeenAt: person.lastSeenAt || cur.lastSeenAt || null
+      };
+    }
+    return person;
   }
   function fetchFollowConnections(q) {
     var path = '/messages/follow-connections' + (q ? '?q=' + encodeURIComponent(q) : '');
@@ -753,7 +1140,9 @@
     });
   }
   function personRowHtml(p) {
-    return '<img class="pav" src="' + c.esc(p.avatar) + '" alt=""/>'
+    var on = !!(p.id && onlineIds[p.id]);
+    return '<span class="pav-wrap"><img class="pav" src="' + c.esc(p.avatar) + '" alt=""/>'
+      + '<i class="ondot' + (on ? ' live' : '') + '" data-presence-id="' + c.esc(p.id || '') + '"></i></span>'
       + '<div class="person-meta"><div class="person-name">' + c.esc(p.name) + '</div>'
       + (p.sub ? '<div class="person-sub">' + c.esc(p.sub) + '</div>' : '') + '</div>'
       + (p.relation ? '<span class="rel-chip">' + c.esc(p.relation) + '</span>' : '');
@@ -1108,6 +1497,108 @@
     });
   }
 
+  // ── profile info modal (header tap on a direct chat) ──
+  var profileInfo = { userId: null, user: null, following: null, busy: false };
+  function setProfilePresence(user) {
+    var pr = presenceOf(user);
+    var pill = $('piPresence');
+    if (!pill) return;
+    pill.classList.toggle('online', pr.online);
+    $('piPresenceText').textContent = presenceLabel(user, user.city || 'Grit&Gigs member');
+    var dot = $('piDot');
+    if (dot) dot.classList.toggle('live', pr.online);
+  }
+  function renderProfileInfo(user, data) {
+    data = data || {};
+    profileInfo.user = user;
+    $('piAv').src = c.avatarFor(user);
+    $('piName').textContent = personName(user);
+    var handle = user.handle || user.username || (c.handleFor ? c.handleFor(user) : '');
+    $('piHandle').textContent = [handle ? (String(handle).charAt(0) === '@' ? handle : '@' + handle) : '', user.city || '']
+      .filter(Boolean).join(' · ');
+    var tag = $('piTagline');
+    tag.textContent = user.tagline || '';
+    tag.style.display = user.tagline ? '' : 'none';
+    setProfilePresence(user);
+    var gs = user.gritScore || data.gritScore || null;
+    var grit = $('piGrit');
+    if (gs && (gs.score != null || gs.tier)) {
+      grit.innerHTML = 'GritScore' + (gs.score != null ? ' <b>' + c.esc(gs.score) + '</b>' : '')
+        + (gs.tier ? ' · ' + c.esc(gs.tier) : '');
+      grit.href = gs.slug ? '/score/' + encodeURIComponent(gs.slug) : '/gritscore';
+      grit.classList.add('on');
+    } else {
+      grit.classList.remove('on');
+      grit.innerHTML = '';
+    }
+    $('piFollowers').textContent = data.followers != null ? Number(data.followers).toLocaleString('en-IN') : '–';
+    var followingCount = data.followingCount != null ? data.followingCount
+      : (typeof data.following === 'number' ? data.following : null);
+    $('piFollowingCount').textContent = followingCount != null ? Number(followingCount).toLocaleString('en-IN') : '–';
+    if (typeof data.following === 'boolean') profileInfo.following = data.following;
+    $('piView').href = '/profile.html?id=' + encodeURIComponent(user.id);
+    var fb = $('piFollow');
+    var isSelf = user.id === meId;
+    fb.style.display = isSelf ? 'none' : '';
+    fb.disabled = profileInfo.busy;
+    fb.textContent = profileInfo.following ? 'Following' : 'Follow';
+    fb.classList.toggle('following', !!profileInfo.following);
+  }
+  function openProfileInfo(userId, knownUser) {
+    if (!userId) return;
+    profileInfo.userId = userId;
+    profileInfo.following = null;
+    profileInfo.busy = false;
+    $('piErr').textContent = '';
+    var seed = knownUser && knownUser.id === userId ? knownUser : { id: userId, firstName: 'Member' };
+    renderProfileInfo(seed, {});
+    $('profileModal').classList.add('open');
+    c.api('/community/users/' + encodeURIComponent(userId)).then(function (r) {
+      if (profileInfo.userId !== userId || !$('profileModal').classList.contains('open')) return;
+      if (!r.ok) { $('piErr').textContent = (r.d && r.d.message) || 'Could not load profile'; return; }
+      var data = r.d.data || {};
+      var user = data.user || data;
+      if (!user.id) user.id = userId;
+      // Presence may only live on the conversation copy.
+      if (seed.lastSeenAt && !user.lastSeenAt) user.lastSeenAt = seed.lastSeenAt;
+      if (seed.isOnline && !user.isOnline) user.isOnline = seed.isOnline;
+      renderProfileInfo(user, data);
+    }).catch(function () {
+      if (profileInfo.userId === userId) $('piErr').textContent = 'Network error — could not load profile';
+    });
+  }
+  function toggleProfileFollow() {
+    var userId = profileInfo.userId;
+    if (!userId || profileInfo.busy) return;
+    profileInfo.busy = true;
+    $('piErr').textContent = '';
+    var fb = $('piFollow');
+    fb.disabled = true;
+    c.api('/community/users/' + encodeURIComponent(userId) + '/follow', { method: 'POST', body: {} }).then(function (r) {
+      profileInfo.busy = false;
+      if (!r.ok) {
+        fb.disabled = false;
+        $('piErr').textContent = (r.d && r.d.message) || 'Could not update follow';
+        return;
+      }
+      var data = r.d.data || {};
+      profileInfo.following = typeof data.following === 'boolean' ? data.following : !profileInfo.following;
+      var cur = parseInt(String($('piFollowers').textContent).replace(/[^0-9]/g, ''), 10);
+      var next = isNaN(cur) ? null : Math.max(0, cur + (profileInfo.following ? 1 : -1));
+      var followingNow = parseInt(String($('piFollowingCount').textContent).replace(/[^0-9]/g, ''), 10);
+      renderProfileInfo(profileInfo.user || { id: userId }, {
+        followers: next,
+        followingCount: isNaN(followingNow) ? null : followingNow,
+        following: profileInfo.following
+      });
+      c.toast(profileInfo.following ? 'Following ' + personName(profileInfo.user) : 'Unfollowed');
+    }).catch(function () {
+      profileInfo.busy = false;
+      fb.disabled = false;
+      $('piErr').textContent = 'Network error — could not update follow';
+    });
+  }
+
   // ── share flow ──
   // -- share flow --
   function kindLabel(k) {
@@ -1142,6 +1633,7 @@
         window._shareAuthorId = shareProfileId;
         window._shareAuthorLabel = 'Message ' + nm;
         window._shareAuthorAvatar = av;
+        $('shareSearch').value = ''; $('shareNote').value = ''; $('shareErr').textContent = '';
         renderShareTargets();
         $('shareModal').classList.add('open');
       });
@@ -1177,6 +1669,7 @@
       window._shareAuthorId = author.id;
       window._shareAuthorLabel = 'Message ' + (author.firstName || 'author');
       window._shareAuthorAvatar = c.avatarFor(author);
+      $('shareSearch').value = ''; $('shareNote').value = ''; $('shareErr').textContent = '';
       renderShareTargets();
       $('shareModal').classList.add('open');
     });
@@ -1188,60 +1681,127 @@
     if (s.kind === 'profile') return { messageText: note || '', sharedProfileId: s.id };
     return { messageText: note || '', sharedPostId: s.postId };
   }
+  function shareErrorText(r) {
+    var code = r.d && (r.d.code || (r.d.data && r.d.data.code));
+    if (code === 'MESSAGE_REQUEST_PENDING') return 'Message request already sent — waiting for them to accept.';
+    if (code === 'MESSAGE_REQUEST_NOT_ACCEPTED') return 'Accept their message request first, then share.';
+    if (code === 'MESSAGE_REQUEST_DECLINED') return 'Request declined — send a new request from New chat.';
+    return (r.d && r.d.message) || 'Failed to send';
+  }
   function renderShareTargets() {
     var el = $('shareTargets');
     el.innerHTML = '';
+    var term = (($('shareSearch') && $('shareSearch').value) || '').trim().toLowerCase();
+    var authorId = window._shareAuthorId;
+    var authorConv = authorId ? findDirectConv(authorId) : null;
+    // Author row first (unless an accepted chat with them is already listed
+    // below). Sending to the author counts as the first message of a
+    // request when there is no accepted chat yet.
+    if (authorId && authorId !== meId && !(authorConv && reqStatus(authorConv) === 'accepted')) {
+      var aName = window._shareAuthorLabel || 'Message author';
+      if (!term || aName.toLowerCase().indexOf(term) !== -1) {
+        var authorRow = document.createElement('button');
+        authorRow.type = 'button';
+        authorRow.className = 'share-target';
+        var authorSub = authorConv && isPendingOutgoing(authorConv)
+          ? 'Request sent — waiting for acceptance'
+          : authorConv && isPendingIncoming(authorConv)
+            ? 'Accept their request in Requests first'
+            : 'Start a direct chat';
+        authorRow.innerHTML = '<span class="pav-wrap"><img class="share-target-av" src="' + c.esc(window._shareAuthorAvatar || c.avatarFor({ firstName: 'G' })) + '" alt=""/>'
+          + '<i class="ondot' + (onlineIds[authorId] ? ' live' : '') + '" data-presence-id="' + c.esc(authorId) + '"></i></span>'
+          + '<div class="share-target-meta"><div class="share-target-name">' + c.esc(aName) + '</div>'
+          + '<div class="share-target-sub">' + c.esc(authorSub) + '</div></div>'
+          + '<span class="share-target-send">Send</span>';
+        authorRow.addEventListener('click', function () { shareToAuthor(authorRow); });
+        el.appendChild(authorRow);
+      }
+    }
+    var shown = 0;
     convs.forEach(function (cv) {
+      // Only accepted chats can receive a share right away; pending and
+      // declined direct chats would bounce off the request gate.
+      if (!cv.isGroup && reqStatus(cv) !== 'accepted') return;
+      if (term && convName(cv).toLowerCase().indexOf(term) === -1) return;
+      shown++;
       var row = document.createElement('button');
       row.type = 'button';
       row.className = 'share-target';
       var targetAv = cv.isGroup
         ? groupAvatarHtml(convName(cv), groupPhotoOf(cv), 'share-target-av')
-        : '<img class="share-target-av" src="' + c.esc(convAvatar(cv)) + '" alt=""/>';
+        : '<span class="pav-wrap"><img class="share-target-av" src="' + c.esc(convAvatar(cv)) + '" alt=""/>'
+          + '<i class="ondot' + (isOnlineConv(cv) ? ' live' : '') + '" data-presence-id="' + c.esc(cv.otherUser ? cv.otherUser.id : '') + '"></i></span>';
       var targetCount = cv.memberCount || (cv.members && cv.members.length) || 1;
+      var sub = cv.isGroup
+        ? (targetCount + (targetCount === 1 ? ' member' : ' members'))
+        : presenceLabel(cv.otherUser, (cv.otherUser && (cv.otherUser.city || cv.otherUser.tagline)) || 'Grit&Gigs member');
       row.innerHTML = targetAv +
-        '<div class="share-target-meta"><div class="share-target-name">' + c.esc(convName(cv)) + '</div><div class="share-target-sub">' + c.esc(cv.isGroup ? (targetCount + (targetCount === 1 ? ' member' : ' members')) : ((cv.otherUser && cv.otherUser.city) || 'Grit&Gigs member')) + '</div></div>' +
+        '<div class="share-target-meta"><div class="share-target-name">' + c.esc(convName(cv)) + '</div><div class="share-target-sub">' + c.esc(sub) + '</div></div>' +
         '<span class="share-target-send">Send</span>';
-      row.addEventListener('click', function () { doShare(cv.id); });
+      row.addEventListener('click', function () { doShare(cv.id, row); });
       el.appendChild(row);
     });
-    if (window._shareAuthorId) {
-      var authorRow = document.createElement('button');
-      authorRow.type = 'button';
-      authorRow.className = 'share-target';
-      var aName = window._shareAuthorLabel || 'Message author';
-      authorRow.innerHTML = '<img class="share-target-av" src="' + c.esc(window._shareAuthorAvatar || 'https://api.dicebear.com/9.x/initials/svg?seed=GG&backgroundColor=6C3FE8&textColor=ffffff') + '" alt=""/>' +
-        '<div class="share-target-meta"><div class="share-target-name">' + c.esc(aName) + '</div><div class="share-target-sub">Start a direct chat</div></div>' +
-        '<span class="share-target-send">Send</span>';
-      authorRow.addEventListener('click', function () {
-        var authorId = window._shareAuthorId;
-        if (!authorId) { $('shareErr').textContent = 'Author unavailable'; return; }
-        c.api('/messages/conversations/with/' + authorId, { method: 'POST' }).then(function (r) {
-          if (!r.ok) { $('shareErr').textContent = r.d.message || 'Failed'; return; }
-          var convId = (r.d.data && (r.d.data.conversation && r.d.data.conversation.id || r.d.data.id));
-          var note = ($('shareNote').value || '').trim();
-          var payload = sharePayload(note);
-          c.api('/messages/conversations/' + convId + '/messages', { method: 'POST', body: payload }).then(function (r2) {
-            if (!r2.ok) { $('shareErr').textContent = r2.d.message || 'Failed'; return; }
-            $('shareModal').classList.remove('open');
-            c.toast('Sent!');
-            refreshConversations();
-            setTimeout(function () { openConv(convId); }, 100);
-          });
-        });
-      });
-      el.appendChild(authorRow);
+    if (!el.children.length) {
+      el.innerHTML = '<div class="people-empty"><b>' + (term ? 'No matches' : 'No chats yet') + '</b>'
+        + (term ? 'No chat matches that search.' : 'Start a chat from New, then share away.') + '</div>';
     }
   }
-  function doShare(convId) {
+  function finishShare(convId, requestStatus) {
+    $('shareModal').classList.remove('open');
+    c.toast(requestStatus === 'pending' ? 'Message request sent' : 'Sent!');
+    refreshConversations().then(function () { openConv(convId); });
+  }
+  function doShare(convId, row) {
+    if (row && row.disabled) return;
+    if (row) row.disabled = true;
+    $('shareErr').textContent = '';
     var note = ($('shareNote').value || '').trim();
-    var payload = sharePayload(note);
-    c.api('/messages/conversations/' + convId + '/messages', { method: 'POST', body: payload }).then(function (r) {
-      if (!r.ok) { $('shareErr').textContent = r.d.message || 'Failed'; return; }
-      $('shareModal').classList.remove('open');
-      c.toast('Sent!');
-      refreshConversations();
-      setTimeout(function () { openConv(convId); }, 100);
+    c.api('/messages/conversations/' + convId + '/messages', { method: 'POST', body: sharePayload(note) }).then(function (r) {
+      if (!r.ok) {
+        if (row) row.disabled = false;
+        $('shareErr').textContent = shareErrorText(r);
+        refreshConversations();
+        return;
+      }
+      var cv = findConv(convId);
+      finishShare(convId, cv ? reqStatus(cv) : 'accepted');
+    }).catch(function () {
+      if (row) row.disabled = false;
+      $('shareErr').textContent = 'Network error — not sent';
+    });
+  }
+  function shareToAuthor(row) {
+    var authorId = window._shareAuthorId;
+    if (!authorId) { $('shareErr').textContent = 'Author unavailable'; return; }
+    if (row && row.disabled) return;
+    if (row) row.disabled = true;
+    $('shareErr').textContent = '';
+    var note = ($('shareNote').value || '').trim();
+    // Open (or reset) the direct conversation without a text first message:
+    // the share itself is the first message of the request.
+    c.api('/messages/conversations/with/' + encodeURIComponent(authorId), { method: 'POST', body: {} }).then(function (r) {
+      if (!r.ok) {
+        if (row) row.disabled = false;
+        $('shareErr').textContent = shareErrorText(r);
+        return null;
+      }
+      var data = r.d.data || {};
+      var conv = data.conversation || data;
+      var convId = conv.id;
+      var status = String(data.requestStatus || conv.requestStatus || 'accepted').toLowerCase();
+      return c.api('/messages/conversations/' + convId + '/messages', { method: 'POST', body: sharePayload(note) })
+        .then(function (r2) {
+          if (!r2.ok) {
+            if (row) row.disabled = false;
+            $('shareErr').textContent = shareErrorText(r2);
+            refreshConversations();
+            return;
+          }
+          finishShare(convId, status);
+        });
+    }).catch(function () {
+      if (row) row.disabled = false;
+      $('shareErr').textContent = 'Network error — not sent';
     });
   }
 
@@ -1263,57 +1823,205 @@
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
   });
   $('#msgBox').addEventListener('input', function () {
-    if (!activeConv || !socket) return;
+    if (!activeConv || !socket || composerLocked()) return;
     var now = Date.now();
     if (now - lastTypingEmit < 1400) return;
     lastTypingEmit = now;
     socket.emit('typing', { conversationId: activeConv.id });
   });
   $('#attFile').addEventListener('change', function () { handleAttach(this.files); this.value = ''; });
-  $('#convSearch').addEventListener('input', renderConversations);
+  $('#convSearch').addEventListener('input', renderActivePane);
 
-  $('#tabChats').addEventListener('click', function () {
-    $('tabChats').classList.add('on'); $('tabGroups').classList.remove('on');
-    $('convList').style.display = ''; $('groupPane').style.display = 'none';
-  });
-  $('#tabGroups').addEventListener('click', function () {
-    $('tabGroups').classList.add('on'); $('tabChats').classList.remove('on');
-    $('convList').style.display = 'none'; $('groupPane').style.display = '';
-    loadGroups();
-  });
+  function setTab(tab) {
+    activeTab = tab;
+    $('tabChats').classList.toggle('on', tab === 'chats');
+    $('tabGroups').classList.toggle('on', tab === 'groups');
+    $('tabRequests').classList.toggle('on', tab === 'requests');
+    $('convList').style.display = tab === 'chats' ? '' : 'none';
+    $('groupPane').style.display = tab === 'groups' ? '' : 'none';
+    $('requestPane').style.display = tab === 'requests' ? '' : 'none';
+    $('convSearch').placeholder = tab === 'requests' ? 'Search requests…'
+      : tab === 'groups' ? 'Search chats…' : 'Search chats…';
+    if (tab === 'groups') loadGroups();
+    else renderActivePane();
+  }
+  $('#tabChats').addEventListener('click', function () { setTab('chats'); });
+  $('#tabGroups').addEventListener('click', function () { setTab('groups'); });
+  $('#tabRequests').addEventListener('click', function () { setTab('requests'); });
 
-  function resolveGgId(v) {
-    var s = (v || '').trim();
-    var hex = s.toUpperCase().indexOf('G&G-') === 0 ? s.slice(4) : s;
-    if (!/^[0-9A-Fa-f]{8}$/.test(hex)) return Promise.resolve(s);
-    return c.api('/users/by-ggid/' + encodeURIComponent(hex)).then(function (r) {
-      var users = (r.d && r.d.data && r.d.data.users) || [];
-      if (!r.ok || !users.length) throw new Error((r.d && r.d.message) || 'No user found with that G&G ID');
-      if (users.length > 1) throw new Error('Multiple matches — use the full G&G ID');
-      return users[0].id;
+  // ── new chat: followers + following only ──
+  var newChat = { people: [], selected: null, seq: 0, busy: false };
+  function openNewChat() {
+    if (!c.token()) { c.openLogin(); return; }
+    newChat.selected = null;
+    newChat.busy = false;
+    $('newChatSearch').value = '';
+    $('newChatMsg').value = '';
+    $('newChatErr').textContent = '';
+    $('newChatPick').style.display = '';
+    $('newChatCompose').classList.remove('on');
+    $('newChatOk').style.display = 'none';
+    $('newChatCancel').textContent = 'Cancel';
+    $('newChatModal').classList.add('open');
+    loadNewChatPeople();
+    setTimeout(function () { $('newChatSearch').focus(); }, 60);
+  }
+  function loadNewChatPeople() {
+    var seq = ++newChat.seq;
+    var term = ($('newChatSearch').value || '').trim();
+    $('newChatList').innerHTML = '<div class="people-empty">Loading people…</div>';
+    fetchFollowConnections(term).then(function (people) {
+      if (seq !== newChat.seq) return;
+      newChat.people = people;
+      renderNewChatPeople();
+    }).catch(function (e) {
+      if (seq !== newChat.seq) return;
+      $('newChatList').innerHTML = '<div class="people-empty"><b>Could not load people</b>' + c.esc((e && e.message) || 'Try again in a moment.') + '</div>';
     });
   }
-
-  $('#newChat').addEventListener('click', function () {
-    if (!c.token()) { c.openLogin(); return; }
-    $('newChatId').value = ''; $('newChatErr').textContent = '';
-    $('newChatModal').classList.add('open');
-  });
-  $('#newChatOk').addEventListener('click', function () {
-    var raw = ($('newChatId').value || '').trim();
-    if (!raw) { $('newChatErr').textContent = 'Paste a profile link, profile id or G&G ID'; return; }
-    $('newChatErr').textContent = '';
-    var id = raw.indexOf('id=') !== -1 ? decodeURIComponent(raw.split('id=').pop().split('&')[0]) : raw;
-    resolveGgId(id).then(function (uid) {
-      return c.api('/messages/conversations/with/' + encodeURIComponent(uid), { method: 'POST', body: {} });
-    }).then(function (r) {
-      if (!r.ok) { $('newChatErr').textContent = r.d.message || 'Failed'; return; }
+  function renderNewChatPeople() {
+    var el = $('newChatList');
+    var term = ($('newChatSearch').value || '').trim();
+    el.innerHTML = '';
+    if (!newChat.people.length) {
+      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>'
+        + (term ? 'No matches' : 'No one to message yet') + '</b>'
+        + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers, then message them here.') + '</div>';
+      return;
+    }
+    newChat.people.forEach(function (person) {
+      var existing = findDirectConv(person.id);
+      var goLabel = 'Message';
+      if (existing && isPendingOutgoing(existing)) goLabel = 'Request sent';
+      else if (existing && isPendingIncoming(existing)) goLabel = 'Review';
+      else if (existing && isDeclined(existing) && existing.requesterId === meId) goLabel = 'New request';
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'person-row';
+      row.innerHTML = personRowHtml(person) + '<span class="nc-go">' + c.esc(goLabel) + '</span>';
+      row.addEventListener('click', function () { pickNewChatPerson(person); });
+      el.appendChild(row);
+    });
+  }
+  function pickNewChatPerson(person) {
+    var existing = findDirectConv(person.id);
+    // Accepted chat, my pending request, or their pending request: open it
+    // (the banner handles accept / waiting states). A declined request
+    // falls through to compose, which sends a fresh request.
+    if (existing && !(isDeclined(existing))) {
       $('newChatModal').classList.remove('open');
-      refreshConversations().then(function () { openConv(r.d.data.id || r.d.data.conversation.id); });
-    }).catch(function (e) { $('newChatErr').textContent = (e && e.message) || 'Could not find that user'; });
+      if (isPendingIncoming(existing)) setTab('requests');
+      else setTab('chats');
+      openConv(existing.id);
+      return;
+    }
+    newChat.selected = person;
+    $('newChatErr').textContent = '';
+    $('newChatMsg').value = '';
+    $('newChatPick').style.display = 'none';
+    $('newChatCompose').classList.add('on');
+    var on = !!onlineIds[person.id];
+    $('newChatWho').innerHTML = '<span class="pav-wrap"><img class="pav" src="' + c.esc(person.avatar) + '" alt=""/>'
+      + '<i class="ondot' + (on ? ' live' : '') + '" data-presence-id="' + c.esc(person.id) + '"></i></span>'
+      + '<div class="person-meta"><div class="person-name">' + c.esc(person.name) + '</div>'
+      + '<div class="person-sub">' + c.esc(presenceLabel(person, person.sub || 'Grit&Gigs member')) + '</div></div>'
+      + (person.relation ? '<span class="rel-chip">' + c.esc(person.relation) + '</span>' : '');
+    var mutual = person.relation === 'Mutual';
+    $('newChatNote').innerHTML = mutual
+      ? 'You follow each other, so your message goes <b>straight through</b> — no request needed.'
+      : '<b>' + c.esc(person.name.split(' ')[0]) + '</b> will get a message request with this message. You can chat once they accept.';
+    var ok = $('newChatOk');
+    ok.style.display = '';
+    ok.disabled = false;
+    ok.textContent = mutual ? 'Message' : 'Send request';
+    $('newChatCancel').textContent = 'Back';
+    setTimeout(function () { $('newChatMsg').focus(); }, 60);
+  }
+  function sendNewChat() {
+    var person = newChat.selected;
+    if (!person || newChat.busy) return;
+    var text = ($('newChatMsg').value || '').trim();
+    if (!text) { $('newChatErr').textContent = 'Write a first message'; $('newChatMsg').focus(); return; }
+    newChat.busy = true;
+    $('newChatErr').textContent = '';
+    var ok = $('newChatOk');
+    ok.disabled = true;
+    var label = ok.textContent;
+    ok.textContent = 'Sending…';
+    c.api('/messages/conversations/with/' + encodeURIComponent(person.id), {
+      method: 'POST', body: { messageText: text }
+    }).then(function (r) {
+      if (!r.ok) {
+        newChat.busy = false;
+        ok.disabled = false;
+        ok.textContent = label;
+        $('newChatErr').textContent = (r.d && r.d.message) || 'Could not start chat';
+        return null;
+      }
+      var data = r.d.data || {};
+      var conv = data.conversation || data;
+      var status = String(data.requestStatus || conv.requestStatus || 'accepted').toLowerCase();
+      var state = String(data.requestState || '');
+      var finish = function (toastText) {
+        newChat.busy = false;
+        ok.disabled = false;
+        ok.textContent = label;
+        $('newChatModal').classList.remove('open');
+        if (toastText) c.toast(toastText);
+        setTab(state === 'pending_incoming' ? 'requests' : 'chats');
+        refreshConversations().then(function () { if (conv.id) openConv(conv.id); });
+      };
+      if (state === 'pending_incoming') {
+        // They already requested me; my text was not stored.
+        finish('They already sent you a request — accept to reply');
+        return null;
+      }
+      if (status === 'pending') {
+        // Server stored the text as the request's first message.
+        finish('Message request sent');
+        return null;
+      }
+      // Accepted (e.g. mutuals): the with-call does not store the text,
+      // so send it as a normal first message.
+      return c.api('/messages/conversations/' + conv.id + '/messages', {
+        method: 'POST', body: { messageText: text, attachments: [] }
+      }).then(function (r2) {
+        finish(r2.ok ? 'Message sent' : null);
+        if (!r2.ok) c.toast((r2.d && r2.d.message) || 'Chat opened, but the message did not send', true);
+      });
+    }).catch(function () {
+      newChat.busy = false;
+      ok.disabled = false;
+      ok.textContent = label;
+      $('newChatErr').textContent = 'Network error — not sent';
+    });
+  }
+  $('#newChat').addEventListener('click', openNewChat);
+  $('#newChatOk').addEventListener('click', sendNewChat);
+  $('#newChatCancel').addEventListener('click', function () {
+    if (newChat.busy) return;
+    if (newChat.selected) {
+      newChat.selected = null;
+      $('newChatErr').textContent = '';
+      $('newChatCompose').classList.remove('on');
+      $('newChatPick').style.display = '';
+      $('newChatOk').style.display = 'none';
+      $('newChatCancel').textContent = 'Cancel';
+      renderNewChatPeople();
+      return;
+    }
+    $('newChatModal').classList.remove('open');
   });
-  $('#newChatCancel').addEventListener('click', function () { $('newChatModal').classList.remove('open'); });
-  $('#newChatModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+  $('#newChatX').addEventListener('click', function () { if (!newChat.busy) $('newChatModal').classList.remove('open'); });
+  $('#newChatModal').addEventListener('click', function (e) { if (e.target === this && !newChat.busy) this.classList.remove('open'); });
+  var newChatSearchTimer = null;
+  $('#newChatSearch').addEventListener('input', function () {
+    clearTimeout(newChatSearchTimer);
+    newChatSearchTimer = setTimeout(loadNewChatPeople, 250);
+  });
+  $('#newChatMsg').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); sendNewChat(); }
+  });
 
   $('#groupOk').addEventListener('click', createGroup);
   $('#groupCancel').addEventListener('click', function () { if (!groupCreate.busy) $('groupModal').classList.remove('open'); });
@@ -1354,7 +2062,12 @@
   $('#groupDetailModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
 
   $('#shareCancel').addEventListener('click', function () { $('shareModal').classList.remove('open'); });
+  $('#shareX').addEventListener('click', function () { $('shareModal').classList.remove('open'); });
   $('#shareModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+  $('#shareSearch').addEventListener('input', renderShareTargets);
+  $('#piX').addEventListener('click', function () { $('profileModal').classList.remove('open'); });
+  $('#profileModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+  $('#piFollow').addEventListener('click', toggleProfileFollow);
 
   // ── boot ──
   if (me && me.id) {
@@ -1383,8 +2096,24 @@
     var ctxOrder = q.get('orderId'); if (ctxOrder) ctxBody.orderId = ctxOrder;
     var ctxBid = q.get('bidId'); if (ctxBid) ctxBody.projectBidId = ctxBid;
     c.api('/messages/conversations/with/' + encodeURIComponent(startUserId), { method: 'POST', body: ctxBody }).then(function (r) {
-      if (!r.ok) { c.toast(r.d.message || 'Could not start chat', true); return; }
-      refreshConversations().then(function () { openConv(r.d.data.id || r.d.data.conversation.id); });
+      if (!r.ok) { c.toast((r.d && r.d.message) || 'Could not start chat', true); return; }
+      var data = r.d.data || {};
+      var conv = data.conversation || data;
+      var status = String(data.requestStatus || conv.requestStatus || 'accepted').toLowerCase();
+      refreshConversations().then(function () {
+        var cv = conv.id ? findConv(conv.id) : null;
+        if (!cv) return;
+        // Pending with a first message already sent: locked, waiting.
+        // Pending with nothing sent yet: openConv shows request-compose.
+        var lm = cv.lastMessage;
+        var since = cv.requestedAt ? new Date(cv.requestedAt).getTime() : 0;
+        if (status === 'pending' && isPendingOutgoing(cv) && lm && lm.senderId === meId
+          && new Date(lm.createdAt || 0).getTime() >= since) {
+          c.toast('Message request sent');
+        }
+        if (isPendingIncoming(cv)) setTab('requests');
+        openConv(cv.id);
+      });
     });
   }
 

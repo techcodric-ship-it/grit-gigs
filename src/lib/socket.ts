@@ -86,7 +86,13 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
     onlineUsers.get(userId)!.add(socket.id);
 
     socket.join(`user:${userId}`);
-    socket.broadcast.emit("user:online", { userId, firstName: sockWithUser.user.firstName });
+    const seenNow = new Date();
+    db.update(usersTable).set({ lastSeenAt: seenNow }).where(eq(usersTable.id, userId)).catch(() => {});
+    socket.broadcast.emit("user:online", { userId, firstName: sockWithUser.user.firstName, lastSeenAt: seenNow.toISOString() });
+    // Heartbeat keeps last_seen_at fresh while connected (Active Xm ago).
+    const heartbeat = setInterval(() => {
+      db.update(usersTable).set({ lastSeenAt: new Date() }).where(eq(usersTable.id, userId)).catch(() => {});
+    }, 60000);
 
     db.select({ count: notificationsTable.id })
       .from(notificationsTable)
@@ -138,6 +144,12 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
             .limit(1);
           if (!part) return;
         } else if (conv.user1Id !== userId && conv.user2Id !== userId) return;
+        // Message requests: pending/declined direct chats accept no socket
+        // messages (the first request message goes through REST).
+        if (!conv.isGroup && conv.requestStatus && conv.requestStatus !== "accepted") {
+          socket.emit("error", { message: conv.requestStatus === "declined" ? "This message request was declined" : "Waiting for the message request to be accepted", code: "MESSAGE_REQUEST_PENDING" });
+          return;
+        }
 
         const [message] = await db
           .insert(messagesTable)
@@ -304,12 +316,15 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
     });
 
     socket.on("disconnect", () => {
+      clearInterval(heartbeat);
       const sockets = onlineUsers.get(userId);
       if (sockets) {
         sockets.delete(socket.id);
         if (sockets.size === 0) {
           onlineUsers.delete(userId);
-          socket.broadcast.emit("user:offline", { userId });
+          const seenAt = new Date();
+          db.update(usersTable).set({ lastSeenAt: seenAt }).where(eq(usersTable.id, userId)).catch(() => {});
+          socket.broadcast.emit("user:offline", { userId, lastSeenAt: seenAt.toISOString() });
         }
       }
       // Clean up any focus rooms this socket was in.

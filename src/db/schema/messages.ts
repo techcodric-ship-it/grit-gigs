@@ -29,6 +29,13 @@ export const conversationsTable = pgTable("conversations", {
   matchId: uuid("match_id").unique().references(() => barterMatchesTable.id),
   projectBidId: uuid("project_bid_id").references(() => projectBidsTable.id),
   lastMessageAt: timestamp("last_message_at"),
+  // Message requests (Reddit-style): direct chats start 'pending' until the
+  // recipient accepts. Existing/system (order/match/group) chats are
+  // 'accepted' — the column default grandfathers every pre-existing row.
+  requestStatus: text("request_status").default("accepted").notNull(),
+  requesterId: uuid("requester_id").references(() => usersTable.id, { onDelete: "set null" }),
+  requestedAt: timestamp("requested_at"),
+  requestRespondedAt: timestamp("request_responded_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

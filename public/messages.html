@@ -431,7 +431,157 @@
     #groupDetailModal .err,#groupDetailModal .actions{margin-left:16px;margin-right:16px;}
   }
   @media (prefers-reduced-motion:reduce){#groupDetailModal .modal{animation:none;}.member-row{transition:none;}}
+
+  /* ── Presence, ticks, requests, profile info, new-chat & send-to ── */
+  .msg-list .tabs button{position:relative;display:inline-flex;align-items:center;gap:6px;}
+  .req-badge{display:none;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 5px;font-size:11px;font-weight:800;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(108,63,232,.35);}
+  .req-badge.on{display:inline-flex;}
+  .conv .req-chip{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.02em;color:#6C3FE8;background:#f0e9ff;border:1px solid #e0d3fb;border-radius:999px;padding:2px 8px;white-space:nowrap;}
+  .conv .req-chip.declined{color:#b42318;background:#fef3f2;border-color:#f5d0cc;}
+  .conv .cname-row{display:flex;align-items:center;gap:7px;min-width:0;}
+  .conv .cname-row .cname{flex:0 1 auto;}
+  .tick{margin-left:5px;font-size:10.5px;letter-spacing:-2.5px;color:#a3a7bc;font-weight:700;white-space:nowrap;}
+  .tick.read{color:#6C3FE8;font-weight:900;}
+  .msg-row.mine .bubble .tick{color:rgba(255,255,255,.62);}
+  .msg-row.mine .bubble .tick.read{color:#6C3FE8;background:#fff;border-radius:999px;padding:0 5px 0 3px;margin-left:6px;letter-spacing:-2px;}
+  .mhead-id{display:flex;align-items:center;gap:10px;min-width:0;background:none;border:none;padding:4px 8px 4px 4px;margin:-4px 0;border-radius:16px;cursor:pointer;font-family:inherit;text-align:left;transition:background .15s;}
+  .mhead-id:hover{background:#faf8ff;}
+  .mhead-id .t{min-width:0;}
+  .mhead-id .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,420px);}
+  .req-row.on{background:linear-gradient(120deg,#f1ebff,#faf8ff);box-shadow:inset 3px 0 0 #6C3FE8;}
+  .mhead .sub.online{color:#1a9e4b;font-weight:700;}
+  .request-banner{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(120deg,#f4efff,#faf8ff);border-top:1px solid #e9e1ff;color:#4c2bb3;padding:12px max(18px,calc((100% - 880px)/2));font-size:13px;line-height:1.45;}
+  .request-banner.on{display:flex;}
+  .request-banner .rb-text{flex:1;min-width:200px;}
+  .request-banner .rb-text b{color:#1a1a2e;}
+  .request-banner .rb-acts{display:flex;gap:8px;flex:0 0 auto;}
+  .btn-violet{background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;box-shadow:0 6px 16px rgba(108,63,232,.28);font-family:inherit;transition:filter .15s,transform .15s;}
+  .btn-violet:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px);}
+  .btn-violet:disabled{opacity:.55;cursor:default;box-shadow:none;}
+  .btn-ghost{background:#fff;color:#1a1a2e;border:1.5px solid #e6e1f5;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;font-family:inherit;transition:background .15s;}
+  .btn-ghost:hover:not(:disabled){background:#faf8ff;}
+  .btn-ghost:disabled{opacity:.55;cursor:default;}
+  .composer.locked textarea{background:#f5f4fa;color:#8a8ea3;box-shadow:none;}
+  .composer.locked label.att{opacity:.4;pointer-events:none;}
+  .composer.locked button.send{opacity:.45;box-shadow:none;}
+  .req-pane{flex:1;overflow-y:auto;padding:6px 10px 14px;display:flex;flex-direction:column;}
+  .req-row{display:flex;gap:12px;padding:12px;border-radius:16px;align-items:center;cursor:pointer;transition:background .16s;}
+  .req-row:hover{background:#faf8ff;}
+  .req-row .av-wrap{position:relative;flex:0 0 52px;width:52px;height:52px;}
+  .req-row .av{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #f0ebff;box-sizing:border-box;display:block;background:#f0eef7;}
+  .req-row .ondot{right:1px;bottom:2px;width:13px;height:13px;}
+  .req-meta{flex:1;min-width:0;}
+  .req-name{font-weight:700;font-size:14.5px;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .req-preview{font-size:12.5px;color:#8a8ea3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .req-time{font-size:11px;color:#a3a7bc;font-weight:600;flex:0 0 auto;align-self:flex-start;padding-top:3px;}
+  .req-acts{display:flex;gap:7px;flex:0 0 auto;}
+  .req-acts .btn-violet,.req-acts .btn-ghost{min-height:36px;padding:7px 14px;font-size:12.5px;}
+  .req-empty{padding:34px 22px;text-align:center;color:#8a8ea3;font-size:13px;line-height:1.55;}
+  .req-empty b{color:#1a1a2e;display:block;font-size:14.5px;margin-bottom:3px;}
+  .req-empty .empty-ico{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#f0e9ff;display:flex;align-items:center;justify-content:center;}
+  .pav-wrap{position:relative;flex:0 0 42px;width:42px;height:42px;display:block;}
+  .pav-wrap .pav{display:block;}
+  .pav-wrap .ondot{right:0;bottom:1px;width:12px;height:12px;}
+  /* new chat + send-to + profile modals */
+  #newChatModal .modal,#shareModal .modal,#profileModal .modal{max-width:min(480px,100%);width:100%;box-sizing:border-box;border-radius:24px;padding:24px;background:#fff;box-shadow:0 24px 60px rgba(40,20,110,.22);max-height:min(92dvh,820px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d9ccfb transparent;animation:gdSlideUp .3s cubic-bezier(.3,.9,.3,1);}
+  #newChatModal h3,#shareModal h3{font-size:20px;font-weight:800;letter-spacing:-.01em;color:#1a1a2e;margin:0;}
+  #newChatModal .sub,#shareModal .sub{color:#7a7f92;font-size:13px;line-height:1.45;margin:4px 0 14px;}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .modal-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #ece9f7;background:#f8f6ff;color:#6b6f86;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .modal-x:hover{background:#f0e9ff;color:#6C3FE8;}
+  #newChatModal .primary,#shareModal .primary{background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;border:none;border-radius:999px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(108,63,232,.28);min-height:44px;padding:10px 22px;font-family:inherit;}
+  #newChatModal .primary:hover:not(:disabled),#shareModal .primary:hover:not(:disabled){filter:brightness(1.06);}
+  #newChatModal .primary:disabled,#shareModal .primary:disabled{opacity:.55;cursor:default;box-shadow:none;}
+  #newChatModal .ghost,#shareModal .ghost{border-radius:999px;background:#f5f4fa;border:1px solid #ece9f7;color:#1a1a2e;font-weight:600;cursor:pointer;min-height:44px;padding:10px 20px;font-family:inherit;}
+  .nc-search{position:relative;margin-bottom:12px;}
+  .nc-search::before{content:'';position:absolute;left:15px;top:50%;width:16px;height:16px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8ea3' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16.3 16.3 4.2 4.2'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;z-index:1;}
+  .nc-search input{width:100%;box-sizing:border-box;border:1.5px solid #e6e1f5;border-radius:999px;padding:11px 16px 11px 42px;font-size:14px;font-family:inherit;outline:none;background:#f8f6ff;color:#1a1a2e;transition:border-color .15s,box-shadow .15s,background .15s;}
+  .nc-search input:focus{border-color:#6C3FE8;background:#fff;box-shadow:0 0 0 3px rgba(108,63,232,.14);}
+  .nc-list{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;border:1px solid #f1edfb;border-radius:16px;padding:6px;scrollbar-width:thin;scrollbar-color:#d9ccfb transparent;}
+  .nc-list .person-row .nc-go{flex:0 0 auto;font-size:12px;font-weight:700;color:#6C3FE8;background:#f4f0ff;border-radius:999px;padding:7px 13px;}
+  .nc-compose{display:none;}
+  .nc-compose.on{display:block;}
+  .nc-who{display:flex;align-items:center;gap:12px;background:#faf8ff;border:1px solid #f1edfb;border-radius:16px;padding:12px;margin-bottom:12px;}
+  .nc-who .pav-wrap{flex-basis:48px;width:48px;height:48px;}
+  .nc-who img.pav{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#f0eef7;}
+  .nc-note{font-size:12.5px;line-height:1.5;color:#6b6f86;background:#f8f6ff;border:1px solid #f1edfb;border-radius:12px;padding:10px 12px;margin-bottom:12px;}
+  .nc-note b{color:#6C3FE8;}
+  #newChatMsg{width:100%;box-sizing:border-box;border:1.5px solid #e6e1f5;border-radius:16px;padding:12px 14px;font-size:14px;font-family:inherit;outline:none;resize:vertical;min-height:84px;color:#1a1a2e;transition:border-color .15s,box-shadow .15s;}
+  #newChatMsg:focus{border-color:#6C3FE8;box-shadow:0 0 0 3px rgba(108,63,232,.14);}
+  #shareTargets{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;border:1px solid #f1edfb;border-radius:16px;padding:6px;scrollbar-width:thin;scrollbar-color:#d9ccfb transparent;}
+  #shareModal .share-target{border-radius:13px;padding:9px 10px;}
+  #shareModal .share-target + .share-target{border-top:none;}
+  #shareModal .share-target:hover{background:#faf8ff;}
+  #shareModal .share-target:disabled{opacity:.55;cursor:default;}
+  .share-target .pav-wrap{flex-basis:42px;}
+  .share-target-av.grp-tile{display:flex;}
+  #shareModal .fld label{font-size:12.5px;font-weight:700;color:#33364d;margin-bottom:6px;display:block;}
+  #shareModal .fld input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #e6e1f5;border-radius:14px;padding:11px 14px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#1a1a2e;}
+  #shareModal .fld input[type=text]:focus{border-color:#6C3FE8;box-shadow:0 0 0 3px rgba(108,63,232,.14);}
+  /* profile info modal */
+  #profileModal .modal{padding:0 0 22px;overflow:hidden;}
+  .pi-hero{position:relative;padding:0 24px 4px;text-align:center;}
+  .pi-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:104px;background:linear-gradient(120deg,#3b1d8f,#6C3FE8 55%,#9b6bff);border-radius:0 0 28px 28px;}
+  .pi-hero::after{content:'';position:absolute;right:-30px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.16);filter:blur(2px);}
+  .pi-hero>*{position:relative;z-index:1;}
+  .pi-x{position:absolute;top:14px;right:14px;z-index:2;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff;}
+  .pi-x:hover{background:rgba(255,255,255,.3);color:#fff;}
+  .pi-av-wrap{position:relative;width:92px;height:92px;margin:44px auto 0;}
+  .pi-av-wrap img{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 12px 28px rgba(60,40,140,.28);box-sizing:border-box;background:#f0eef7;display:block;}
+  .pi-av-wrap .ondot{right:4px;bottom:5px;width:18px;height:18px;border-width:3px;}
+  .pi-name{font-size:21px;font-weight:800;letter-spacing:-.01em;color:#1a1a2e;margin:10px 0 2px;}
+  .pi-handle{font-size:13px;color:#8a8ea3;font-weight:600;}
+  .pi-tagline{font-size:13.5px;color:#33364d;line-height:1.45;margin-top:7px;}
+  .pi-presence{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#6b6f86;background:#f5f4fa;border:1px solid #ece9f7;border-radius:999px;padding:4px 12px;margin-top:10px;}
+  .pi-presence .dot{width:8px;height:8px;border-radius:50%;background:#c3c7d6;}
+  .pi-presence.online{color:#1a7f37;background:#e9f9ef;border-color:#c9eed6;}
+  .pi-presence.online .dot{background:#31d158;}
+  .pi-grit{display:none;align-items:center;gap:7px;margin:12px auto 0;width:fit-content;background:linear-gradient(120deg,#f4efff,#faf8ff);border:1px solid #e0d3fb;color:#4c2bb3;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:700;text-decoration:none;}
+  .pi-grit.on{display:inline-flex;}
+  .pi-grit b{color:#6C3FE8;font-size:15px;}
+  .pi-stats{display:flex;justify-content:center;gap:34px;margin:18px 24px 0;background:#fcfaff;border:1px solid #f1edfb;border-radius:18px;padding:14px;}
+  .pi-stat{text-align:center;}
+  .pi-stat b{display:block;font-size:17px;color:#1a1a2e;}
+  .pi-stat span{font-size:11.5px;color:#8a8ea3;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+  .pi-acts{display:flex;gap:10px;margin:16px 24px 0;}
+  .pi-acts .btn-violet,.pi-acts .btn-ghost{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;}
+  .pi-acts .btn-violet.following{background:#f0e9ff;color:#6C3FE8;box-shadow:none;border:1.5px solid #e0d3fb;}
+  @media (max-width:820px){
+    .msg-list .tabs{padding:4px 12px 0;gap:2px;}
+    .msg-list .tabs button{padding:9px 11px;font-size:13px;}
+    .request-banner{padding:11px 12px;}
+    .req-acts{flex-direction:column;gap:6px;}
+    .req-acts .btn-violet,.req-acts .btn-ghost{min-height:34px;padding:6px 12px;}
+    #newChatModal,#shareModal,#profileModal{align-items:flex-end;padding:0;}
+    #newChatModal .modal,#shareModal .modal,#profileModal .modal{max-width:100%;max-height:94dvh;border-radius:24px 24px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));}
+    #profileModal .modal{padding:0 0 calc(20px + env(safe-area-inset-bottom));}
+    .nc-list{max-height:300px;}
+  }
+  @media (prefers-reduced-motion:reduce){#newChatModal .modal,#shareModal .modal,#profileModal .modal{animation:none;}.btn-violet{transition:none;}}
 .msg .att a.file-chip{display:flex;align-items:center;gap:10px;background:rgba(108,63,232,.07);border:1px solid rgba(108,63,232,.16);border-radius:14px;padding:10px 12px;margin-top:6px;text-decoration:none;color:inherit;max-width:280px}.msg-row.mine .att a.file-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}.file-ico{font-size:20px}.file-meta{flex:1;min-width:0;display:flex;flex-direction:column}.file-meta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-meta small{font-size:11px;opacity:.7}.file-dl{font-weight:800}
+
+  /* ── Media bubbles: shrink-wrap the image/video/file, no filler ── */
+  .msg .bubble.has-media,.msg .bubble.media-bubble,.msg .bubble.file-bubble{width:fit-content;max-width:min(360px,100%);}
+  .msg .bubble.media-bubble,.msg .bubble.file-bubble{position:relative;padding:4px;}
+  .msg .bubble.media-bubble{line-height:0;}
+  .msg .att{width:fit-content;max-width:100%;}
+  .msg .att + .att{margin-top:4px;}
+  .msg .bubble.has-media .att{margin-top:6px;}
+  .msg .att-img a{display:block;line-height:0;}
+  .msg .att-img img,.msg .att-video video{display:block;width:auto;height:auto;max-width:min(352px,72vw);max-height:480px;border-radius:18px;object-fit:cover;margin:0;background:#f0eef7;}
+  .msg .att-video video{background:#000;}
+  .msg .bubble.has-media .att-img img,.msg .bubble.has-media .att-video video{max-width:min(328px,68vw);}
+  .msg .att-file .file-chip{width:fit-content;max-width:min(320px,72vw);margin-top:0;box-sizing:border-box;}
+  .msg .bubble.has-media .att-file .file-chip{margin-top:6px;}
+  .msg .bubble.media-bubble .mt.in{position:absolute;right:10px;bottom:10px;background:rgba(24,14,58,.58);color:#fff;padding:3px 9px;border-radius:999px;font-size:10px;line-height:1.35;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+  .msg .bubble.media-bubble .tick{color:rgba(255,255,255,.78);}
+  .msg .bubble.media-bubble .tick.read{color:#6C3FE8;}
+  .msg .bubble.file-bubble .mt.in{padding:4px 6px 2px;}
+  @media (max-width:820px){
+    .msg .att-img img,.msg .att-video video{max-width:min(352px,76vw);}
+    .msg .bubble.has-media .att-img img,.msg .bubble.has-media .att-video video{max-width:min(328px,72vw);}
+    .msg .att-file .file-chip{max-width:min(320px,76vw);}
+  }
 </style>
 </head>
 <body>
@@ -461,10 +611,12 @@
       <div class="tabs">
         <button id="tabChats" class="on">Chats</button>
         <button id="tabGroups">Groups</button>
+        <button id="tabRequests">Requests<span class="req-badge" id="reqBadge">0</span></button>
       </div>
       <div class="search"><input id="convSearch" placeholder="Search chats…"/></div>
       <div id="convList" class="convs"><div class="conv-skel" aria-hidden="true"><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:52%"></div><div class="sk sk-l" style="width:80%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:52%"></div><div class="sk sk-l" style="width:80%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:52%"></div><div class="sk sk-l" style="width:80%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:52%"></div><div class="sk sk-l" style="width:80%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:52%"></div><div class="sk sk-l" style="width:80%;margin:0"></div></div></div><div class="row"><div class="sk sk-c"></div><div style="flex:1"><div class="sk sk-l" style="width:52%"></div><div class="sk sk-l" style="width:80%;margin:0"></div></div></div></div></div>
       <div id="groupPane" class="grp-cards" style="display:none;"></div>
+      <div id="requestPane" class="req-pane" style="display:none;"></div>
     </div>
 
     <div class="msg-main">
@@ -477,6 +629,7 @@
         <div>Messages, offers and group chats live here.</div>
       </div>
       <div class="thread" id="thread" style="display:none;"></div>
+      <div class="request-banner" id="requestBanner"></div>
       <div class="composer" id="composer" style="display:none;">
         <div class="pend-atts" id="pendAtts" style="display:none;"></div>
         <label class="att" for="attFile" title="Attach a file">+</label>
@@ -491,13 +644,26 @@
 <!-- new chat modal -->
 <div class="modal-backdrop" id="newChatModal">
   <div class="modal">
-    <h3>New chat</h3>
-    <div class="sub">Paste a member's profile link, profile id or their G&amp;G ID (e.g. G&amp;G-1A2B3C4D)</div>
-    <div class="fld"><label>Profile link, profile id or G&amp;G ID</label><input type="text" id="newChatId" placeholder="Paste a profile link, id or G&amp;G ID…"/></div>
+    <div class="modal-head">
+      <div>
+        <h3>New chat</h3>
+        <div class="sub" style="margin-bottom:0;">Message people you follow or who follow you.</div>
+      </div>
+      <button type="button" class="modal-x" id="newChatX" aria-label="Close">&times;</button>
+    </div>
+    <div id="newChatPick">
+      <div class="nc-search" style="margin-top:14px;"><input type="text" id="newChatSearch" placeholder="Search followers &amp; following…" autocomplete="off"/></div>
+      <div class="nc-list" id="newChatList"><div class="people-empty">Loading people…</div></div>
+    </div>
+    <div class="nc-compose" id="newChatCompose">
+      <div class="nc-who" id="newChatWho"></div>
+      <div class="nc-note" id="newChatNote"></div>
+      <textarea id="newChatMsg" maxlength="2000" placeholder="Write your first message…"></textarea>
+    </div>
     <div class="err" id="newChatErr"></div>
     <div class="actions">
       <button class="ghost" id="newChatCancel">Cancel</button>
-      <button class="primary" id="newChatOk">Continue</button>
+      <button class="primary" id="newChatOk" style="display:none;">Send request</button>
     </div>
   </div>
 </div>
@@ -575,12 +741,19 @@
 
 <!-- send-to (share) modal -->
 <div class="modal-backdrop" id="shareModal">
-  <div class="modal" style="max-width:460px;">
-    <h3>Send to…</h3>
-    <div class="sub" id="sharePreview"></div>
-    <div style="max-height:260px;overflow-y:auto;" id="shareTargets"></div>
-    <div class="fld" style="margin-top:10px;">
-      <label>Add a note (optional)</label>
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3>Send to…</h3>
+        <div class="sub" style="margin-bottom:0;">Pick a chat, or message the author directly.</div>
+      </div>
+      <button type="button" class="modal-x" id="shareX" aria-label="Close">&times;</button>
+    </div>
+    <div class="sub" id="sharePreview" style="margin-top:14px;"></div>
+    <div class="nc-search"><input type="text" id="shareSearch" placeholder="Search chats…" autocomplete="off"/></div>
+    <div id="shareTargets"></div>
+    <div class="fld" style="margin-top:12px;">
+      <label for="shareNote">Add a note (optional)</label>
       <input type="text" id="shareNote" placeholder="Saw this and thought of you…"/>
     </div>
     <div class="err" id="shareErr"></div>
@@ -588,9 +761,33 @@
   </div>
 </div>
 
+<!-- profile info modal -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <div class="pi-hero">
+      <button type="button" class="modal-x pi-x" id="piX" aria-label="Close">&times;</button>
+      <div class="pi-av-wrap"><img id="piAv" alt=""/><i class="ondot" id="piDot"></i></div>
+      <div class="pi-name" id="piName"></div>
+      <div class="pi-handle" id="piHandle"></div>
+      <div class="pi-tagline" id="piTagline" style="display:none;"></div>
+      <div><span class="pi-presence" id="piPresence"><span class="dot"></span><span id="piPresenceText"></span></span></div>
+      <a class="pi-grit" id="piGrit" href="#" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="pi-stats">
+      <div class="pi-stat"><b id="piFollowers">–</b><span>Followers</span></div>
+      <div class="pi-stat"><b id="piFollowingCount">–</b><span>Following</span></div>
+    </div>
+    <div class="err" id="piErr" style="margin:10px 24px 0;"></div>
+    <div class="pi-acts">
+      <a class="btn-ghost" id="piView" href="#">View profile</a>
+      <button type="button" class="btn-violet" id="piFollow">Follow</button>
+    </div>
+  </div>
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=59"></script>
-  <script src="/assets/messages.js?v=19"></script>
+  <script src="/assets/messages.js?v=20"></script>
 
 </body>
 </html>
