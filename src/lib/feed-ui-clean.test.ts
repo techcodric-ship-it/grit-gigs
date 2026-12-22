@@ -30,8 +30,19 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span>What you need back</span>');
     expect(FEED).toContain('<span>Get offers in feed</span>');
     expect(CSS).toContain(".start-barter-hero");
-    expect(FEED).toMatch(/feed\.css\?v=59/);
+    expect(FEED).toMatch(/feed\.css\?v=60/);
     expect(CSS).not.toContain(".story.active .lbl{color:#4c2ab8");
+  });
+
+  it("uses a light frosted-glass hero with translucent layers and glossy accents", () => {
+    expect(CSS).toContain("backdrop-filter:blur(20px) saturate(165%)");
+    expect(CSS).toContain("-webkit-backdrop-filter:blur(20px) saturate(165%)");
+    expect(CSS).toContain(".start-barter-hero::before");
+    expect(CSS).toContain(".start-barter-hero::after");
+    expect(CSS).toContain("rgba(255,255,255,.74)");
+    expect(CSS).toContain("inset 0 1px 0 rgba(255,255,255,.95)");
+    expect(CSS).toContain("backdrop-filter:blur(10px)");
+    expect(CSS).toContain("linear-gradient(135deg,#7c52ec 0%,#6C3FE8 55%,#5b2fd4 100%)");
   });
 
   it("ships no mojibake in public HTML, CSS or JS", () => {
