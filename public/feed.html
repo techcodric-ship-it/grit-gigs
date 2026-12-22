@@ -50,13 +50,13 @@
 #gsFeedBanner::before{content:"";position:absolute;inset:-60% -30%;pointer-events:none;background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.16) 50%,transparent 58%);transform:translateX(-75%);animation:gsbShine 4.8s ease-in-out infinite}
 @keyframes gsbShine{0%,55%{transform:translateX(-75%)}85%,100%{transform:translateX(75%)}}
 #gsFeedBanner[hidden]{display:none}
-#gsFeedBanner .gsb-mini{position:relative;flex:none;width:58px;height:58px}
+#gsFeedBanner .gsb-mini{position:relative;flex:none;width:74px;height:74px}
 #gsFeedBanner .gsb-mini svg{width:100%;height:100%;transform:rotate(-90deg)}
-#gsFeedBanner .gsb-mini .trk{fill:none;stroke:rgba(255,255,255,.16);stroke-width:6}
-#gsFeedBanner .gsb-mini .arc{fill:none;stroke:url(#gsb-arc);stroke-width:6;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:40;filter:drop-shadow(0 0 5px rgba(139,108,255,.8))}
-#gsFeedBanner .gsb-score{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-#gsFeedBanner .gsb-score b{font:800 16px 'Syne',sans-serif;letter-spacing:-.03em}
-#gsFeedBanner .gsb-score span{font-size:6.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C4B5FD;margin-top:2px}
+#gsFeedBanner .gsb-mini .trk{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.14);stroke-width:4.5}
+#gsFeedBanner .gsb-mini .arc{fill:none;stroke:url(#gsb-arc);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:40;filter:drop-shadow(0 0 5px rgba(139,108,255,.8))}
+#gsFeedBanner .gsb-score{position:absolute;inset:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;text-align:center}
+#gsFeedBanner .gsb-score b{font:800 21px/1 'Inter',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#gsFeedBanner .gsb-score span{font-size:9px;font-weight:700;letter-spacing:.04em;color:#C4B5FD;font-variant-numeric:tabular-nums}
 #gsFeedBanner .gsb-txt{position:relative;flex:1;font-size:.92rem;line-height:1.45}
 #gsFeedBanner .gsb-txt b{color:#C4B0FA}
 #gsFeedBanner .gsb-sub{display:block;font-size:.76rem;color:#B9C1E4;margin-top:2px}
@@ -64,11 +64,11 @@
 #gsFeedBanner .gsb-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(108,63,232,.55),inset 0 1px 0 rgba(255,255,255,.35)}
 #gsFeedBanner .gsb-x{position:relative;flex:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:50%;color:#EDE9FE;font-size:1.1rem;line-height:1;cursor:pointer;width:40px;height:40px;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 #gsFeedBanner .gsb-x:hover{background:rgba(255,255,255,.16)}
-@media(max-width:560px){#gsFeedBanner{flex-wrap:wrap;gap:10px;padding:13px 14px}#gsFeedBanner .gsb-mini{width:50px;height:50px}#gsFeedBanner .gsb-txt{flex:1 1 calc(100% - 120px);font-size:.88rem}#gsFeedBanner .gsb-btn{flex:1 1 auto;justify-content:center}}
+@media(max-width:560px){#gsFeedBanner{flex-wrap:wrap;gap:10px;padding:13px 14px}#gsFeedBanner .gsb-mini{width:66px;height:66px}#gsFeedBanner .gsb-txt{flex:1 1 calc(100% - 140px);font-size:.88rem}#gsFeedBanner .gsb-btn{flex:1 1 auto;justify-content:center}}
 @media(prefers-reduced-motion:reduce){#gsFeedBanner::before{animation:none}#gsFeedBanner .gsb-btn{transition:none}}
 </style>
 <div id="gsFeedBanner" hidden>
-  <div class="gsb-mini" aria-hidden="true"><svg viewBox="0 0 60 60"><defs><linearGradient id="gsb-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6C3FE8"/></linearGradient></defs><circle class="trk" cx="30" cy="30" r="24"/><circle class="arc" cx="30" cy="30" r="24"/></svg><div class="gsb-score"><b>742</b><span>GritScore</span></div></div>
+  <div class="gsb-mini" aria-hidden="true"><svg viewBox="0 0 60 60"><defs><linearGradient id="gsb-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6C3FE8"/></linearGradient></defs><circle class="trk" cx="30" cy="30" r="24"/><circle class="arc" cx="30" cy="30" r="24"/></svg><div class="gsb-score"><b>742</b><span>/ 900</span></div></div>
   <div class="gsb-txt">Your skills deserve receipts — create your <b>free GritScore card</b> in 60 seconds.<span class="gsb-sub">Free · No card needed · Share anywhere</span></div>
   <a class="gsb-btn" href="/gritscore">Create my card</a>
   <button class="gsb-x" type="button" id="gsFeedBannerClose" aria-label="Dismiss">&times;</button>
