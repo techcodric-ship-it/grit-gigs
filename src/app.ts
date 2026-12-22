@@ -185,6 +185,7 @@ app.use((req, res) => {
     res.status(404).json({ success: false, message: "Route not found" });
     return;
   }
+  res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   res.sendFile(path.join(publicPath, "index.html"));
 });
 

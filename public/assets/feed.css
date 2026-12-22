@@ -172,6 +172,9 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .card-actions button:hover { background: rgba(16, 24, 40, .05); }
 .card-actions button.liked { color: var(--signal); }
 .card-actions button.liked svg { fill: currentColor; }
+@keyframes likePop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.card-actions button.like-pop svg { animation: likePop .32s ease; }
+@media (prefers-reduced-motion: reduce) { .card-actions button.like-pop svg { animation: none; } }
 .card-actions button .i, .card-actions .views .i { display: grid; place-items: center; width: 18px; height: 18px; flex: 0 0 18px; }
 .card-actions button svg { display: block; width: 18px; height: 18px; }
 .card-actions button .c { font-size: 12px; font-variant-numeric: tabular-nums; }

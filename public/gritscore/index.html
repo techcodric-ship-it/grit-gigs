@@ -46,9 +46,9 @@
 </script>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
 <link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/>
-<link rel="stylesheet" href="/assets/gritscore.css?v=27"/>
+<link rel="stylesheet" href="/assets/gritscore.css?v=28"/>
 <script src="/js/se-auth.js?v=2" defer></script>
-<script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<script src="/assets/app-left-sidebar.js?v=4" defer></script>
 <script src="/assets/gritscore.js?v=7" defer></script>
 <style id="gs-conversion">
 .gs-sample-wrap{margin:26px auto 2px;max-width:340px;text-align:center}
@@ -184,6 +184,7 @@
       </ul>
       <div class="gs-hero-ctas">
         <button class="gs-btn" id="newBtn" type="button">Create my free card — 60 seconds</button>
+        <script>try{if(localStorage.getItem('gs_has_card')==='1')document.getElementById('newBtn').textContent='Create another scorecard';if(localStorage.getItem('gs_is_pro')==='1')document.getElementById('heroPlanChip').textContent='Up to 20 scorecards';}catch(e){}</script>
         <a class="gs-btn ghost" href="#howItWorks">How it works</a>
         <div id="gsFirstTip" class="gs-first-tip" hidden role="status" aria-label="GritScore quick tip">
           <span class="gs-first-tip-arrow" aria-hidden="true"></span>
@@ -629,7 +630,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       var data = res.data.data;
       state.scans = data.scans || [];
-      try { if (state.scans.length) localStorage.setItem('gs_has_card', '1'); else localStorage.removeItem('gs_has_card'); } catch (e) {}
+      try { if (state.scans.length) localStorage.setItem('gs_has_card', '1'); else localStorage.removeItem('gs_has_card'); if (data.isPro) localStorage.setItem('gs_is_pro', '1'); else localStorage.removeItem('gs_is_pro'); } catch (e) {}
       state.isPro = !!data.isPro;
       state.freeScans = data.freeScans || 1;
       state.proScans = data.proScans || 20;

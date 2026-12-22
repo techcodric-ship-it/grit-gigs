@@ -1,14 +1,14 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(!localStorage.getItem('se_token')){location.replace('/');}}catch(e){}</script>
+<script>try{if(!localStorage.getItem('se_token')){location.replace('/');}else if(localStorage.getItem('gg_has_barter')==='1'){document.documentElement.classList.add('gg-has-barter');}}catch(e){}</script><style>html.gg-has-barter #startBarterHero{display:none}</style>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, follow"/>
 <title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=70"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<link rel="stylesheet" href="/assets/feed.css?v=71"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=4" defer></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 </head>
 <body class="feed-sidebar-page">
 <div class="toast" id="toast"></div>
@@ -289,7 +289,7 @@
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=54"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=55"></script>
 <script>
 (function () {
   var c = window.community;
@@ -631,6 +631,7 @@
   function hideBarterHero() {
     var hero = $('startBarterHero');
     if (hero) hero.style.display = 'none';
+    try { localStorage.setItem('gg_has_barter', '1'); } catch (e) {}
     try { localStorage.removeItem('gg_next_steps_feed'); } catch (e) {}
     var cue = document.getElementById('newUserPostCue');
     var cueX = cue && cue.querySelector('[data-x]');
@@ -646,6 +647,7 @@
       if (!r.ok) return;
       var d = r.d.data || {};
       if (d.hasBarterPost) hideBarterHero();
+      else { try { localStorage.removeItem('gg_has_barter'); } catch (e) {} document.documentElement.classList.remove('gg-has-barter'); var _h = $('startBarterHero'); if (_h) _h.style.display = ''; }
       var ex = Number(d.exchanges || 0), of = Number(d.offers || 0);
       if (!ex && !of) return;
       var sig = ex + ':' + of;

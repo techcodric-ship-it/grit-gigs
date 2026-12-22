@@ -1784,10 +1784,10 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 
 .gs-flip-stamp {
   position: absolute;
-  right: 6cqw;
-  top: calc(64% - 15cqw);
-  width: 30cqw;
-  height: 30cqw;
+  right: 4.5cqw;
+  top: calc(63% - 14cqw);
+  width: 28cqw;
+  height: 28cqw;
   z-index: 5;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
 }
@@ -1846,7 +1846,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   line-height: 1.05;
   font-weight: 800;
   letter-spacing: -0.02em;
-  max-width: 64cqw;
+  max-width: 60cqw;
   white-space: nowrap;
   color: var(--gs-flip-front-ink);
 }

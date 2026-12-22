@@ -242,6 +242,10 @@
     token = ''; me = null;
     localStorage.removeItem('se_token');
     localStorage.removeItem('se_refresh');
+    // Per-account UI cache flags must not leak to the next login.
+    localStorage.removeItem('gg_has_barter');
+    localStorage.removeItem('gs_has_card');
+    localStorage.removeItem('gs_is_pro');
   }
 
   function syncMe() {
@@ -795,16 +799,31 @@
     var likeBtn = el.querySelector('[data-like]');
     likeBtn.addEventListener('click', function () {
       if (!token) { openLogin(); return; }
-      var b = likeBtn, liked = b.classList.contains('liked');
-      b.disabled = true;
+      var b = likeBtn;
+      if (b.dataset.busy) return; // ignore double-taps while in flight
+      b.dataset.busy = '1';
+      var wasLiked = b.classList.contains('liked');
+      var prevCount = Number(p.likeCount || 0);
+      var nextCount = Math.max(0, prevCount + (wasLiked ? -1 : 1));
+      var likesRowEl = el.querySelector('.card-likes');
+      function paint(liked, count) {
+        b.classList.toggle('liked', liked);
+        b.querySelector('.c').textContent = Number(count).toLocaleString('en-IN');
+        if (likesRowEl) likesRowEl.textContent = Number(count).toLocaleString('en-IN') + ' likes';
+      }
+      // Optimistic: heart + count change instantly, server confirms after.
+      paint(!wasLiked, nextCount);
+      b.classList.remove('like-pop'); void b.offsetWidth; b.classList.add('like-pop');
       api('/community/posts/' + p.id + '/like', { method: 'POST' }).then(function (r) {
-        b.disabled = false;
-        if (!r.ok) { toast(r.d.message || 'Failed', true); return; }
+        delete b.dataset.busy;
+        if (!r.ok) { paint(wasLiked, prevCount); toast(r.d.message || 'Failed', true); return; }
         var dd = r.d.data;
-        b.classList.toggle('liked', dd.liked);
-        b.querySelector('.c').textContent = Number(dd.likeCount).toLocaleString('en-IN');
-        var likes = el.querySelector('.card-likes');
-        if (likes) likes.textContent = Number(dd.likeCount).toLocaleString('en-IN') + ' likes';
+        p.likeCount = dd.likeCount;
+        paint(dd.liked, dd.likeCount);
+      }).catch(function () {
+        delete b.dataset.busy;
+        paint(wasLiked, prevCount);
+        toast('Network error', true);
       });
     });
     var likesRow = el.querySelector('.card-likes');
@@ -993,7 +1012,8 @@
     m.classList.add('open');
     document.getElementById('shareClose').addEventListener('click', function () { m.classList.remove('open'); });
     document.getElementById('shareCopy').addEventListener('click', function () {
-      copyText(url).then(function () { m.classList.remove('open'); toast('Link copied'); });
+      m.classList.remove('open'); toast('Link copied');
+      copyText(url).catch(function () {});
     });
     document.getElementById('shareChat').addEventListener('click', function () {
       m.classList.remove('open');
@@ -1001,7 +1021,10 @@
     });
     var nat = document.getElementById('shareNative');
     if (nat) nat.addEventListener('click', function () {
-      navigator.share({ title: 'Grit&Gigs', text: (preview && preview.name ? (preview.kindLabel || 'Post') + ' by ' + preview.name + ' on Grit&Gigs' : 'Check this on Grit&Gigs'), url: url }).catch(function () {});
+      if (nat.dataset.busy) return;
+      nat.dataset.busy = '1';
+      navigator.share({ title: 'Grit&Gigs', text: (preview && preview.name ? (preview.kindLabel || 'Post') + ' by ' + preview.name + ' on Grit&Gigs' : 'Check this on Grit&Gigs'), url: url })
+        .catch(function () {}).then(function () { delete nat.dataset.busy; });
     });
   }
 
@@ -1020,15 +1043,34 @@
     return { name: name, avatar: avatarFor(author), text: String(p.content || '').trim(), kindLabel: kindCode(kind), thumb: thumb, thumbType: thumbType };
   }
 
+  // Slot the fetched preview into the already-open sheet instead of
+  // re-rendering it (which flickered and reset button states).
+  function insertSharePreview(preview) {
+    var m = document.getElementById('shareSheet');
+    if (!m || !m.classList.contains('open') || !preview || !preview.name) return;
+    var body = m.querySelector('.modal');
+    if (!body || body.querySelector('.share-card')) return;
+    var avatar = preview.avatar || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(preview.name) + '&backgroundColor=6C3FE8&textColor=ffffff';
+    var thumb = '';
+    if (preview.thumbType === 'video' && preview.thumb) thumb = '<video class="share-card-thumb" src="' + esc(preview.thumb) + '#t=0.1" muted playsinline preload="metadata"></video>';
+    else if (preview.thumb) thumb = '<img class="share-card-thumb" src="' + esc(preview.thumb) + '" alt=""/>';
+    else thumb = '<div class="share-card-thumb share-card-thumb-fallback">' + esc(preview.kindLabel || 'Post') + '</div>';
+    var div = document.createElement('div');
+    div.className = 'share-card';
+    div.style.marginBottom = '12px';
+    div.innerHTML = thumb + '<div class="share-card-meta"><div class="share-card-author"><img class="share-card-av" src="' + esc(avatar) + '" alt=""/><b>' + esc(preview.name) + '</b></div>' +
+      '<span class="share-card-kind">' + esc(preview.kindLabel || 'Post') + '</span>' +
+      '<span class="share-card-text">' + esc((preview.text || '').slice(0, 90)) + ((preview.text || '').length > 90 ? '...' : '') + '</span></div>';
+    var urlEl = body.querySelector('.share-url');
+    if (urlEl) body.insertBefore(div, urlEl); else body.appendChild(div);
+  }
+
   function openShare(postId) {
     var url = shareUrlFor(postId);
     openShareUrl(url, 'Send post', 'share=' + encodeURIComponent(postId), null);
     api('/community/posts/' + encodeURIComponent(postId)).then(function (r) {
       if (!r.ok) return;
-      var m = document.getElementById('shareSheet');
-      if (!m || !m.classList.contains('open')) return;
-      // re-render with preview
-      openShareUrl(url, 'Send post', 'share=' + encodeURIComponent(postId), postPreview(r.d.data));
+      insertSharePreview(postPreview(r.d.data));
     }).catch(function () {});
   }
 
@@ -1037,11 +1079,9 @@
     openShareUrl(url, 'Share profile', 'shareprofile=' + encodeURIComponent(userId), null);
     api('/community/users/' + encodeURIComponent(userId)).then(function (r) {
       if (!r.ok) return;
-      var m = document.getElementById('shareSheet');
-      if (!m || !m.classList.contains('open')) return;
       var u = (r.d.data && r.d.data.user) || {};
       var name = [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Member';
-      openShareUrl(url, 'Share profile', 'shareprofile=' + encodeURIComponent(userId), { name: name, avatar: avatarFor(u), text: u.tagline || 'Grit&Gigs profile', kindLabel: 'Profile', thumb: u.profilePhoto || '', thumbType: u.profilePhoto ? 'image' : '' });
+      insertSharePreview({ name: name, avatar: avatarFor(u), text: u.tagline || 'Grit&Gigs profile', kindLabel: 'Profile', thumb: u.profilePhoto || '', thumbType: u.profilePhoto ? 'image' : '' });
     }).catch(function () {});
   }
 

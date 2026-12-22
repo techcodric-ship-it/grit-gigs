@@ -35,6 +35,17 @@
   }
 
   function syncAvatar() {
+    // Cached user first: no placeholder-avatar flash while feed-app boots.
+    try {
+      var me = JSON.parse(localStorage.getItem('se_user') || 'null');
+      var av = document.getElementById('appSideAvatar');
+      var pf = document.getElementById('appSideProfile');
+      if (me && me.id && pf) pf.href = '/profile.html?id=' + encodeURIComponent(me.id);
+      if (me && av) {
+        var photo = me.profilePhoto || me.avatarUrl || me.photoUrl || '';
+        av.src = photo || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(me.email || me.firstName || 'grit') + '&backgroundColor=f0f0f0&textColor=262626&bold=true';
+      }
+    } catch (e) {}
     var source = document.getElementById('navAv');
     var avatar = document.getElementById('appSideAvatar');
     var profile = document.getElementById('appSideProfile');
@@ -49,6 +60,8 @@
     setInterval(syncAvatar, 1000);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  // defer scripts run after parsing: build now, before first paint settles,
+  // instead of waiting for DOMContentLoaded (which shifted the whole layout).
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
 })();
