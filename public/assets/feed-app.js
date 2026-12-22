@@ -970,62 +970,115 @@
     } catch (e) {}
   }
 
+  var SHARE_ICONS = {
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.5 22H3.4l7.3-8.3L1 2h6.5l4.4 5.9L18.9 2zm-1.1 18h1.7L7.6 3.8H5.7L17.8 20z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 20.4h-3.6v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.4H3.6V9h3.5v11.4zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6C0 23.2.8 24 1.8 24h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>',
+    telegram: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.4-6.7c.8-.3 1.5.2 1.2.7z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+  };
+
+  function closeShareSheet(m) {
+    if (!m || !m.classList.contains('open')) return;
+    m.classList.add('closing');
+    setTimeout(function () { m.classList.remove('open'); m.classList.remove('closing'); document.body.style.overflow = ''; }, 200);
+  }
+
   function openShareUrl(url, title, chatParam, preview) {
     var m = document.getElementById('shareSheet');
     if (!m) {
       m = document.createElement('div');
       m.id = 'shareSheet';
-      m.className = 'modal-backdrop';
-      m.innerHTML = '<div class="modal share-sheet" style="max-width:440px;"></div>';
+      m.className = 'modal-backdrop share-backdrop';
+      m.innerHTML = '<div class="modal share-sheet" role="dialog" aria-modal="true" aria-label="Share"></div>';
       document.body.appendChild(m);
-      m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('open'); });
+      m.addEventListener('click', function (e) { if (e.target === m) closeShareSheet(m); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeShareSheet(m); });
     }
     var body = m.querySelector('.modal');
     var hasNative = !!navigator.share;
+    var shareText = (preview && preview.name ? (preview.kindLabel || 'Post') + ' by ' + preview.name + ' on Grit&Gigs' : 'Check this on Grit&Gigs');
+    var enc = encodeURIComponent;
+    var targets = [
+      { id: 'shareChat', label: 'Send in chat', cls: 'chat', icon: SHARE_ICONS.chat },
+      { href: 'https://wa.me/?text=' + enc(shareText + ' ' + url), label: 'WhatsApp', cls: 'whatsapp', icon: SHARE_ICONS.whatsapp },
+      { href: 'https://twitter.com/intent/tweet?text=' + enc(shareText) + '&url=' + enc(url), label: 'X', cls: 'x', icon: SHARE_ICONS.x },
+      { href: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url), label: 'Facebook', cls: 'facebook', icon: SHARE_ICONS.facebook },
+      { href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url), label: 'LinkedIn', cls: 'linkedin', icon: SHARE_ICONS.linkedin },
+      { href: 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(shareText), label: 'Telegram', cls: 'telegram', icon: SHARE_ICONS.telegram },
+      { href: 'mailto:?subject=' + enc(shareText) + '&body=' + enc(shareText + '\n' + url), label: 'Email', cls: 'email', icon: SHARE_ICONS.email, mail: true },
+      { id: 'shareCopy', label: 'Copy link', cls: 'copy', icon: SHARE_ICONS.copy }
+    ];
+    if (hasNative) targets.push({ id: 'shareNative', label: 'More', cls: 'more', icon: SHARE_ICONS.more });
     var previewHtml = '';
-    if (preview && preview.name) {
-      var avatar = preview.avatar || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(preview.name) + '&backgroundColor=6C3FE8&textColor=ffffff';
-      var thumb = '';
-      if (preview.thumbType === 'video' && preview.thumb) {
-        thumb = '<video class="share-card-thumb" src="' + esc(preview.thumb) + '#t=0.1" muted playsinline preload="metadata"></video>';
-      } else if (preview.thumb) {
-        thumb = '<img class="share-card-thumb" src="' + esc(preview.thumb) + '" alt=""/>';
-      } else {
-        thumb = '<div class="share-card-thumb share-card-thumb-fallback">' + esc(preview.kindLabel || 'Post') + '</div>';
-      }
-      previewHtml = '<div class="share-card" style="margin-bottom:12px;">' + thumb +
-        '<div class="share-card-meta"><div class="share-card-author"><img class="share-card-av" src="' + esc(avatar) + '" alt=""/><b>' + esc(preview.name) + '</b></div>' +
-        '<span class="share-card-kind">' + esc(preview.kindLabel || 'Post') + '</span>' +
-        '<span class="share-card-text">' + esc((preview.text || '').slice(0, 90)) + ((preview.text || '').length > 90 ? '...' : '') + '</span></div></div>';
-    }
-    var html = '<div class="share-head">' +
-      '<b>' + esc(title) + '</b>' +
-      '<button id="shareClose" aria-label="Close">?</button></div>' +
+    if (preview && preview.name) previewHtml = sharePreviewHtml(preview);
+    var grid = targets.map(function (t) {
+      var inner = '<span class="share-ico ' + t.cls + '">' + t.icon + '</span><span class="share-lbl">' + t.label + '</span>';
+      if (t.href) return '<a class="share-opt" href="' + esc(t.href) + '"' + (t.mail ? '' : ' target="_blank" rel="noopener"') + '>' + inner + '</a>';
+      return '<button type="button" class="share-opt" id="' + t.id + '">' + inner + '</button>';
+    }).join('');
+    body.innerHTML =
+      '<div class="share-handle" aria-hidden="true"></div>' +
+      '<div class="share-head"><b>' + esc(title) + '</b>' +
+      '<button type="button" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
       previewHtml +
-      '<div class="share-url">' + esc(url) + '</div>' +
-      '<div class="share-opts">' +
-      '<button class="share-opt" id="shareChat">Send in chat</button>' +
-      '<button class="share-opt" id="shareCopy">Copy link</button>' +
-      (hasNative ? '<button class="share-opt" id="shareNative">More options...</button>' : '') +
-      '</div>';
-    body.innerHTML = html;
+      '<div class="share-grid">' + grid + '</div>' +
+      '<div class="share-url">' + esc(url) + '</div>';
+    m.classList.remove('closing');
     m.classList.add('open');
-    document.getElementById('shareClose').addEventListener('click', function () { m.classList.remove('open'); });
-    document.getElementById('shareCopy').addEventListener('click', function () {
-      m.classList.remove('open'); toast('Link copied');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('shareClose').addEventListener('click', function () { closeShareSheet(m); });
+    // Swipe down on handle/head to dismiss (mobile bottom sheet).
+    var startY = null;
+    body.ontouchstart = function (e) { startY = e.touches[0].clientY; };
+    body.ontouchmove = function (e) {
+      if (startY === null) return;
+      var dy = e.touches[0].clientY - startY;
+      if (dy > 0 && body.scrollTop <= 0) body.style.transform = 'translateY(' + dy + 'px)';
+    };
+    body.ontouchend = function (e) {
+      var dy = startY === null ? 0 : e.changedTouches[0].clientY - startY;
+      body.style.transform = '';
+      startY = null;
+      if (dy > 90) closeShareSheet(m);
+    };
+    var copyBtn = document.getElementById('shareCopy');
+    copyBtn.addEventListener('click', function () {
       copyText(url).catch(function () {});
+      copyBtn.querySelector('.share-ico').innerHTML = SHARE_ICONS.check;
+      copyBtn.querySelector('.share-ico').classList.add('copied');
+      copyBtn.querySelector('.share-lbl').textContent = 'Copied';
+      toast('Link copied');
+      setTimeout(function () { closeShareSheet(m); }, 850);
     });
     document.getElementById('shareChat').addEventListener('click', function () {
-      m.classList.remove('open');
+      closeShareSheet(m);
       location.href = '/messages.html?' + chatParam;
     });
     var nat = document.getElementById('shareNative');
     if (nat) nat.addEventListener('click', function () {
       if (nat.dataset.busy) return;
       nat.dataset.busy = '1';
-      navigator.share({ title: 'Grit&Gigs', text: (preview && preview.name ? (preview.kindLabel || 'Post') + ' by ' + preview.name + ' on Grit&Gigs' : 'Check this on Grit&Gigs'), url: url })
+      navigator.share({ title: 'Grit&Gigs', text: shareText, url: url })
         .catch(function () {}).then(function () { delete nat.dataset.busy; });
     });
+  }
+
+  function sharePreviewHtml(preview) {
+    var avatar = preview.avatar || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(preview.name) + '&backgroundColor=6C3FE8&textColor=ffffff';
+    var thumb = '';
+    if (preview.thumbType === 'video' && preview.thumb) thumb = '<video class="share-card-thumb" src="' + esc(preview.thumb) + '#t=0.1" muted playsinline preload="metadata"></video>';
+    else if (preview.thumb) thumb = '<img class="share-card-thumb" src="' + esc(preview.thumb) + '" alt=""/>';
+    else thumb = '<div class="share-card-thumb share-card-thumb-fallback">' + esc(preview.kindLabel || 'Post') + '</div>';
+    return '<div class="share-card">' + thumb +
+      '<div class="share-card-meta"><div class="share-card-author"><img class="share-card-av" src="' + esc(avatar) + '" alt=""/><b>' + esc(preview.name) + '</b></div>' +
+      '<span class="share-card-kind">' + esc(preview.kindLabel || 'Post') + '</span>' +
+      '<span class="share-card-text">' + esc((preview.text || '').slice(0, 90)) + ((preview.text || '').length > 90 ? '...' : '') + '</span></div></div>';
   }
 
   function postPreview(row) {
@@ -1050,19 +1103,10 @@
     if (!m || !m.classList.contains('open') || !preview || !preview.name) return;
     var body = m.querySelector('.modal');
     if (!body || body.querySelector('.share-card')) return;
-    var avatar = preview.avatar || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(preview.name) + '&backgroundColor=6C3FE8&textColor=ffffff';
-    var thumb = '';
-    if (preview.thumbType === 'video' && preview.thumb) thumb = '<video class="share-card-thumb" src="' + esc(preview.thumb) + '#t=0.1" muted playsinline preload="metadata"></video>';
-    else if (preview.thumb) thumb = '<img class="share-card-thumb" src="' + esc(preview.thumb) + '" alt=""/>';
-    else thumb = '<div class="share-card-thumb share-card-thumb-fallback">' + esc(preview.kindLabel || 'Post') + '</div>';
-    var div = document.createElement('div');
-    div.className = 'share-card';
-    div.style.marginBottom = '12px';
-    div.innerHTML = thumb + '<div class="share-card-meta"><div class="share-card-author"><img class="share-card-av" src="' + esc(avatar) + '" alt=""/><b>' + esc(preview.name) + '</b></div>' +
-      '<span class="share-card-kind">' + esc(preview.kindLabel || 'Post') + '</span>' +
-      '<span class="share-card-text">' + esc((preview.text || '').slice(0, 90)) + ((preview.text || '').length > 90 ? '...' : '') + '</span></div>';
-    var urlEl = body.querySelector('.share-url');
-    if (urlEl) body.insertBefore(div, urlEl); else body.appendChild(div);
+    var tmp = document.createElement('div');
+    tmp.innerHTML = sharePreviewHtml(preview);
+    var grid = body.querySelector('.share-grid');
+    if (grid) body.insertBefore(tmp.firstChild, grid); else body.appendChild(tmp.firstChild);
   }
 
   function openShare(postId) {

@@ -55,7 +55,7 @@ describe("single-box Grit&Gigs logo", () => {
     expect(page).toMatch(/favicon-32\.png\?v=11/);
     expect(page).toMatch(/apple-touch-icon\.png\?v=5/);
     expect(page).toMatch(/professional-platform\.css\?v=7/);
-    expect(read("feed.html")).toMatch(/feed\.css\?v=70/);
+    expect(read("feed.html")).toMatch(/feed\.css\?v=73/);
     expect(page).not.toMatch(/\/logo\.svg\?v=3/);
   });
 
