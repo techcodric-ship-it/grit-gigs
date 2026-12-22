@@ -30,19 +30,25 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span>What you need back</span>');
     expect(FEED).toContain('<span>Get offers in feed</span>');
     expect(CSS).toContain(".start-barter-hero");
-    expect(FEED).toMatch(/feed\.css\?v=60/);
+    expect(FEED).toMatch(/feed\.css\?v=61/);
     expect(CSS).not.toContain(".story.active .lbl{color:#4c2ab8");
   });
 
-  it("uses a light frosted-glass hero with translucent layers and glossy accents", () => {
-    expect(CSS).toContain("backdrop-filter:blur(20px) saturate(165%)");
-    expect(CSS).toContain("-webkit-backdrop-filter:blur(20px) saturate(165%)");
-    expect(CSS).toContain(".start-barter-hero::before");
-    expect(CSS).toContain(".start-barter-hero::after");
-    expect(CSS).toContain("rgba(255,255,255,.74)");
-    expect(CSS).toContain("inset 0 1px 0 rgba(255,255,255,.95)");
-    expect(CSS).toContain("backdrop-filter:blur(10px)");
-    expect(CSS).toContain("linear-gradient(135deg,#7c52ec 0%,#6C3FE8 55%,#5b2fd4 100%)");
+  it("uses a crisp two-column editorial hero with no glass or glow effects", () => {
+    expect(FEED).toContain('<div class="sbh-main">');
+    expect(FEED).toContain('<div class="sbh-rail">');
+    expect(FEED).toContain('<div class="sbh-rail-label">How it works</div>');
+    expect(CSS).toContain("display:grid; grid-template-columns:minmax(0,1.4fr) minmax(250px,.85fr)");
+    expect(CSS).toContain("background:#fff; border:1px solid #e7e3ef; border-radius:14px;");
+    expect(CSS).toContain(".start-barter-hero .sbh-accent{position:absolute;left:0;top:0;bottom:0;width:3px;background:#6C3FE8;}");
+    expect(CSS).toContain(".sbh-rail{display:flex;flex-direction:column;justify-content:center;padding:24px 26px;background:#faf9fd;border-left:1px solid #eeeaf7;}");
+    expect(CSS).toContain(".sbh-step:last-child{border-bottom:0;}");
+    expect(CSS).toContain("@media (max-width:760px){");
+    const heroCss = CSS.slice(CSS.indexOf("/* === Activation / barter-first hero"), CSS.indexOf("/* Composer barter templates"));
+    expect(heroCss).not.toContain("backdrop-filter");
+    expect(heroCss).not.toContain("radial-gradient");
+    expect(heroCss).not.toContain(".start-barter-hero::before");
+    expect(heroCss).not.toContain(".start-barter-hero::after");
   });
 
   it("ships no mojibake in public HTML, CSS or JS", () => {
