@@ -45,6 +45,30 @@
 <div class="wrap">
   <main class="col-main">
     <div class="stories" id="stories"></div>
+<style id="gs-feed-banner-style">
+#gsFeedBanner{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#181522,#2A2145);color:#fff;border-radius:16px;padding:13px 16px;margin:0 0 16px;box-shadow:0 10px 26px rgba(24,21,34,.18)}
+#gsFeedBanner .gsb-txt{flex:1;font-size:.9rem;line-height:1.45}#gsFeedBanner .gsb-txt b{color:#C4B0FA}
+#gsFeedBanner .gsb-btn{flex:none;background:#6C3FE8;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;border-radius:999px;padding:9px 16px;min-height:40px;display:inline-flex;align-items:center}
+#gsFeedBanner .gsb-x{flex:none;background:none;border:0;color:#CFC6F5;font-size:1.15rem;cursor:pointer;min-width:40px;min-height:40px}
+@media(max-width:560px){#gsFeedBanner{flex-wrap:wrap}#gsFeedBanner .gsb-txt{flex:1 1 calc(100% - 52px)}}
+</style>
+<div id="gsFeedBanner" hidden>
+  <div class="gsb-txt">Your skills deserve receipts — create your <b>free GritScore card</b> in 60 seconds.</div>
+  <a class="gsb-btn" href="/gritscore">Create my card</a>
+  <button class="gsb-x" type="button" id="gsFeedBannerClose" aria-label="Dismiss">&times;</button>
+</div>
+<script>
+(function(){try{
+  if(!localStorage.getItem('se_token'))return;
+  var dismissed=Number(localStorage.getItem('gs_banner_dismissed_at')||0);
+  if(dismissed&&Date.now()-dismissed<7*24*60*60*1000)return;
+  var el=document.getElementById('gsFeedBanner');if(!el)return;
+  el.hidden=false;
+  document.getElementById('gsFeedBannerClose').addEventListener('click',function(){
+    el.hidden=true;try{localStorage.setItem('gs_banner_dismissed_at',String(Date.now()));}catch(e){}
+  });
+}catch(e){}})();
+</script>
 
     <div class="card start-barter-hero" id="startBarterHero">
       <div class="sbh-accent" aria-hidden="true"><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i></div>
@@ -243,7 +267,7 @@
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=53"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=54"></script>
 <script>
 (function () {
   var c = window.community;

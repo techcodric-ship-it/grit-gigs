@@ -50,6 +50,28 @@
 <script src="/js/se-auth.js?v=2" defer></script>
 <script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="/assets/gritscore.js?v=7" defer></script>
+<style id="gs-conversion">
+.gs-sample-wrap{margin:22px auto 2px;max-width:430px;text-align:left}
+.gs-sample-label{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6C3FE8;background:#EFE9FD;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.gs-sample-card{background:linear-gradient(135deg,#181522,#2A2145);color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 16px 36px rgba(24,21,34,.22);animation:gsFloat 5s ease-in-out infinite}
+@keyframes gsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.gs-sample-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gs-sample-name{font-weight:800;font-size:1rem}.gs-sample-role{color:#CFC6F5;font-size:.8rem;margin-top:2px}
+.gs-sample-score{font-size:1.7rem;font-weight:800;line-height:1;color:#fff}.gs-sample-score small{font-size:.75rem;color:#CFC6F5;font-weight:600}
+.gs-sample-tier{display:inline-block;margin-top:6px;font-size:.68rem;font-weight:800;color:#181522;background:#2DD4BF;border-radius:999px;padding:2px 9px}
+.gs-sample-rows{margin-top:13px;display:grid;gap:7px}
+.gs-sample-row{display:flex;align-items:center;gap:8px;font-size:.83rem;color:#EDE9FE;background:rgba(255,255,255,.07);border-radius:10px;padding:7px 10px}
+.gs-sample-row svg{width:15px;height:15px;flex:none;stroke:#2DD4BF;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gs-microtrust{margin:10px 0 0;font-size:.8rem;color:var(--gs-ink-3,#5B5470);font-weight:600}
+.gs-progress-hint{display:inline-block;background:#EFE9FD;color:#4C2BB3;font-weight:700;font-size:.82rem;border-radius:999px;padding:6px 13px;margin:0 0 16px}
+.gs-resume-details>summary{cursor:pointer;font-weight:800;font-size:1.05rem;list-style:none;padding:2px 0}
+.gs-resume-details>summary::-webkit-details-marker{display:none}
+.gs-resume-details>summary:after{content:" +";color:#6C3FE8}
+.gs-resume-details[open]>summary:after{content:" \2212"}
+.gs-resume-details .gs-row{margin-top:14px}
+@media(max-width:560px){.gs-sample-wrap{margin-top:16px}.gs-sample-card{padding:14px}.gs-sample-score{font-size:1.45rem}}
+@media(prefers-reduced-motion:reduce){.gs-sample-card{animation:none}}
+</style>
 </head>
 <body class="gs-page">
 <div class="gs-toast" id="gsToast"></div>
@@ -89,7 +111,7 @@
         <li id="heroPlanChip">One free scorecard</li>
       </ul>
       <div class="gs-hero-ctas">
-        <button class="gs-btn" id="newBtn" type="button">Build my first card</button>
+        <button class="gs-btn" id="newBtn" type="button">Create my free card — 60 seconds</button>
         <a class="gs-btn ghost" href="#howItWorks">How it works</a>
         <div id="gsFirstTip" class="gs-first-tip" hidden role="status" aria-label="GritScore quick tip">
           <span class="gs-first-tip-arrow" aria-hidden="true"></span>
@@ -97,6 +119,21 @@
           <div class="gs-first-tip-title">Your skills deserve receipts.</div>
           <p class="gs-first-tip-body">Build a proof card people can actually trust — not just claims.</p>
           <button type="button" class="gs-first-tip-go" id="gsFirstTipGo">Build my first card →</button>
+        </div>
+      </div>
+      <p class="gs-microtrust">Free · No card needed · Share anywhere</p>
+      <div class="gs-sample-wrap" aria-label="Sample GritScore card">
+        <span class="gs-sample-label">Sample card</span>
+        <div class="gs-sample-card">
+          <div class="gs-sample-top">
+            <div><div class="gs-sample-name">Asha R.</div><div class="gs-sample-role">Logo Designer</div><span class="gs-sample-tier">Trusted Pro</span></div>
+            <div class="gs-sample-score">742<small>/900</small></div>
+          </div>
+          <div class="gs-sample-rows">
+            <div class="gs-sample-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>Completed barter</div>
+            <div class="gs-sample-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>Portfolio link verified</div>
+            <div class="gs-sample-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>Referee verified</div>
+          </div>
         </div>
       </div>
     </div>
@@ -172,7 +209,8 @@
   <section id="createView" hidden>
     <button class="gs-btn subtle sm" id="backToList" type="button">Back to cards</button>
     <h2 class="gs-h1" style="margin-top:18px;">Build your scorecard</h2>
-    <p class="gs-lede">Upload a PDF resume <em>or</em> paste the text, then list the work you want scored. Proof is what moves the number: an openable link beats a screenshot, and a referee confirmation lifts the self-reported cap.</p>
+    <p class="gs-lede">One piece of real work is enough to start. Add a proof link if you have one — you can add more work, referees and your resume later.</p>
+    <p class="gs-progress-hint">Step 1 of 1 — one work item is enough to start, add more later</p>
 
     <form id="createForm" novalidate>
       <div class="gs-card">
@@ -191,7 +229,7 @@
       </div>
 
       <div class="gs-card">
-        <h2 class="gs-h2">2. Resume <span class="gs-muted gs-small" style="font-weight:500;">(optional but recommended)</span></h2>
+        <details class="gs-resume-details"><summary>2. Resume — Optional, skip if you want</summary>
         <div class="gs-row">
           <div class="gs-field">
             <label class="gs-label" id="resumePickerLabel">PDF resume</label>
@@ -214,6 +252,7 @@
           <input type="checkbox" id="storeResume"/>
           <span>Keep my resume text on my card so I can edit it later. Leave this off and only the extracted summary is stored.</span>
         </label>
+        </details>
       </div>
 
       <div class="gs-card">
@@ -221,7 +260,7 @@
           <h2 class="gs-h2" style="margin:0;">3. Work items</h2>
           <button class="gs-btn subtle sm" id="addItem" type="button">Add item</button>
         </div>
-        <p class="gs-muted gs-small" style="margin:0 0 16px;">Two to five strong items score better than ten thin ones. Describe the hard part and the result.</p>
+        <p class="gs-muted gs-small" style="margin:0 0 16px;">Start with your best one. More items can be added later to raise your score.</p>
         <div id="itemsList"></div>
       </div>
 
@@ -238,7 +277,7 @@
 
       <div class="gs-between" style="margin-top:18px;">
         <button class="gs-btn ghost" id="cancelCreate" type="button">Cancel</button>
-        <button class="gs-btn" id="submitCreate" type="submit">Build my scorecard</button>
+        <button class="gs-btn" id="submitCreate" type="submit">Create my card</button>
       </div>
     </form>
   </section>
@@ -251,18 +290,18 @@
     <div class="gs-item-head">
       <div class="gs-field" style="flex:1;margin-bottom:0;">
         <label class="gs-label">Title <span class="gs-req">*</span></label>
-        <input class="gs-input" data-field="title" maxlength="200" placeholder="Billing pipeline rewrite"/>
+        <input class="gs-input" data-field="title" maxlength="200" placeholder="e.g. Logo design for a cafe"/>
       </div>
       <button class="gs-btn danger sm" type="button" data-remove style="margin-top:20px;">Remove</button>
     </div>
     <div class="gs-field">
       <label class="gs-label">What you did <span class="gs-req">*</span></label>
-      <textarea class="gs-textarea" data-field="description" maxlength="2000" placeholder="What you built or changed, for whom, and the result. Numbers help: 38% fewer errors, 12,000 users, four-person team."></textarea>
+      <textarea class="gs-textarea" data-field="description" maxlength="2000" placeholder="What did you make, for whom, and what happened? One or two lines is fine."></textarea>
     </div>
     <div class="gs-row-3">
       <div class="gs-field">
         <label class="gs-label">Role</label>
-        <input class="gs-input" data-field="role" maxlength="160" placeholder="Senior engineer"/>
+        <input class="gs-input" data-field="role" maxlength="160" placeholder="e.g. Designer"/>
       </div>
       <div class="gs-field">
         <label class="gs-label">Start</label>
@@ -276,7 +315,7 @@
     <div class="gs-row">
       <div class="gs-field">
         <label class="gs-label">Proof link</label>
-        <input class="gs-input" data-field="proofUrl" maxlength="600" placeholder="https://github.com/yourname/project"/>
+        <input class="gs-input" data-field="proofUrl" maxlength="600" placeholder="Link to your work (portfolio, post, repo…)"/>
         <p class="gs-hint">A live link, repo, published piece or certificate URL.</p>
       </div>
       <div class="gs-field">
@@ -331,7 +370,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.GS_PUBLIC_LANDING) {
     var heroBtn = document.getElementById('newBtn');
     if (heroBtn) {
-      heroBtn.textContent = 'Create your free card';
+      heroBtn.textContent = 'Create my free card — 60 seconds';
       heroBtn.addEventListener('click', function () { window.location.href = '/?signup=1'; });
     }
     var signupBtn = document.querySelector('[data-public-signup]');
@@ -432,7 +471,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var wrap = $('listCards');
     var count = $('cardsCount');
     var heroBtn = $('newBtn');
-    if (heroBtn) heroBtn.textContent = state.scans.length ? 'Create another scorecard' : 'Build my first card';
+    if (heroBtn) heroBtn.textContent = state.scans.length ? 'Create another scorecard' : 'Create my free card — 60 seconds';
     var planChip = $('heroPlanChip');
     if (planChip) planChip.textContent = state.isPro ? 'Up to ' + state.proScans + ' scorecards' : 'One free scorecard';
     $('listEmpty').hidden = state.scans.length > 0;
@@ -570,7 +609,6 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
     itemsList.innerHTML = '';
-    addItem();
     addItem();
     if ($('resumeFile')) $('resumeFile').value = '';
     updateResumePicker();
