@@ -644,129 +644,8 @@ main .fbox-cta .fb-btn{flex:none;margin:0;min-width:168px;height:52px;font-size:
 
   <meta name="trustpilot-one-time-domain-verification-id" content="7d2d60fd-16fd-4d47-84f2-db555caec42d"/>
 
-<style id="idx-anim-pack">
-/* Index animation pack — premium, readable, no heavy libraries */
-main .ig-h1 span{animation:idxRise .8s cubic-bezier(.22,1,.36,1) backwards;}
-main .ig-h1 span:nth-child(2){animation-delay:.12s;}
-main .ig-h1 em{background-size:220% 100%;animation:idxGradient 5s ease-in-out infinite;}
-main .ig-sub{animation:idxRise .8s cubic-bezier(.22,1,.36,1) .22s backwards;}
-main .ig-phones{animation:idxRise .9s cubic-bezier(.22,1,.36,1) .32s backwards;}
-main .ig-phone.ig-main{animation:idxFloatMain 5.5s ease-in-out 1.2s infinite;}
-main .ig-phone.ig-l{animation:idxFloatL 6.5s ease-in-out 1.2s infinite;}
-main .ig-phone.ig-r{animation:idxFloatR 6s ease-in-out 1.35s infinite;}
-main .ig-chip-1{animation:idxChip 4.8s ease-in-out 1.4s infinite;}
-main .ig-chip-2{animation:idxChip 4.2s ease-in-out 1.7s infinite reverse;}
-main .ig-progress i{animation:idxProgress 5s ease-in-out infinite;}
-main .ig-heart{animation:idxHeart 2.6s ease-in-out infinite;}
-main .ig-join>*{animation:idxRise .7s cubic-bezier(.22,1,.36,1) backwards;}
-main .ig-join>*:nth-child(1){animation-delay:.08s;}
-main .ig-join>*:nth-child(2){animation-delay:.16s;}
-main .ig-join>*:nth-child(3){animation-delay:.24s;}
-main .ig-join>*:nth-child(4){animation-delay:.32s;}
-main .ig-join>*:nth-child(n+5){animation-delay:.4s;}
-main .ig-join .btn,main .ig-join .g-btn,main .fb-btn,.sticky-cta a{position:relative;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,background .22s ease;}
-main .ig-join .btn::after,main .fb-btn::after,.sticky-cta a::after{
-  content:'';position:absolute;top:0;bottom:0;left:-70%;width:45%;pointer-events:none;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);
-  transform:skewX(-18deg);animation:idxShine 4.6s ease-in-out infinite;
-}
-@media (hover:hover){
-  main .ig-join .btn:hover,main .fb-btn:hover,.sticky-cta a:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(108,63,232,.30);}
-  main .ig-join .g-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(17,17,20,.10);}
-  main .fbox:hover{transform:translateY(-5px);box-shadow:0 18px 42px rgba(17,17,20,.12);border-color:#D9CFFB;}
-  main .fbox:hover .fb-media video{transform:scale(1.07);}
-  main .fb-link:hover{gap:6px;}
-}
-main .fbox{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,border-color .35s ease,opacity .7s ease;}
-main .fb-media video{transition:transform .7s cubic-bezier(.22,1,.36,1);}
-main .fb-link{transition:gap .25s ease;}
-main .ig-join .fld input{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;}
-main .ig-join .fld input:focus{transform:translateY(-1px);}
-html.idx-anim main .fbox,html.idx-anim main .pricing-box{opacity:0;translate:0 26px;}
-html.idx-anim main .fbox.in,html.idx-anim main .pricing-box.in{opacity:1;translate:0 0;transition:opacity .75s ease,translate .75s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,border-color .35s ease;}
-@keyframes idxRise{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
-@keyframes idxGradient{0%,100%{background-position:110% 0;}50%{background-position:-10% 0;}}
-@keyframes idxFloatMain{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
-@keyframes idxFloatL{0%,100%{transform:rotate(-7deg) translateY(0);}50%{transform:rotate(-8deg) translateY(-6px);}}
-@keyframes idxFloatR{0%,100%{transform:rotate(7deg) translateY(0);}50%{transform:rotate(8deg) translateY(-7px);}}
-@keyframes idxChip{0%,100%{translate:0 0;}50%{translate:0 -7px;}}
-@keyframes idxProgress{0%{width:6%;}72%{width:88%;}88%,100%{width:100%;opacity:.85;}}
-@keyframes idxHeart{0%,100%{transform:scale(1);color:#111114;}12%{transform:scale(1.22);color:#E11D48;}24%{transform:scale(1);}}
-@keyframes idxShine{0%,58%{left:-70%;}86%,100%{left:130%;}}
-@media (prefers-reduced-motion:reduce){
-  html.idx-anim main .fbox,html.idx-anim main .pricing-box{opacity:1;translate:none;}
-}
-</style>
 
-<style id="idx-anim-pack-2">
-/* Index animation pack 2 */
-.idx-scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;background:linear-gradient(90deg,#6C3FE8,#2DD4BF);border-radius:0 99px 99px 0;pointer-events:none;}
-header{transition:box-shadow .3s ease,background .3s ease;}
-body.idx-scrolled header{box-shadow:0 10px 30px rgba(17,17,20,.10);}
-.btn-join{animation:idxJoinPulse 3.2s ease-in-out infinite;}
-main .ig-left{position:relative;overflow:hidden;isolation:isolate;}
-main .ig-left::before{
-  content:'';position:absolute;inset:-22%;z-index:-1;pointer-events:none;opacity:.55;
-  background:
-    radial-gradient(340px 240px at 18% 12%,rgba(108,63,232,.20),transparent 65%),
-    radial-gradient(320px 230px at 88% 22%,rgba(45,212,191,.18),transparent 65%),
-    radial-gradient(380px 260px at 55% 105%,rgba(196,181,253,.24),transparent 68%);
-  animation:idxAurora 11s ease-in-out infinite alternate;
-}
-main .ig-left::after{
-  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s ease;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,40%),rgba(108,63,232,.13),transparent 68%);
-}
-main .ig-left:hover::after{opacity:1;}
-main .ig-phones{transform:translate(var(--px,0px),var(--py,0px));transition:transform .35s ease-out;}
-main .ig-chip{transition:box-shadow .3s ease;}
-main .ig-chip:hover{box-shadow:0 14px 34px rgba(108,63,232,.24);}
-html.idx-anim main .fbox .fb-tag{opacity:0;scale:.7;}
-html.idx-anim main .fbox.in .fb-tag{opacity:1;scale:1;transition:opacity .5s ease .25s,scale .55s cubic-bezier(.34,1.56,.64,1) .25s;}
-html.idx-anim main .pricing-box .price-list li{opacity:0;transform:translateX(-14px);}
-html.idx-anim main .pricing-box.in .price-list li{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1);}
-html.idx-anim main .pricing-box.in .price-list li:nth-child(2){transition-delay:.12s;}
-html.idx-anim main .pricing-box.in .price-list li:nth-child(3){transition-delay:.24s;}
-html.idx-anim main .pricing-box.in .price-list li:nth-child(4){transition-delay:.36s;}
-html.idx-anim main .pricing-box.in .price-list li:nth-child(5){transition-delay:.48s;}
-main .pcard-stars{display:inline-block;animation:idxStars 2.8s ease-in-out infinite;}
-main .pcard-glow{animation:idxGlowPulse 4.5s ease-in-out infinite;}
-.sticky-cta.show{animation:idxStickyIn .55s cubic-bezier(.34,1.4,.64,1);}
-@keyframes idxJoinPulse{0%,100%{box-shadow:0 0 0 0 rgba(108,63,232,.34);}50%{box-shadow:0 0 0 7px rgba(108,63,232,0);}}
-@keyframes idxAurora{from{transform:translate3d(-2%,-1%,0) scale(1);}to{transform:translate3d(2%,2%,0) scale(1.07);}}
-@keyframes idxStars{0%,100%{transform:scale(1);filter:brightness(1);}50%{transform:scale(1.07);filter:brightness(1.22);}}
-@keyframes idxGlowPulse{0%,100%{opacity:.55;transform:scale(1);}50%{opacity:.95;transform:scale(1.06);}}
-@keyframes idxStickyIn{from{transform:translateY(110%);}to{transform:translateY(0);}}
-@media (prefers-reduced-motion:reduce){
-  .idx-scroll-progress{display:none;}
-  html.idx-anim main .fbox .fb-tag,html.idx-anim main .pricing-box .price-list li{opacity:1;scale:1;transform:none;}
-}
-</style>
 
-<style id="idx-anim-pack-3">
-/* Index animation pack 3 — full crazy */
-main .ig-h1 .idx-letter{display:inline-block;animation:idxLetter 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * 55ms);}
-main .ig-phone.ig-main::after{content:'';position:absolute;inset:-13px;border-radius:34px;border:1.5px dashed rgba(108,63,232,.45);pointer-events:none;animation:idxOrbit 14s linear infinite;}
-.idx-marquee{overflow:hidden;background:#111114;color:#fff;padding:13px 0;transform:rotate(-1.1deg) scale(1.02);margin:6px 0 4px;}
-.idx-marquee-track{display:flex;gap:34px;width:max-content;white-space:nowrap;font:700 14px/1 Inter,sans-serif;letter-spacing:.02em;animation:idxMarquee 24s linear infinite;}
-.idx-marquee-track b{color:#2DD4BF;font-weight:800;}
-.idx-marquee:hover .idx-marquee-track{animation-play-state:paused;}
-.idx-spark{position:absolute;z-index:8;width:7px;height:7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#C4B5FD 0%,rgba(108,63,232,.55) 45%,transparent 72%);transform:translate(-50%,-50%);animation:idxSpark .75s ease-out forwards;}
-.idx-confetti{position:fixed;z-index:300;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:idxConfetti 1.15s ease-out forwards;}
-main .fbox{transform-style:preserve-3d;will-change:transform;}
-main .pricing-box{position:relative;}
-main .pricing-box::before{content:'';position:absolute;inset:-2px;border-radius:inherit;z-index:-1;opacity:.55;background:conic-gradient(from var(--idx-a,0deg),#6C3FE8,#2DD4BF,#C4B5FD,#22C55E,#6C3FE8);animation:idxBorderSpin 6s linear infinite;filter:blur(7px);}
-@property --idx-a{syntax:'<angle>';initial-value:0deg;inherits:false;}
-main .ig-join .btn .idx-ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.45);transform:translate(-50%,-50%) scale(0);animation:idxRipple .65s ease-out forwards;}
-@keyframes idxLetter{0%,28%,100%{transform:translateY(0) rotate(0);}13%{transform:translateY(-6px) rotate(-2deg);}}
-@keyframes idxOrbit{to{transform:rotate(360deg);}}
-@keyframes idxMarquee{to{transform:translateX(-50%);}}
-@keyframes idxSpark{from{opacity:1;scale:1;}to{opacity:0;scale:2.8;translate:0 -18px;}}
-@keyframes idxConfetti{to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(560deg);}}
-@keyframes idxBorderSpin{to{--idx-a:360deg;}}
-@keyframes idxRipple{to{transform:translate(-50%,-50%) scale(1);opacity:0;}}
-@media (prefers-reduced-motion:reduce){.idx-marquee,.idx-spark,.idx-confetti{display:none;}}
-</style>
 
 <style id="feature-bento-redesign">
 /* Feature boxes — premium bento redesign (copy/links unchanged) */
@@ -944,6 +823,12 @@ main .flip-back .fb-link:hover{background:#6C3FE8;color:#fff;text-decoration:non
   main .flip-inner{transition:none;}
   main .flip-hint i{animation:none;}
 }
+</style>
+
+<style id="feature-reveal-only">
+html.feat-anim main .fbox-grid .fbox,html.feat-anim main .fbox-cta{opacity:0;translate:0 30px;}
+html.feat-anim main .fbox-grid .fbox.in,html.feat-anim main .fbox-cta.in{opacity:1;translate:0 0;transition:opacity .7s ease,translate .7s cubic-bezier(.22,1,.36,1);}
+@media (prefers-reduced-motion:reduce){html.feat-anim main .fbox-grid .fbox,html.feat-anim main .fbox-cta{opacity:1;translate:none;}}
 </style>
 </head>
 <body>
@@ -1624,192 +1509,8 @@ main .flip-back .fb-link:hover{background:#6C3FE8;color:#fff;text-decoration:non
 </script>
 
 
-<script>
-/* Index animation pack: scroll reveal + GritScore count-up */
-(function () {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.documentElement.classList.add('idx-anim');
-  var items = document.querySelectorAll('main .fbox, main .pricing-box');
-  function reveal(el, i) {
-    el.style.transitionDelay = ((i % 2) * 90) + 'ms';
-    el.classList.add('in');
-    setTimeout(function () { el.style.transitionDelay = ''; }, 1000);
-  }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { reveal(e.target, Array.prototype.indexOf.call(items, e.target)); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
-    items.forEach(function (el) { io.observe(el); });
-  } else {
-    items.forEach(reveal);
-  }
-  var score = document.querySelector('#pricing .pcard-score-main b');
-  var pricing = document.getElementById('pricing');
-  if (score && pricing && 'IntersectionObserver' in window) {
-    var done = false;
-    var so = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting || done) return;
-      done = true; so.disconnect();
-      var from = 300, to = 742, start = null;
-      function tick(t) {
-        if (!start) start = t;
-        var k = Math.min((t - start) / 1400, 1);
-        var eased = 1 - Math.pow(1 - k, 3);
-        score.textContent = Math.round(from + (to - from) * eased);
-        if (k < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }, { threshold: 0.3 });
-    so.observe(pricing);
-  }
-})();
-</script>
 
-<script>
-/* Index animation pack 2: parallax, scroll progress, magnetic CTA, chip counter */
-(function () {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var bar = document.createElement('div');
-  bar.className = 'idx-scroll-progress';
-  document.body.appendChild(bar);
-  var ticking = false;
-  function onScroll() {
-    if (ticking) return; ticking = true;
-    requestAnimationFrame(function () {
-      var max = document.documentElement.scrollHeight - innerHeight;
-      bar.style.width = (max > 0 ? (scrollY / max * 100) : 0) + '%';
-      document.body.classList.toggle('idx-scrolled', scrollY > 24);
-      if (fine) {
-        document.querySelectorAll('main .fb-media video').forEach(function (v) {
-          var r = v.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > innerHeight) return;
-          var k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-          v.style.transform = 'scale(1.12) translateY(' + (k * -10).toFixed(1) + 'px)';
-        });
-      }
-      ticking = false;
-    });
-  }
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  var left = document.querySelector('main .ig-left');
-  var phones = document.querySelector('main .ig-phones');
-  if (fine && left && phones) {
-    left.addEventListener('mousemove', function (e) {
-      var r = left.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      left.style.setProperty('--mx', (x * 100) + '%');
-      left.style.setProperty('--my', (y * 100) + '%');
-      phones.style.setProperty('--px', ((x - .5) * 14).toFixed(1) + 'px');
-      phones.style.setProperty('--py', ((y - .5) * 10).toFixed(1) + 'px');
-    });
-    left.addEventListener('mouseleave', function () {
-      phones.style.setProperty('--px', '0px');
-      phones.style.setProperty('--py', '0px');
-    });
-  }
-  var joinBtn = document.querySelector('main .ig-join .btn');
-  if (fine && joinBtn) {
-    joinBtn.addEventListener('mousemove', function (e) {
-      var r = joinBtn.getBoundingClientRect();
-      joinBtn.style.transform = 'translate(' + ((e.clientX - r.left) / r.width - .5) * 8 + 'px,' + (((e.clientY - r.top) / r.height - .5) * 6 - 2) + 'px)';
-    });
-    joinBtn.addEventListener('mouseleave', function () { joinBtn.style.transform = ''; });
-  }
-  var chip = document.querySelector('main .ig-chip-2');
-  if (chip) {
-    var n = 0;
-    setInterval(function () {
-      n = n >= 7 ? 0 : n + 1;
-      chip.textContent = n + '/10';
-    }, 650);
-  }
-})();
-</script>
 
-<script>
-/* Index animation pack 3 — full crazy */
-(function () {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var em = document.querySelector('main .ig-h1 em');
-  if (em && !em.dataset.split) {
-    em.dataset.split = '1';
-    em.setAttribute('aria-label', em.textContent);
-    em.innerHTML = em.textContent.split('').map(function (ch, i) {
-      return '<span class="idx-letter" aria-hidden="true" style="--i:' + i + '">' + (ch === ' ' ? '&nbsp;' : ch) + '</span>';
-    }).join('');
-  }
-  var feed = document.querySelector('main .ig-feed');
-  if (feed && !document.querySelector('.idx-marquee')) {
-    var skills = ['Logo design','Reels editing','Landing page','Resume polish','Video editing','Social captions','Coding help','Brand identity'];
-    var row = skills.map(function (s) { return '<span>' + s + ' <b>&#8646;</b></span>'; }).join('');
-    var m = document.createElement('div');
-    m.className = 'idx-marquee'; m.setAttribute('aria-hidden', 'true');
-    m.innerHTML = '<div class="idx-marquee-track">' + row + row + '</div>';
-    feed.parentNode.insertBefore(m, feed);
-  }
-  var left = document.querySelector('main .ig-left');
-  if (fine && left) {
-    var last = 0;
-    left.addEventListener('mousemove', function (e) {
-      var now = Date.now(); if (now - last < 80) return; last = now;
-      var r = left.getBoundingClientRect(), s = document.createElement('i');
-      s.className = 'idx-spark';
-      s.style.left = (e.clientX - r.left) + 'px';
-      s.style.top = (e.clientY - r.top) + 'px';
-      left.appendChild(s); setTimeout(function () { s.remove(); }, 800);
-    });
-  }
-  if (fine) {
-    document.querySelectorAll('main .fbox').forEach(function (card) {
-      card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        card.style.transform = 'perspective(900px) rotateY(' + (x * 7) + 'deg) rotateX(' + (-y * 7) + 'deg) translateY(-5px)';
-      });
-      card.addEventListener('mouseleave', function () { card.style.transform = ''; });
-    });
-  }
-  function confetti(x, y) {
-    var colors = ['#6C3FE8','#2DD4BF','#22C55E','#C4B5FD','#F59E0B'];
-    for (var i = 0; i < 42; i++) {
-      var c = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 230;
-      c.className = 'idx-confetti';
-      c.style.left = x + 'px'; c.style.top = y + 'px';
-      c.style.background = colors[i % colors.length];
-      c.style.setProperty('--dx', Math.cos(a) * d + 'px');
-      c.style.setProperty('--dy', (Math.sin(a) * d + 190) + 'px');
-      document.body.appendChild(c);
-      (function (el) { setTimeout(function () { el.remove(); }, 1250); })(c);
-    }
-  }
-  var joinBtn = document.querySelector('main .ig-join .btn');
-  if (joinBtn) {
-    joinBtn.addEventListener('click', function (e) {
-      confetti(e.clientX, e.clientY);
-      var r = joinBtn.getBoundingClientRect(), s = document.createElement('i'), size = Math.max(r.width, r.height) * 2.2;
-      s.className = 'idx-ripple';
-      s.style.width = s.style.height = size + 'px';
-      s.style.left = (e.clientX - r.left) + 'px';
-      s.style.top = (e.clientY - r.top) + 'px';
-      joinBtn.appendChild(s); setTimeout(function () { s.remove(); }, 700);
-    });
-  }
-  var pricing = document.getElementById('pricing'), fired = false;
-  if (pricing && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting || fired) return;
-      fired = true; io.disconnect();
-      var r = pricing.getBoundingClientRect();
-      setTimeout(function () { confetti(r.left + r.width / 2, Math.max(r.top + 120, 140)); }, 650);
-    }, { threshold: 0.3 });
-    io.observe(pricing);
-  }
-})();
-</script>
 
 <script>
 /* Feature flip cards: restructure + tap to flip on touch */
@@ -1836,6 +1537,25 @@ main .flip-back .fb-link:hover{background:#6C3FE8;color:#fff;text-decoration:non
       card.classList.toggle('flipped');
     });
   });
+})();
+</script>
+
+<script>
+/* Feature section only: scroll reveal */
+(function () {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('feat-anim');
+  var items = document.querySelectorAll('main .fbox-grid .fbox, main .fbox-cta');
+  if (!('IntersectionObserver' in window)) { items.forEach(function(el){el.classList.add('in');}); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.style.transitionDelay = ((Array.prototype.indexOf.call(items, e.target) % 3) * 90) + 'ms';
+        e.target.classList.add('in'); io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  items.forEach(function (el) { io.observe(el); });
 })();
 </script>
 </body>
