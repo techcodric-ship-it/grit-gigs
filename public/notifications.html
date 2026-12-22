@@ -5,9 +5,9 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, follow"/>
-<title>Inbox â€” Grit&Gigs</title>
+<title>Inbox — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=57"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=58"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <style>
 .readall{display:inline-flex;align-items:center;gap:6px;border:1px solid #e4e2ee;background:#fff;color:#4b5563;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .15s ease;}
 .readall:hover{background:#6C3FE8;border-color:#6C3FE8;color:#fff;box-shadow:0 4px 12px rgba(108,63,232,.28);transform:translateY(-1px);}
@@ -23,7 +23,7 @@
 <header class="topnav">
   <a class="nav-logo" href="/feed" title="Grit&Gigs home"><div class="nav-logo-mark"><img src="/logo.svg?v=4" alt="" width="32" height="32"></div><span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span></a>
   <div class="searchwrap">
-      <div class="searchbox"><input id="navSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="navSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barterâ€¦"/></div>
+      <div class="searchbox"><input id="navSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="navSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barter…"/></div>
       <div class="searchdrop" id="navSearchDrop" role="listbox" aria-label="Search suggestions"></div>
     </div>
   <div class="icons">
@@ -53,7 +53,7 @@
   <div class="modal">
     <h3>Sign in</h3>
     <div class="fld"><label>Email</label><input type="email" id="loginEmail" placeholder="you@email.com"/></div>
-    <div class="fld"><label>Password</label><input type="password" id="loginPass" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"/></div>
+    <div class="fld"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
     <div class="err" id="loginErr"></div>
     <div class="actions"><button class="primary" id="loginSubmit">Sign in</button></div>
     <div class="note">No account? <a href="#" id="gotoRegister">Create one here</a></div>
@@ -69,7 +69,7 @@
     </div>
     <div class="fld"><label>Email</label><input type="email" id="regEmail" placeholder="you@email.com"/></div>
     <div class="fld"><label>Phone (WhatsApp)</label><input type="tel" id="regPhone" placeholder="+91 98765 43210"/></div>
-    <div class="fld"><label>Password (8+ chars)</label><input type="password" id="regPass" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"/></div>
+    <div class="fld"><label>Password (8+ chars)</label><input type="password" id="regPass" placeholder="••••••••"/></div>
     <div class="err" id="regErr"></div>
     <div class="actions">
       <button class="ghost" id="regCancel">Cancel</button>
@@ -123,10 +123,10 @@
   });
 
   var list = $('ntfList');
-  var ico = { COMMUNITY_LIKE: 'â¤', COMMUNITY_COMMENT: 'ðŸ’¬', COMMUNITY_FOLLOW: 'ðŸ‘¤', ORDER: 'ðŸ“¦', PROJECT: 'ðŸ“‹', BARTER: 'âŸ·', OTHER: 'ðŸ””' };
+  var ico = { COMMUNITY_LIKE: '❤', COMMUNITY_COMMENT: '💬', COMMUNITY_FOLLOW: '👤', ORDER: '📦', PROJECT: '📋', BARTER: '↔', OTHER: '🔔' };
   function load() {
     if (!c.token()) { list.innerHTML = '<div class="empty"><h3>Sign in to see activity</h3><button class="pbtn" id="here">Sign in</button></div>'; var h = $('here'); if (h) h.addEventListener('click', function () { c.openLogin(); }); return; }
-    list.innerHTML = '<div class="loading">Loadingâ€¦</div>';
+    list.innerHTML = '<div class="loading">Loading…</div>';
     c.api('/community/notifications?limit=40').then(function (r) {
       if (!r.ok) { list.innerHTML = '<div class="empty"><h3>Could not load</h3></div>'; return; }
       var d = r.d.data;
@@ -158,7 +158,7 @@
     var lbl = btn.querySelector('span');
     btn.classList.add('busy');
     btn.disabled = true;
-    lbl.textContent = 'Markingâ€¦';
+    lbl.textContent = 'Marking…';
     c.api('/community/notifications/read', { method: 'POST' }).then(function (r) {
       btn.classList.remove('busy');
       btn.disabled = false;
