@@ -73,6 +73,17 @@ describe("stale pending-work nudge", () => {
     expect(ORDERS).toContain("status = __st");
   });
 
+  it("hides the first-barter hero once the user already has a BARTER post", () => {
+    expect(ROUTE).toContain("AS barter_posts");
+    expect(ROUTE).toContain("WHERE user_id = $1 AND kind = 'BARTER'");
+    expect(ROUTE).toContain("hasBarterPost: Number(row.barter_posts) > 0");
+    expect(FEED).toContain("function hideBarterHero()");
+    expect(FEED).toContain("if (d.hasBarterPost) hideBarterHero();");
+    expect(FEED).toContain("if (body.kind === 'BARTER') { hideBarterHero();");
+    expect(FEED).toContain("card.offsetParent === null");
+    expect(FEED).toContain("localStorage.removeItem('gg_next_steps_feed')");
+  });
+
   it("keeps diagnostics local — no temporary SSH workflow in the repo", () => {
     expect(existsSync(resolve(ROOT, ".github/workflows/diagnose-activation.yml"))).toBe(false);
     expect(existsSync(resolve(ROOT, ".github/workflows/diagnose-pending-work.yml"))).toBe(false);

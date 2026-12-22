@@ -19,21 +19,30 @@ const ALLOWED = new Set([
 // emails, no recipient lists, no names — just two numbers for the banner.
 router.get("/activation/pending-work", authenticate, async (req: Request, res: Response): Promise<void> => {
   try {
-    const r = await pool.query<{ exchanges: number; offers: number }>(
+    const r = await pool.query<{ exchanges: number; offers: number; barter_posts: number }>(
       `SELECT
          (SELECT count(*)::int FROM barter_matches
            WHERE status = 'PENDING' AND (user1_id = $1 OR user2_id = $1)
              AND created_at < NOW() - INTERVAL '24 hours') AS exchanges,
          (SELECT count(*)::int FROM community_orders
            WHERE status = 'PENDING' AND (seller_id = $1 OR buyer_id = $1)
-             AND created_at < NOW() - INTERVAL '24 hours') AS offers`,
+             AND created_at < NOW() - INTERVAL '24 hours') AS offers,
+         (SELECT count(*)::int FROM community_posts
+           WHERE user_id = $1 AND kind = 'BARTER') AS barter_posts`,
       [req.user!.id],
     );
-    const row = r.rows[0] ?? { exchanges: 0, offers: 0 };
-    res.json({ success: true, data: { exchanges: Number(row.exchanges) || 0, offers: Number(row.offers) || 0 } });
+    const row = r.rows[0] ?? { exchanges: 0, offers: 0, barter_posts: 0 };
+    res.json({
+      success: true,
+      data: {
+        exchanges: Number(row.exchanges) || 0,
+        offers: Number(row.offers) || 0,
+        hasBarterPost: Number(row.barter_posts) > 0,
+      },
+    });
   } catch (err) {
     logger.warn({ err }, "pending-work nudge skipped");
-    res.json({ success: true, data: { exchanges: 0, offers: 0 } });
+    res.json({ success: true, data: { exchanges: 0, offers: 0, hasBarterPost: false } });
   }
 });
 

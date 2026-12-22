@@ -476,7 +476,7 @@
       var postsEl = $('posts');
       postsEl.insertBefore(c.renderPost(r.d.data, { countImpression: true }), postsEl.firstChild);
       c.toast(body.kind === 'BARTER' ? 'Barter posted! People can now make you an offer.' : 'Posted! Go get noticed.');
-      if (body.kind === 'BARTER') showPossibleMatches(r.d.data, body);
+      if (body.kind === 'BARTER') { hideBarterHero(); showPossibleMatches(r.d.data, body); }
       loadSuggest();
     });
   });
@@ -513,6 +513,10 @@
         return;
       }
       postsEl.innerHTML = '';
+      if (me && me.id && posts.some(function (row) {
+        var p = row.post || row;
+        return String(p.userId || '') === String(me.id) && p.kind === 'BARTER';
+      })) hideBarterHero();
       // Each BARTER / PROJECT post carries its own work status, so the state of
       // the work is visible right on the post rather than in a separate list.
       posts.forEach(function (row) { postsEl.appendChild(c.renderPost(row, { countImpression: true })); });
@@ -551,6 +555,16 @@
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(host, anchor.nextSibling);
     });
   }
+  // Activation hero is for first-time barter posters only. Once the signed-in
+  // user has a real BARTER post, the server flag hides it on every device.
+  function hideBarterHero() {
+    var hero = $('startBarterHero');
+    if (hero) hero.style.display = 'none';
+    try { localStorage.removeItem('gg_next_steps_feed'); } catch (e) {}
+    var cue = document.getElementById('newUserPostCue');
+    var cueX = cue && cue.querySelector('[data-x]');
+    if (cueX) cueX.click(); else if (cue) cue.remove();
+  }
   function loadPendingNudge() {
     var host = $('pendingNudge');
     if (!host) return;
@@ -559,6 +573,7 @@
     c.api('/activation/pending-work').then(function (r) {
       if (!r.ok) return;
       var d = r.d.data || {};
+      if (d.hasBarterPost) hideBarterHero();
       var ex = Number(d.exchanges || 0), of = Number(d.offers || 0);
       if (!ex && !of) return;
       var sig = ex + ':' + of;
@@ -702,7 +717,7 @@
       if (!has(postKey)) { showGritScoreCue(); return; }
       var host = document.getElementById('quickPost');
       var card = document.getElementById('startBarterHero') || (host ? host.closest('.card') : null);
-      if (!card || !host) { showGritScoreCue(); return; }
+      if (!card || !host || card.offsetParent === null) { showGritScoreCue(); return; }
       var tip = mkTip({
         id: 'newUserPostCue', eyebrow: '30 seconds',
         title: 'Post your first barter',
