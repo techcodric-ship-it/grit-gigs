@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=66"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=70"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=7"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body class="feed-sidebar-page">
@@ -47,7 +47,7 @@
     <div class="stories" id="stories"></div>
 
     <div class="card start-barter-hero" id="startBarterHero">
-      <div class="sbh-accent" aria-hidden="true"></div>
+      <div class="sbh-accent" aria-hidden="true"><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i><i class="sbh-particle"></i></div>
       <div class="sbh-top">
         <div class="sbh-main">
           <div class="sbh-head">
@@ -68,6 +68,7 @@
             <div class="sbh-tile sbh-tile-need"><span class="sbh-tile-label">You need</span><b>Landing page</b></div>
           </div>
           <div class="sbh-swapped" aria-hidden="true">&#10003; Swapped</div>
+          <div class="sbh-progress" aria-hidden="true"><i></i></div>
         </div>
       </div>
       <div class="sbh-steps">
@@ -79,11 +80,11 @@
 
     <div class="pending-nudge" id="pendingNudge" style="display:none;"></div>
 
-    <div class="card" style="padding:10px 16px;margin-bottom:18px;">
+    <div class="card quick-composer-card" style="padding:10px 16px;margin-bottom:18px;">
       <div class="card-comment-form" style="border:none;padding:6px 0;">
         <img id="quickAv" class="av" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line);"/>
         <input id="quickPost" placeholder="I can help with… and I need…" readonly/>
-        <button id="quickBtn" style="flex:0 0 auto;background:#6C3FE8;color:#fff;border:none;border-radius:10px;padding:9px 18px;font-weight:700;letter-spacing:-.01em;">Post a barter</button>
+        <button id="quickBtn" style="flex:0 0 auto;white-space:nowrap;background:#6C3FE8;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;letter-spacing:-.01em;">Post a barter</button>
       </div>
     </div>
 
@@ -847,6 +848,19 @@
     ['Resume polish', 'Coding help'],
     ['Social captions', 'Video editing']
   ];
+  if (window.matchMedia('(hover: hover)').matches) {
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      hero.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      hero.style.setProperty('--ry', (((e.clientX - r.left) / r.width) - .5) * 5 + 'deg');
+      hero.style.setProperty('--rx', (.5 - ((e.clientY - r.top) / r.height)) * 5 + 'deg');
+    });
+    hero.addEventListener('mouseleave', function () {
+      hero.style.setProperty('--rx', '0deg');
+      hero.style.setProperty('--ry', '0deg');
+    });
+  }
   var i = 0;
   setInterval(function () {
     setTimeout(function () {
