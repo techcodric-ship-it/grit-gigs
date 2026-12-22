@@ -22,6 +22,7 @@ import { createUpiPayout, createBankPayout } from "../lib/razorpay";
 import { PROJECT_ROOT } from "../lib/root";
 import { logger } from "../lib/logger";
 import { calcWithdrawFee, WITHDRAW_FEE_PCT } from "../lib/withdrawals";
+import { generateWalletStatementPdf } from "../lib/wallet-statement";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -197,6 +198,41 @@ router.get("/users/me/wallet", authenticate, async (req: Request, res: Response)
       kycVerified: !!kycRow?.kycVerified,
     },
   });
+});
+
+router.get("/users/me/wallet/statement.pdf", authenticate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const [me] = await db
+      .select({ firstName: usersTable.firstName, lastName: usersTable.lastName, email: usersTable.email })
+      .from(usersTable)
+      .where(eq(usersTable.id, req.user!.id))
+      .limit(1);
+    const txns = await db
+      .select()
+      .from(transactionsTable)
+      .where(eq(transactionsTable.userId, req.user!.id))
+      .orderBy(desc(transactionsTable.createdAt))
+      .limit(500);
+    const pdf = await generateWalletStatementPdf({
+      name: [me?.firstName, me?.lastName].filter(Boolean).join(" "),
+      email: me?.email || "",
+      generatedAt: new Date(),
+      transactions: txns.map((t) => ({
+        createdAt: t.createdAt,
+        description: t.description,
+        type: t.type,
+        status: t.status,
+        amount: Number(t.amount || 0),
+      })),
+    });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", 'attachment; filename="grit-gigs-statement.pdf"');
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(pdf);
+  } catch (err) {
+    logger.error({ err }, "[wallet] statement pdf failed");
+    res.status(500).json({ success: false, message: "Could not generate statement" });
+  }
 });
 
 router.post("/users/me/change-mobile", authenticate, async (req: Request, res: Response): Promise<void> => {
