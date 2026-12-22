@@ -41,9 +41,9 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span class="sbh-tile-label">You offer</span><b>Logo design</b>');
     expect(FEED).toContain('<span class="sbh-tile-label">You need</span><b>Landing page</b>');
     expect(FEED).toContain('<div class="sbh-swap-icon">');
-    expect(CSS).toContain(".sbh-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);}");
-    expect(CSS).toContain(".sbh-preview{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px 24px;background:#f8f6fd;border-left:1px solid #ebe6f7;}");
-    expect(CSS).toContain(".sbh-swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;}");
+    expect(CSS).toContain(".sbh-top{display:block;padding:26px 28px 22px 32px;}");
+    expect(CSS).toContain(".sbh-preview{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px 28px 18px 32px;background:#f8f6fd;border-top:1px solid #ebe6f7;}");
+    expect(CSS).toContain(".sbh-swap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;}");
     expect(CSS).toContain(".sbh-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #eeeaf7;background:#fff;}");
     expect(CSS).toContain(".sbh-step:last-child{border-right:0;}");
     expect(CSS).toContain("@media (max-width:760px){");
