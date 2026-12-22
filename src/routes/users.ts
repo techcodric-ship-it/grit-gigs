@@ -17,7 +17,7 @@ import { authenticate, optionalAuth } from "../middlewares/authenticate";
 import { getActivePlanForUser, getOrCreateSubscription, getPlan } from "../lib/subscriptions";
 import bcrypt from "bcryptjs";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
-import { uploadToSupabase } from "../lib/storage";
+import { uploadToSupabase, deleteFromSupabase } from "../lib/storage";
 import { createUpiPayout, createBankPayout } from "../lib/razorpay";
 import { PROJECT_ROOT } from "../lib/root";
 import { logger } from "../lib/logger";
@@ -36,6 +36,47 @@ const storage = multer.diskStorage({
     cb(null, `${Date.now()}-${file.originalname.replace(/[^a-zA-Z0-9.]/g, "_")}`),
 });
 const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
+
+// Banner uses the same storage + 5 MB limit as the profile photo, with an
+// image-only filter so the cover box never receives a non-image file.
+const bannerUpload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(String(file.originalname || "")).toLowerCase();
+    const okExt = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"].includes(ext);
+    const okMime = String(file.mimetype || "").startsWith("image/");
+    if (!okExt || !okMime) {
+      cb(new Error("Only image files (JPG, PNG, WebP, GIF or AVIF) are allowed for the banner"));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+function runBannerUpload(req: Request, res: Response, next: () => void): void {
+  bannerUpload.single("banner")(req, res, (err: unknown) => {
+    if (err) {
+      const msg = err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE"
+        ? "Banner image is larger than 5 MB"
+        : err instanceof Error ? err.message : "Banner upload rejected";
+      res.status(400).json({ success: false, message: msg });
+      return;
+    }
+    next();
+  });
+}
+
+async function removeStoredBanner(url: string | null | undefined): Promise<void> {
+  if (!url) return;
+  try {
+    if (url.startsWith("/uploads/profiles/")) {
+      await fs.promises.unlink(path.join(uploadDir, path.basename(url)));
+    } else {
+      await deleteFromSupabase(url);
+    }
+  } catch { /* best-effort cleanup only */ }
+}
 
 const RESUME_DIR = path.join(PROJECT_ROOT, "uploads", "resumes");
 fs.mkdirSync(RESUME_DIR, { recursive: true });
@@ -84,6 +125,7 @@ router.get("/users/search", optionalAuth, async (req, res): Promise<void> => {
       firstName: usersTable.firstName,
       lastName: usersTable.lastName,
       profilePhoto: usersTable.profilePhoto,
+      bannerPhoto: usersTable.bannerPhoto,
       city: usersTable.city,
       skillsOffered: usersTable.skillsOffered,
       skillsNeeded: usersTable.skillsNeeded,
@@ -305,6 +347,67 @@ router.post(
 );
 
 router.post(
+  "/users/me/banner",
+  authenticate,
+  runBannerUpload,
+  async (req, res): Promise<void> => {
+    try {
+      if (!req.file) {
+        res.status(400).json({ success: false, message: "No banner image uploaded" });
+        return;
+      }
+      const [before] = await db
+        .select({ bannerPhoto: usersTable.bannerPhoto })
+        .from(usersTable)
+        .where(eq(usersTable.id, req.user!.id))
+        .limit(1);
+      const supabaseUrl = await uploadToSupabase(
+        fs.readFileSync(req.file.path),
+        req.file.originalname,
+        "banners",
+        false,
+        req.file.mimetype,
+      );
+      const bannerPhoto = supabaseUrl || `/uploads/profiles/${req.file.filename}`;
+      await db
+        .update(usersTable)
+        .set({ bannerPhoto, updatedAt: new Date() })
+        .where(eq(usersTable.id, req.user!.id));
+      if (before?.bannerPhoto && before.bannerPhoto !== bannerPhoto) {
+        void removeStoredBanner(before.bannerPhoto);
+      }
+      try { req.app?.get("io")?.emit("profile:updated", { userId: req.user!.id }); } catch {}
+      res.json({ success: true, data: { bannerPhoto } });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      logger.error({ err, url: req.url, method: req.method }, "Banner upload error: " + msg);
+      res.status(500).json({ success: false, message: msg });
+    }
+  },
+);
+
+router.delete("/users/me/banner", authenticate, async (req, res): Promise<void> => {
+  try {
+    const [before] = await db
+      .select({ bannerPhoto: usersTable.bannerPhoto })
+      .from(usersTable)
+      .where(eq(usersTable.id, req.user!.id))
+      .limit(1);
+    await db
+      .update(usersTable)
+      .set({ bannerPhoto: null, updatedAt: new Date() })
+      .where(eq(usersTable.id, req.user!.id));
+    void removeStoredBanner(before?.bannerPhoto);
+    try { req.app?.get("io")?.emit("profile:updated", { userId: req.user!.id }); } catch {}
+    res.json({ success: true, data: { bannerPhoto: null } });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    logger.error({ err, url: req.url, method: req.method }, "Banner remove error: " + msg);
+    res.status(500).json({ success: false, message: msg });
+  }
+});
+
+router.post(
   "/users/me/resume",
   authenticate,
   resumeUpload.single("resume"),
@@ -482,6 +585,7 @@ router.put("/users/me", authenticate, async (req, res): Promise<void> => {
         socialLinks: usersTable.socialLinks,
         seekingTo: usersTable.seekingTo,
         profilePhoto: usersTable.profilePhoto,
+        bannerPhoto: usersTable.bannerPhoto,
         resumeUrl: usersTable.resumeUrl,
         resumeName: usersTable.resumeName,
         onboardingComplete: usersTable.onboardingComplete,
@@ -557,7 +661,7 @@ router.get("/users/by-ggid/:ggid", optionalAuth, async (req, res): Promise<void>
     const hexLower = prefix.toLowerCase();
     // Find users whose UUID starts with those 8 hex chars
     const users = await db
-      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto })
+      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, bannerPhoto: usersTable.bannerPhoto })
       .from(usersTable)
       .where(sql`LOWER(REPLACE(id::text, '-', '')) LIKE ${hexLower + '%'}`)
       .limit(5);
@@ -579,6 +683,7 @@ router.get("/users/:id", optionalAuth, async (req, res): Promise<void> => {
         firstName: usersTable.firstName,
         lastName: usersTable.lastName,
         profilePhoto: usersTable.profilePhoto,
+        bannerPhoto: usersTable.bannerPhoto,
         bio: usersTable.bio,
         tagline: usersTable.tagline,
         city: usersTable.city,

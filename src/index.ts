@@ -192,6 +192,7 @@ app.set("io", io);
             password_hash TEXT NOT NULL,
             role user_role NOT NULL DEFAULT 'USER',
             profile_photo TEXT,
+            banner_photo TEXT,
             bio TEXT,
             tagline TEXT,
             city TEXT,
@@ -1053,6 +1054,8 @@ $mig$
       // ── Onboarding: resume / CV upload (file kept in Supabase or /uploads) ──
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS resume_url TEXT`);
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS resume_name VARCHAR(255)`);
+      // ── Profile banner / cover photo ──
+      await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS banner_photo TEXT`);
       // ── Unique DiceBear avatar for every user (based on UUID id) ─────────
       // Replaces old name-based DiceBear avatars and fills missing ones.
       // Custom uploaded photos (non-DiceBear URLs) are left untouched.

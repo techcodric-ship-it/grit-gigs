@@ -1130,6 +1130,7 @@ router.get("/community/users/:id", optionalAuth, async (req: Request, res: Respo
       firstName: usersTable.firstName,
       lastName: usersTable.lastName,
       profilePhoto: usersTable.profilePhoto,
+      bannerPhoto: usersTable.bannerPhoto,
       email: usersTable.email,
       bio: usersTable.bio,
       tagline: usersTable.tagline,

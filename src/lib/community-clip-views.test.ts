@@ -103,8 +103,8 @@ describe("clip rendering and post views", () => {
     expect(EXPLORE).toContain("' + TILE_COMMENT + '<b>'");
     expect(PROFILE).toMatch(/tile-stats[\s\S]{0,620}<b data-view-count=/);
     expect(EXPLORE).toMatch(/tile-stats[\s\S]{0,620}<b data-view-count=/);
-    expect(PROFILE).toMatch(/<b id="pViews">0<\/b>views/);
-    expect(PROFILE).toMatch(/\$\('pViews'\)\.textContent = d\.views/);
+    expect(PROFILE).toMatch(/<b id="pViews">0<\/b><span class="pstat-label">views<\/span>/);
+    expect(PROFILE).toContain("['pViews', d.views]");
     expect(PROFILE).toContain(".tile[data-post-id=\"' + postId + '\"] .tile-stats");
     expect(PROFILE).toMatch(/c\.patchViewCount\(postId, nn\.viewCount\)/);
     expect(PROFILE).toContain("':scope > .tstat > b'");
@@ -116,8 +116,8 @@ describe("clip rendering and post views", () => {
 
   it.each(CACHE_PAGES)("%s busts the feed asset cache", (page) => {
     const s = file(`public/${page}`);
-    expect(s).toMatch(/feed\.css\?v=70/);
-    expect(s).toMatch(/feed-app\.js\?v=54/);
+    expect(s).toMatch(/feed\.css\?v=71/);
+    expect(s).toMatch(/feed-app\.js\?v=55/);
     expect(s).not.toMatch(/feed\.css\?v=54/);
     expect(s).not.toMatch(/feed-app\.js\?v=52/);
   });

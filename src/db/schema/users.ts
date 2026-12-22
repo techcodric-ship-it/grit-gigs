@@ -26,6 +26,7 @@ export const usersTable = pgTable("users", {
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
   profilePhoto: text("profile_photo"),
+  bannerPhoto: text("banner_photo"),
   bio: text("bio"),
   city: varchar("city", { length: 100 }),
   country: varchar("country", { length: 100 }).default("India").notNull(),
