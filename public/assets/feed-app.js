@@ -1276,7 +1276,7 @@
     });
   }
 
-  // ── wallet icon + profile dropdown (authed nav) ──
+  // ── transactions icon + profile dropdown (authed nav) ──
   function buildTopnavDropdown() {
     var ic = document.querySelector('.icons');
     if (!ic) return;
@@ -1284,8 +1284,8 @@
     if (!ic.querySelector('a[href="/wallet.html"]')) {
       var w = document.createElement('a');
       w.href = '/wallet.html';
-      w.title = 'Wallet';
-      w.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 10h18"/><circle cx="16" cy="15" r="1.6"/></svg>';
+      w.title = 'Transactions';
+      w.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>';
       var anchor = ic.querySelector('#navProfile') || ic.lastElementChild;
       ic.insertBefore(w, anchor);
     }
@@ -1320,7 +1320,7 @@
         '<div class="ct">' + esc(handleFor(me)) + '</div>' +
         '</div>' +
         '<a class="dd-item" href="/profile.html?id=' + esc(me.id) + '" data-go="/profile.html?id=' + esc(me.id) + '">View profile</a>' +
-        '<a class="dd-item" href="/wallet.html">Wallet</a>' +
+        '<a class="dd-item" href="/wallet.html">Transactions</a>' +
         '<a class="dd-item" href="/orders.html">Orders</a>' +
         '<a class="dd-item" href="/settings.html">Settings</a>' +
         '<div class="dd-sep"></div>' +

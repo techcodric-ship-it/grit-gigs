@@ -8,7 +8,7 @@
     ['Messages', '/messages.html', '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>'],
     ['Inbox', '/notifications.html', '<path d="M12 20.3 4.9 13a4.7 4.7 0 0 1 6.6-6.6l.5.5.5-.5A4.7 4.7 0 0 1 19 13Z"/>'],
     ['Orders', '/orders.html', '<path d="M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z"/><path d="M3.3 8.3 12 13.3l8.7-5"/><path d="M12 13.3V21"/>'],
-    ['Wallet', '/wallet.html', '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M16 10h5.5v4H16a2 2 0 0 1 0-4Z"/>']
+    ['Transactions', '/wallet.html', '<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/>']
   ];
 
   function isActive(href) {

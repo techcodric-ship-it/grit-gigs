@@ -71,9 +71,11 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
         doc.image(logoPath, left, 42, { width: 40, height: 40 });
         textX = left + 50;
       }
-      doc.font("Helvetica-Bold").fontSize(20).fillColor(INK)
-        .text("Grit", textX, 48, { continued: true })
-        .fillColor(VIOLET).text("&Gigs");
+      // Lockup on ONE line, same baseline, never wraps.
+      doc.font("Helvetica-Bold").fontSize(20);
+      const gritW = doc.widthOfString("Grit");
+      doc.fillColor(INK).text("Grit", textX, 48, { lineBreak: false });
+      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 48, { lineBreak: false });
       doc.font("Helvetica").fontSize(9).fillColor(MUTED)
         .text("gritandgigs.in", textX, 72);
       doc.font("Helvetica-Bold").fontSize(15).fillColor(INK)
@@ -175,5 +177,59 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
     } catch (err) {
       reject(err);
     }
+  });
+}
+
+export interface ReceiptData extends StatementData { transaction: StatementTxn & { id: string }; }
+
+/** Single-payment receipt PDF, same logo + one-line lockup. */
+export function generateTransactionReceiptPdf(data: ReceiptData): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({ size: "A4", margin: 48 });
+      const chunks: Buffer[] = [];
+      doc.on("data", (c: Buffer) => chunks.push(c));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
+      const left = 48, right = doc.page.width - 48, width = right - left;
+      const logoPath = path.join(PROJECT_ROOT, "public", "favicon-192.png");
+      let textX = left;
+      if (fs.existsSync(logoPath)) { doc.image(logoPath, left, 42, { width: 40, height: 40 }); textX = left + 50; }
+      doc.font("Helvetica-Bold").fontSize(20);
+      const gritW = doc.widthOfString("Grit");
+      doc.fillColor(INK).text("Grit", textX, 48, { lineBreak: false });
+      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 48, { lineBreak: false });
+      doc.font("Helvetica").fontSize(9).fillColor(MUTED).text("gritandgigs.in", textX, 72);
+      doc.font("Helvetica-Bold").fontSize(15).fillColor(INK).text("Payment Receipt", left, 50, { width, align: "right" });
+      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(VIOLET).lineWidth(2).stroke();
+      const t = data.transaction, debit = isDebitType(t.type);
+      const dt = new Date(t.createdAt);
+      const rows: Array<[string, string]> = [
+        ["Receipt for", data.name || "Account holder"],
+        ["Email", data.email || "-"],
+        ["Transaction ID", t.id],
+        ["Date & time", isNaN(dt.getTime()) ? "-" : dt.toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })],
+        ["Description", String(t.description || t.type || "Transaction")],
+        ["Type", String(t.type).replace(/_/g, " ")],
+        ["Status", String(t.status)],
+        ["Direction", debit ? "Paid out / debit" : "Received / credit"],
+      ];
+      let y = 124;
+      for (const [k, v] of rows) {
+        doc.font("Helvetica").fontSize(10).fillColor(MUTED).text(k, left, y, { width: 150 });
+        doc.font("Helvetica-Bold").fillColor(INK).text(v, left + 160, y, { width: width - 160 });
+        y += Math.max(24, doc.heightOfString(v, { width: width - 160 }) + 12);
+        doc.moveTo(left, y - 6).lineTo(right, y - 6).strokeColor(LINE).lineWidth(0.7).stroke();
+      }
+      y += 16;
+      doc.roundedRect(left, y, width, 64, 10).fillColor("#F4F1FF").fill();
+      doc.font("Helvetica").fontSize(10).fillColor(MUTED).text("Amount (INR)", left + 18, y + 12);
+      doc.font("Helvetica-Bold").fontSize(22).fillColor(debit ? "#C62828" : "#1A9E6C")
+        .text((debit ? "- " : "+ ") + fmt(Number(t.amount || 0)), left + 18, y + 28);
+      doc.font("Helvetica").fontSize(8).fillColor(MUTED).text(
+        "This receipt was generated from your Grit&Gigs account. Amounts in INR.",
+        left, doc.page.height - 64, { width, align: "center" });
+      doc.end();
+    } catch (err) { reject(err); }
   });
 }

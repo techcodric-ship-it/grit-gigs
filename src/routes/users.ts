@@ -12,7 +12,7 @@ import {
   transactionsTable,
   withdrawalRequestsTable,
 } from "../db";
-import { eq, ilike, or, desc, sql, and, gt, inArray } from "drizzle-orm";
+import { eq, ilike, or, desc, asc, sql, and, gt, gte, lte, inArray } from "drizzle-orm";
 import { authenticate, optionalAuth } from "../middlewares/authenticate";
 import { getActivePlanForUser, getOrCreateSubscription, getPlan } from "../lib/subscriptions";
 import bcrypt from "bcryptjs";
@@ -22,7 +22,7 @@ import { createUpiPayout, createBankPayout } from "../lib/razorpay";
 import { PROJECT_ROOT } from "../lib/root";
 import { logger } from "../lib/logger";
 import { calcWithdrawFee, WITHDRAW_FEE_PCT } from "../lib/withdrawals";
-import { generateWalletStatementPdf } from "../lib/wallet-statement";
+import { generateWalletStatementPdf, generateTransactionReceiptPdf, isDebitType } from "../lib/wallet-statement";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -176,7 +176,7 @@ router.get("/users/me/wallet", authenticate, async (req: Request, res: Response)
     .from(transactionsTable)
     .where(eq(transactionsTable.userId, req.user!.id))
     .orderBy(desc(transactionsTable.createdAt))
-    .limit(20);
+    .limit(200);
   const recentWithdrawals = await db
     .select()
     .from(withdrawalRequestsTable)
@@ -207,12 +207,21 @@ router.get("/users/me/wallet/statement.pdf", authenticate, async (req: Request, 
       .from(usersTable)
       .where(eq(usersTable.id, req.user!.id))
       .limit(1);
-    const txns = await db
-      .select()
-      .from(transactionsTable)
-      .where(eq(transactionsTable.userId, req.user!.id))
-      .orderBy(desc(transactionsTable.createdAt))
-      .limit(500);
+    const conds = [eq(transactionsTable.userId, req.user!.id)];
+    const from = req.query.from ? new Date(String(req.query.from) + "T00:00:00") : null;
+    const to = req.query.to ? new Date(String(req.query.to) + "T23:59:59.999") : null;
+    if (from && !isNaN(from.getTime())) conds.push(gte(transactionsTable.createdAt, from));
+    if (to && !isNaN(to.getTime())) conds.push(lte(transactionsTable.createdAt, to));
+    const sort = String(req.query.sort || "newest");
+    const order = sort === "oldest" ? asc(transactionsTable.createdAt)
+      : sort === "amount-desc" ? desc(transactionsTable.amount)
+      : sort === "amount-asc" ? asc(transactionsTable.amount)
+      : desc(transactionsTable.createdAt);
+    let txns = await db.select().from(transactionsTable)
+      .where(and(...conds)).orderBy(order).limit(500);
+    const flow = String(req.query.flow || "all");
+    if (flow === "credits") txns = txns.filter((t) => !isDebitType(t.type));
+    if (flow === "debits") txns = txns.filter((t) => isDebitType(t.type));
     const pdf = await generateWalletStatementPdf({
       name: [me?.firstName, me?.lastName].filter(Boolean).join(" "),
       email: me?.email || "",
@@ -232,6 +241,32 @@ router.get("/users/me/wallet/statement.pdf", authenticate, async (req: Request, 
   } catch (err) {
     logger.error({ err }, "[wallet] statement pdf failed");
     res.status(500).json({ success: false, message: "Could not generate statement" });
+  }
+});
+
+router.get("/users/me/wallet/transactions/:id/receipt.pdf", authenticate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const [txn] = await db.select().from(transactionsTable)
+      .where(and(eq(transactionsTable.id, String(req.params.id)), eq(transactionsTable.userId, req.user!.id)))
+      .limit(1);
+    if (!txn) { res.status(404).json({ success: false, message: "Transaction not found" }); return; }
+    const [me] = await db
+      .select({ firstName: usersTable.firstName, lastName: usersTable.lastName, email: usersTable.email })
+      .from(usersTable).where(eq(usersTable.id, req.user!.id)).limit(1);
+    const pdf = await generateTransactionReceiptPdf({
+      name: [me?.firstName, me?.lastName].filter(Boolean).join(" "),
+      email: me?.email || "",
+      generatedAt: new Date(),
+      transactions: [],
+      transaction: { id: txn.id, createdAt: txn.createdAt, description: txn.description, type: txn.type, status: txn.status, amount: Number(txn.amount || 0) },
+    });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", 'attachment; filename="grit-gigs-receipt.pdf"');
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(pdf);
+  } catch (err) {
+    logger.error({ err }, "[wallet] receipt pdf failed");
+    res.status(500).json({ success: false, message: "Could not generate receipt" });
   }
 });
 

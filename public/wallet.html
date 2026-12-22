@@ -5,10 +5,10 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, follow"/>
-<title>Wallet — Grit&Gigs</title>
+<title>Transactions — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=71"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=4" defer></script>
-<style> body{background:var(--bg,#fbfaff);color:var(--text,#1a1a2e);font-family:var(--font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);} .wrap{display:block;max-width:760px;margin:0 auto;padding:76px 20px 60px;} .card{background:#fff;border:1px solid var(--line,#eee);border-radius:16px;padding:20px;margin-bottom:18px;} h2{font-size:1.35rem;margin:0 0 4px;} .sub{color:var(--text-muted,#777);font-size:0.92rem;margin-bottom:16px;}  .row{display:flex;gap:12px;flex-wrap:wrap;} .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:11px 18px;font-weight:600;font-size:0.92rem;cursor:pointer;text-decoration:none;transition:.15s;} .primary{background:var(--violet,#6C3FE8);color:#fff;} .primary:hover{background:#5a34c6;} .ghost{background:var(--bg-alt,#f4f1ff);color:var(--violet,#6C3FE8);} .ghost:hover{background:#e9e2ff;} .mini{width:100%;border-radius:10px;background:#fdfdfe;} .mini .sep{height:1px;background:var(--line,#eee);margin:14px 0;} .mini h4{font-size:0.95rem;margin:0 0 8px;} .txn{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line,#f3f3f6);} .txn:last-child{border-bottom:none;} .txn .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--bg-alt,#f4f1ff);} .txn .b{flex:1;min-width:0;} .txn .t{font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .txn .d{font-size:0.78rem;color:var(--text-muted,#999);} .txn .a{font-weight:700;font-size:0.95rem;} .credit{color:var(--green,#1a9e6c);} .debit{color:var(--signal,#8a2be2);} .hist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;} .hist-head h4{margin:0;} .dl-btn{min-height:40px;border-radius:999px;padding:9px 16px;font-size:0.88rem;} .dl-btn:disabled{opacity:.6;cursor:wait;}
+<link rel="stylesheet" href="/assets/feed.css?v=71"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=5" defer></script>
+<style> body{background:var(--bg,#fbfaff);color:var(--text,#1a1a2e);font-family:var(--font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);} .wrap{display:block;max-width:760px;margin:0 auto;padding:76px 20px 60px;} .card{background:#fff;border:1px solid var(--line,#eee);border-radius:16px;padding:20px;margin-bottom:18px;} h2{font-size:1.35rem;margin:0 0 4px;} .sub{color:var(--text-muted,#777);font-size:0.92rem;margin-bottom:16px;}  .row{display:flex;gap:12px;flex-wrap:wrap;} .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:11px 18px;font-weight:600;font-size:0.92rem;cursor:pointer;text-decoration:none;transition:.15s;} .primary{background:var(--violet,#6C3FE8);color:#fff;} .primary:hover{background:#5a34c6;} .ghost{background:var(--bg-alt,#f4f1ff);color:var(--violet,#6C3FE8);} .ghost:hover{background:#e9e2ff;} .mini{width:100%;border-radius:10px;background:#fdfdfe;} .mini .sep{height:1px;background:var(--line,#eee);margin:14px 0;} .mini h4{font-size:0.95rem;margin:0 0 8px;} .txn{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line,#f3f3f6);} .txn:last-child{border-bottom:none;} .txn .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--bg-alt,#f4f1ff);} .txn .b{flex:1;min-width:0;} .txn .t{font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .txn .d{font-size:0.78rem;color:var(--text-muted,#999);} .txn .a{font-weight:700;font-size:0.95rem;} .credit{color:var(--green,#1a9e6c);} .debit{color:var(--signal,#8a2be2);} .hist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;} .hist-head h4{margin:0;} .dl-btn{min-height:40px;border-radius:999px;padding:9px 16px;font-size:0.88rem;} .dl-btn:disabled{opacity:.6;cursor:wait;} .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0 4px;} .filters label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:700;color:var(--text-muted,#777);text-transform:uppercase;letter-spacing:.04em;} .filters input,.filters select{min-height:40px;border:1px solid var(--line,#e6e2f5);border-radius:10px;padding:8px 10px;font:inherit;font-size:.88rem;background:#fff;color:inherit;} .rcpt-btn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e6e2f5);background:#f4f1ff;color:var(--violet,#6C3FE8);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;} .rcpt-btn:hover{background:#e9e2ff;} .rcpt-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .rcpt-btn:disabled{opacity:.55;cursor:wait;}
 </style>
 </head>
 <body>
@@ -31,13 +31,19 @@
 </header> <div class="wrap">
 <div class="card mini">
   <div class="hist-head">
-    <h4>Transaction history</h4>
+    <h4>Transactions</h4>
     <button class="btn primary dl-btn" id="dlStatement" type="button">Download statement</button>
+  </div>
+  <div class="filters">
+    <label>From<input type="date" id="fFrom"/></label>
+    <label>To<input type="date" id="fTo"/></label>
+    <label>Show<select id="fFlow"><option value="all">All</option><option value="credits">Credits</option><option value="debits">Debits</option></select></label>
+    <label>Sort<select id="fSort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="amount-desc">Amount: high to low</option><option value="amount-asc">Amount: low to high</option></select></label>
   </div>
   <div id="txns"><div class="empty">Loading…</div></div>
 </div>
 </div>
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=55"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=56"></script>
 <div class="toast" id="toast"></div>
 <script>
 (function () {
@@ -83,11 +89,33 @@
   var txnIcon = { CREDIT_PURCHASE: '\ud83d\udcb3', QUOTA_BUNDLE: '\ud83d\udce2', CREDITS_REWARD: '\ud83c\udf81', SERVICE_PAYMENT: '\ud83d\udce6', SERVICE_EARNING: '\ud83d\udcb8', WITHDRAWAL: '\ud83f\udfe6', REFUND: '\u21a9', COMMISSION: '\ud83c\udfdb', REFERRAL_REWARD: '\ud83d\udc65', PROJECT_REWARD: '\ud83d\udccb' };
   var isOut = function (t) { return t === 'WITHDRAWAL' || t === 'CREDIT_WITHDRAWAL' || t === 'SERVICE_PAYMENT' || t === 'COMMISSION' || t === 'SUBSCRIPTION' || t === 'PROJECT_REWARD'; };
 
-  function renderTxns(list) {
+  var allTxns = [];
+  function filtered() {
+    var from = $('fFrom').value ? new Date($('fFrom').value + 'T00:00:00') : null;
+    var to = $('fTo').value ? new Date($('fTo').value + 'T23:59:59.999') : null;
+    var flow = $('fFlow').value, sort = $('fSort').value;
+    var list = allTxns.filter(function (t) {
+      var d = new Date(t.createdAt || 0);
+      if (from && d < from) return false;
+      if (to && d > to) return false;
+      if (flow === 'credits' && isOut(t.type)) return false;
+      if (flow === 'debits' && !isOut(t.type)) return false;
+      return true;
+    });
+    list.sort(function (a, b) {
+      if (sort === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
+      if (sort === 'amount-desc') return Number(b.amount || 0) - Number(a.amount || 0);
+      if (sort === 'amount-asc') return Number(a.amount || 0) - Number(b.amount || 0);
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+    return list;
+  }
+  function renderTxns() {
+    var list = filtered();
     var el = $('txns');
-    if (!list || !list.length) { el.innerHTML = '<div class="empty">No transactions yet. Your payments and earnings will appear here.</div>'; return; }
+    if (!list.length) { el.innerHTML = '<div class="empty">No transactions for this selection. Try a different date or filter.</div>'; return; }
     el.innerHTML = '';
-    list.slice(0, 20).forEach(function (t) {
+    list.forEach(function (t) {
       var amt = Number(t.amount || 0);
       var out = isOut(t.type);
       var sign = out ? '-' : '+';
@@ -96,7 +124,9 @@
       div.innerHTML = '<div class="ic">' + (txnIcon[t.type] || '\ud83d\udca0') + '</div>' +
         '<div class="b"><div class="t">' + esc(t.description || t.type || 'Transaction') + '</div>' +
         '<div class="d">' + esc(new Date(t.createdAt || Date.now()).toLocaleString('en-IN')) + '</div></div>' +
-        '<div class="a ' + (out ? 'debit' : 'credit') + '">' + sign + '\u20b9' + amt.toLocaleString('en-IN') + '</div>';
+        '<div class="a ' + (out ? 'debit' : 'credit') + '">' + sign + '\u20b9' + amt.toLocaleString('en-IN') + '</div>' +
+        '<button class="rcpt-btn" type="button" title="Download receipt" aria-label="Download receipt"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></button>';
+      div.querySelector('.rcpt-btn').addEventListener('click', function () { downloadReceipt(t, this); });
       el.appendChild(div);
     });
   }
@@ -105,16 +135,36 @@
     api('/users/me/wallet').then(function (r) {
       if (!r.success) { $('txns').innerHTML = '<div class="empty">Could not load transactions. Please refresh.</div>'; return; }
       var d = r.data || {};
-      renderTxns(d.recentTransactions || d.transactions || []);
+      allTxns = d.recentTransactions || d.transactions || []; renderTxns();
     });
   }
 
+  ['fFrom','fTo','fFlow','fSort'].forEach(function (id) { $(id).addEventListener('change', renderTxns); });
+  function downloadPdf(url, filename, btn) {
+    if (btn) btn.disabled = true;
+    return fetch(url, { headers: { Authorization: 'Bearer ' + (c.token ? c.token() : localStorage.getItem('se_token') || '') } })
+      .then(function (r) { if (!r.ok) throw new Error('download failed'); return r.blob(); })
+      .then(function (blob) {
+        var u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      })
+      .catch(function () { if (c && c.toast) c.toast('Could not download. Please try again.', true); })
+      .then(function () { if (btn) btn.disabled = false; });
+  }
+  function downloadReceipt(t, btn) {
+    downloadPdf('/api/users/me/wallet/transactions/' + encodeURIComponent(t.id) + '/receipt.pdf', 'grit-gigs-receipt.pdf', btn);
+  }
   $('dlStatement').addEventListener('click', function () {
     var btn = this;
     btn.disabled = true;
     var orig = btn.textContent;
     btn.textContent = 'Preparing…';
-    fetch('/api/users/me/wallet/statement.pdf', {
+    var qs = new URLSearchParams();
+    if ($('fFrom').value) qs.set('from', $('fFrom').value);
+    if ($('fTo').value) qs.set('to', $('fTo').value);
+    qs.set('flow', $('fFlow').value); qs.set('sort', $('fSort').value);
+    fetch('/api/users/me/wallet/statement.pdf?' + qs.toString(), {
       headers: { Authorization: 'Bearer ' + (c.token ? c.token() : localStorage.getItem('se_token') || '') }
     }).then(function (r) {
       if (!r.ok) throw new Error('download failed');
