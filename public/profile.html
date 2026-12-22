@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <script>try{if(!localStorage.getItem('se_token')){location.replace('/');}}catch(e){}</script>
@@ -103,6 +103,75 @@
 .kycbtn:disabled{opacity:.55;cursor:default}
 .kycerr{display:none;color:#b91c1c;font-size:13px;font-weight:600;margin-top:10px}
 @media (max-width:640px){ .kycwrap{padding:4px 14px 18px} }
+
+/* ===== Profile redesign: White + Violet (visual only) ===== */
+:root{--pv:#6C3FE8;--pv2:#9b6bff;--pink:#17142b;--pmut:#5b5872;--pline:rgba(23,20,43,.1)}
+body{background:#f5f4fa}
+.pcard{background:rgba(255,255,255,.92);border:1px solid var(--pline);border-radius:20px;box-shadow:0 10px 30px rgba(60,40,140,.07)}
+.pbanner{height:132px;position:relative;overflow:hidden;background:linear-gradient(115deg,#3b1d8f,#6C3FE8 55%,#9b6bff 115%);background-size:180% 180%;animation:pAurora 9s ease-in-out infinite alternate}
+.pbanner::before,.pbanner::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
+.pbanner::before{width:220px;height:220px;right:-40px;top:-110px;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 65%);animation:pFloat 7s ease-in-out infinite alternate}
+.pbanner::after{width:160px;height:160px;left:12%;bottom:-110px;background:radial-gradient(circle,rgba(45,212,191,.5),transparent 65%);animation:pFloat 8s ease-in-out infinite alternate-reverse}
+@keyframes pAurora{from{background-position:0% 40%}to{background-position:100% 60%}}
+@keyframes pFloat{from{transform:translateY(0)}to{transform:translateY(16px)}}
+.pavwrap{position:relative;flex:0 0 auto;margin-top:-56px;align-self:flex-start;width:104px;height:104px}
+.pavwrap .pavatar{margin-top:0;width:96px;height:96px;position:absolute;inset:4px}
+.pavring{position:absolute;inset:0;width:104px;height:104px;transform:rotate(-90deg)}
+.pavring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.pavring .trk{stroke:rgba(108,63,232,.16)}
+.pavring .arc{stroke:url(#pRingGrad);stroke-dasharray:302;stroke-dashoffset:302;transition:stroke-dashoffset 1.2s cubic-bezier(.3,.7,.1,1)}
+.pname{color:var(--pink);letter-spacing:-.02em}
+.pmeta{color:var(--pmut)}
+.vbadge{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.rbadge{background:linear-gradient(120deg,var(--pv),var(--pv2));color:#fff}
+.pbtn{min-height:40px;border-radius:999px;padding:8px 18px;border-color:rgba(23,20,43,.16);color:var(--pink);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.pbtn:hover{transform:translateY(-1px);border-color:var(--pv);background:#f4f1ff}
+.pbtn.on,.pbtn.view{background:linear-gradient(120deg,var(--pv),var(--pv2));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(108,63,232,.32)}
+.pbtn.on:hover,.pbtn.view:hover{background:linear-gradient(120deg,#5a34c6,var(--pv));border-color:transparent}
+.ggid{min-height:32px}
+.pstats{gap:10px}
+.pstats>span{background:#f7f6fc;border:1px solid var(--pline);border-radius:14px;padding:9px 14px;color:var(--pmut)}
+.pstats b{color:var(--pink);font-variant-numeric:tabular-nums}
+.pstats .plink:hover{border-color:var(--pv)}
+.pbio{color:#374151}
+.pctitle{color:var(--pink);font-weight:800}
+.plabel{color:#8a87a0}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.skills span{display:inline-flex;align-items:center;min-height:32px;padding:6px 13px;border-radius:999px;background:#f0ebff;color:#4c2bb3;border:1px solid rgba(108,63,232,.22);font-size:12.5px;font-weight:700;animation:pChip .45s cubic-bezier(.3,.7,.1,1) both}
+.skills span:nth-child(2){animation-delay:.05s}.skills span:nth-child(3){animation-delay:.1s}.skills span:nth-child(4){animation-delay:.15s}.skills span:nth-child(5){animation-delay:.2s}.skills span:nth-child(6){animation-delay:.25s}.skills span:nth-child(7){animation-delay:.3s}.skills span:nth-child(8){animation-delay:.35s}
+@keyframes pChip{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+.workcard{border-radius:16px;border-color:var(--pline);background:#fff;transition:transform .2s ease,box-shadow .2s ease}
+.workcard:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(60,40,140,.13)}
+.workcard .wb a{color:var(--pv)}
+.portlinks a{min-height:40px;border-color:var(--pline);color:var(--pink);transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.portlinks a:hover{border-color:var(--pv);background:#f4f1ff;transform:translateY(-1px)}
+.prof-caption{position:relative;background:#fff;border:1px solid var(--pline);border-radius:16px;padding:6px;gap:6px;margin-bottom:14px}
+.prof-caption div{flex:1;justify-content:center;min-height:42px;align-items:center;border-radius:12px;font-weight:800;letter-spacing:.06em;position:relative;z-index:1;transition:color .2s ease}
+.prof-caption div.on{color:#fff;border-top:0;margin-top:0}
+.pTabInk{position:absolute;top:6px;bottom:6px;border-radius:12px;background:linear-gradient(120deg,var(--pv),var(--pv2));box-shadow:0 8px 18px rgba(108,63,232,.3);transition:left .3s cubic-bezier(.3,.7,.1,1),width .3s cubic-bezier(.3,.7,.1,1);z-index:0}
+.grid{gap:10px}
+.grid .tile{border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.grid .tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(60,40,140,.18)}
+.grid .tile img,.grid .tile video{transition:transform .35s ease}
+.grid .tile:hover img,.grid .tile:hover video{transform:scale(1.05)}
+.grid .tile-share{width:40px;height:40px}
+.pcard.pReveal{opacity:0;transform:translateY(16px)}
+.pcard.pReveal.pIn{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.3,.7,.1,1)}
+/* GritScore mini card */
+.pgs{display:flex;align-items:center;gap:16px;padding:16px 22px 20px;flex-wrap:wrap}
+.pgsRing{position:relative;width:84px;height:84px;flex:0 0 auto}
+.pgsRing svg{width:84px;height:84px;transform:rotate(-90deg)}
+.pgsRing circle{fill:none;stroke-width:7;stroke-linecap:round}
+.pgsRing .trk{stroke:rgba(108,63,232,.14)}
+.pgsRing .arc{stroke:var(--pv);stroke-dasharray:226;stroke-dashoffset:226;transition:stroke-dashoffset 1.2s cubic-bezier(.3,.7,.1,1)}
+.pgsNum{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--pink);font-weight:800;font-size:21px;line-height:1}
+.pgsNum small{font-size:10px;color:var(--pmut);font-weight:600;margin-top:2px}
+.pgsMain{flex:1;min-width:180px}
+.pgsMain b{color:var(--pink);font-size:15px}
+.pgsMain p{margin:4px 0 0;color:var(--pmut);font-size:13px;line-height:1.5}
+.pProTick{width:19px;height:19px;flex:0 0 auto;align-self:center}
+@media(max-width:640px){.pbanner{height:96px}.pavwrap{width:84px;height:84px;margin-top:-44px}.pavwrap .pavatar{width:76px;height:76px}.pavring{width:84px;height:84px}.pstats{gap:8px}.pstats>span{padding:8px 11px}.grid{gap:6px}.pgs{padding:14px}.prof-caption{gap:4px}}
+@media(prefers-reduced-motion:reduce){.pbanner,.pbanner::before,.pbanner::after,.skills span{animation:none}.pcard.pReveal{opacity:1;transform:none}.pavring .arc,.pgsRing .arc,.pTabInk,.grid .tile,.workcard,.pbtn{transition:none}}
 </style>
 </head>
 <body>
@@ -133,10 +202,10 @@
       <div class="pcard">
         <div class="pbanner"></div>
         <div class="phead">
-          <img id="pAv" class="pavatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt=""/>
+          <span class="pavwrap"><svg class="pavring" viewBox="0 0 104 104" aria-hidden="true"><defs><linearGradient id="pRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b6bff"/><stop offset="1" stop-color="#6C3FE8"/></linearGradient></defs><circle class="trk" cx="52" cy="52" r="48"/><circle class="arc" id="pAvArc" cx="52" cy="52" r="48"/></svg><img id="pAv" class="pavatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt=""/></span>
           <div class="pheadmain">
             <div class="pnamerow">
-              <div class="pname" id="pName">Hustler</div>
+              <div class="pname" id="pName">Hustler</div><svg class="pProTick" id="pProTick" style="display:none;" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>
 <span class="ponline" id="pOnline" title="Online now"></span>
               <span class="vbadge" id="pVerified" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg>Verified</span>
               <span class="rbadge" id="pSeek" style="display:none;"></span>
@@ -171,6 +240,15 @@
         <div class="pempty n" id="pSkillsEmpty" style="display:none;">No skills listed yet.</div>
         <div class="plabel mt" id="pWantLabel" style="display:none;">Looking for</div>
         <div class="skills" id="pSkillsWant" style="padding:8px 22px 18px;"></div>
+      </div>
+
+      <div class="pcard" id="pGsCard" style="display:none;">
+        <div class="pctitle">GritScore</div>
+        <div class="pgs">
+          <div class="pgsRing"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="trk" cx="42" cy="42" r="36"/><circle class="arc" id="pGsArc" cx="42" cy="42" r="36"/></svg><div class="pgsNum"><span id="pGsScore">300</span><small>/ 900</small></div></div>
+          <div class="pgsMain"><b id="pGsTier">Provisional</b><p id="pGsMeta"></p></div>
+          <a class="pbtn view" href="/gritscore" style="text-decoration:none;">View card</a>
+        </div>
       </div>
 
       <div class="pcard" id="pWorkCard" style="display:none;">
@@ -281,7 +359,8 @@
     if (!profId) {
       profId = me.id;
       $('pBtn').style.display = 'none';
-      loadProfile();
+      window.addEventListener('resize', paintTabInk);
+  loadProfile();
     }
   }
   window.onAuthed = function () { initNav(c.me()); };
@@ -611,14 +690,84 @@
     }, function () { renderKyc('NONE', null); });
   }
 
+  var statsAnimated = false;
+  function countUp(el, target) {
+    target = Number(target) || 0;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || target === 0) { el.textContent = target; return; }
+    var t0 = null;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, (ts - t0) / 800);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
   function applyStats(d) {
     if (!d) return;
-    $('pPosts').textContent = d.posts;
-    $('pFollowers').textContent = d.followers;
-    $('pFollowing').textContent = d.followingCount;
-    $('pLikes').textContent = d.likes;
-    $('pComments').textContent = d.comments;
-    $('pViews').textContent = d.views;
+    var vals = [['pPosts', d.posts], ['pFollowers', d.followers], ['pFollowing', d.followingCount], ['pLikes', d.likes], ['pComments', d.comments], ['pViews', d.views]];
+    vals.forEach(function (pair) {
+      var el = $(pair[0]); if (!el) return;
+      if (!statsAnimated) countUp(el, pair[1]); else el.textContent = pair[1];
+    });
+    statsAnimated = true;
+  }
+  function paintTabInk() {
+    var cap = document.querySelector('.prof-caption');
+    if (!cap) return;
+    var ink = cap.querySelector('.pTabInk');
+    if (!ink) { ink = document.createElement('span'); ink.className = 'pTabInk'; cap.insertBefore(ink, cap.firstChild); }
+    var on = cap.querySelector('[data-ptab].on');
+    if (!on || on.style.display === 'none') { ink.style.width = '0px'; return; }
+    ink.style.left = on.offsetLeft + 'px';
+    ink.style.width = on.offsetWidth + 'px';
+  }
+  function revealCards() {
+    var cards = document.querySelectorAll('#profileBody .pcard');
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('pIn'); io.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    cards.forEach(function (card) {
+      if (card.style.display === 'none') return;
+      card.classList.add('pReveal');
+      io.observe(card);
+    });
+    // Safety: never leave a card hidden.
+    setTimeout(function () { cards.forEach(function (card) { card.classList.add('pIn'); }); }, 1600);
+  }
+  function loadOwnGritScore() {
+    c.api('/gritscore/me').then(function (r) {
+      if (!r.ok) return;
+      var d = r.d.data || {};
+      var scans = d.scans || [];
+      if (d.isPro) { var tick = $('pProTick'); if (tick) tick.style.display = ''; }
+      if (!scans.length) return;
+      var scan = scans[0];
+      var score = Math.max(300, Math.min(900, Number(scan.score) || 300));
+      var card = $('pGsCard'); if (!card) return;
+      card.style.display = '';
+      $('pGsTier').textContent = scan.tier || 'Provisional';
+      $('pGsMeta').textContent = '300–900 scale' + (scan.verificationLabel ? ' · ' + scan.verificationLabel : '');
+      var pct = (score - 300) / 600;
+      requestAnimationFrame(function () {
+        var arc = $('pGsArc'); if (arc) arc.style.strokeDashoffset = String(226 * (1 - pct));
+        var avArc = $('pAvArc'); if (avArc) avArc.style.strokeDashoffset = String(302 * (1 - pct));
+      });
+      var num = $('pGsScore');
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) { num.textContent = score; return; }
+      var t0 = null;
+      function step(ts) {
+        if (!t0) t0 = ts;
+        var k = Math.min(1, (ts - t0) / 1000);
+        num.textContent = Math.round(300 + (score - 300) * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }).catch(function () {});
   }
   function refreshProfileRealtime() {
     if (!profId) return;
@@ -669,6 +818,7 @@
       var d = r.d.data;
       var u = d.user;
       $('profileBody').style.display = 'block';
+      revealCards(); paintTabInk();
       $('pAv').src = c.avatarFor(u);
       $('pName').textContent = (u.firstName || 'Hustler') + (u.lastName ? ' ' + u.lastName : '');
       applyStats(d);
@@ -725,6 +875,7 @@
       shareBtn.style.display = '';
       shareBtn.onclick = function () { c.shareProfile(u.id); };
       loadKyc(u, own);
+      if (own) loadOwnGritScore();
       if (own) {
         $('pViewBtn').onclick = function () {
           var t = document.querySelector('.prof-caption');
@@ -735,7 +886,7 @@
           el.addEventListener('click', function () {
             tabTouched = true;
             document.querySelectorAll('[data-ptab]').forEach(function (x) { x.classList.remove('on'); });
-            el.classList.add('on');
+            el.classList.add('on'); paintTabInk();
             loadPosts(el.getAttribute('data-ptab'));
           });
         });
