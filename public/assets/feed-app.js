@@ -676,7 +676,7 @@
     var mArr = mediaOf(p);
 
     var el = document.createElement('div');
-    el.className = 'card' + (isClip ? ' reel-card' : '');
+    el.className = 'card post-card' + (isClip ? ' reel-card' : '');
     el.dataset.id = p.id;
     el.dataset.kind = kind;
     var followBtn = '';

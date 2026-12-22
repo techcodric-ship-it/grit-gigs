@@ -992,3 +992,153 @@ html body .nav-logo-mark:has(img) img {
 .empty.empty-cta h3{font-size:21px;line-height:1.22;margin:0 0 8px;letter-spacing:-.02em;}
 .empty.empty-cta p{max-width:420px;margin:0 auto 16px;color:#666;line-height:1.6;font-size:13.5px;}
 .empty.empty-cta .sbh-primary{margin:0 auto;}
+
+/* ── feed post card lite polish (white + violet, posts only) ──
+   Scoped to .post-card (set in renderPost) so the hero, composer and
+   other .card surfaces are untouched. */
+.post-card {
+  border: 1px solid #ECE7F7;
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(60, 40, 140, .05), 0 12px 32px rgba(60, 40, 140, .04);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .post-card:hover {
+    transform: translateY(-2px);
+    border-color: #DED2FA;
+    box-shadow: 0 6px 18px rgba(60, 40, 140, .08), 0 20px 44px rgba(60, 40, 140, .07);
+  }
+}
+.post-card .card-head { padding: 14px 16px 10px; gap: 11px; }
+.post-card .card-head img.av {
+  width: 40px; height: 40px; flex: 0 0 40px;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #D9CCFF;
+}
+.post-card .card-head .who a { color: inherit; display: block; min-width: 0; }
+.post-card .card-head .nm { font-size: 14px; font-weight: 700; letter-spacing: -.01em; color: #1D1830; }
+.post-card .card-head .nm .vh {
+  color: #5B32C8; border-color: #D9CCFF; background: #F5F1FF;
+  border-radius: 999px; padding: 1px 6px; letter-spacing: .04em;
+}
+.post-card .card-head .meta { font-size: 12px; color: #8A84A3; margin-top: 1px; }
+.post-card .card-head .follow,
+.post-card .card-head .del {
+  flex: none; min-height: 34px; padding: 7px 15px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; line-height: 1;
+  transition: background .15s ease, color .15s ease, transform .15s ease;
+}
+.post-card .card-head .follow { background: #F0EAFF; color: #5B32C8; }
+.post-card .card-head .follow:hover { background: #6C3FE8; color: #fff; }
+.post-card .card-head .follow.on { background: #F1F0F6; color: #6B6780; }
+.post-card .card-head .follow.on:hover { background: #E7E4F2; color: #4A4660; }
+.post-card .card-head .del { background: #FDECEF; color: #C22B3C; }
+.post-card .card-head .del:hover { background: #FBD9DE; }
+.post-card .card-head .follow:active,
+.post-card .card-head .del:active { transform: scale(.96); }
+
+.post-card .card-media { margin: 2px 12px 0; border-radius: 14px; }
+.post-card .kind-stamp {
+  top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px;
+  background: rgba(24, 18, 43, .68); backdrop-filter: blur(6px);
+  font-size: 9.5px; letter-spacing: .07em;
+}
+.post-card .price-stamp {
+  left: 10px; bottom: 10px; padding: 5px 11px; border-radius: 999px;
+  background: rgba(11, 107, 74, .92); backdrop-filter: blur(6px);
+}
+
+.post-card .work-state {
+  margin: 10px 16px 2px; padding: 8px 12px; border-radius: 10px;
+  font-size: 12.5px; letter-spacing: -.005em;
+}
+.post-card .work-state .ws-dot { box-shadow: 0 0 0 3px rgba(255, 255, 255, .55); }
+.post-card .work-state.open { background: linear-gradient(90deg, #E7F8EF, #F2FBF6); color: #0B6B4A; }
+.post-card .work-state.pending { background: linear-gradient(90deg, #EEF3FF, #F6F8FF); color: #3D4FB8; }
+.post-card .work-state.busy { background: linear-gradient(90deg, #FFF4E0, #FFFAF0); color: #9A5B04; }
+.post-card .work-state.done { background: linear-gradient(90deg, #F0EAFF, #F8F5FF); color: #5A32C9; }
+.post-card .work-state .ws-note { color: inherit; opacity: .68; }
+
+.post-card .card-actions { padding: 8px 12px 2px; gap: 2px; }
+.post-card .card-actions button {
+  min-height: 34px; padding: 0 9px; border-radius: 999px; color: #3A3550;
+}
+.post-card .card-actions button:hover { background: #F5F1FF; color: #5B32C8; }
+.post-card .card-actions button.liked { color: #6C3FE8; }
+.post-card .card-actions .views {
+  min-height: 30px; padding: 0 11px 0 7px; border-radius: 999px;
+  border-color: #E7DFFB; background: #FAF8FF; color: #5B4A8A; box-shadow: none;
+}
+.post-card .card-actions .views .i { border-radius: 50%; background: #F0EAFF; box-shadow: none; }
+.post-card .card-likes { padding: 2px 16px 0; font-size: 13.5px; font-weight: 700; color: #26213A; }
+.post-card .card-caption { padding: 3px 16px 2px; color: #33304A; line-height: 1.5; }
+.post-card .barter-sec-label { margin-bottom: 3px; color: #9A92B8; letter-spacing: .1em; }
+.post-card .card-caption .tags a { color: #6C3FE8; }
+
+.post-card .barter-need {
+  margin: 8px 16px 12px; padding: 13px 14px 14px; border-radius: 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 100%);
+  border-color: #E7DFFB;
+  box-shadow: 0 8px 22px rgba(60, 40, 140, .05);
+}
+.post-card .barter-trade-head { margin-bottom: 10px; color: #9A92B8; }
+.post-card .barter-trade-row { align-items: center; gap: 11px; }
+.post-card .barter-need-label {
+  flex-basis: 62px; width: 62px; padding: 5px 0; border-radius: 999px;
+}
+.post-card .barter-trade-row.offers .barter-need-label { background: #E4F8EC; color: #12805C; }
+.post-card .barter-trade-row.needs .barter-need-label { background: #F0EAFF; color: #5B32C8; }
+.post-card .barter-need-text { padding-top: 0; font-size: 14.5px; color: #26213A; }
+.post-card .barter-swap {
+  width: 26px; height: 26px; margin: 5px 0 5px 18px;
+  border-color: #E7DFFB; box-shadow: 0 2px 6px rgba(108, 63, 232, .14);
+}
+.post-card .big-cta { border-radius: 999px; }
+
+.post-card .card-comments { padding: 2px 16px 4px; color: #33304A; }
+.post-card .card-date { padding: 1px 16px 9px; color: #A39BBD; letter-spacing: .06em; }
+.post-card .card-comment-form {
+  border-top-color: #F0EBFA; padding: 10px 12px; gap: 8px;
+}
+.post-card .card-comment-form input {
+  min-height: 38px; padding: 8px 14px; border-radius: 999px;
+  background: #F7F5FC; border: 1px solid transparent;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.post-card .card-comment-form input:focus {
+  background: #fff; border-color: #D9CCFF;
+  box-shadow: 0 0 0 3px rgba(108, 63, 232, .12);
+}
+.post-card .card-comment-form button {
+  flex: none; min-height: 38px; padding: 8px 14px; border-radius: 999px;
+  color: #6C3FE8; transition: background .15s ease;
+}
+.post-card .card-comment-form button:hover:not(:disabled) { background: #F0EAFF; }
+
+@media (max-width: 640px) {
+  .post-card { border-radius: 16px; margin-bottom: 14px; }
+  .post-card .card-head { padding: 12px 14px 9px; }
+  .post-card .card-head img.av { width: 38px; height: 38px; flex-basis: 38px; }
+  .post-card .card-head .follow,
+  .post-card .card-head .del { min-height: 36px; padding: 8px 13px; }
+  .post-card .card-media { margin: 2px 10px 0; border-radius: 12px; }
+  .post-card .work-state { margin: 9px 14px 2px; flex-wrap: wrap; }
+  .post-card .card-actions { padding: 7px 9px 2px; }
+  .post-card .card-actions button { min-height: 36px; }
+  .post-card .card-likes,
+  .post-card .card-caption,
+  .post-card .card-comments { padding-left: 14px; padding-right: 14px; }
+  .post-card .barter-need { margin: 8px 14px 12px; padding: 12px; }
+  .post-card .barter-need-label { flex-basis: 56px; width: 56px; }
+  .post-card .barter-swap { margin-left: 15px; }
+  .post-card .card-date { padding-left: 14px; padding-right: 14px; }
+  .post-card .card-comment-form { padding: 9px 10px; }
+  .post-card .card-comment-form input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-card,
+  .post-card .card-head .follow,
+  .post-card .card-head .del,
+  .post-card .card-comment-form input,
+  .post-card .card-comment-form button { transition: none; }
+  .post-card:hover { transform: none; }
+}
