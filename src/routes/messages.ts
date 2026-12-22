@@ -114,16 +114,22 @@ async function followConnectedIds(meId: string, candidateIds?: string[]): Promis
   return connected;
 }
 
-/** Mutual follow = both follow each other; auto-accepts message requests. */
-async function isMutualFollow(a: string, b: string): Promise<boolean> {
-  const rows = await db
+/**
+ * Message-request rule (amu): a sender who is NOT followed by the recipient
+ * must send a request first. Auto-accept only when the recipient follows
+ * the sender (recipient is sender's follower). Sender merely following the
+ * recipient is NOT enough. Mutual follow is covered by this same check.
+ */
+async function recipientFollowsSender(recipientId: string, senderId: string): Promise<boolean> {
+  const [row] = await db
     .select({ followerId: communityFollowsTable.followerId })
     .from(communityFollowsTable)
-    .where(or(
-      and(eq(communityFollowsTable.followerId, a), eq(communityFollowsTable.followingId, b)),
-      and(eq(communityFollowsTable.followerId, b), eq(communityFollowsTable.followingId, a)),
-    ));
-  return rows.length >= 2;
+    .where(and(
+      eq(communityFollowsTable.followerId, recipientId),
+      eq(communityFollowsTable.followingId, senderId),
+    ))
+    .limit(1);
+  return !!row;
 }
 
 type ConvRow = typeof conversationsTable.$inferSelect;
@@ -142,7 +148,7 @@ async function notifyMessageRequest(req: Request, recipientId: string, convId: s
     type: "MESSAGE_REQUEST",
     title: `Message request from ${name}`,
     message: `${name} wants to message you. Accept to start chatting.`,
-    linkUrl: "/messages.html",
+    linkUrl: `/messages.html?conversation=${convId}&tab=requests`,
   }).catch(() => {});
   const io = req.app.get("io");
   if (io) io.to(`user:${recipientId}`).emit("message:request", { conversationId: convId, requestStatus: "pending", fromUserId: req.user!.id });
@@ -492,15 +498,20 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
       res.json({ success: true, data: { conversation: existing, requestStatus: "pending", requestState: state } });
       return;
     }
-    // Declined: starting again sends a fresh request (requester = caller).
+    // Declined: starting again sends a fresh request (requester = caller),
+    // unless the recipient follows the sender now — then it auto-accepts.
+    const nowAuto = req.user!.role === "ADMIN" || await recipientFollowsSender(otherId, req.user!.id);
     const [reset] = await db.update(conversationsTable).set({
-      requestStatus: "pending", requesterId: req.user!.id, requestedAt: new Date(), requestRespondedAt: null, lastMessageAt: new Date(),
+      requestStatus: nowAuto ? "accepted" : "pending",
+      requesterId: nowAuto ? null : req.user!.id,
+      requestedAt: nowAuto ? null : new Date(),
+      requestRespondedAt: null, lastMessageAt: new Date(),
     }).where(eq(conversationsTable.id, existing.id)).returning();
     if (firstText) {
       await db.insert(messagesTable).values({ conversationId: existing.id, senderId: req.user!.id, messageText: firstText, attachments: [] });
-      await notifyMessageRequest(req, otherId, existing.id);
+      if (!nowAuto) await notifyMessageRequest(req, otherId, existing.id);
     }
-    res.json({ success: true, data: { conversation: reset, requestStatus: "pending", requestState: "pending_outgoing" } });
+    res.json({ success: true, data: { conversation: reset, requestStatus: reset.requestStatus, requestState: requestState(reset, req.user!.id) } });
     return;
   }
 
@@ -526,9 +537,11 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
     }
   }
 
-  // Message requests (Reddit-style): a brand-new direct chat starts as a
-  // request the recipient must accept. Auto-accepted when: work context
-  // (order/match/bid), mutual follow, or either side is an admin.
+  // Message requests: a brand-new direct chat from a sender the recipient
+  // does not follow starts as a request the recipient must accept (from
+  // Notifications or the Requests tab) before any chatting. Auto-accepted
+  // only when: work context (order/match/bid), recipient follows sender,
+  // or either side is an admin.
   const matchId = reqMatchId ?? null;
   const orderId = reqOrderId ?? null;
   const projectBidId = reqBidId ?? null;
@@ -536,7 +549,7 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
   if (!autoAccept) {
     const [other] = await db.select({ role: usersTable.role }).from(usersTable).where(eq(usersTable.id, otherId)).limit(1);
     if (!other) { res.status(404).json({ success: false, message: "User not found" }); return; }
-    autoAccept = other.role === "ADMIN" || req.user!.role === "ADMIN" || await isMutualFollow(req.user!.id, otherId);
+    autoAccept = other.role === "ADMIN" || req.user!.role === "ADMIN" || await recipientFollowsSender(otherId, req.user!.id);
   }
 
   const [conv] = await db
@@ -585,7 +598,7 @@ async function respondToRequest(req: Request, res: Response, accept: boolean): P
       message: accept
         ? `${req.user!.firstName} accepted your message request. You can chat now.`
         : `${req.user!.firstName} declined your message request.`,
-      linkUrl: "/messages.html",
+      linkUrl: `/messages.html?conversation=${convId}`,
     }).catch(() => {});
     const io = req.app.get("io");
     if (io) io.to(`user:${requesterId}`).emit(accept ? "message:request-accepted" : "message:request-declined", { conversationId: convId, requestStatus: updated.requestStatus });

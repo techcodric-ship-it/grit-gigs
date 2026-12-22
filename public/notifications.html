@@ -59,6 +59,15 @@
 .sk-c{width:42px;height:42px;flex:0 0 42px;border-radius:50%;}
 .sk-l{height:12px;margin-bottom:8px;}
 @keyframes skShine{from{background-position:200% 0;}to{background-position:-200% 0;}}
+.ntf-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.ntf-btn{min-height:40px;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid transparent;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;}
+.ntf-btn.accept{background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;box-shadow:0 6px 16px rgba(108,63,232,.32);}
+.ntf-btn.accept:hover{transform:translateY(-1px);}
+.ntf-btn.decline{background:#fff;color:#c62828;border-color:#f3c2c2;}
+.ntf-btn.decline:hover{background:#fdf0f0;}
+.ntf-btn[disabled]{opacity:.6;pointer-events:none;}
+.ntf-answered{margin-top:10px;font-size:12.5px;font-weight:800;}
+.ntf-answered.ok{color:#1b8458;}.ntf-answered.no{color:#c62828;}
 @media(max-width:560px){.act-head{padding:14px}.act-title h4{font-size:17px}.ntf{padding:14px}.ntf .ico{width:38px;height:38px;flex-basis:38px}}
 @media(prefers-reduced-motion:reduce){.ntf,.sk{animation:none}.readall{transition:none}}
 </style>
@@ -226,9 +235,48 @@
         el.className = 'ntf' + (n.isRead ? '' : ' unread');
         el.style.setProperty('--d', Math.min(i, 12) * 45 + 'ms');
         var icon = iconFor(n);
+        var convMatch = /[?&]conversation=([0-9a-fA-F-]{36})/.exec(n.linkUrl || '');
+        var isRequest = n.type === 'MESSAGE_REQUEST' && convMatch;
         el.innerHTML = '<span class="ico ' + icon[0] + '">' + icon[1] + '</span>' +
-          '<div class="tx"><b>' + c.esc(n.title) + '</b><span class="msg">' + c.esc(n.message) + '</span><div class="ago">' + c.timeAgo(n.createdAt) + '</div></div>' +
+          '<div class="tx"><b>' + c.esc(n.title) + '</b><span class="msg">' + c.esc(n.message) + '</span>' +
+          (isRequest ? '<div class="ntf-actions"><button type="button" class="ntf-btn accept">Accept</button><button type="button" class="ntf-btn decline">Decline</button></div>' : '') +
+          '<div class="ago">' + c.timeAgo(n.createdAt) + '</div></div>' +
           (n.isRead ? '' : '<span class="dot" aria-label="Unread"></span>');
+        if (isRequest) {
+          (function (convId, row) {
+            row.querySelectorAll('.ntf-btn').forEach(function (btn) {
+              btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var accept = btn.classList.contains('accept');
+                row.querySelectorAll('.ntf-btn').forEach(function (b) { b.disabled = true; });
+                btn.textContent = accept ? 'Accepting…' : 'Declining…';
+                c.api('/messages/conversations/' + convId + '/request/' + (accept ? 'accept' : 'decline'), { method: 'POST' }).then(function (r) {
+                  var box = row.querySelector('.ntf-actions');
+                  if (!r.ok) {
+                    // Already answered elsewhere counts as answered.
+                    if (/already answered/i.test((r.d && r.d.message) || '')) {
+                      if (box) box.innerHTML = '<span class="ntf-answered ok">Already answered — open Messages to chat.</span>';
+                      return;
+                    }
+                    row.querySelectorAll('.ntf-btn').forEach(function (b) { b.disabled = false; });
+                    btn.textContent = accept ? 'Accept' : 'Decline';
+                    c.toast((r.d && r.d.message) || 'Could not answer request', true);
+                    return;
+                  }
+                  if (box) box.innerHTML = '<span class="ntf-answered ' + (accept ? 'ok' : 'no') + '">' + (accept ? 'Accepted — you can chat now.' : 'Declined.') + '</span>';
+                  row.classList.remove('unread');
+                  var dt = row.querySelector('.dot'); if (dt) dt.remove();
+                  c.toast(accept ? 'Message request accepted' : 'Message request declined');
+                  if (accept) setTimeout(function () { location.href = '/messages.html?conversation=' + convId; }, 600);
+                }).catch(function () {
+                  row.querySelectorAll('.ntf-btn').forEach(function (b) { b.disabled = false; });
+                  btn.textContent = accept ? 'Accept' : 'Decline';
+                  c.toast('Network error', true);
+                });
+              });
+            });
+          })(convMatch[1], el);
+        }
         if (n.linkUrl && n.linkUrl !== '#') {
           el.setAttribute('role', 'button');
           el.setAttribute('tabindex', '0');

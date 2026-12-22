@@ -33,6 +33,8 @@
   var sharePostId = q.get('share');
   var shareProfileId = q.get('shareprofile');
   var startUserId = q.get('to');
+  var deepConvId = q.get('conversation');
+  var deepTab = q.get('tab');
   var ctxMatchId = q.get('matchId');
   var ctxOrderId = q.get('orderId');
 
@@ -2090,6 +2092,14 @@
     });
   } else if (shareProfileId) {
     loadShare();
+  } else if (deepConvId) {
+    // From a notification: open that chat (Requests tab if still pending).
+    refreshConversations().then(function () {
+      var cv = findConv(deepConvId);
+      if (!cv) { if (deepTab === 'requests') setTab('requests'); return; }
+      if (deepTab === 'requests' || isPendingIncoming(cv)) setTab('requests');
+      openConv(cv.id);
+    });
   } else if (startUserId) {
     var ctxBody = {};
     var ctxMatch = q.get('matchId'); if (ctxMatch) ctxBody.matchId = ctxMatch;

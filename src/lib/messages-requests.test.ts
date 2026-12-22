@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 // Message requests (Reddit-style), presence, and read ticks. Source-level,
 // matching the rest of this suite. The guards asserted here are the ones
 // that would be easy to drop: pending gate, recipient-only accept,
-// mutual-follow auto-accept, grandfathered existing chats.
+// recipient-follows-sender auto-accept, grandfathered existing chats.
 
 const ROOT = resolve(__dirname, "..", "..");
 const routes = readFileSync(resolve(ROOT, "src", "routes", "messages.ts"), "utf8");
@@ -13,6 +13,7 @@ const schema = readFileSync(resolve(ROOT, "src", "db", "schema", "messages.ts"),
 const usersSchema = readFileSync(resolve(ROOT, "src", "db", "schema", "users.ts"), "utf8");
 const index = readFileSync(resolve(ROOT, "src", "index.ts"), "utf8");
 const socket = readFileSync(resolve(ROOT, "src", "lib", "socket.ts"), "utf8");
+const notificationsPage = readFileSync(resolve(ROOT, "public", "notifications.html"), "utf8");
 
 function routeBlock(name: string): string {
   const start = routes.indexOf(name);
@@ -40,7 +41,8 @@ describe("starting a direct chat", () => {
 
   it("new direct chat starts pending unless auto-accepted", () => {
     expect(block).toContain('requestStatus: autoAccept ? "accepted" : "pending"');
-    expect(block).toContain("isMutualFollow(req.user!.id, otherId)");
+    expect(block).toContain("recipientFollowsSender(otherId, req.user!.id)");
+    expect(routes).not.toContain("isMutualFollow");
     expect(block).toMatch(/matchId \|\| orderId \|\| projectBidId/);
     expect(block).toContain('"ADMIN"');
   });
@@ -48,10 +50,17 @@ describe("starting a direct chat", () => {
   it("first message is stored and recipient notified as a request", () => {
     expect(block).toContain("notifyMessageRequest(req, otherId, conv.id)");
     expect(routes).toContain('type: "MESSAGE_REQUEST"');
+    // Notification deep-links to the conversation so Accept/Decline works inline.
+    expect(routes).toContain("/messages.html?conversation=${convId}&tab=requests");
+  });
+
+  it("auto-accept only when recipient follows sender (sender following recipient is not enough)", () => {
+    expect(routes).toContain("eq(communityFollowsTable.followerId, recipientId)");
+    expect(routes).toContain("eq(communityFollowsTable.followingId, senderId)");
   });
 
   it("declined chat can be re-requested", () => {
-    expect(block).toContain('requestStatus: "pending", requesterId: req.user!.id');
+    expect(block).toContain('requestStatus: nowAuto ? "accepted" : "pending"');
   });
 });
 
@@ -104,5 +113,14 @@ describe("presence + read ticks", () => {
     expect(routes).toContain("other.isOnline");
     expect(routes).toContain("requestCount");
     expect(routes).toContain("pending_incoming");
+  });
+});
+
+describe("notifications accept/decline", () => {
+  it("MESSAGE_REQUEST rows render inline Accept/Decline wired to endpoints", () => {
+    expect(notificationsPage).toContain("n.type === 'MESSAGE_REQUEST'");
+    expect(notificationsPage).toContain("ntf-btn accept");
+    expect(notificationsPage).toContain("ntf-btn decline");
+    expect(notificationsPage).toContain("/request/' + (accept ? 'accept' : 'decline')");
   });
 });
