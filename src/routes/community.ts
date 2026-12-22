@@ -6,7 +6,7 @@ import { logger } from "../lib/logger";
 import { uploadToSupabase } from "../lib/storage";
 import { likeTerm, rankTerms } from "../lib/search-suggest";
 import { PROJECT_ROOT } from "../lib/root";
-import { getCommunityQuota, consumeProposal, grantQuotaBundle, QUOTA_PLANS, FREE_GIG_POSTS, FREE_PROPOSALS, type QuotaPlanId } from "../lib/community-quota";
+import { getCommunityQuota, consumeProposal, refundProposal, grantQuotaBundle, QUOTA_PLANS, FREE_GIG_POSTS, FREE_PROPOSALS, type QuotaPlanId } from "../lib/community-quota";
 import { resolveGigAmount, canAfford } from "../lib/wallet-guards";
 import { areConnected } from "../lib/connections";
 import { PLATFORM_COMMISSION_PCT } from "../lib/subscriptions";
@@ -305,6 +305,28 @@ async function notify(userId: string, type: string, title: string, message: stri
   } catch (err) {
     logger.warn({ err }, "Failed to insert community notification");
   }
+}
+
+// Per-side delivery state, derived from delivery rows: a side counts as
+// delivered when it has a non-revision delivery newer than the other side's
+// latest revision request against it. BARTER needs BOTH sides delivered.
+type DeliveryLite = { senderId: string; isRevision: boolean; createdAt: Date };
+function deliveryFlags(order: { buyerId: string; sellerId: string }, deliveries: DeliveryLite[]): { sellerDelivered: boolean; buyerDelivered: boolean } {
+  const sideDelivered = (sideId: string, otherId: string) => {
+    const lastRevisionAt = deliveries
+      .filter(d => d.isRevision && d.senderId === otherId)
+      .reduce((max, d) => Math.max(max, new Date(d.createdAt).getTime()), 0);
+    return deliveries.some(d => !d.isRevision && d.senderId === sideId && new Date(d.createdAt).getTime() > lastRevisionAt);
+  };
+  return {
+    sellerDelivered: sideDelivered(order.sellerId, order.buyerId),
+    buyerDelivered: sideDelivered(order.buyerId, order.sellerId),
+  };
+}
+async function orderDeliveryFlags(order: { id: string; buyerId: string; sellerId: string }) {
+  const deliveries = await db.select({ senderId: communityOrderDeliveriesTable.senderId, isRevision: communityOrderDeliveriesTable.isRevision, createdAt: communityOrderDeliveriesTable.createdAt })
+    .from(communityOrderDeliveriesTable).where(eq(communityOrderDeliveriesTable.orderId, order.id));
+  return deliveryFlags(order, deliveries);
 }
 
 interface PostRowShape {
@@ -1449,18 +1471,13 @@ router.post("/community/posts/:id/order", authenticate, async (req: Request, res
     return;
   }
 
-  // Barter offers draw from the monthly proposal quota (freelancer quota).
-  {
-    const q = await consumeProposal(meId);
-    if (!q.allowed) {
-      res.status(402).json({
-        success: false,
-        code: "QUOTA_PROPOSAL",
-        message: `You've used all ${FREE_PROPOSALS} free proposals this month. 5 more = just ₹60.`,
-        usage: { proposals: { used: q.usage.proposalsUsed, free: q.usage.proposalsFree, bonus: q.usage.proposalsBonus, limit: FREE_PROPOSALS } },
-      });
-      return;
-    }
+  // One active order per buyer+post.
+  const [dupOrder] = await db.select({ id: communityOrdersTable.id }).from(communityOrdersTable)
+    .where(and(eq(communityOrdersTable.postId, post.id), eq(communityOrdersTable.buyerId, meId),
+      inArray(communityOrdersTable.status, ["PENDING", "IN_PROGRESS", "DELIVERED", "REVISION"]))).limit(1);
+  if (dupOrder) {
+    res.status(409).json({ success: false, message: "You already have an active request on this post.", data: { orderId: dupOrder.id } });
+    return;
   }
 
   // A client can only order a barter if their wallet can cover a quoted amount.
@@ -1498,6 +1515,19 @@ router.post("/community/posts/:id/order", authenticate, async (req: Request, res
   // BARTER is free by definition, so it never stores a monetary amount.
   const finalAmount = null;
 
+  // Barter offers draw from the monthly proposal quota. Consume LAST, after
+  // every validation above, and refund if the insert then fails.
+  const q = await consumeProposal(meId);
+  if (!q.allowed) {
+    res.status(402).json({
+      success: false,
+      code: "QUOTA_PROPOSAL",
+      message: `You've used all ${FREE_PROPOSALS} free proposals this month. 5 more = just ₹60.`,
+      usage: { proposals: { used: q.usage.proposalsUsed, free: q.usage.proposalsFree, bonus: q.usage.proposalsBonus, limit: FREE_PROPOSALS } },
+    });
+    return;
+  }
+
   try {
     const [order] = await db
       .insert(communityOrdersTable)
@@ -1528,6 +1558,7 @@ router.post("/community/posts/:id/order", authenticate, async (req: Request, res
       data: { orderId: order.id, conversationId: null, createdConversation: false, status: order.status },
     });
   } catch (err) {
+    await refundProposal(meId, q.consumedFrom);
     logger.error({ err }, "Failed to create community order");
     res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }
@@ -1586,11 +1617,23 @@ router.get("/community/orders", authenticate, async (req: Request, res: Response
     : [];
   const reviewedOrderIds = new Set(reviewedRows.map(r => r.orderId));
 
+  const deliveryRows = await db
+    .select({ orderId: communityOrderDeliveriesTable.orderId, senderId: communityOrderDeliveriesTable.senderId, isRevision: communityOrderDeliveriesTable.isRevision, createdAt: communityOrderDeliveriesTable.createdAt })
+    .from(communityOrderDeliveriesTable)
+    .where(inArray(communityOrderDeliveriesTable.orderId, rows.map(r => r.id)));
+  const deliveriesByOrder = new Map<string, DeliveryLite[]>();
+  for (const d of deliveryRows) {
+    const arr = deliveriesByOrder.get(d.orderId) ?? [];
+    arr.push(d);
+    deliveriesByOrder.set(d.orderId, arr);
+  }
+
   res.status(200).json({
     success: true,
     data: {
       orders: rows.map(r => ({
         ...r,
+        ...deliveryFlags(r, deliveriesByOrder.get(r.id) ?? []),
         hasReviewed: reviewedOrderIds.has(r.id),
         post: postById.get(r.postId) ?? null,
         buyer: userById.get(r.buyerId) ?? null,
@@ -1643,10 +1686,12 @@ router.get("/community/orders/:id", authenticate, async (req: Request, res: Resp
     .where(and(eq(communityOrderReviewsTable.orderId, order.id), eq(communityOrderReviewsTable.reviewerId, meId)))
     .limit(1);
 
+  const flags = deliveryFlags(order, deliveries);
   res.status(200).json({
     success: true,
     data: {
-      order,
+      order: { ...order, ...flags },
+      ...flags,
       post: post ?? null,
       buyer: buyer[0] ?? null,
       seller: seller[0] ?? null,
@@ -1660,14 +1705,19 @@ router.get("/community/orders/:id", authenticate, async (req: Request, res: Resp
 router.put("/community/orders/:id/accept", authenticate, async (req: Request, res: Response): Promise<void> => {
   const [order] = await db.select().from(communityOrdersTable).where(eq(communityOrdersTable.id, String(req.params.id))).limit(1);
   if (!order) { res.status(404).json({ success: false, message: "Order not found" }); return; }
-  if (order.sellerId !== req.user!.id && req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Only the seller can accept this order" }); return; }
+  if (order.sellerId !== req.user!.id) { res.status(403).json({ success: false, message: "Only the seller can accept this order" }); return; }
   if (order.status !== "PENDING") { res.status(400).json({ success: false, message: "Only pending orders can be accepted" }); return; }
+  const [activeOther] = await db.select({ id: communityOrdersTable.id }).from(communityOrdersTable)
+    .where(and(eq(communityOrdersTable.postId, order.postId), ne(communityOrdersTable.id, order.id),
+      inArray(communityOrdersTable.status, ["IN_PROGRESS", "DELIVERED", "REVISION"]))).limit(1);
+  if (activeOther) { res.status(409).json({ success: false, message: "Another order for this post is already in progress" }); return; }
 
   const [updated] = await db
     .update(communityOrdersTable)
     .set({ status: "IN_PROGRESS", updatedAt: new Date() })
-    .where(eq(communityOrdersTable.id, order.id))
+    .where(and(eq(communityOrdersTable.id, order.id), eq(communityOrdersTable.status, "PENDING")))
     .returning();
+  if (!updated) { res.status(409).json({ success: false, message: "Order already responded to" }); return; }
   notify(order.buyerId, "COMMUNITY_ORDER_ACCEPTED", "Order accepted!", `${req.user!.firstName} accepted your order and started working on it.`, `/orders`);
 
   const [existingConv] = await db
@@ -1704,12 +1754,21 @@ router.put("/community/orders/:id/accept", authenticate, async (req: Request, re
   res.status(200).json({ success: true, data: { ...updated, conversationId: conv.id } });
 });
 
-// ── PUT /community/orders/:id/deliver — seller delivers ──
+// ── PUT /community/orders/:id/deliver — seller delivers; on BARTER orders
+// the buyer delivers their side too (same route/payload). Order reaches
+// DELIVERED only when the required side(s) have delivered. ──
 router.put("/community/orders/:id/deliver", authenticate, async (req: Request, res: Response): Promise<void> => {
   const [order] = await db.select().from(communityOrdersTable).where(eq(communityOrdersTable.id, String(req.params.id))).limit(1);
   if (!order) { res.status(404).json({ success: false, message: "Order not found" }); return; }
-  if (order.sellerId !== req.user!.id && req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Only the seller can deliver on this order" }); return; }
+  const meId = req.user!.id;
+  const isSeller = order.sellerId === meId;
+  const isBuyer = order.buyerId === meId;
+  if (!isSeller && !(isBuyer && order.kind === "BARTER")) { res.status(403).json({ success: false, message: order.kind === "BARTER" ? "Only the buyer or seller can deliver on this barter order" : "Only the seller can deliver on this order" }); return; }
   if (order.status !== "IN_PROGRESS" && order.status !== "REVISION") { res.status(400).json({ success: false, message: "This order can't be delivered right now" }); return; }
+  const flagsBefore = await orderDeliveryFlags(order);
+  if (isSeller ? flagsBefore.sellerDelivered : flagsBefore.buyerDelivered) {
+    res.status(400).json({ success: false, message: "You have already delivered your side" }); return;
+  }
 
   const note = req.body?.note ? String(req.body.note).trim().slice(0, 2000) : null;
   const rawLink = req.body?.link ? String(req.body.link).trim().slice(0, 2000) : "";
@@ -1728,17 +1787,32 @@ router.put("/community/orders/:id/deliver", authenticate, async (req: Request, r
         .slice(0, 10)
     : [];
 
+  if (!note && !link && files.length === 0) {
+    res.status(400).json({ success: false, message: "Add a note, a link, or a file before delivering" }); return;
+  }
+
   const [delivery] = await db
     .insert(communityOrderDeliveriesTable)
-    .values({ orderId: order.id, senderId: req.user!.id, note, link, files, isRevision: false })
+    .values({ orderId: order.id, senderId: meId, note, link, files, isRevision: false })
     .returning();
+  const flags = await orderDeliveryFlags(order);
+  const bothDelivered = flags.sellerDelivered && flags.buyerDelivered;
+  const readyToReview = order.kind === "BARTER" ? bothDelivered : flags.sellerDelivered;
   const [updated] = await db
     .update(communityOrdersTable)
-    .set({ status: "DELIVERED", deliveredAt: new Date(), updatedAt: new Date() })
-    .where(eq(communityOrdersTable.id, order.id))
+    .set(readyToReview
+      ? { status: "DELIVERED", deliveredAt: new Date(), updatedAt: new Date() }
+      : { status: "IN_PROGRESS", updatedAt: new Date() })
+    .where(and(eq(communityOrdersTable.id, order.id), inArray(communityOrdersTable.status, ["IN_PROGRESS", "REVISION"])))
     .returning();
-  notify(order.buyerId, "COMMUNITY_ORDER_DELIVERED", "Work delivered!", `${req.user!.firstName} delivered your order. Please review it.`, `/orders`);
-  res.status(200).json({ success: true, data: { order: updated, delivery } });
+  const otherId = isSeller ? order.buyerId : order.sellerId;
+  notify(otherId, "COMMUNITY_ORDER_DELIVERED",
+    readyToReview ? "Work delivered!" : "One side delivered!",
+    readyToReview
+      ? `${req.user!.firstName} delivered. Please review it.`
+      : `${req.user!.firstName} delivered their side of the barter. Please deliver yours too.`,
+    `/orders`);
+  res.status(200).json({ success: true, data: { order: { ...(updated ?? order), ...flags }, delivery, ...flags, bothDelivered } });
 });
 
 // ── POST /community/orders/:id/review — rate the other party after completion ──
@@ -1773,10 +1847,16 @@ router.post("/community/orders/:id/review", authenticate, async (req: Request, r
     res.status(400).json({ success: false, message: "You've already reviewed this order" });
     return;
   }
-  const [created] = await db
-    .insert(communityOrderReviewsTable)
-    .values({ orderId: order.id, reviewerId: meId, revieweeId, rating, review: review || null })
-    .returning();
+  let created;
+  try {
+    [created] = await db
+      .insert(communityOrderReviewsTable)
+      .values({ orderId: order.id, reviewerId: meId, revieweeId, rating, review: review || null })
+      .returning();
+  } catch {
+    res.status(400).json({ success: false, message: "You've already reviewed this order" });
+    return;
+  }
   notify(revieweeId, "REVIEW_RECEIVED", "New review", `${req.user!.firstName} rated their order with you ${rating}/5.`, `/orders`);
   emitToRoom(req, `user:${revieweeId}`, "profile:updated", { userId: revieweeId });
   res.status(201).json({ success: true, data: { review: created } });
@@ -1786,8 +1866,17 @@ router.post("/community/orders/:id/review", authenticate, async (req: Request, r
 router.put("/community/orders/:id/complete", authenticate, async (req: Request, res: Response): Promise<void> => {
   const [order] = await db.select().from(communityOrdersTable).where(eq(communityOrdersTable.id, String(req.params.id))).limit(1);
   if (!order) { res.status(404).json({ success: false, message: "Order not found" }); return; }
-  if (order.buyerId !== req.user!.id && req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Only the buyer can complete this order" }); return; }
+  const isBarter = order.kind === "BARTER";
+  if (isBarter ? (order.buyerId !== req.user!.id && order.sellerId !== req.user!.id) : order.buyerId !== req.user!.id) {
+    res.status(403).json({ success: false, message: isBarter ? "Only the buyer or seller can complete this barter order" : "Only the buyer can complete this order" }); return;
+  }
   if (order.status !== "DELIVERED") { res.status(400).json({ success: false, message: "Only delivered orders can be completed" }); return; }
+  if (isBarter) {
+    const flags = await orderDeliveryFlags(order);
+    if (!flags.sellerDelivered || !flags.buyerDelivered) {
+      res.status(400).json({ success: false, message: "Both sides must deliver before this barter can be completed", data: flags }); return;
+    }
+  }
 
   // Barter orders are a skill exchange, and a null/zero amount means there is
   // nothing to transfer. Everything else (GIG / PROJECT) is a paid order and
@@ -1882,8 +1971,18 @@ router.put("/community/orders/:id/complete", authenticate, async (req: Request, 
   }
 
   await db.update(communityPostsTable).set({ status: "SOLD" }).where(eq(communityPostsTable.id, order.postId));
+  // Post is done: auto-cancel other still-pending orders for it.
+  const stalePending = await db.select({ id: communityOrdersTable.id, buyerId: communityOrdersTable.buyerId })
+    .from(communityOrdersTable)
+    .where(and(eq(communityOrdersTable.postId, order.postId), ne(communityOrdersTable.id, order.id), eq(communityOrdersTable.status, "PENDING")));
+  for (const stale of stalePending) {
+    const [cancelledStale] = await db.update(communityOrdersTable)
+      .set({ status: "CANCELLED", cancelledAt: new Date(), updatedAt: new Date() })
+      .where(and(eq(communityOrdersTable.id, stale.id), eq(communityOrdersTable.status, "PENDING"))).returning();
+    if (cancelledStale) notify(stale.buyerId, "COMMUNITY_ORDER_CANCELLED", "Request closed", "This post was completed with another request, so yours was cancelled.", `/orders`);
+  }
   notify(
-    order.sellerId,
+    order.sellerId === req.user!.id ? order.buyerId : order.sellerId,
     "COMMUNITY_ORDER_COMPLETED",
     "Order completed!",
     payout > 0
@@ -1891,9 +1990,10 @@ router.put("/community/orders/:id/complete", authenticate, async (req: Request, 
       : `${req.user!.firstName} marked your order as completed.`,
     `/orders`
   );
+  const completeFlags = await orderDeliveryFlags(order);
   res.status(200).json({
     success: true,
-    data: updated,
+    data: { ...updated, ...completeFlags },
     payout: payout > 0 ? { amount: payout, commission, commissionPct, netAmount } : null,
   });
 });
@@ -1902,24 +2002,37 @@ router.put("/community/orders/:id/complete", authenticate, async (req: Request, 
 router.put("/community/orders/:id/revise", authenticate, async (req: Request, res: Response): Promise<void> => {
   const [order] = await db.select().from(communityOrdersTable).where(eq(communityOrdersTable.id, String(req.params.id))).limit(1);
   if (!order) { res.status(404).json({ success: false, message: "Order not found" }); return; }
-  if (order.buyerId !== req.user!.id && req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Only the buyer can request a revision" }); return; }
+  const meId = req.user!.id;
+  const isBarter = order.kind === "BARTER";
+  if (isBarter ? (order.buyerId !== meId && order.sellerId !== meId) : order.buyerId !== meId) {
+    res.status(403).json({ success: false, message: isBarter ? "Only the buyer or seller can request a revision" : "Only the buyer can request a revision" }); return;
+  }
   if (order.status !== "DELIVERED") { res.status(400).json({ success: false, message: "Only delivered work can get a revision request" }); return; }
+  const otherId = order.buyerId === meId ? order.sellerId : order.buyerId;
+  if (isBarter) {
+    const flags = await orderDeliveryFlags(order);
+    const otherDelivered = otherId === order.sellerId ? flags.sellerDelivered : flags.buyerDelivered;
+    if (!otherDelivered) { res.status(400).json({ success: false, message: "Nothing to revise — the other side hasn't delivered yet" }); return; }
+  }
 
   const [post] = await db.select({ revisions: communityPostsTable.revisions }).from(communityPostsTable).where(eq(communityPostsTable.id, order.postId)).limit(1);
   const limit = post?.revisions ?? 0;
-  if (order.revisionsUsed >= limit && limit > 0) { res.status(400).json({ success: false, message: `This gig includes only ${limit} revision${limit === 1 ? "" : "s"}` }); return; }
+  // revisions = 0 means no revisions are included at all.
+  if (order.revisionsUsed >= limit) { res.status(400).json({ success: false, message: limit === 0 ? "This post includes no revisions" : `This gig includes only ${limit} revision${limit === 1 ? "" : "s"}` }); return; }
 
   const note = req.body?.note ? String(req.body.note).trim().slice(0, 2000) : null;
   const [updated] = await db
     .update(communityOrdersTable)
     .set({ status: "REVISION", revisionsUsed: sql`revisions_used + 1`, updatedAt: new Date() })
-    .where(eq(communityOrdersTable.id, order.id))
+    .where(and(eq(communityOrdersTable.id, order.id), eq(communityOrdersTable.status, "DELIVERED"), sql`revisions_used < ${limit}`))
     .returning();
+  if (!updated) { res.status(409).json({ success: false, message: "Revision limit reached or order state changed" }); return; }
   await db
     .insert(communityOrderDeliveriesTable)
-    .values({ orderId: order.id, senderId: req.user!.id, note: note ? `Revision request: ${note}` : "Revision requested", files: [], isRevision: true });
-  notify(order.sellerId, "COMMUNITY_ORDER_REVISION", "Revision requested", note ? `${req.user!.firstName} requested a revision: ${note.slice(0, 120)}` : `${req.user!.firstName} requested a revision.`, `/orders`);
-  res.status(200).json({ success: true, data: updated });
+    .values({ orderId: order.id, senderId: meId, note: note ? `Revision request: ${note}` : "Revision requested", files: [], isRevision: true });
+  notify(otherId, "COMMUNITY_ORDER_REVISION", "Revision requested", note ? `${req.user!.firstName} requested a revision: ${note.slice(0, 120)}` : `${req.user!.firstName} requested a revision.`, `/orders`);
+  const reviseFlags = await orderDeliveryFlags(order);
+  res.status(200).json({ success: true, data: { ...updated, ...reviseFlags } });
 });
 
 // ── PUT /community/orders/:id/cancel — either side cancels ──
@@ -1928,15 +2041,32 @@ router.put("/community/orders/:id/cancel", authenticate, async (req: Request, re
   if (!order) { res.status(404).json({ success: false, message: "Order not found" }); return; }
   const meId = req.user!.id;
   if (order.buyerId !== meId && order.sellerId !== meId && req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "You're not part of this order" }); return; }
-  if (order.status === "COMPLETED" || order.status === "CANCELLED") { res.status(400).json({ success: false, message: "This order can't be cancelled anymore" }); return; }
+  if (order.status === "COMPLETED" || order.status === "CANCELLED" || order.status === "REJECTED") { res.status(400).json({ success: false, message: "This order can't be cancelled anymore" }); return; }
 
   const [updated] = await db
     .update(communityOrdersTable)
     .set({ status: "CANCELLED", cancelledAt: new Date(), updatedAt: new Date() })
-    .where(eq(communityOrdersTable.id, order.id))
+    .where(and(eq(communityOrdersTable.id, order.id), notInArray(communityOrdersTable.status, ["COMPLETED", "CANCELLED", "REJECTED"])))
     .returning();
+  if (!updated) { res.status(409).json({ success: false, message: "Order state changed — cannot cancel now" }); return; }
   const other = order.buyerId === meId ? order.sellerId : order.buyerId;
   notify(other, "COMMUNITY_ORDER_CANCELLED", "Order cancelled", `${req.user!.firstName} cancelled the order.`, `/orders`);
+  res.status(200).json({ success: true, data: updated });
+});
+
+// ── PUT /community/orders/:id/reject — seller rejects a pending order
+// (distinct REJECTED status, vs buyer/seller cancel = CANCELLED) ──
+router.put("/community/orders/:id/reject", authenticate, async (req: Request, res: Response): Promise<void> => {
+  const [order] = await db.select().from(communityOrdersTable).where(eq(communityOrdersTable.id, String(req.params.id))).limit(1);
+  if (!order) { res.status(404).json({ success: false, message: "Order not found" }); return; }
+  if (order.sellerId !== req.user!.id) { res.status(403).json({ success: false, message: "Only the seller can reject this order" }); return; }
+  const [updated] = await db
+    .update(communityOrdersTable)
+    .set({ status: "REJECTED", cancelledAt: new Date(), updatedAt: new Date() })
+    .where(and(eq(communityOrdersTable.id, order.id), eq(communityOrdersTable.status, "PENDING")))
+    .returning();
+  if (!updated) { res.status(400).json({ success: false, message: "Only pending orders can be rejected" }); return; }
+  notify(order.buyerId, "COMMUNITY_ORDER_REJECTED", "Request declined", `${req.user!.firstName} declined your request.`, `/orders`);
   res.status(200).json({ success: true, data: updated });
 });
 

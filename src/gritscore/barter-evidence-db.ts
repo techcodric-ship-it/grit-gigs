@@ -8,6 +8,9 @@ import {
   barterDeliveriesTable,
   barterMatchesTable,
   barterRequestsTable,
+  communityOrderDeliveriesTable,
+  communityOrdersTable,
+  communityPostsTable,
   db,
   pool,
 } from "../db";
@@ -97,7 +100,53 @@ export async function collectBarterEvidence(userId: string, limit = BARTER_EVIDE
       /* barter_reviews may not exist yet — skip review evidence */
     }
 
-    return buildBarterDrafts({ userId, matches, requests, deliveries, reviews, limit });
+    // Completed community BARTER orders count as barter evidence too.
+    let communityOrders: Parameters<typeof buildBarterDrafts>[0]["communityOrders"] = [];
+    try {
+      const orders = await db
+        .select({
+          id: communityOrdersTable.id,
+          buyerId: communityOrdersTable.buyerId,
+          sellerId: communityOrdersTable.sellerId,
+          status: communityOrdersTable.status,
+          completedAt: communityOrdersTable.completedAt,
+          createdAt: communityOrdersTable.createdAt,
+          postContent: communityPostsTable.content,
+          wantText: communityPostsTable.wantText,
+          tags: communityPostsTable.tags,
+        })
+        .from(communityOrdersTable)
+        .innerJoin(communityPostsTable, eq(communityOrdersTable.postId, communityPostsTable.id))
+        .where(and(
+          eq(communityOrdersTable.kind, "BARTER"),
+          eq(communityOrdersTable.status, "COMPLETED"),
+          or(eq(communityOrdersTable.buyerId, userId), eq(communityOrdersTable.sellerId, userId)),
+        ))
+        .orderBy(desc(communityOrdersTable.completedAt))
+        .limit(6);
+      const orderIds = orders.map((o) => o.id);
+      const ownDeliveries = orderIds.length
+        ? await db.select({ orderId: communityOrderDeliveriesTable.orderId, link: communityOrderDeliveriesTable.link, createdAt: communityOrderDeliveriesTable.createdAt })
+            .from(communityOrderDeliveriesTable)
+            .where(and(inArray(communityOrderDeliveriesTable.orderId, orderIds), eq(communityOrderDeliveriesTable.senderId, userId), eq(communityOrderDeliveriesTable.isRevision, false)))
+            .orderBy(desc(communityOrderDeliveriesTable.createdAt))
+        : [];
+      communityOrders = orders.map((o) => ({
+        id: o.id,
+        buyerId: o.buyerId,
+        sellerId: o.sellerId,
+        status: o.status,
+        completedAt: o.completedAt,
+        createdAt: o.createdAt,
+        title: o.wantText || o.postContent,
+        skills: o.tags ?? [],
+        proofUrl: ownDeliveries.find((d) => d.orderId === o.id)?.link ?? null,
+      }));
+    } catch {
+      /* community tables may be absent on older deployments — skip */
+    }
+
+    return buildBarterDrafts({ userId, matches, requests, deliveries, reviews, communityOrders, limit });
   } catch (err) {
     // null means "could not read", so callers keep any derived rows already on
     // the card instead of mistaking a transient failure for no barter history.

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Messages — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=63"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=70"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <style>
   .wrap{display:block;padding:76px 0 0;}
   .msg-wrap{display:flex;height:calc(100vh - 76px);align-items:stretch;background:#fff;}
@@ -85,6 +85,8 @@
   .members .m img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#f0eef7;}
   .share-bar{background:#faf6ff;border-bottom:1px solid #f0ebff;padding:10px 20px;font-size:13px;display:flex;gap:10px;align-items:center;color:#6C3FE8;}
   .share-bar b{font-size:13px;}
+  .barter-banner{background:#faf6ff;border-bottom:1px solid #f0ebff;padding:10px 20px;font-size:13px;display:flex;gap:10px;align-items:center;color:#6C3FE8;flex-wrap:wrap;}
+  .barter-banner a{font-weight:700;color:#6C3FE8;}
   .share-bar .x{margin-left:auto;cursor:pointer;font-weight:800;color:#8a8ea3;border:none;background:none;}
   .share-card{display:flex;gap:12px;align-items:center;background:#faf8ff;border:1px solid #ece7fb;border-radius:14px;padding:10px;}
   .share-card-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 64px;background:#eee;display:block;}
@@ -181,6 +183,7 @@
     <div class="msg-main">
       <div class="share-bar" id="shareBar" style="display:none;"></div>
       <div class="mhead" id="mhead" style="display:none;"></div>
+      <div class="barter-banner" id="barterBanner" style="display:none;"></div>
       <div class="msg-empty" id="msgEmpty">
         <div style="font-size:34px;">✉️</div>
         <b>Pick a chat</b>
@@ -260,8 +263,8 @@
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=53"></script>
-  <script src="/assets/messages.js?v=14"></script>
+<script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=54"></script>
+  <script src="/assets/messages.js?v=15"></script>
 
 </body>
 </html>

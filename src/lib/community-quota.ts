@@ -76,7 +76,7 @@ export async function getCommunityQuota(userId: string): Promise<QuotaUsage> {
   };
 }
 
-export type QuotaResult = { allowed: boolean; code: "OK" | "QUOTA_GIG" | "QUOTA_PROPOSAL"; usage: QuotaUsage };
+export type QuotaResult = { allowed: boolean; code: "OK" | "QUOTA_GIG" | "QUOTA_PROPOSAL"; usage: QuotaUsage; consumedFrom?: "free" | "bonus" };
 
 async function consume(userId: string, kind: "gig" | "proposal"): Promise<QuotaResult> {
   const usage = await getCommunityQuota(userId);
@@ -93,10 +93,12 @@ async function consume(userId: string, kind: "gig" | "proposal"): Promise<QuotaR
   );
 
   const allowed = Number(res.rowCount) > 0;
+  const usedBefore = kind === "gig" ? usage.gigPostsUsed : usage.proposalsUsed;
   return {
     allowed,
     code: allowed ? "OK" : kind === "gig" ? "QUOTA_GIG" : "QUOTA_PROPOSAL",
     usage: allowed ? await getCommunityQuota(userId) : usage,
+    consumedFrom: allowed ? (usedBefore < freeLimit ? "free" : "bonus") : undefined,
   };
 }
 
@@ -118,4 +120,21 @@ export async function grantQuotaBundle(userId: string, gigBonus = 0, propBonus =
       updated_at = NOW()
     WHERE user_id = ${userId}`,
   );
+}
+/** Refunds one previously consumed unit (e.g. order creation failed after
+ *  consume). Pass consumedFrom from the QuotaResult so a paid bonus unit is
+ *  returned to the bonus pool, not converted into a free monthly slot. */
+export async function refundQuota(userId: string, kind: "gig" | "proposal", consumedFrom?: "free" | "bonus"): Promise<void> {
+  const usedCol = kind === "gig" ? "gig_posts_used" : "proposals_used";
+  const bonusCol = kind === "gig" ? "gig_posts_bonus" : "proposals_bonus";
+  try {
+    if (consumedFrom === "bonus") {
+      await db.execute(sql`UPDATE community_quotas SET ${sql.raw(bonusCol)} = ${sql.raw(bonusCol)} + 1, updated_at = NOW() WHERE user_id = ${userId}`);
+    } else {
+      await db.execute(sql`UPDATE community_quotas SET ${sql.raw(usedCol)} = GREATEST(${sql.raw(usedCol)} - 1, 0), updated_at = NOW() WHERE user_id = ${userId}`);
+    }
+  } catch { /* refund is best-effort; never mask the original failure */ }
+}
+export function refundProposal(userId: string, consumedFrom?: "free" | "bonus"): Promise<void> {
+  return refundQuota(userId, "proposal", consumedFrom);
 }

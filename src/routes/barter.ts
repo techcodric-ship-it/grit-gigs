@@ -48,6 +48,16 @@ function compactSkills(raw: string, limit = 3): string {
   return `"${parts.slice(0, limit).join(", ")}" +${parts.length - limit} more`;
 }
 
+// Match statuses that lock both requests: no edit/delete, no second accept.
+const ACTIVE_MATCH_STATUSES = ["ACCEPTED", "IN_PROGRESS", "DELIVERED"] as const;
+async function activeMatchForRequest(requestId: string, exceptMatchId?: string) {
+  const rows = await db.select().from(barterMatchesTable).where(and(
+    or(eq(barterMatchesTable.request1Id, requestId), eq(barterMatchesTable.request2Id, requestId)),
+    inArray(barterMatchesTable.status, [...ACTIVE_MATCH_STATUSES]),
+  )).limit(2);
+  return rows.find((m) => m.id !== exceptMatchId) ?? null;
+}
+
 router.get("/barter/requests", optionalAuth, async (req, res): Promise<void> => {
   const { page = "1", limit = "12", category, city, q, sort = "newest" } = req.query as Record<string, string>;
   const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -190,9 +200,9 @@ router.put("/barter/requests/:id", authenticate, async (req, res): Promise<void>
     if (req.body[key] !== undefined) (updates as Record<string, unknown>)[key] = req.body[key];
   }
 
-  // Block edit if already in an accepted match
-  const [_putAcc] = await db.select().from(barterMatchesTable).where(and(or(eq(barterMatchesTable.request1Id, request.id), eq(barterMatchesTable.request2Id, request.id)), eq(barterMatchesTable.status, "ACCEPTED"))).limit(1);
-  if (_putAcc) { res.status(403).json({ success: false, message: "Cannot edit — this exchange has an accepted match" }); return; }
+  // Block edit while a match is live (ACCEPTED/IN_PROGRESS/DELIVERED;
+  // classic revision maps back to IN_PROGRESS, there is no REVISION status).
+  if (await activeMatchForRequest(request.id)) { res.status(403).json({ success: false, message: "Cannot edit — this exchange has an active match" }); return; }
 
   const [updated] = await db.update(barterRequestsTable).set(updates).where(eq(barterRequestsTable.id, request.id)).returning();
   res.json({ success: true, data: { request: updated } });
@@ -202,9 +212,18 @@ router.delete("/barter/requests/:id", authenticate, async (req, res): Promise<vo
   const [request] = await db.select().from(barterRequestsTable).where(eq(barterRequestsTable.id, String(req.params.id)));
   if (!request) { res.status(404).json({ success: false, message: "Request not found" }); return; }
   if (request.userId !== req.user!.id) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
-  // Block delete if already in an accepted match
-  const [_delAcc] = await db.select().from(barterMatchesTable).where(and(or(eq(barterMatchesTable.request1Id, request.id), eq(barterMatchesTable.request2Id, request.id)), eq(barterMatchesTable.status, "ACCEPTED"))).limit(1);
-  if (_delAcc) { res.status(403).json({ success: false, message: "Cannot delete — this exchange has an accepted match" }); return; }
+  if (await activeMatchForRequest(request.id)) { res.status(403).json({ success: false, message: "Cannot delete — this exchange has an active match" }); return; }
+  // Withdraw any still-pending match requests involving this request.
+  const pending = await db.select().from(barterMatchesTable).where(and(
+    or(eq(barterMatchesTable.request1Id, request.id), eq(barterMatchesTable.request2Id, request.id)),
+    eq(barterMatchesTable.status, "PENDING"),
+  ));
+  for (const m of pending) {
+    await db.update(barterMatchesTable).set({ status: "CANCELLED", updatedAt: new Date() })
+      .where(and(eq(barterMatchesTable.id, m.id), eq(barterMatchesTable.status, "PENDING")));
+    const otherId = m.user1Id === req.user!.id ? m.user2Id : m.user1Id;
+    await db.insert(notificationsTable).values({ userId: otherId, type: "EXCHANGE_CANCELLED", title: "Exchange request withdrawn", message: `${req.user!.firstName} withdrew their exchange request.`, linkUrl: "/dashboard#my-exchanges" }).catch(() => {});
+  }
   await db.update(barterRequestsTable).set({ status: "CANCELLED" }).where(eq(barterRequestsTable.id, request.id));
   res.json({ success: true, message: "Request cancelled" });
 });
@@ -354,19 +373,20 @@ router.post("/barter/matches", authenticate, async (req, res): Promise<void> => 
     return;
   }
 
+  // Only a live match blocks re-matching: after REJECTED/CANCELLED (or a
+  // completed exchange) the same pair may match again.
   const [existing] = await db
     .select()
     .from(barterMatchesTable)
-    .where(
+    .where(and(
       or(
         and(eq(barterMatchesTable.request1Id, myRequest.id), eq(barterMatchesTable.request2Id, targetRequestId)),
         and(eq(barterMatchesTable.request1Id, targetRequestId), eq(barterMatchesTable.request2Id, myRequest.id)),
       ),
-    );
+      inArray(barterMatchesTable.status, ["PENDING", ...ACTIVE_MATCH_STATUSES]),
+    ));
 
-  // Block if target exchange already accepted elsewhere
-  const [_tgtAcc] = await db.select().from(barterMatchesTable).where(and(or(eq(barterMatchesTable.request1Id, targetRequestId), eq(barterMatchesTable.request2Id, targetRequestId)), eq(barterMatchesTable.status, "ACCEPTED"))).limit(1);
-  if (_tgtAcc) { res.status(400).json({ success: false, message: "This exchange has already been matched and accepted" }); return; }
+  if (await activeMatchForRequest(String(targetRequestId))) { res.status(400).json({ success: false, message: "This exchange has already been matched and accepted" }); return; }
 
   if (existing) {
     res.status(400).json({ success: false, message: "Match request already exists" });
@@ -414,17 +434,32 @@ router.put("/barter/matches/:id/respond", authenticate, async (req, res): Promis
   if (match.user2Id !== req.user!.id) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
   if (match.status !== "PENDING") { res.status(400).json({ success: false, message: "Match already responded to" }); return; }
 
+  if (action === "accept") {
+    // One accepted match per request, on either side.
+    const clash = (await activeMatchForRequest(match.request1Id, match.id)) ?? (await activeMatchForRequest(match.request2Id, match.id));
+    if (clash) { res.status(409).json({ success: false, message: "One of these exchanges already has an active match" }); return; }
+  }
+
   const newStatus = action === "accept" ? "ACCEPTED" : "REJECTED";
+  // Atomic claim: only the first respond (double-click / race) transitions
+  // out of PENDING, so no duplicate conversations/notifications.
   const [updated] = await db
     .update(barterMatchesTable)
     .set({ status: newStatus, updatedAt: new Date() })
-    .where(eq(barterMatchesTable.id, match.id))
+    .where(and(eq(barterMatchesTable.id, match.id), eq(barterMatchesTable.status, "PENDING")))
     .returning();
+  if (!updated) { res.status(409).json({ success: false, message: "Match already responded to" }); return; }
+
+  if (action === "accept") {
+    await db.update(barterRequestsTable).set({ status: "MATCHED", updatedAt: new Date() })
+      .where(inArray(barterRequestsTable.id, [match.request1Id, match.request2Id]));
+  }
 
   let conversationId: string | null = null;
 
   if (action === "accept") {
-    const [conv] = await db
+    const [existingConv] = await db.select().from(conversationsTable).where(eq(conversationsTable.matchId, match.id)).limit(1);
+    const [conv] = existingConv ? [existingConv] : await db
       .insert(conversationsTable)
       .values({
         user1Id: match.user1Id,

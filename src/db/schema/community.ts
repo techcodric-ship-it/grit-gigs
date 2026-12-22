@@ -101,6 +101,7 @@ export const communityOrderStatusEnum = pgEnum("community_order_status", [
   "REVISION",
   "COMPLETED",
   "CANCELLED",
+  "REJECTED",
 ]);
 
 export const communityOrderKindEnum = pgEnum("community_order_kind", ["GIG", "PROJECT", "BARTER"]);

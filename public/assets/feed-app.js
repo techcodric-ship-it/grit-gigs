@@ -1085,9 +1085,53 @@
   }
 
   // ── offer modal ──
-  function openOrderModal(kind, post) {
+  // Only feed.html ships #orderModal markup. Explore/Profile render the same
+  // "Make an offer" buttons, so inject + wire the identical modal there
+  // instead of silently doing nothing.
+  function ensureOrderModal() {
     var m = document.getElementById('orderModal');
-    if (!m) return;
+    if (m) return m;
+    m = document.createElement('div');
+    m.className = 'modal-backdrop';
+    m.id = 'orderModal';
+    m.innerHTML = '<div class="modal">'
+      + '<h3 id="orderTitle">Order</h3>'
+      + '<div class="sub">Send your requirements — you\'ll get updates and revisions here.</div>'
+      + '<div class="fld"><label>Requirements</label><textarea id="orderReq" rows="5" placeholder="Describe what you need…"></textarea></div>'
+      + '<div class="fld" id="orderAmtRow"><label>Amount (₹)</label><input type="number" id="orderAmt" placeholder="₹"/></div>'
+      + '<div class="err" id="orderErr"></div>'
+      + '<div class="actions"><button class="ghost" id="orderCancel">Cancel</button>'
+      + '<button class="primary" id="orderSubmit">Send</button></div></div>';
+    document.body.appendChild(m);
+    document.getElementById('orderCancel').addEventListener('click', function () { m.classList.remove('open'); });
+    m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('open'); });
+    document.getElementById('orderSubmit').addEventListener('click', function () {
+      var postId = m.dataset.post;
+      var req = document.getElementById('orderReq').value.trim();
+      var err = document.getElementById('orderErr');
+      if (!postId) { err.textContent = 'Could not find that post. Refresh and try again.'; toast('Could not find that post', true); return; }
+      if (!req) { err.textContent = 'Tell them what you need.'; return; }
+      var amt = Number(document.getElementById('orderAmt').value);
+      var btn = this;
+      btn.disabled = true;
+      var body = { content: req };
+      if (amt > 0) body.amount = amt;
+      api('/community/posts/' + postId + '/order', { method: 'POST', body: body }).then(function (r) {
+        btn.disabled = false;
+        if (!r.ok) { err.textContent = r.d.message || 'Failed'; toast(r.d.message || 'Could not send your offer', true); return; }
+        m.classList.remove('open');
+        document.getElementById('orderReq').value = '';
+        document.getElementById('orderAmt').value = '';
+        err.textContent = '';
+        toast('Sent to the creator!');
+      }).catch(function () { btn.disabled = false; err.textContent = 'Network error'; toast('Network error — offer not sent', true); });
+    });
+    return m;
+  }
+  function openOrderModal(kind, post) {
+    if (!post || !post.id) { toast('Could not open the offer form for this post', true); return; }
+    var m = ensureOrderModal();
+    if (!m) { toast('Could not open the offer form', true); return; }
     var t = document.getElementById('orderTitle');
     var f1 = document.getElementById('orderReq');
     if (t) t.textContent = 'Propose barter';
@@ -1099,7 +1143,10 @@
     if (amtRow) amtRow.style.display = 'none';
     var amt = document.getElementById('orderAmt');
     if (amt) amt.value = '';
+    var errEl = document.getElementById('orderErr');
+    if (errEl) errEl.textContent = '';
     m.classList.add('open');
+    if (f1) f1.focus();
   }
 
   // ── login / register / verify flows ──

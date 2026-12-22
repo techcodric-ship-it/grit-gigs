@@ -3,14 +3,26 @@ import { db } from "../db";
 import {
   barterMatchesTable,
   barterDeliveriesTable,
+  barterRequestsTable,
 } from "../db/schema/barter";
 import { conversationsTable, messagesTable } from "../db/schema/messages";
 import { notificationsTable, usersTable } from "../db/schema/users";
 import { authenticate } from "../middlewares/authenticate";
 import { sendNotificationEmail } from "../lib/email";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, sql, inArray } from "drizzle-orm";
 
 const router = Router();
+
+// Fire-and-forget email; never breaks the flow.
+function emailUser(userId: string, title: string, message: string): void {
+  db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, userId)).limit(1)
+    .then(([u]) => { if (u?.email) return sendNotificationEmail(u.email, title, message, "/dashboard#my-exchanges"); })
+    .catch(() => {});
+}
+async function setRequestStatuses(match: { request1Id: string; request2Id: string }, status: "ACTIVE" | "MATCHED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"): Promise<void> {
+  await db.update(barterRequestsTable).set({ status, updatedAt: new Date() })
+    .where(inArray(barterRequestsTable.id, [match.request1Id, match.request2Id])).catch(() => {});
+}
 
 // PUT /barter/matches/:id/complete
 // Either party marks their side done.
@@ -62,9 +74,12 @@ router.put("/barter/matches/:id/complete", authenticate, async (req: Request, re
     await db.execute(
       sql`UPDATE ${sql.identifier("barter_matches")} SET status = 'IN_PROGRESS', updated_at = NOW() WHERE id = ${matchId} AND status = 'ACCEPTED'`
     );
+    await setRequestStatuses(match, "IN_PROGRESS");
   }
 
   const waiting = !updatedMatch.confirmedByUser1 || !updatedMatch.confirmedByUser2;
+  if (waiting) emailUser(isUser1 ? match.user2Id : match.user1Id, "Partner completed their part!", `${req.user!.firstName} has completed their part of the exchange. Please confirm from your side.`);
+  else { emailUser(match.user1Id, "Both sides ready!", "Both parties have completed their exchange. Please deliver the project now."); emailUser(match.user2Id, "Both sides ready!", "Both parties have completed their exchange. Please deliver the project now."); }
 
   // Send a message to the conversation
   const [conv] = await db
@@ -151,7 +166,13 @@ router.put("/barter/matches/:id/complete", authenticate, async (req: Request, re
 router.post("/barter/matches/:id/deliver", authenticate, async (req: Request, res: Response): Promise<void> => {
   const userId = req.user!.id;
   const matchId = String(req.params.id);
-  const { deliveryNote, link } = req.body;
+  const deliveryNote = typeof req.body?.deliveryNote === "string" ? req.body.deliveryNote.trim() : "";
+  // No file column on barter_deliveries: a fileUrl is stored as the link.
+  const link = (typeof req.body?.link === "string" && req.body.link.trim()) || (typeof req.body?.fileUrl === "string" && req.body.fileUrl.trim()) || (typeof req.body?.file === "string" && req.body.file.trim()) || "";
+  if (!deliveryNote && !link) {
+    res.status(400).json({ success: false, message: "Add a delivery note or a link/file before delivering" });
+    return;
+  }
 
   const [match] = await db
     .select()
@@ -177,33 +198,34 @@ router.post("/barter/matches/:id/deliver", authenticate, async (req: Request, re
   const isUser1 = match.user1Id === userId;
   const flagColName = isUser1 ? 'delivered_by_user1' : 'delivered_by_user2';
 
-  // Atomically claim delivery flag — only the first request succeeds
-  const claimResult = await db.execute(
-    sql`UPDATE ${sql.identifier("barter_matches")} SET ${sql.identifier(flagColName)} = true, updated_at = NOW() WHERE id = ${matchId} AND ${sql.identifier(flagColName)} = false`
-  );
-  if (claimResult.rowCount === 0) {
-    res.status(400).json({ success: false, message: "You have already submitted your deliverable" });
-    return;
+  // Flag claim + delivery insert in ONE transaction: a failed insert rolls
+  // the flag back instead of stranding the user as "already delivered".
+  let delivery: typeof barterDeliveriesTable.$inferSelect;
+  let revisionNumber = 0;
+  try {
+    delivery = await db.transaction(async (tx) => {
+      const claimResult = await tx.execute(
+        sql`UPDATE ${sql.identifier("barter_matches")} SET ${sql.identifier(flagColName)} = true, updated_at = NOW() WHERE id = ${matchId} AND ${sql.identifier(flagColName)} = false AND status IN ('IN_PROGRESS', 'DELIVERED')`
+      );
+      if (claimResult.rowCount === 0) throw new Error("ALREADY_DELIVERED");
+      const userDeliveries = await tx
+        .select({ id: barterDeliveriesTable.id })
+        .from(barterDeliveriesTable)
+        .where(and(eq(barterDeliveriesTable.matchId, matchId), eq(barterDeliveriesTable.userId, userId)));
+      revisionNumber = userDeliveries.length;
+      const [row] = await tx
+        .insert(barterDeliveriesTable)
+        .values({ matchId, userId, deliveryNote: deliveryNote || null, link: link || null, revisionNumber })
+        .returning();
+      return row;
+    });
+  } catch (e) {
+    if (e instanceof Error && e.message === "ALREADY_DELIVERED") {
+      res.status(400).json({ success: false, message: "You have already submitted your deliverable" });
+      return;
+    }
+    throw e;
   }
-
-  // Count existing deliveries by this user for revision number
-  const userDeliveries = await db
-    .select()
-    .from(barterDeliveriesTable)
-    .where(and(eq(barterDeliveriesTable.matchId, matchId), eq(barterDeliveriesTable.userId, userId)));
-
-  const revisionNumber = userDeliveries.length;
-
-  const [delivery] = await db
-    .insert(barterDeliveriesTable)
-    .values({
-      matchId,
-      userId,
-      deliveryNote: deliveryNote || null,
-      link: link || null,
-      revisionNumber,
-    })
-    .returning();
 
   // Re-read match to get updated state after our atomic claim
   const [updatedMatch] = await db
@@ -254,6 +276,9 @@ router.post("/barter/matches/:id/deliver", authenticate, async (req: Request, re
       linkUrl: "/dashboard#my-exchanges",
     });
   }
+
+  emailUser(partnerId, bothDelivered ? "Both delivered!" : "Project delivered!",
+    bothDelivered ? "Both parties have submitted their deliverables. Please review each other's work." : "Your exchange partner has submitted their deliverable. Please review and submit yours too.");
 
   // Send delivery details as inbox message
   const [conv] = await db
@@ -313,14 +338,18 @@ router.put("/barter/matches/:id/accept-delivery", authenticate, async (req: Requ
   const userId = req.user!.id;
   const matchId = String(req.params.id);
 
-  // Atomically claim acceptance for the current user
-  const isUser1 = (await db.select({ u1: barterMatchesTable.user1Id }).from(barterMatchesTable).where(eq(barterMatchesTable.id, matchId)).limit(1))[0]?.u1 === userId;
+  // Party-only: a non-party must never default to user2's acceptance slot.
+  const [party] = await db.select({ u1: barterMatchesTable.user1Id, u2: barterMatchesTable.user2Id })
+    .from(barterMatchesTable).where(eq(barterMatchesTable.id, matchId)).limit(1);
+  if (!party) { res.status(404).json({ success: false, message: "Match not found" }); return; }
+  if (party.u1 !== userId && party.u2 !== userId) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
+  const isUser1 = party.u1 === userId;
 
   const acceptColName = isUser1 ? 'accepted_by_user1' : 'accepted_by_user2';
   const deliveredOtherColName = isUser1 ? 'delivered_by_user2' : 'delivered_by_user1';
 
   const claimResult = await db.execute(
-    sql`UPDATE ${sql.identifier("barter_matches")} SET ${sql.identifier(acceptColName)} = true, updated_at = NOW() WHERE id = ${matchId} AND ${sql.identifier(deliveredOtherColName)} = true AND ${sql.identifier(acceptColName)} = false`
+    sql`UPDATE ${sql.identifier("barter_matches")} SET ${sql.identifier(acceptColName)} = true, updated_at = NOW() WHERE id = ${matchId} AND status IN ('IN_PROGRESS', 'DELIVERED') AND ${sql.identifier(deliveredOtherColName)} = true AND ${sql.identifier(acceptColName)} = false`
   );
   if (claimResult.rowCount === 0) {
     res.status(400).json({ success: false, message: "Cannot accept: your partner hasn't delivered yet or you already accepted." });
@@ -340,11 +369,17 @@ router.put("/barter/matches/:id/accept-delivery", authenticate, async (req: Requ
   }
 
   const bothAccepted = match.acceptedByUser1 && match.acceptedByUser2;
+  const partnerId = isUser1 ? match.user2Id : match.user1Id;
 
   if (bothAccepted) {
     await db.update(barterMatchesTable)
       .set({ status: "COMPLETED", completedAt: new Date(), updatedAt: new Date() })
       .where(eq(barterMatchesTable.id, matchId));
+    await setRequestStatuses(match, "COMPLETED");
+    emailUser(match.user1Id, "Exchange completed!", "Both parties have accepted. Please leave a review for your exchange partner.");
+    emailUser(match.user2Id, "Exchange completed!", "Both parties have accepted. Please leave a review for your exchange partner.");
+  } else {
+    emailUser(partnerId, "Your deliverable was accepted!", `${req.user!.firstName} has accepted your deliverable. Waiting for you to accept theirs.`);
   }
 
   // Clear revision flag for the deliverer (their delivery is now accepted)
@@ -358,7 +393,6 @@ router.put("/barter/matches/:id/accept-delivery", authenticate, async (req: Requ
       .where(and(eq(barterMatchesTable.id, matchId), eq(barterMatchesTable.revisedByUser2, true)));
   }
 
-  const partnerId = isUser1 ? match.user2Id : match.user1Id;
   const newStatus = bothAccepted ? "COMPLETED" : match.status;
 
   if (bothAccepted) {
@@ -471,8 +505,8 @@ router.put("/barter/matches/:id/request-revision", authenticate, async (req: Req
     return;
   }
 
-  if (match.status === "COMPLETED") {
-    res.status(400).json({ success: false, message: "Exchange is already completed. Cannot request revision." });
+  if (!["IN_PROGRESS", "DELIVERED"].includes(match.status)) {
+    res.status(400).json({ success: false, message: "Revision can only be requested on a delivered exchange in progress." });
     return;
   }
 
@@ -486,6 +520,14 @@ router.put("/barter/matches/:id/request-revision", authenticate, async (req: Req
   // The other user is the one who needs to re-deliver — reset their delivery flag
   // and set the revision flag so the frontend can show "Re-deliver" vs "Deliver" context.
   const delivererId = isUser1 ? match.user2Id : match.user1Id;
+  // Cap: 2 revision rounds per side. Deliveries by the deliverer beyond the
+  // first are re-deliveries granted by earlier revision requests.
+  const delivererDeliveries = await db.select({ id: barterDeliveriesTable.id }).from(barterDeliveriesTable)
+    .where(and(eq(barterDeliveriesTable.matchId, matchId), eq(barterDeliveriesTable.userId, delivererId)));
+  if (delivererDeliveries.length - 1 >= 2) {
+    res.status(400).json({ success: false, message: "Revision limit reached (2 per side). Please accept the delivery or raise a dispute." });
+    return;
+  }
   const resetFlags: Record<string, unknown> = {};
   if (delivererId === match.user1Id) {
     resetFlags.deliveredByUser1 = false;
@@ -503,6 +545,8 @@ router.put("/barter/matches/:id/request-revision", authenticate, async (req: Req
     resetFlags.acceptedByUser2 = false;
   }
 
+  // No REVISION value in match_status: revision maps back to IN_PROGRESS
+  // with revisedByUser1/2 flags telling the frontend who must re-deliver.
   const [updated] = await db
     .update(barterMatchesTable)
     .set({ status: "IN_PROGRESS", ...resetFlags, updatedAt: new Date() })
@@ -564,7 +608,8 @@ router.put("/barter/matches/:id/request-revision", authenticate, async (req: Req
 });
 
 // PUT /barter/matches/:id/cancel
-// Cancel an exchange before work starts (status must be ACCEPTED). Either user can cancel.
+// Either party cancels while ACCEPTED or IN_PROGRESS (not once DELIVERED).
+// Both requests return to ACTIVE so they can be matched again.
 router.put("/barter/matches/:id/cancel", authenticate, async (req: Request, res: Response): Promise<void> => {
   const userId = req.user!.id;
   const matchId = String(req.params.id);
@@ -585,12 +630,12 @@ router.put("/barter/matches/:id/cancel", authenticate, async (req: Request, res:
     return;
   }
 
-  if (match.status !== "ACCEPTED") {
-    res.status(400).json({ success: false, message: "Can only cancel before work starts (status must be ACCEPTED)" });
+  if (!["ACCEPTED", "IN_PROGRESS"].includes(match.status)) {
+    res.status(400).json({ success: false, message: "Can only cancel while ACCEPTED or IN_PROGRESS (not after delivery)" });
     return;
   }
 
-  await db
+  const [cancelled] = await db
     .update(barterMatchesTable)
     .set({
       status: "CANCELLED",
@@ -604,7 +649,10 @@ router.put("/barter/matches/:id/cancel", authenticate, async (req: Request, res:
       revisedByUser2: false,
       updatedAt: new Date(),
     })
-    .where(eq(barterMatchesTable.id, matchId));
+    .where(and(eq(barterMatchesTable.id, matchId), inArray(barterMatchesTable.status, ["ACCEPTED", "IN_PROGRESS"])))
+    .returning();
+  if (!cancelled) { res.status(409).json({ success: false, message: "Exchange state changed — cannot cancel now" }); return; }
+  await setRequestStatuses(match, "ACTIVE");
 
   const partnerId = match.user1Id === userId ? match.user2Id : match.user1Id;
 
@@ -647,6 +695,31 @@ router.put("/barter/matches/:id/cancel", authenticate, async (req: Request, res:
   }
 
   res.json({ success: true, message: "Exchange cancelled", data: { match } });
+});
+
+// PUT /barter/matches/:id/withdraw
+// Sender (user1) withdraws a still-PENDING match request.
+router.put("/barter/matches/:id/withdraw", authenticate, async (req: Request, res: Response): Promise<void> => {
+  const userId = req.user!.id;
+  const matchId = String(req.params.id);
+  const [match] = await db.select().from(barterMatchesTable).where(eq(barterMatchesTable.id, matchId)).limit(1);
+  if (!match) { res.status(404).json({ success: false, message: "Match not found" }); return; }
+  if (match.user1Id !== userId) { res.status(403).json({ success: false, message: "Only the sender can withdraw a pending match request" }); return; }
+  const [updated] = await db.update(barterMatchesTable)
+    .set({ status: "CANCELLED", updatedAt: new Date() })
+    .where(and(eq(barterMatchesTable.id, matchId), eq(barterMatchesTable.status, "PENDING")))
+    .returning();
+  if (!updated) { res.status(400).json({ success: false, message: "Only a pending match request can be withdrawn" }); return; }
+  await db.insert(notificationsTable).values({
+    userId: match.user2Id, type: "EXCHANGE_CANCELLED", title: "Match request withdrawn",
+    message: `${req.user!.firstName} withdrew their exchange match request.`, linkUrl: "/dashboard#my-exchanges",
+  }).catch(() => {});
+  const io = req.app.get("io");
+  if (io) {
+    io.to(`user:${match.user1Id}`).emit("exchange:updated", { matchId, status: "CANCELLED" });
+    io.to(`user:${match.user2Id}`).emit("exchange:updated", { matchId, status: "CANCELLED" });
+  }
+  res.json({ success: true, message: "Match request withdrawn", data: { match: updated } });
 });
 
 export default router;

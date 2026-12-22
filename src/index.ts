@@ -1106,9 +1106,13 @@ $mig$
 
       // ── ENUM additions for old versions ──
       await col(`ALTER TYPE order_status ADD VALUE IF NOT EXISTS 'DISPUTED'`);
+      await col(`ALTER TYPE community_order_status ADD VALUE IF NOT EXISTS 'REJECTED'`);
 
       // ── UNIQUE constraints (safe to run repeatedly) ──
       try { await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_saved_items_user_item ON saved_items(user_id, COALESCE(item_type, ''), COALESCE(item_id, ''))`); } catch {}
+      // One classic barter review per (match, reviewer); skipped silently if
+      // legacy duplicate rows exist (route also inserts with NOT EXISTS).
+      try { await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS barter_reviews_match_reviewer_unique ON barter_reviews(match_id, reviewer_id)`); } catch {}
 
       // ── Backfill: charge ₹50 for already-highlighted bids that were never
       //    debited (old free-credit path). Idempotent — skips any freelancer

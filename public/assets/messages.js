@@ -27,6 +27,53 @@
   var sharePostId = q.get('share');
   var shareProfileId = q.get('shareprofile');
   var startUserId = q.get('to');
+  var ctxMatchId = q.get('matchId');
+  var ctxOrderId = q.get('orderId');
+
+  // Barter context banner: when chat was opened from an exchange/order, show
+  // its status + next action. There is no GET-single-match endpoint, so the
+  // match is looked up in GET /barter/matches; orders use their detail route.
+  function barterNext(status, mine) {
+    var map = {
+      PENDING: 'Waiting for the offer to be accepted or declined.',
+      ACCEPTED: 'Both sides confirm in Orders, then delivery opens.',
+      IN_PROGRESS: mine && mine.delivered ? 'Waiting for your partner to deliver.' : 'Deliver your part from Orders.',
+      REVISION: 'A revision was requested — re-deliver from Orders.',
+      DELIVERED: 'Review the delivery in Orders, then accept it or request a revision.',
+      COMPLETED: 'Completed — leave a review in Orders.',
+      CANCELLED: 'This barter was cancelled.',
+      REJECTED: 'This request was declined.',
+      WITHDRAWN: 'This request was withdrawn.'
+    };
+    return map[status] || '';
+  }
+  function showBarterBanner(label, status, next, href) {
+    var b = $('barterBanner');
+    if (!b) return;
+    b.innerHTML = '<b>' + c.esc(label) + '</b><span>' + c.esc(String(status || '').replace(/_/g, ' ')) + (next ? ' — ' + c.esc(next) : '') + '</span>'
+      + '<a href="' + href + '" style="margin-left:auto;">View in Orders</a>';
+    b.style.display = 'flex';
+  }
+  function loadBarterBanner() {
+    if (!c.token()) return;
+    if (ctxMatchId) {
+      c.api('/barter/matches').then(function (r) {
+        if (!r.ok) return;
+        var ms = (r.d.data && r.d.data.matches) || [];
+        var m = null;
+        for (var i = 0; i < ms.length; i++) if (ms[i].id === ctxMatchId) m = ms[i];
+        if (!m) return;
+        var iAm1 = m.user1Id === meId;
+        showBarterBanner('Exchange', m.status, barterNext(m.status, { delivered: iAm1 ? m.deliveredByUser1 : m.deliveredByUser2 }), '/orders.html?tab=exchanges');
+      }).catch(function () {});
+    } else if (ctxOrderId) {
+      c.api('/community/orders/' + encodeURIComponent(ctxOrderId)).then(function (r) {
+        if (!r.ok || !r.d.data || !r.d.data.order) return;
+        var o = r.d.data.order;
+        showBarterBanner('Barter', o.status, barterNext(o.status, null), '/orders.html?id=' + encodeURIComponent(o.id));
+      }).catch(function () {});
+    }
+  }
 
   // ── socket ──
   function connectSocket() {
@@ -187,6 +234,7 @@
     activeGroupId = null;
     document.body.classList.remove('msg-open');
     $('mhead').style.display = 'none';
+    if ($('barterBanner')) $('barterBanner').style.display = 'none';
     $('thread').style.display = 'none';
     $('composer').style.display = 'none';
     $('msgEmpty').style.display = '';
@@ -697,6 +745,7 @@
   refreshConversations();
   connectSocket();
   loadOnline();
+  loadBarterBanner();
 
   // If a share requested, fetch the post then open targets (also captures author id).
   if (sharePostId) {

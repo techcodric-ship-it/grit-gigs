@@ -50,6 +50,21 @@ export interface DeliveryRow {
   createdAt: Date;
 }
 
+/** Completed community BARTER order (feed post exchange). */
+export interface CommunityBarterOrderRow {
+  id: string;
+  buyerId: string;
+  sellerId: string;
+  status: string;
+  completedAt: Date | null;
+  createdAt: Date;
+  /** Post content / want text, used only as a short title. */
+  title: string | null;
+  skills: string[];
+  /** Owner's own delivery link, if any. */
+  proofUrl: string | null;
+}
+
 export interface ReviewRow {
   id: string;
   matchId: string;
@@ -103,6 +118,7 @@ export interface BuildBarterDraftsArgs {
   requests: RequestRow[];
   deliveries: DeliveryRow[];
   reviews: ReviewRow[];
+  communityOrders?: CommunityBarterOrderRow[];
   limit?: number;
 }
 
@@ -114,6 +130,7 @@ export function buildBarterDrafts({
   requests,
   deliveries,
   reviews,
+  communityOrders = [],
   limit = BARTER_EVIDENCE_CAP,
 }: BuildBarterDraftsArgs): BarterEvidenceDraft[] {
   const cap = Math.max(0, Math.min(Math.floor(limit), BARTER_EVIDENCE_CAP));
@@ -158,6 +175,26 @@ export function buildBarterDrafts({
       skills: skillsFrom(offered, needed),
       evidenceStatus: "ok",
       evidenceNote: "Both parties accepted this barter",
+    });
+  }
+
+  for (const order of communityOrders) {
+    if (order.status !== "COMPLETED") continue;
+    if (order.buyerId !== userId && order.sellerId !== userId) continue;
+    const date = ymd(order.completedAt ?? order.createdAt);
+    const title = cleanSkill(order.title) || "Completed barter exchange";
+    push({
+      sourceRef: `barter:community-order:${order.id}`,
+      evidenceType: "barter_completion",
+      title: title.slice(0, 200),
+      description: "Completed a barter exchange on Grit&Gigs. Both sides delivered and the exchange was marked complete.".slice(0, 500),
+      role: "Barter completion",
+      startDate: date,
+      endDate: date,
+      proofUrl: safeDeliveryUrl(order.proofUrl),
+      skills: skillsFrom(...order.skills),
+      evidenceStatus: "ok",
+      evidenceNote: "Both sides delivered this barter",
     });
   }
 
