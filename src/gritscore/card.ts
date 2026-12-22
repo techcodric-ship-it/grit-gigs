@@ -114,6 +114,7 @@ export function cardSvg(data: CardData): string {
   <text x="72" y="${data.showScore ? 388 : 364}" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="20" fill="#8E8E9A">${escapeXml(data.verification)}</text>
 
   <text x="72" y="${data.showScore ? 468 : 444}" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#F2F2F6">${escapeXml(name)}</text>
+  ${data.watermark ? "" : `<g transform="translate(${Math.min(72 + name.length * 15.5 + 8, 540)} ${data.showScore ? 446 : 422}) scale(0.95)"><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></g>`}
   ${headlineLines
     .map(
       (line, i) =>

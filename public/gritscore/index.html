@@ -46,7 +46,7 @@
 </script>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
 <link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/>
-<link rel="stylesheet" href="/assets/gritscore.css?v=25"/>
+<link rel="stylesheet" href="/assets/gritscore.css?v=26"/>
 <script src="/js/se-auth.js?v=2" defer></script>
 <script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="/assets/gritscore.js?v=7" defer></script>
@@ -207,7 +207,7 @@
                 <div class="gs-s-ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="gs-sample-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6C3FE8"/></linearGradient></defs><circle class="track" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42"/></svg></div>
                 <div class="gs-s-score"><span class="gs-s-score-eyebrow">GritScore</span><div class="gs-s-score-main"><b id="gsSampleScoreNum">742</b><span class="gs-s-score-den">/ 900</span></div><span class="gs-s-score-caption">Evidence score</span></div>
                 <div class="gs-s-info">
-                  <div class="gs-s-name">Priya S. <svg class="gs-s-verified" viewBox="0 0 24 24" aria-label="Verified" role="img"><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg></div>
+                  <div class="gs-s-name">Meera K. <svg class="gs-s-verified" viewBox="0 0 24 24" aria-label="Verified" role="img"><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg></div>
                   <div class="gs-s-head">Logo Designer &middot; Chennai</div>
                   <div class="gs-s-rate"><span class="gs-s-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><b>4.8</b> from 3 reviews</div>
                   <div class="gs-s-scale">300&ndash;900 scale &middot; proof-weighted</div>
@@ -218,7 +218,7 @@
               <section class="gs-sample-face gs-sample-back">
                 <div class="gs-s-back-inner">
                   <div class="gs-s-back-top">
-                    <div><h4>Priya S.</h4><p class="gs-s-sub">Logo design &middot; Branding &middot; Social kits</p></div>
+                    <div><h4>Meera K.</h4><p class="gs-s-sub">Logo design &middot; Branding &middot; Social kits</p></div>
                     <span class="gs-s-tier">Trusted Pro</span>
                   </div>
                   <div class="gs-s-stats"><div><b>3</b><span>items</span></div><div><b>2</b><span>checked</span></div><div><b>1</b><span>referee</span></div></div>
@@ -315,7 +315,7 @@
     <section id="publicLanding" aria-label="About GritScore">
       <div class="gs-card">
         <h2 class="gs-h2" style="margin:0;">Proof beats adjectives.</h2>
-        <p class="gs-lede" style="margin:10px 0 0;">Your first card is free: add 1–2 real work items with a link or file, publish it and share the link. When you need up to 20 scorecards, all six designs, PDF export, no watermark and the full breakdown, GritScore Pro is ₹99 once for 30 days — no auto-renewal.</p>
+        <p class="gs-lede" style="margin:10px 0 0;">Your first card is free: add 1–2 real work items with a link or file, publish it and share the link. When you need up to 20 scorecards, all six designs, a verified Pro tick, PDF export, no watermark and the full breakdown, GritScore Pro is ₹99 once for 30 days — no auto-renewal.</p>
         <div class="gs-hero-ctas" style="margin-top:18px;">
           <button class="gs-btn" type="button" data-public-signup>Create your free card</button>
           <a class="gs-btn ghost" href="/blog-india-proof-shortage-gritscore">Read the proof-shortage story</a>
@@ -594,7 +594,7 @@ document.addEventListener('DOMContentLoaded', function () {
       bar.innerHTML = '<div class="gs-promo-copy">' +
         '<span class="gs-promo-k">GritScore Pro</span>' +
         '<b>Active on your account</b>' +
-        '<span>Full breakdown, next-point tips, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
+        '<span>Full breakdown, verified Pro tick, next-point tips, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
       '</div>';
       return;
     }
@@ -603,7 +603,7 @@ document.addEventListener('DOMContentLoaded', function () {
     bar.innerHTML = '<div class="gs-promo-copy">' +
       '<span class="gs-promo-k">Free plan · ' + state.freeScans + ' scorecard</span>' +
       '<b>GritScore Pro — ' + money(state.priceInr) + ' / ' + state.days + ' days</b>' +
-      '<span>Full breakdown, next-point tips, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
+      '<span>Full breakdown, verified Pro tick, next-point tips, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
     '</div>' +
     '<button class="gs-btn sm" type="button" id="upgradeInline">See what Pro adds</button>';
     var link = $('upgradeInline');
@@ -1168,7 +1168,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '</div>' +
           '<div class="gs-flip-info">' +
             '<div>' +
-              '<div class="gs-flip-name' + previewNameClass(scan.displayName) + '">' + GS.esc(scan.displayName) + '</div>' +
+              '<div class="gs-flip-name' + previewNameClass(scan.displayName) + '">' + GS.esc(scan.displayName) + ((data.isPro || state.isPro) ? ' <svg class="gs-pro-tick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>' : '') + '</div>' +
               (subline ? '<div class="gs-flip-head">' + GS.esc(subline) + '</div>' : '') +
               '<div class="gs-flip-rate">' +
                 (revs.count
@@ -1194,7 +1194,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="gs-flip-pad">' +
             '<div class="gs-flip-back-top">' +
               '<div>' +
-                '<h3>' + GS.esc(scan.displayName) + '</h3>' +
+                '<h3>' + GS.esc(scan.displayName) + ((data.isPro || state.isPro) ? ' <svg class="gs-pro-tick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>' : '') + '</h3>' +
                 '<p>' + GS.esc(roles.length ? roles.join(' \u00b7 ') : (scan.verificationLabel || 'Self-reported')) + '</p>' +
               '</div>' +
               '<span class="gs-flip-tier">' + GS.esc(scan.tier || 'Starter') + '</span>' +

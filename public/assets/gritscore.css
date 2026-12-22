@@ -2509,3 +2509,6 @@ html.gs-public #gsPreviewModal { display: none !important; }
   .gs-first-tip { position: relative; left: auto; top: auto; width: 100%; margin: 12px 0 0; }
   .gs-first-tip-arrow { display: none; }
 }
+
+/* Verified tick shown only for GritScore Pro (paid) card owners. */
+.gs-pro-tick{display:inline-block;width:.72em;height:.72em;margin-left:.18em;vertical-align:-.06em;flex:none}
