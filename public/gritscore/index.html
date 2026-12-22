@@ -625,6 +625,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       var data = res.data.data;
       state.scans = data.scans || [];
+      try { if (state.scans.length) localStorage.setItem('gs_has_card', '1'); else localStorage.removeItem('gs_has_card'); } catch (e) {}
       state.isPro = !!data.isPro;
       state.freeScans = data.freeScans || 1;
       state.proScans = data.proScans || 20;

@@ -75,11 +75,17 @@
 </div>
 <script>
 (function(){try{
-  if(!localStorage.getItem('se_token'))return;
+  var token=localStorage.getItem('se_token');if(!token)return;
+  if(localStorage.getItem('gs_has_card')==='1')return;
   var dismissed=Number(localStorage.getItem('gs_banner_dismissed_at')||0);
   if(dismissed&&Date.now()-dismissed<7*24*60*60*1000)return;
   var el=document.getElementById('gsFeedBanner');if(!el)return;
-  el.hidden=false;
+  // Hide forever once the user already has a GritScore card.
+  fetch('/api/gritscore/me',{headers:{Authorization:'Bearer '+token}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    var scans=d&&d.data&&d.data.scans;
+    if(scans&&scans.length){try{localStorage.setItem('gs_has_card','1');}catch(e){}return;}
+    el.hidden=false;
+  }).catch(function(){el.hidden=false;});
   document.getElementById('gsFeedBannerClose').addEventListener('click',function(){
     el.hidden=true;try{localStorage.setItem('gs_banner_dismissed_at',String(Date.now()));}catch(e){}
   });
