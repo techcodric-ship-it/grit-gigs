@@ -112,11 +112,13 @@
 .gs-s-about{font-size:9px;line-height:1.45;color:#4B5063;margin:0}
 .gs-s-sec{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#6C3FE8;display:flex;justify-content:space-between;gap:6px;margin-top:2px}
 .gs-s-sec span{font-size:8px;letter-spacing:0;color:#7C8090;font-weight:600;text-transform:none}
-.gs-s-bar{font-size:8.5px;color:#5B6479}
-.gs-s-bar em{float:right;font-style:normal;font-weight:700;color:#11182B}
-.gs-s-bar .track{height:5px;border-radius:5px;background:#E3E0EE;margin-top:3px;overflow:hidden}
-.gs-s-bar .track i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#8B6CFF,#6C3FE8 65%,#14B8A6);width:0;transition:width 1s cubic-bezier(.22,1,.36,1) .25s}
-.gs-sample-card.show-back .gs-s-bar .track i{width:var(--v,70%)}
+.gs-s-bars{display:grid;gap:6px}
+.gs-s-bar{display:grid;grid-template-columns:1fr auto;grid-template-areas:"l v" "t t";align-items:center;gap:3px 6px;font-size:8.5px;color:#5B6479}
+.gs-s-bar>span{grid-area:l}
+.gs-s-bar em{grid-area:v;font-style:normal;font-weight:700;text-align:right;color:#11182B;font-variant-numeric:tabular-nums}
+.gs-s-bar .track{grid-area:t;height:5px;border-radius:9px;background:#E3E0EE;overflow:hidden}
+.gs-s-bar .track i{display:block;height:100%;border-radius:9px;background:var(--c,#6C3FE8);width:0;transition:width .3s ease}
+.gs-sample-card.show-back .gs-s-bar .track i{width:var(--v,0%);transition:width .9s cubic-bezier(.3,.7,.1,1) var(--d,.35s)}
 .gs-s-item{background:rgba(255,255,255,.88);border:1px solid rgba(108,63,232,.13);border-radius:10px;padding:7px 8px;display:flex;justify-content:space-between;gap:6px;align-items:center;box-shadow:0 5px 14px rgba(24,16,60,.05)}
 .gs-s-item strong{font-size:9.5px;display:flex;align-items:center;gap:5px}
 .gs-s-item>span>span{font-size:8.5px;color:#5B6479;display:block;margin-top:1px}
@@ -140,7 +142,7 @@
 .gs-s-foot{display:flex;justify-content:space-between;font-size:7.5px;color:#9A9EAD}
 .gs-sample-hint{margin:13px 0 0;font-size:.78rem;font-weight:700;color:#5B34C7}
 @media(max-width:560px){.gs-sample-wrap{margin-top:20px}.gs-sample-card{width:min(280px,86vw)}}
-@media(prefers-reduced-motion:reduce){.gs-sample-card,.gs-sample-glow,.gs-sample-face::before{animation:none}.gs-sample-flip{transition-duration:.01ms}.gs-s-ring .arc,.gs-s-bar .track i{transition:none}.gs-s-check path{stroke-dashoffset:0;animation:none!important}}
+@media(prefers-reduced-motion:reduce){.gs-sample-card,.gs-sample-glow,.gs-sample-face::before{animation:none}.gs-sample-flip{transition-duration:.01ms}.gs-s-ring .arc,.gs-s-bar .track i,.gs-sample-card.show-back .gs-s-bar .track i{transition:none}.gs-s-check path{stroke-dashoffset:0;animation:none!important}}
 </style>
 </head>
 <body class="gs-page">
@@ -222,9 +224,11 @@
                   <div class="gs-s-stats"><div><b>3</b><span>items</span></div><div><b>2</b><span>checked</span></div><div><b>1</b><span>referee</span></div></div>
                   <p class="gs-s-about">I design clean logos for small brands. Open to barter swaps and short projects.</p>
                   <div class="gs-s-sec">How proof stacks up</div>
-                  <div class="gs-s-bar" style="--v:33%">Self-reported only <em>1</em><div class="track"><i></i></div></div>
-                  <div class="gs-s-bar" style="--v:67%">Evidence checked <em>2</em><div class="track"><i></i></div></div>
-                  <div class="gs-s-bar" style="--v:33%">Referee confirmed <em>1</em><div class="track"><i></i></div></div>
+                  <div class="gs-s-bars">
+                    <div class="gs-s-bar" style="--v:0%;--c:#5B6479;--d:.35s"><span>Self-reported only</span><em>0</em><div class="track"><i></i></div></div>
+                    <div class="gs-s-bar" style="--v:33%;--c:#3C5BDB;--d:.5s"><span>Evidence checked</span><em>1</em><div class="track"><i></i></div></div>
+                    <div class="gs-s-bar" style="--v:33%;--c:#1B8458;--d:.65s"><span>Referee confirmed</span><em>1</em><div class="track"><i></i></div></div>
+                  </div>
                   <div class="gs-s-sec">Proof story <span>latest first</span></div>
                   <div class="gs-s-item"><span><strong><svg class="gs-s-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>Completed barter</strong><span>Logo ⇄ landing page swap</span></span><b class="gs-s-badge">Verified</b></div>
                   <div class="gs-s-item"><span><strong><svg class="gs-s-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>Portfolio link verified</strong><span>Link included &middot; 2 skills</span></span><b class="gs-s-badge link">Checked</b></div>
