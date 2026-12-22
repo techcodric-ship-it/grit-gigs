@@ -36,6 +36,8 @@ describe("first-session activation telemetry", () => {
     expect(FEED).toContain("trackAct('barter_post_success'");
     expect(FEED).toContain("'/activation/event'");
     expect(FEED).toContain("}).catch(function () {});");
+    expect(FEED).toContain("body: { event: event, sessionKey:");
+    expect(FEED).not.toContain("body: JSON.stringify({ event: event");
   });
 });
 
@@ -71,6 +73,13 @@ describe("stale pending-work nudge", () => {
   it("opens the waiting filter when the banner link is followed", () => {
     expect(ORDERS).toContain("__q.get('status')");
     expect(ORDERS).toContain("status = __st");
+  });
+
+  it("retries a transient feed load and offers a manual retry", () => {
+    expect(FEED).toContain("if (!loadFeed._retried)");
+    expect(FEED).toContain("setTimeout(function () { loadFeed(activeKind); }, 700)");
+    expect(FEED).toContain('id="feedRetryBtn"');
+    expect(FEED).toContain("console.warn('feed load failed'");
   });
 
   it("hides the first-barter hero once the user already has a BARTER post", () => {

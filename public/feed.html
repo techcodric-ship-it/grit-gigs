@@ -391,7 +391,7 @@
   })();
   function trackAct(event, refId, metadata) {
     try {
-      c.api('/activation/event', { method: 'POST', body: JSON.stringify({ event: event, sessionKey: event + ':' + _actSession, refId: refId || undefined, metadata: metadata || {} }) }).catch(function () {});
+      c.api('/activation/event', { method: 'POST', body: { event: event, sessionKey: event + ':' + _actSession, refId: refId || undefined, metadata: metadata || {} } }).catch(function () {});
     } catch(e) {}
   }
   function openCompose(kind) {
@@ -499,6 +499,7 @@
     trackAct('feed_view', null, { kind: activeKind || 'ALL' });
     c.api(url).then(function (r) {
       if (!r.ok) { postsEl.innerHTML = '<div class="empty"><h3>Could not load the feed</h3><p>' + c.esc(r.d.message || '') + '</p></div>'; return; }
+      loadFeed._retried = false;
       var posts = (r.d.data && r.d.data.posts) || [];
       if (!posts.length) {
         var isBarter = activeKind === 'BARTER';
@@ -520,7 +521,18 @@
       // Each BARTER / PROJECT post carries its own work status, so the state of
       // the work is visible right on the post rather than in a separate list.
       posts.forEach(function (row) { postsEl.appendChild(c.renderPost(row, { countImpression: true })); });
-    }).catch(function () { postsEl.innerHTML = '<div class="empty"><h3>Network error</h3></div>'; });
+    }).catch(function (err) {
+      console.warn('feed load failed', err);
+      if (!loadFeed._retried) {
+        loadFeed._retried = true;
+        setTimeout(function () { loadFeed(activeKind); }, 700);
+        return;
+      }
+      loadFeed._retried = false;
+      postsEl.innerHTML = '<div class="empty empty-cta"><div class="empty-badge">Connection hiccup</div><h3>Network error</h3><p>Could not reach the feed just now. Your posts are safe — try again.</p><button class="sbh-primary" id="feedRetryBtn" type="button">Try again</button></div>';
+      var rb = $('feedRetryBtn');
+      if (rb) rb.addEventListener('click', function () { loadFeed(activeKind); });
+    });
   }
 
   function showPossibleMatches(postRow, body) {
@@ -663,10 +675,10 @@
       wrap.setAttribute('role', 'dialog');
       wrap.style.cssText = 'position:fixed;z-index:1200;width:min(340px,calc(100vw - 24px));background:#fff;color:#181522;border:1px solid #ece8f3;border-radius:16px;padding:16px 38px 16px 16px;box-shadow:0 18px 48px rgba(24,21,34,.14),0 2px 8px rgba(24,21,34,.06);font-family:"Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease;';
       wrap.innerHTML = '<button type="button" aria-label="Dismiss" data-x style="position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:#716C7E;font-size:18px;line-height:1;cursor:pointer;font-family:inherit;">&times;</button>'
-        + '<div style="font:700 10px/1 "Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6C3FE8;margin-bottom:8px;">' + opts.eyebrow + '</div>'
-        + '<div style="font:700 16px/1.35 "Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#181522;margin-bottom:6px;padding-right:8px;">' + opts.title + '</div>'
-        + '<div style="color:#5f596d;font:500 13px/1.55 "Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;">' + opts.body + '</div>'
-        + (opts.cta ? '<a href="' + opts.cta.href + '" data-cta style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 12px;border-radius:10px;background:#6C3FE8;color:#fff;text-decoration:none;font:700 12px/1 "Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;">' + opts.cta.label + '</a>' : '')
+        + '<div style="font:700 10px/1 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6C3FE8;margin-bottom:8px;">' + opts.eyebrow + '</div>'
+        + '<div style="font:700 16px/1.35 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#181522;margin-bottom:6px;padding-right:8px;">' + opts.title + '</div>'
+        + '<div style="color:#5f596d;font:500 13px/1.55 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.body + '</div>'
+        + (opts.cta ? '<a href="' + opts.cta.href + '" data-cta style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 12px;border-radius:10px;background:#6C3FE8;color:#fff;text-decoration:none;font:700 12px/1 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.cta.label + '</a>' : '')
         + '<span data-arrow style="position:absolute;width:12px;height:12px;background:#fff;border-left:1px solid #ece8f3;border-top:1px solid #ece8f3;transform:rotate(45deg);"></span>';
       document.body.appendChild(wrap);
       requestAnimationFrame(function () { wrap.style.opacity = '1'; wrap.style.transform = 'translateY(0)'; });
