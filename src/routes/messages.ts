@@ -394,7 +394,7 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
     const otherId = c.user1Id === myId ? c.user2Id : c.user1Id;
     let other = userMap.get(otherId) ?? null;
     const isAdminConv = (other && adminId2 && (other as any).id === adminId2) || (other && (other as any).role === "ADMIN") || false;
-    if (isAdminConv) other = { ...(other as any), firstName: "Grit&Gigs", lastName: "Admin" };
+    if (isAdminConv) other = { ...(other as any), firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: "/logo.svg?v=4" };
     return { ...c, otherUser: other, isAdminConv, lastMessage: lastMsgMap.get(c.id) ?? null, unreadCount: unreadMap.get(c.id) ?? 0 };
   });
 
@@ -665,7 +665,7 @@ router.get("/messages/conversations/:conversationId/messages", authenticate, asy
     .from(usersTable)
     .where(inArray(usersTable.id, senderIds)) : [];
   const [admin] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.email, "amuthavananfl@gmail.com")).limit(1);
-  const senderMap = new Map(senders.map(s => [s.id, admin && s.id === admin.id ? { ...s, firstName: "Grit&Gigs", lastName: "Admin" } : s]));
+  const senderMap = new Map(senders.map(s => [s.id, admin && s.id === admin.id ? { ...s, firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: "/logo.svg?v=4" } : s]));
   const result = messages.map(m => ({ ...m, sender: senderMap.get(m.senderId) ?? null }));
 
   if (!conv.requestStatus || conv.requestStatus === "accepted") {
@@ -948,7 +948,8 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
   const app = req.app;
   const io = app.get("io");
   if (io) {
-    const [sender] = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified }).from(usersTable).where(eq(usersTable.id, req.user!.id));
+    const [sender] = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, req.user!.id));
+    if (sender && (sender as any).role === "ADMIN") { sender.firstName = "Grit&Gigs"; sender.lastName = "Admin"; sender.profilePhoto = "/logo.svg?v=4"; }
     await attachPlanBadge(sender);
     io.to(`conv:${convId}`).emit("message:new", { ...message, sender });
     if (isGroup) {

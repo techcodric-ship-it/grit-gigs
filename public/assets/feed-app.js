@@ -527,6 +527,7 @@
 
   // ── avatar / handles ──
   function avatarFor(u) {
+    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/logo.svg?v=4';
     if (u && u.profilePhoto) return u.profilePhoto;
     var seed = (u && (u.email || u.firstName)) || 'grit';
     return 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(seed) + '&backgroundColor=f0f0f0&textColor=262626&bold=true';

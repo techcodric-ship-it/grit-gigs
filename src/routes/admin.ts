@@ -799,7 +799,7 @@ router.get("/admin/conversations/:id/messages", async (req: Request, res: Respon
     const senderMap = new Map(senders.map(s => [s.id, s]));
     // Add admin sender info for messages from admin
     const result = messages.map(m => ({
-      ...m, sender: m.senderId === admin.id ? { id: admin.id, firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: senders.find(s => s.id === admin.id)?.profilePhoto ?? null } : (senderMap.get(m.senderId) ?? null),
+      ...m, sender: m.senderId === admin.id ? { id: admin.id, firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: "/logo.svg?v=4" } : (senderMap.get(m.senderId) ?? null),
     }));
     res.json({ success: true, data: result });
   } catch (err) { console.error("admin messages error:", err); res.status(500).json({ success: false, message: "Failed to load messages" }); }
@@ -909,7 +909,7 @@ async function _adminSendMessage(adminId: string, userId: string, text: string, 
     const io = req.app?.get("io");
     if (io) {
       const [adminUser] = await db.select({ profilePhoto: usersTable.profilePhoto }).from(usersTable).where(eq(usersTable.id, adminId)).limit(1);
-      const adminSender = { id: adminId, firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: adminUser?.profilePhoto ?? null };
+      const adminSender = { id: adminId, firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: "/logo.svg?v=4" };
       io.to(`conv:${conv.id}`).emit("message:new", { ...message, sender: adminSender });
       io.to(`user:${userId}`).emit("notification:new", {
         type: "NEW_MESSAGE", title: "Grit&Gigs Admin",

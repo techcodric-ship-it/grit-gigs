@@ -184,7 +184,8 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
           });
         }
 
-        const [sender] = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+        const [sender] = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+        if (sender && (sender as any).role === "ADMIN") { sender.firstName = "Grit&Gigs"; sender.lastName = "Admin"; sender.profilePhoto = "/logo.svg?v=4"; }
         if (sender) {
           io.to(`conv:${conversationId}`).emit("message:new", { ...message, sender });
           if (conv.isGroup) {
