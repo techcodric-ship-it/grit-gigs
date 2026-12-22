@@ -580,6 +580,3 @@ html body .nav-logo-mark:has(img) img {
 .empty.empty-cta h3{font-size:21px;line-height:1.22;margin:0 0 8px;letter-spacing:-.02em;}
 .empty.empty-cta p{max-width:420px;margin:0 auto 16px;color:#666;line-height:1.6;font-size:13.5px;}
 .empty.empty-cta .sbh-primary{margin:0 auto;}
-
-.story.active .ring{box-shadow:0 0 0 2px #6C3FE8, 0 0 0 4px rgba(108,63,232,.12);}
-.story.active .lbl{color:#4c2ab8;font-weight:700;}

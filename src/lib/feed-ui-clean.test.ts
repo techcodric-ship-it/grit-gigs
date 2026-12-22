@@ -30,7 +30,8 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span>What you need back</span>');
     expect(FEED).toContain('<span>Get offers in feed</span>');
     expect(CSS).toContain(".start-barter-hero");
-    expect(FEED).toMatch(/feed\.css\?v=58/);
+    expect(FEED).toMatch(/feed\.css\?v=59/);
+    expect(CSS).not.toContain(".story.active .lbl{color:#4c2ab8");
   });
 
   it("ships no mojibake in public HTML, CSS or JS", () => {
