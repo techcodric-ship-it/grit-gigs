@@ -35,6 +35,7 @@ import {
 } from "./config";
 import { buildTips, computeScore, type ScoreComponents, type ScoreItemInput } from "./score";
 import { canShowExactScore, resolveVerificationTier, verificationLabel } from "./verify";
+import { findDuplicateReferee, isOwnRefereeContact, isRefereeLinkExpired, normaliseRefereeRelation, refereeExpiresAt } from "./referee";
 import { imageExtension, looksLikeImage, safePhotoUrl } from "./photo";
 import {
   alignExtraction,
@@ -1217,11 +1218,13 @@ router.get("/scans/:id", authenticate, gritDbGate, async (req: Request, res: Res
           id: r.id,
           itemId: r.itemId,
           name: r.name,
+          relation: r.relation,
           email: r.email ? r.email.replace(/^(.{2}).*(@.*)$/, "$1***$2") : null,
           phone: r.phone ? `***${r.phone.slice(-4)}` : null,
-          status: r.status,
+          status: isRefereeLinkExpired(r) ? "EXPIRED" : r.status,
           createdAt: r.createdAt,
-          link: r.status === "PENDING" ? `${baseUrl()}/gritscore/referee?token=${r.token}` : null,
+          expiresAt: r.expiresAt,
+          link: r.status === "PENDING" && !isRefereeLinkExpired(r) ? `${baseUrl()}/gritscore/referee?token=${r.token}` : null,
         })),
         reviews: { count: stats.count, average: stats.average, latest: reviews.slice(0, 5), items: reviews },
         priceInr: GRITSCORE_PRO.priceInr,
@@ -1400,7 +1403,7 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
     const pro = await isOwnerPro(req.user!.id);
     const existing = await listReferees(scan.id);
     const cap: number = pro ? LIMITS.maxRefereeInvites : 2;
-    if (existing.length >= cap) {
+    if (existing.filter((r) => !isRefereeLinkExpired(r)).length >= cap) {
       res.status(429).json({ success: false, message: `You can have ${cap} referee invite${cap === 1 ? "" : "s"} on this plan.` });
       return;
     }
@@ -1421,6 +1424,15 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
     const email = String(req.body?.email ?? "").trim().toLowerCase().slice(0, 255);
     const phone = String(req.body?.phone ?? "").trim().slice(0, 30);
     const name = String(req.body?.name ?? "").trim().slice(0, 120);
+    const relation = normaliseRefereeRelation(req.body?.relation);
+    if (name.length < 2) {
+      res.status(400).json({ success: false, message: "Add the referee's name." });
+      return;
+    }
+    if (!relation) {
+      res.status(400).json({ success: false, message: "Choose how the referee knows your work: Client, Manager, Teammate or Other." });
+      return;
+    }
     if (!email && !phone) {
       res.status(400).json({ success: false, message: "Add a referee email or phone number." });
       return;
@@ -1429,10 +1441,33 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
       res.status(400).json({ success: false, message: "That referee email does not look valid." });
       return;
     }
+    const [owner] = await db
+      .select({ email: usersTable.email, phone: usersTable.phone })
+      .from(usersTable)
+      .where(eq(usersTable.id, req.user!.id))
+      .limit(1);
+    if (isOwnRefereeContact({ email, phone }, { email: owner?.email ?? req.user!.email, phone: owner?.phone })) {
+      res.status(400).json({ success: false, message: "You cannot be your own referee. Invite someone who saw the work." });
+      return;
+    }
+    const duplicate = findDuplicateReferee(existing, { email, phone });
+    if (duplicate) {
+      res.status(409).json({
+        success: false,
+        message:
+          duplicate.status === "DECLINED"
+            ? "This person already declined for this card, so they cannot be invited again. Invite someone else."
+            : duplicate.status === "CONFIRMED"
+              ? "This person already confirmed work on this card."
+              : "This person already has a pending referee invite for this card.",
+      });
+      return;
+    }
     const token = crypto.randomBytes(24).toString("hex");
+    const expiresAt = refereeExpiresAt();
     const [referee] = await db
       .insert(gritscoreRefereesTable)
-      .values({ scanId: scan.id, itemId: item.id, token, name: name || null, email: email || null, phone: phone || null })
+      .values({ scanId: scan.id, itemId: item.id, token, name, relation, email: email || null, phone: phone || null, expiresAt })
       .returning();
     const link = `${baseUrl()}/gritscore/referee?token=${token}`;
 
@@ -1440,7 +1475,7 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
       void sendNotificationEmail(
         email,
         `Confirm a work item for ${scan.displayName || "a Grit&Gigs member"}`,
-        `${scan.displayName || "A Grit&Gigs member"} listed "${item.title}" as work they did and named you as a referee. Confirming takes one tap and needs no account. If this is not accurate, decline — that is just as useful.`,
+        `${scan.displayName || "A Grit&Gigs member"} listed "${item.title}" as work they did and named you, ${name} (${relation}), as a referee. Confirming takes one tap and needs no account. This link expires in 14 days. If this is not accurate, decline — that is just as useful.`,
         `/gritscore/referee?token=${token}`,
       ).catch((err: unknown) => logger.warn({ err }, "[gritscore] referee email failed"));
     }
@@ -1451,8 +1486,10 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
         referee: {
           id: referee?.id,
           name: referee?.name,
+          relation: referee?.relation,
           email: referee?.email,
           status: referee?.status ?? "PENDING",
+          expiresAt: referee?.expiresAt ?? expiresAt,
           link,
         },
         emailSent: Boolean(email),
@@ -1476,6 +1513,10 @@ router.get("/referee/:token", gritDbGate, async (req: Request, res: Response): P
       res.status(404).json({ success: false, message: "This referee link is not valid" });
       return;
     }
+    if (isRefereeLinkExpired(referee)) {
+      res.status(410).json({ success: false, message: "This referee link has expired (links last 14 days). Ask the person who sent it for a new invite." });
+      return;
+    }
     const scan = await findScanById(referee.scanId);
     const [item] = referee.itemId
       ? await db.select().from(gritscoreItemsTable).where(eq(gritscoreItemsTable.id, referee.itemId)).limit(1)
@@ -1485,6 +1526,8 @@ router.get("/referee/:token", gritDbGate, async (req: Request, res: Response): P
       data: {
         status: referee.status,
         refereeName: referee.name,
+        refereeRelation: referee.relation,
+        expiresAt: referee.expiresAt,
         ownerName: scan?.displayName ?? "A Grit&Gigs member",
         itemTitle: item?.title ?? "a work item",
         itemDescription: item?.description ?? "",
@@ -1513,6 +1556,10 @@ router.post("/referee/:token", gritDbGate, reviewLimiter, async (req: Request, r
     }
     if (referee.status !== "PENDING") {
       res.status(409).json({ success: false, message: `You already responded (${referee.status.toLowerCase()}).` });
+      return;
+    }
+    if (isRefereeLinkExpired(referee)) {
+      res.status(410).json({ success: false, message: "This referee link has expired (links last 14 days). Ask the person who sent it for a new invite." });
       return;
     }
     await db
@@ -1581,6 +1628,9 @@ async function publicPayload(scan: GritScoreScan, viewerId: string | null): Prom
       isProCard: ownerPro,
       watermark: !ownerPro,
       confirmedReferees: confirmed,
+      referees: referees
+        .filter((r) => r.status === "CONFIRMED" && r.name)
+        .map((r) => ({ name: r.name, relation: r.relation })),
       checkedItems: verifiedItems,
       itemCount: items.length,
       createdAt: scan.createdAt,

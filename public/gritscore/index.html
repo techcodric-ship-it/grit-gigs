@@ -1258,6 +1258,13 @@ document.addEventListener('DOMContentLoaded', function () {
               '</div>' +
             '</div>' +
 
+            ((data.referees || []).some(function (r) { return r.status === 'CONFIRMED' && r.name; })
+              ? '<div class="gs-flip-sec">Referee confirmed</div><div class="gs-flip-links">' +
+                (data.referees || []).filter(function (r) { return r.status === 'CONFIRMED' && r.name; }).map(function (r) {
+                  return '<span>' + GS.esc(r.name) + (r.relation ? ' \u00b7 ' + GS.esc(r.relation) : '') + ' \u2713</span>';
+                }).join('') + '</div>'
+              : '') +
+
             '<div class="gs-flip-sec">Scored work<span>latest first</span></div>' +
             '<div class="gs-flip-items">' +
               (items.length
@@ -1597,10 +1604,15 @@ document.addEventListener('DOMContentLoaded', function () {
             (GS.safeUrl(item.proofUrl) ? '<a class="gs-item-link" href="' + GS.esc(GS.safeUrl(item.proofUrl)) + '" target="_blank" rel="noopener nofollow">Open proof</a>' : '') +
           '</div>' +
           (item.evidenceNote ? '<p class="gs-hint" style="margin-top:8px;">' + GS.esc(item.evidenceNote) + '</p>' : '') +
-          '<div class="gs-inline-form" style="margin-top:10px;">' +
+          '<div class="gs-inline-form" style="margin-top:10px;flex-wrap:wrap;">' +
+            '<input class="gs-input" data-ref-name="' + GS.esc(item.id) + '" type="text" placeholder="Referee name" autocomplete="off" style="flex:1;min-width:140px;"/>' +
+            '<select class="gs-select" data-ref-relation="' + GS.esc(item.id) + '" aria-label="Referee relation" style="flex:0 1 140px;">' +
+              '<option value="">Relation</option><option>Client</option><option>Manager</option><option>Teammate</option><option>Other</option>' +
+            '</select>' +
             '<input class="gs-input" data-ref-email="' + GS.esc(item.id) + '" type="email" placeholder="Referee email" style="flex:1;min-width:180px;"/>' +
             '<button class="gs-btn subtle sm" type="button" data-action="invite" data-item="' + GS.esc(item.id) + '">Ask for confirmation</button>' +
           '</div>' +
+          '<p class="gs-hint" style="margin-top:6px;">Invite link expires in 14 days. You cannot invite yourself, and each person can be invited once per card. A confirmed referee\u2019s name and relation show on the card.</p>' +
         '</div>';
       }).join('') +
       (data.abuseFlags && data.abuseFlags.length ? '<div class="gs-alert warn" style="margin-top:14px;">' +
@@ -1614,8 +1626,8 @@ document.addEventListener('DOMContentLoaded', function () {
         data.referees.map(function (r) {
           var cls = r.status === 'CONFIRMED' ? 'ok' : (r.status === 'DECLINED' ? 'bad' : '');
           return '<div class="gs-item"><div class="gs-item-head"><div>' +
-            '<p class="gs-item-title">' + GS.esc(r.name || r.email || r.phone || 'Referee') + '</p>' +
-            '<div class="gs-item-meta">' + GS.esc(r.email || r.phone || '') + '</div>' +
+            '<p class="gs-item-title">' + GS.esc(r.name || r.email || r.phone || 'Referee') + (r.relation ? ' <span class="gs-chip">' + GS.esc(r.relation) + '</span>' : '') + '</p>' +
+            '<div class="gs-item-meta">' + GS.esc([r.email || r.phone || '', r.status === 'PENDING' && r.expiresAt ? 'link expires ' + new Date(r.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' \u00b7 ')) + '</div>' +
           '</div><span class="gs-badge ' + cls + '">' + GS.esc(r.status) + '</span></div>' +
           (r.link ? '<p class="gs-hint" style="word-break:break-all;margin-top:8px;">Invite link: <a href="' + GS.esc(r.link) + '" target="_blank" rel="noopener">' + GS.esc(r.link) + '</a></p>' : '') +
           '</div>';
@@ -1672,9 +1684,15 @@ document.addEventListener('DOMContentLoaded', function () {
         if (action === 'invite') {
           var itemId = btn.getAttribute('data-item');
           var input = detailView.querySelector('[data-ref-email="' + itemId + '"]');
+          var nameInput = detailView.querySelector('[data-ref-name="' + itemId + '"]');
+          var relInput = detailView.querySelector('[data-ref-relation="' + itemId + '"]');
           var email = input ? input.value.trim() : '';
+          var refName = nameInput ? nameInput.value.trim() : '';
+          var relation = relInput ? relInput.value : '';
+          if (refName.length < 2) { GS.toast('Add the referee name first'); if (nameInput) nameInput.focus(); return; }
+          if (!relation) { GS.toast('Choose the referee relation'); if (relInput) relInput.focus(); return; }
           if (!email) { GS.toast('Add the referee email first'); if (input) input.focus(); return; }
-          return inviteReferee(scan.id, itemId, email, btn);
+          return inviteReferee(scan.id, itemId, email, btn, refName, relation);
         }
       });
     });
@@ -1829,9 +1847,9 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(function () { GS.toast('Could not remove the photo'); });
   }
 
-  function inviteReferee(scanId, itemId, email, btn) {
+  function inviteReferee(scanId, itemId, email, btn, refName, relation) {
     btn.disabled = true;
-    GS.request('/scans/' + scanId + '/referee', { method: 'POST', body: { itemId: itemId, email: email } })
+    GS.request('/scans/' + scanId + '/referee', { method: 'POST', body: { itemId: itemId, email: email, name: refName, relation: relation } })
       .then(function (res) {
         btn.disabled = false;
         if (!res.ok || !res.data.success) { GS.toast((res.data && res.data.message) || 'Could not create the invite'); return; }

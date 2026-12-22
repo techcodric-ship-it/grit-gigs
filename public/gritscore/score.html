@@ -318,6 +318,13 @@ document.addEventListener('DOMContentLoaded', function () {
               '</div>' +
             '</div>' +
 
+            ((scan.referees || []).length
+              ? '<div class="gs-flip-sec">Referee confirmed</div><div class="gs-flip-links">' +
+                scan.referees.map(function (r) {
+                  return '<span>' + GS.esc(r.name) + (r.relation ? ' \u00b7 ' + GS.esc(r.relation) : '') + ' \u2713</span>';
+                }).join('') + '</div>'
+              : '') +
+
             '<div class="gs-flip-sec">Scored work<span>latest first</span></div>' +
             '<div class="gs-flip-items">' +
               (items.length
@@ -449,7 +456,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<div class="gs-read-grid">' +
         '<div class="gs-read-item"><span class="gs-badge ok">Checked</span><p>The link or file was opened and matched what is described when this card was built.</p></div>' +
         '<div class="gs-read-item"><span class="gs-badge">Self-reported</span><p>The owner described the work but no external proof has been checked yet.</p></div>' +
-        '<div class="gs-read-item"><span class="gs-badge accent">Referee</span><p>Someone who worked with this person confirmed the item. Their name is never published.</p></div>' +
+        '<div class="gs-read-item"><span class="gs-badge accent">Referee</span><p>Someone who worked with this person confirmed the item. Their name and relation (for example, Client) show on the card; their contact details never do.</p></div>' +
       '</div>' +
       '<p class="gs-hint" style="margin-top:14px;">Star reviews are a separate signal. They do not change the Proof Score, which is computed only from work evidence.</p>' +
     '</section>';

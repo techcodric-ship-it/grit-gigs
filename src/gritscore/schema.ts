@@ -88,9 +88,11 @@ export const gritscoreRefereesTable = pgTable("gritscore_referees", {
   itemId: uuid("item_id").references(() => gritscoreItemsTable.id, { onDelete: "cascade" }),
   token: varchar("token", { length: 64 }).notNull().unique(),
   name: varchar("name", { length: 120 }),
+  relation: varchar("relation", { length: 20 }),
   email: varchar("email", { length: 255 }),
   phone: varchar("phone", { length: 30 }),
   status: varchar("status", { length: 20 }).notNull().default("PENDING"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
   respondedAt: timestamp("responded_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

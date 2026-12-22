@@ -96,13 +96,19 @@ CREATE TABLE IF NOT EXISTS gritscore_referees (
   item_id UUID REFERENCES gritscore_items(id) ON DELETE CASCADE,
   token VARCHAR(64) NOT NULL UNIQUE,
   name VARCHAR(120),
+  relation VARCHAR(20),
   email VARCHAR(255),
   phone VARCHAR(30),
   status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  expires_at TIMESTAMPTZ,
   responded_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS gritscore_referees_scan_idx ON gritscore_referees (scan_id);
+-- Referee anti-abuse: relation shown on the card, links expire after 14 days.
+ALTER TABLE gritscore_referees ADD COLUMN IF NOT EXISTS relation VARCHAR(20);
+ALTER TABLE gritscore_referees ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+UPDATE gritscore_referees SET expires_at = created_at + INTERVAL '14 days' WHERE expires_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS gritscore_reviews (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

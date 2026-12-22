@@ -32,7 +32,7 @@
 
   <div id="notFound" class="gs-empty" hidden>
     <h2 class="gs-h2">This link is not valid</h2>
-    <p>The request may have been withdrawn or the link may have expired. Ask the person who sent it to share a new one.</p>
+    <p id="notFoundMsg">The request may have been withdrawn or the link may have expired. Ask the person who sent it to share a new one.</p>
     <a class="gs-btn" href="/">Go to Grit&amp;Gigs</a>
   </div>
 
@@ -63,7 +63,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var html = '<p class="gs-eyebrow">Referee request</p>' +
       '<h1 class="gs-h1">One tap to confirm a work item.</h1>' +
-      '<p class="gs-lede"><strong>' + GS.esc(data.ownerName) + '</strong> listed the work below and named you as someone who can confirm it. ' +
+      '<p class="gs-lede"><strong>' + GS.esc(data.ownerName) + '</strong> listed the work below and named ' +
+        (data.refereeName ? '<strong>' + GS.esc(data.refereeName) + '</strong>' + (data.refereeRelation ? ' (' + GS.esc(data.refereeRelation) + ')' : '') : 'you') +
+        ' as someone who can confirm it. ' +
         'Confirm only if you have direct knowledge of it. Declining is just as useful and is not held against anyone.</p>';
 
     html += '<div class="gs-card">' +
@@ -82,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       html += '<div class="gs-card" style="margin-top:16px;">' +
         '<h2 class="gs-h2">Your response</h2>' +
-        '<p class="gs-muted" style="font-size:0.88rem;line-height:1.6;margin:0 0 16px;">Your name is not published on the public card. A confirmation only changes the card from "self-reported" to "third-party confirmed" and lifts a cap on the score.</p>' +
+        '<p class="gs-muted" style="font-size:0.88rem;line-height:1.6;margin:0 0 16px;">If you confirm, your name and relation show on the public card (your email/phone never do). A confirmation also changes the card from "self-reported" to "third-party confirmed" and lifts a cap on the score.</p>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
           '<button class="gs-btn" type="button" id="confirmBtn">Confirm this is accurate</button>' +
           '<button class="gs-btn ghost" type="button" id="declineBtn">Decline</button>' +
@@ -136,6 +138,7 @@ document.addEventListener('DOMContentLoaded', function () {
           return;
         }
         if (res.status === 404 || res.status === 403 || res.status === 410) {
+          if (res.data && res.data.message) $('notFoundMsg').textContent = res.data.message;
           $('notFound').hidden = false;
           return;
         }
