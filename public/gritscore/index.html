@@ -51,26 +51,81 @@
 <script src="/assets/app-left-sidebar.js?v=3" defer></script>
 <script src="/assets/gritscore.js?v=7" defer></script>
 <style id="gs-conversion">
-.gs-sample-wrap{margin:22px auto 2px;max-width:430px;text-align:left}
-.gs-sample-label{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6C3FE8;background:#EFE9FD;border-radius:999px;padding:3px 10px;margin-bottom:8px}
-.gs-sample-card{background:linear-gradient(135deg,#181522,#2A2145);color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 16px 36px rgba(24,21,34,.22);animation:gsFloat 5s ease-in-out infinite}
-@keyframes gsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.gs-sample-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.gs-sample-name{font-weight:800;font-size:1rem}.gs-sample-role{color:#CFC6F5;font-size:.8rem;margin-top:2px}
-.gs-sample-score{font-size:1.7rem;font-weight:800;line-height:1;color:#fff}.gs-sample-score small{font-size:.75rem;color:#CFC6F5;font-weight:600}
-.gs-sample-tier{display:inline-block;margin-top:6px;font-size:.68rem;font-weight:800;color:#181522;background:#2DD4BF;border-radius:999px;padding:2px 9px}
-.gs-sample-rows{margin-top:13px;display:grid;gap:7px}
-.gs-sample-row{display:flex;align-items:center;gap:8px;font-size:.83rem;color:#EDE9FE;background:rgba(255,255,255,.07);border-radius:10px;padding:7px 10px}
-.gs-sample-row svg{width:15px;height:15px;flex:none;stroke:#2DD4BF;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.gs-microtrust{margin:10px 0 0;font-size:.8rem;color:var(--gs-ink-3,#5B5470);font-weight:600}
-.gs-progress-hint{display:inline-block;background:#EFE9FD;color:#4C2BB3;font-weight:700;font-size:.82rem;border-radius:999px;padding:6px 13px;margin:0 0 16px}
-.gs-resume-details>summary{cursor:pointer;font-weight:800;font-size:1.05rem;list-style:none;padding:2px 0}
-.gs-resume-details>summary::-webkit-details-marker{display:none}
-.gs-resume-details>summary:after{content:" +";color:#6C3FE8}
-.gs-resume-details[open]>summary:after{content:" \2212"}
-.gs-resume-details .gs-row{margin-top:14px}
-@media(max-width:560px){.gs-sample-wrap{margin-top:16px}.gs-sample-card{padding:14px}.gs-sample-score{font-size:1.45rem}}
-@media(prefers-reduced-motion:reduce){.gs-sample-card{animation:none}}
+.gs-sample-wrap{margin:24px auto 2px;max-width:340px;text-align:center}
+.gs-sample-label{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6C3FE8;background:#EFE9FD;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.gs-sample-stage{position:relative;perspective:1400px}
+.gs-sample-glow{position:absolute;inset:8% -6% 0;border-radius:40px;background:radial-gradient(ellipse at center,rgba(108,63,232,.20),rgba(108,63,232,.04) 55%,transparent 72%);filter:blur(8px);pointer-events:none}
+.gs-sample-card{position:relative;width:min(300px,88vw);aspect-ratio:340/600;margin:0 auto;cursor:pointer;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 26px 36px rgba(24,16,60,.26));animation:gsFloat 5s ease-in-out infinite}
+.gs-sample-card:focus-visible{outline:3px solid rgba(108,63,232,.45);outline-offset:6px;border-radius:22px}
+@keyframes gsFloat{0%,100%{transform:translateY(0) rotateZ(-1deg)}50%{transform:translateY(-6px) rotateZ(-1deg)}}
+.gs-sample-flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.22,1,.36,1);border-radius:22px}
+.gs-sample-card.show-back .gs-sample-flip{transform:rotateY(180deg)}
+.gs-sample-face{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:left}
+.gs-sample-front{background:#11182B;color:#fff;transform:rotateY(0deg) translateZ(1px);z-index:2;opacity:1;transition:opacity 0s linear .45s}
+.gs-sample-front::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(17,24,43,.42) 0%,rgba(17,24,43,.06) 30%,rgba(17,24,43,.68) 70%,#11182B 100%)}
+.gs-sample-back{transform:rotateY(180deg) translateZ(1px);background:#F7F5FF;color:#11182B;z-index:1;opacity:0;transition:opacity 0s linear .45s}
+.gs-sample-card.show-back .gs-sample-front{opacity:0;transition-delay:.15s;pointer-events:none}
+.gs-sample-card.show-back .gs-sample-back{opacity:1;transition-delay:.15s}
+.gs-s-brand{position:absolute;top:14px;left:16px;z-index:3;font:800 12px 'Syne',sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:6px}
+.gs-s-brand i{width:8px;height:8px;border-radius:2px;background:#8B6CFF;display:block}
+.gs-s-photo{position:absolute;inset:0;z-index:1}
+.gs-s-photo img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.gs-s-photo-label{position:absolute;top:15px;right:16px;z-index:3;font-size:8px;color:rgba(255,255,255,.72);letter-spacing:.06em;text-transform:uppercase}
+.gs-s-ring{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:148px;height:148px;z-index:2}
+.gs-s-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gs-s-ring circle{fill:none;stroke-width:7}
+.gs-s-ring .track{stroke:rgba(255,255,255,.12)}
+.gs-s-ring .arc{stroke:url(#gs-sample-arc);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:46;filter:drop-shadow(0 0 5px rgba(139,108,255,.55))}
+.gs-s-score{position:absolute;top:94px;left:50%;transform:translateX(-50%);z-index:3;width:134px;padding:9px 8px 10px;text-align:center;border-radius:14px;background:linear-gradient(180deg,rgba(20,27,48,.92),rgba(10,14,28,.88));border:1px solid rgba(255,255,255,.13);box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.gs-s-score-eyebrow{display:block;font:800 8px/1 'Inter',sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#9AA4C4}
+.gs-s-score-main{display:flex;align-items:baseline;justify-content:center;gap:3px;margin-top:3px;line-height:1}
+.gs-s-score-main b{font:800 34px/1 'Syne',sans-serif;letter-spacing:-.05em;color:#fff}
+.gs-s-score-den{font:700 11px/1 'Inter',sans-serif;color:#AEB7D4}
+.gs-s-score-caption{display:block;font:700 7px/1 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#C4B5FD;margin-top:5px}
+.gs-s-info{position:absolute;left:16px;right:16px;bottom:16px;z-index:2}
+.gs-s-name{font:800 21px 'Syne',sans-serif;letter-spacing:-.02em}
+.gs-s-head{font-size:10.5px;color:#B9C1D9;margin-top:2px}
+.gs-s-rate{font-size:9.5px;color:#D8CFFB;margin-top:6px;display:flex;align-items:center;gap:4px}
+.gs-s-rate b{color:#F4EBFF}
+.gs-s-stars{color:#E2BC6B;letter-spacing:-1px}
+.gs-s-scale{font-size:8.5px;color:#A7AED0;margin-top:2px}
+.gs-s-trust{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.gs-s-trust span{font-size:9px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:#E6EAF6}
+.gs-s-trust span.ok{color:#9AE6B4}
+.gs-s-tierchip{display:inline-block;margin-top:9px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#EDE7FB;color:#5B34C7;padding:3px 8px;border-radius:999px}
+.gs-s-back-inner{height:100%;padding:16px 15px 18px;display:flex;flex-direction:column;gap:7px}
+.gs-s-back-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.gs-s-back h4{font:800 15px 'Syne',sans-serif;margin:0;line-height:1.15}
+.gs-s-sub{font-size:9px;color:#5B6479;margin:2px 0 0}
+.gs-s-tier{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#EDE7FB;color:#5B34C7;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.gs-s-stats{display:flex;gap:6px}
+.gs-s-stats div{flex:1;background:#fff;border:1px solid #E3E0EE;border-radius:7px;padding:6px;text-align:center}
+.gs-s-stats b{font:800 14px 'Syne',sans-serif;display:block}
+.gs-s-stats span{font-size:8px;color:#5B6479;text-transform:uppercase;letter-spacing:.05em}
+.gs-s-about{font-size:9px;line-height:1.45;color:#4B5063;margin:0}
+.gs-s-sec{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#6C3FE8;display:flex;justify-content:space-between;gap:6px;margin-top:2px}
+.gs-s-sec span{font-size:8px;letter-spacing:0;color:#7C8090;font-weight:600;text-transform:none}
+.gs-s-bar{font-size:8.5px;color:#5B6479}
+.gs-s-bar em{float:right;font-style:normal;font-weight:700;color:#11182B}
+.gs-s-bar .track{height:4px;border-radius:4px;background:#E3E0EE;margin-top:2px;overflow:hidden}
+.gs-s-bar .track i{display:block;height:100%;border-radius:4px;background:#6C3FE8;width:var(--v,70%)}
+.gs-s-item{background:#fff;border:1px solid #E3E0EE;border-radius:7px;padding:7px 8px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.gs-s-item strong{font-size:9.5px;display:block}
+.gs-s-item span{font-size:8.5px;color:#5B6479;display:block}
+.gs-s-badge{font-size:7.5px;font-weight:800;white-space:nowrap;padding:3px 6px;border-radius:999px;background:#E6F4EC;color:#1B8458}
+.gs-s-badge.link{background:#EDE7FB;color:#5B34C7}
+.gs-s-rev{background:#fff;border:1px solid #E3E0EE;border-radius:7px;padding:7px 8px}
+.gs-s-rev-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.gs-s-rev-top b{font-size:9.5px}
+.gs-s-rev p{font-size:8.5px;line-height:1.4;color:#4B5063;margin:3px 0 2px}
+.gs-s-rev small{font-size:7.5px;color:#8A8FA0}
+.gs-s-skills{display:flex;flex-wrap:wrap;gap:4px}
+.gs-s-skills span{font-size:8.5px;padding:3px 7px;border-radius:999px;background:#EDE7FB;color:#5430C9}
+.gs-s-tag{font-size:8.5px;line-height:1.4;color:#5B6479;border-top:1px solid #E3E0EE;padding-top:7px;margin-top:auto}
+.gs-s-foot{display:flex;justify-content:space-between;font-size:7.5px;color:#9A9EAD}
+.gs-sample-hint{margin:12px 0 0;font-size:.78rem;font-weight:700;color:#5B34C7}
+@media(max-width:560px){.gs-sample-wrap{margin-top:18px}.gs-sample-card{width:min(280px,86vw)}}
+@media(prefers-reduced-motion:reduce){.gs-sample-card{animation:none}.gs-sample-flip{transition-duration:.01ms}}
 </style>
 </head>
 <body class="gs-page">
@@ -124,17 +179,70 @@
       <p class="gs-microtrust">Free · No card needed · Share anywhere</p>
       <div class="gs-sample-wrap" aria-label="Sample GritScore card">
         <span class="gs-sample-label">Sample card</span>
-        <div class="gs-sample-card">
-          <div class="gs-sample-top">
-            <div><div class="gs-sample-name">Asha R.</div><div class="gs-sample-role">Logo Designer</div><span class="gs-sample-tier">Trusted Pro</span></div>
-            <div class="gs-sample-score">742<small>/900</small></div>
-          </div>
-          <div class="gs-sample-rows">
-            <div class="gs-sample-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>Completed barter</div>
-            <div class="gs-sample-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>Portfolio link verified</div>
-            <div class="gs-sample-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>Referee verified</div>
+        <div class="gs-sample-stage">
+          <div class="gs-sample-glow" aria-hidden="true"></div>
+          <div class="gs-sample-card" id="gsSampleCard" role="button" tabindex="0" aria-label="Flip sample GritScore card" aria-pressed="false">
+            <div class="gs-sample-flip">
+              <section class="gs-sample-face gs-sample-front">
+                <div class="gs-s-brand"><i></i>GritScore</div>
+                <div class="gs-s-photo"><img src="/assets/pricing-profile.jpg" alt="" loading="eager"/></div>
+                <div class="gs-s-photo-label">sample &middot; preview only</div>
+                <div class="gs-s-ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="gs-sample-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6C3FE8"/></linearGradient></defs><circle class="track" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42"/></svg></div>
+                <div class="gs-s-score"><span class="gs-s-score-eyebrow">GritScore</span><div class="gs-s-score-main"><b>742</b><span class="gs-s-score-den">/ 900</span></div><span class="gs-s-score-caption">Evidence score</span></div>
+                <div class="gs-s-info">
+                  <div class="gs-s-name">Asha R.</div>
+                  <div class="gs-s-head">Logo Designer &middot; Chennai</div>
+                  <div class="gs-s-rate"><span class="gs-s-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><b>4.8</b> from 3 reviews</div>
+                  <div class="gs-s-scale">300&ndash;900 scale &middot; proof-weighted</div>
+                  <div class="gs-s-trust"><span>3 items</span><span>2 with proof</span><span class="ok">&#10003; 1 referee</span></div>
+                  <span class="gs-s-tierchip">Trusted Pro</span>
+                </div>
+              </section>
+              <section class="gs-sample-face gs-sample-back">
+                <div class="gs-s-back-inner">
+                  <div class="gs-s-back-top">
+                    <div><h4>Asha R.</h4><p class="gs-s-sub">Logo design &middot; Branding &middot; Social kits</p></div>
+                    <span class="gs-s-tier">Trusted Pro</span>
+                  </div>
+                  <div class="gs-s-stats"><div><b>3</b><span>items</span></div><div><b>2</b><span>checked</span></div><div><b>1</b><span>referee</span></div></div>
+                  <p class="gs-s-about">I design clean logos for small brands. Open to barter swaps and short projects.</p>
+                  <div class="gs-s-sec">How proof stacks up</div>
+                  <div class="gs-s-bar" style="--v:33%">Self-reported only <em>1</em><div class="track"><i></i></div></div>
+                  <div class="gs-s-bar" style="--v:67%">Evidence checked <em>2</em><div class="track"><i></i></div></div>
+                  <div class="gs-s-bar" style="--v:33%">Referee confirmed <em>1</em><div class="track"><i></i></div></div>
+                  <div class="gs-s-sec">Proof story <span>latest first</span></div>
+                  <div class="gs-s-item"><span><strong>Completed barter &#10003;</strong><span>Logo ⇄ landing page swap</span></span><b class="gs-s-badge">Verified</b></div>
+                  <div class="gs-s-item"><span><strong>Portfolio link verified &#10003;</strong><span>Link included &middot; 2 skills</span></span><b class="gs-s-badge link">Checked</b></div>
+                  <div class="gs-s-item"><span><strong>Referee verified &#10003;</strong><span>Past client confirmed</span></span><b class="gs-s-badge">Verified</b></div>
+                  <div class="gs-s-sec">Reviews <span>&#9733; 4.8 &middot; 3</span></div>
+                  <div class="gs-s-rev"><div class="gs-s-rev-top"><b>Example collaborator</b><span class="gs-s-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div><p>&ldquo;Clear work, quick replies, and proof for every claim.&rdquo;</p><small>Verified barter &middot; 2 weeks ago</small></div>
+                  <div class="gs-s-sec">Skills shown</div>
+                  <div class="gs-s-skills"><span>Logo design</span><span>Branding</span><span>Figma</span><span>Social kits</span></div>
+                  <div class="gs-s-tag">Evidence beats claims. Not a hiring verdict. Just receipts, scored.</div>
+                  <div class="gs-s-foot"><span>Updated recently</span><span>grit&amp;gigs</span></div>
+                </div>
+              </section>
+            </div>
           </div>
         </div>
+        <p class="gs-sample-hint">Tap to flip &mdash; this is a sample</p>
+        <script>
+        (function () {
+          var card = document.getElementById('gsSampleCard');
+          if (!card) return;
+          var reduced = false;
+          try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+          function flip() {
+            var back = card.classList.toggle('show-back');
+            card.setAttribute('aria-pressed', back ? 'true' : 'false');
+          }
+          card.addEventListener('click', flip);
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+          });
+          if (!reduced) setTimeout(function () { if (!card.classList.contains('show-back')) flip(); }, 2500);
+        })();
+        </script>
       </div>
     </div>
 
