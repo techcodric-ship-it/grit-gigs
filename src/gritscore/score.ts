@@ -10,9 +10,15 @@
 //   consistency 50% date coherence + 50% skills coherence
 //   clarity     mean clarity (1..5 → 0..1)
 //
-// Caps keep thin evidence honest: self-reported cards cannot pass 600, and a
-// card with only one or two scored work items keeps a lower depth ceiling even
-// when a referee confirms it. Fully evidenced cards can reach Legend.
+// Professional curve (engine v3): the weighted sum passes through a convex
+// curve, so the top of the scale is earned slowly — 742 needs at least five
+// scored items with checked proof plus a referee/reviews, and 850+ needs six
+// or more near-perfect items with a confirmed referee. Caps keep thin
+// evidence honest: self-reported cards cannot pass 540, checked links alone
+// cannot pass 720, and depth ceilings rise only as scored work is added.
+// Completed barters are platform-verified, so each adds a modest, diminishing
+// bonus (+18, +16, +14, +12, +10, then +8; capped) on top of the cap — a
+// barter always moves the score, never by a lot.
 
 import {
   DEFAULT_CONFIG,
@@ -42,6 +48,11 @@ export interface ScoreItemInput {
 export interface ScoreInput {
   items: ScoreItemInput[];
   verificationTier: VerificationTier;
+  /** Confirmed referees on this card. Small diminishing bonus, pre-cap. */
+  confirmedReferees?: number;
+  /** Visible public reviews. Bonus only for genuinely good ratings. */
+  reviewCount?: number;
+  reviewAverage?: number | null;
 }
 
 export interface ScoreComponents {
@@ -52,7 +63,7 @@ export interface ScoreComponents {
   clarity: number;
 }
 
-export type ScoreCapReason = "self_reported" | "thin_evidence" | null;
+export type ScoreCapReason = "self_reported" | "evidence_checked" | "thin_evidence" | null;
 
 export interface ScoreResult {
   /** After the verification cap. This is the number shown to humans. */
@@ -69,6 +80,35 @@ export interface ScoreResult {
   capReason: ScoreCapReason;
   /** Number of items that actually contributed. */
   itemCount: number;
+  /** Points added for completed barters (after caps). */
+  barterBonus: number;
+  /** Points added for confirmed referees + good reviews (before caps). */
+  trustBonus: number;
+}
+
+/** Diminishing points per completed barter: +18, +16, +14, +12, +10, +8… */
+export function barterBonusFor(completions: number, reviews = 0): number {
+  let bonus = 0;
+  const steps = [18, 16, 14, 12, 10, 10];
+  const n = Math.max(0, Math.floor(completions) || 0);
+  for (let i = 0; i < n; i++) bonus += steps[i] ?? 8;
+  bonus = Math.min(bonus, 78);
+  // A received barter review is weaker than a completion: +4 each, max +12.
+  bonus += Math.min(12, Math.max(0, Math.floor(reviews) || 0) * 4);
+  return bonus;
+}
+
+/** Referee + review trust points. Deliberately small: they confirm a score,
+ *  they do not create one. Applied before caps, so a thin card stays thin. */
+export function trustBonusFor(confirmedReferees = 0, reviewCount = 0, reviewAverage: number | null = null): number {
+  const refs = Math.max(0, Math.floor(confirmedReferees) || 0);
+  let bonus = refs === 0 ? 0 : 18 + Math.min(12, (refs - 1) * 6);
+  const count = Math.max(0, Math.floor(reviewCount) || 0);
+  const avg = reviewAverage == null ? 0 : clamp(Number(reviewAverage), 0, 5);
+  if (count > 0 && avg > 3.5) {
+    bonus += Math.round(Math.min(18, count * 4) * ((avg - 3.5) / 1.5));
+  }
+  return bonus;
 }
 
 const clamp = (n: number, lo: number, hi: number): number =>
@@ -121,12 +161,12 @@ export function dateCoherence(items: ScoreItemInput[]): number {
   });
   const dated = parsed.filter((p) => p.start !== null || p.end !== null);
   const impossible = parsed.some((p) => p.impossible);
-  if (dated.length === 0) return 0.4;
-  if (dated.length === 1) return impossible ? 0.25 : 0.6;
+  if (dated.length === 0) return 0.3;
+  if (dated.length === 1) return impossible ? 0.2 : 0.5;
 
   const starts = dated.map((p) => p.start ?? p.end!).filter((n): n is number => n !== null);
   const ends = dated.map((p) => p.end ?? p.start!).filter((n): n is number => n !== null);
-  if (starts.length === 0 || ends.length === 0) return 0.4;
+  if (starts.length === 0 || ends.length === 0) return 0.3;
   const minStart = Math.min(...starts);
   const maxEnd = Math.max(...ends);
   const span = Math.max(1, maxEnd - minStart + 1);
@@ -138,7 +178,7 @@ export function dateCoherence(items: ScoreItemInput[]): number {
     })
     .filter(([s, e]) => Number.isFinite(s) && Number.isFinite(e));
   const coverage = clamp01(mergeCoverage(intervals) / span);
-  return clamp01(0.55 + 0.45 * coverage - (impossible ? 0.3 : 0));
+  return clamp01(0.5 + 0.5 * coverage - (impossible ? 0.3 : 0));
 }
 
 /** Skills coherence: items that share at least one skill tell a story; wholly
@@ -148,7 +188,7 @@ export function skillsCoherence(items: ScoreItemInput[]): number {
   const lists = items
     .map((item) => (item.skills ?? []).map((s) => s.trim().toLowerCase()).filter(Boolean))
     .filter((list) => list.length > 0);
-  if (lists.length === 0) return 0.4;
+  if (lists.length === 0) return 0.3;
   const freq = new Map<string, number>();
   for (const list of lists) {
     for (const skill of new Set(list)) freq.set(skill, (freq.get(skill) ?? 0) + 1);
@@ -156,7 +196,7 @@ export function skillsCoherence(items: ScoreItemInput[]): number {
   const overlappingItems = lists.filter((list) => list.some((s) => (freq.get(s) ?? 0) > 1)).length;
   const overlapRatio = overlappingItems / lists.length;
   const breadth = clamp01(freq.size / 8);
-  return clamp01(0.4 + 0.4 * overlapRatio + 0.2 * breadth);
+  return clamp01(0.3 + 0.45 * overlapRatio + 0.25 * breadth);
 }
 
 export function scoreTier(score: number, config: ScoreConfig = DEFAULT_CONFIG): TierName {
@@ -167,19 +207,26 @@ export function scoreTier(score: number, config: ScoreConfig = DEFAULT_CONFIG): 
 }
 
 export function computeScore(input: ScoreInput, config: ScoreConfig = DEFAULT_CONFIG): ScoreResult {
-  const items = Array.isArray(input.items) ? input.items : [];
+  const allItems = Array.isArray(input.items) ? input.items : [];
+  // Barter outcomes are platform-verified rewards, not owner-written work:
+  // they add their diminishing bonus below instead of diluting (or inflating)
+  // the component means. A card with only barter rows still scores from them.
+  const barterCompletions = allItems.filter((i) => i.evidenceType === "barter_completion").length;
+  const barterReviews = allItems.filter((i) => i.evidenceType === "barter_review").length;
+  const coreItems = allItems.filter((i) => i.evidenceType !== "barter_completion" && i.evidenceType !== "barter_review");
+  const items = coreItems.length > 0 ? coreItems : allItems;
   const n = items.length;
 
   const proof = n === 0 ? 0 : items.reduce((sum, i) => sum + evidenceStrength(i.evidenceType, config), 0) / n;
   const meanComplexity =
-    n === 0 ? 0 : items.reduce((sum, i) => sum + clamp(Number(i.complexity), 1, 5), 0) / n / 5;
+    n === 0 ? 0 : items.reduce((sum, i) => sum + (clamp(Number(i.complexity), 1, 5) - 1) / 4, 0) / n;
   // Diminishing returns: the first items matter most, but adding evidence
   // keeps helping without letting a long list dominate the score.
   const saturation = n === 0 ? 0 : 1 - Math.exp(-n / Math.max(0.1, config.saturateAfter));
   const skillDepth = clamp01(meanComplexity * saturation);
   const impact = n === 0 ? 0 : items.filter((i) => i.hasQuantifiedImpact === true).length / n;
   const consistency = n === 0 ? 0 : clamp01(0.5 * dateCoherence(items) + 0.5 * skillsCoherence(items));
-  const clarity = n === 0 ? 0 : items.reduce((sum, i) => sum + clamp(Number(i.clarity), 1, 5), 0) / n / 5;
+  const clarity = n === 0 ? 0 : items.reduce((sum, i) => sum + (clamp(Number(i.clarity), 1, 5) - 1) / 4, 0) / n;
 
   const components: ScoreComponents = {
     proof: clamp01(proof),
@@ -198,7 +245,12 @@ export function computeScore(input: ScoreInput, config: ScoreConfig = DEFAULT_CO
       weights.clarity * components.clarity,
   );
 
-  const rawScore = Math.round(SCORE_MIN + SCORE_RANGE * weightedSum);
+  // Convex professional curve: a first decent item lands around 450-500,
+  // while the last 150 points require depth, proof and third-party trust.
+  const curved = n === 0 ? 0 : 0.16 + 0.84 * Math.pow(weightedSum, 1.35);
+  const trustBonus = trustBonusFor(input.confirmedReferees, input.reviewCount, input.reviewAverage);
+  const barterBonus = barterBonusFor(barterCompletions, barterReviews);
+  const rawScore = Math.round(SCORE_MIN + SCORE_RANGE * curved) + trustBonus;
   const verificationCap = config.caps[input.verificationTier] ?? null;
   const depthCap = depthCapForItemCount(n);
   const cap =
@@ -207,15 +259,20 @@ export function computeScore(input: ScoreInput, config: ScoreConfig = DEFAULT_CO
       : depthCap === null
         ? verificationCap
         : Math.min(verificationCap, depthCap);
-  const score = cap === null ? rawScore : Math.min(rawScore, cap);
+  const cappedScore = cap === null ? rawScore : Math.min(rawScore, cap);
+  // Barter points sit on top of the cap: the platform recorded the deal, so
+  // completing one always moves the score by its +10..+18 step.
+  const score = cappedScore + barterBonus;
   // A card with no items is a 300 Starter card, never a NaN.
   const safeScore = clamp(score, SCORE_MIN, SCORE_MAX);
   const capped = cap !== null && rawScore > cap;
   const capReason: ScoreCapReason = !capped
     ? null
-    : depthCap !== null && (verificationCap === null || depthCap <= verificationCap)
+    : depthCap !== null && (verificationCap === null || depthCap < verificationCap)
       ? "thin_evidence"
-      : "self_reported";
+      : input.verificationTier === "evidence_checked"
+        ? "evidence_checked"
+        : "self_reported";
 
   return {
     score: safeScore,
@@ -228,6 +285,8 @@ export function computeScore(input: ScoreInput, config: ScoreConfig = DEFAULT_CO
     cap,
     capReason,
     itemCount: n,
+    barterBonus,
+    trustBonus,
   };
 }
 
@@ -287,6 +346,8 @@ export function buildTips(
   if (result.capped && result.cap !== null) {
     if (result.capReason === "thin_evidence") {
       tips.unshift("This card is still thin on work history. Add another scored work item to lift the ceiling — a referee alone will not.");
+    } else if (result.capReason === "evidence_checked") {
+      tips.unshift(`Checked proof alone caps at ${result.cap}. A confirmed referee lifts the ceiling toward 742 and beyond.`);
     } else {
       tips.unshift(`Your evidence supports a ${result.rawScore}, but self-reported work is capped at ${result.cap}. Get a referee to confirm and the cap lifts.`);
     }

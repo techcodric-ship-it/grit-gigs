@@ -367,7 +367,11 @@ document.addEventListener('DOMContentLoaded', function () {
       '</div>' +
     '</div>';
 
+    var hireMe = scan.hireMe && scan.hireMe.enabled && scan.hireMe.ownerId;
+    var me = GS.user();
     html += '<div class="gs-share-row gs-flip-share">' +
+      (hireMe && !(me && me.id === scan.hireMe.ownerId)
+        ? '<button class="gs-btn sm" type="button" id="hireMeBtn">Hire me</button>' : '') +
       '<button class="gs-btn sm" type="button" id="copyLink">Copy link</button>' +
       '<a class="gs-btn subtle sm" href="' + GS.API + '/public/' + encodeURIComponent(scan.slug) + '/card.png" target="_blank" rel="noopener">Share image</a>' +
       '<a class="gs-btn subtle sm" href="/gritscore">Build your own</a>' +
@@ -531,6 +535,18 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function wire(data, anim) {
+    var hire = $('hireMeBtn');
+    if (hire) hire.addEventListener('click', function () {
+      if (!GS.user()) { location.href = '/?signup=1'; return; }
+      hire.disabled = true;
+      GS.request('/public/' + encodeURIComponent(data.scan.slug) + '/hire', { method: 'POST' })
+        .then(function (res) {
+          hire.disabled = false;
+          if (res.ok && res.data.success) { location.href = res.data.data.messageUrl; return; }
+          GS.toast((res.data && res.data.message) || 'Could not open messaging');
+        })
+        .catch(function () { hire.disabled = false; GS.toast('Could not open messaging'); });
+    });
     var copy = $('copyLink');
     if (copy) copy.addEventListener('click', function () {
       var url = location.href;

@@ -33,7 +33,7 @@ import {
   type EvidenceType,
   type VerificationTier,
 } from "./config";
-import { buildTips, computeScore, type ScoreComponents, type ScoreItemInput } from "./score";
+import { buildTips, computeScore, type ScoreComponents, type ScoreInput, type ScoreItemInput } from "./score";
 import { canShowExactScore, resolveVerificationTier, verificationLabel } from "./verify";
 import { findDuplicateReferee, isOwnRefereeContact, isRefereeLinkExpired, normaliseRefereeRelation, refereeExpiresAt } from "./referee";
 import { imageExtension, looksLikeImage, safePhotoUrl } from "./photo";
@@ -51,6 +51,7 @@ import { collectBarterEvidence } from "./barter-evidence-db";
 import { PdfExtractionError, extractPdfText, isPdf } from "./pdf";
 import { renderCardDownloadPng, renderCardPdf, renderCardPng, type CardData, type CardItem } from "./card";
 import {
+  cardViewStats,
   completeGritScoreOrder,
   countConfirmedReferees,
   countScansLastHour,
@@ -71,6 +72,7 @@ import {
   mergeWeights,
   notifyGritScorePro,
   proExpiryFrom,
+  recordCardView,
   reviewStats,
   saveScoreWeights,
   validateWeights,
@@ -338,6 +340,23 @@ function topSkills(scan: GritScoreScan, items: GritScoreItem[]): string[] {
   return out.slice(0, 8);
 }
 
+/** Score input with the card's trust signals (confirmed referees + visible
+ *  reviews) so every recompute path produces the same number. */
+async function scoreInputWithTrust(
+  scanId: string,
+  items: ScoreItemInput[],
+  verificationTier: VerificationTier,
+): Promise<ScoreInput> {
+  const [confirmedReferees, stats] = await Promise.all([countConfirmedReferees(scanId), reviewStats(scanId)]);
+  return {
+    items,
+    verificationTier,
+    confirmedReferees,
+    reviewCount: stats.count,
+    reviewAverage: stats.count > 0 ? stats.average : null,
+  };
+}
+
 function proofItemsFor(items: GritScoreItem[]): { title: string; label: string }[] {
   return [...items]
     .filter((item) => effectiveEvidence(item) !== "none" || item.proofFileUrl)
@@ -593,7 +612,7 @@ async function applyContentEdit(
     })),
     ...systemItems.map(scoreInputFor),
   ];
-  const result = computeScore({ items: scoreItems, verificationTier }, config);
+  const result = computeScore(await scoreInputWithTrust(scan.id, scoreItems, verificationTier), config);
 
   return {
     headline,
@@ -780,7 +799,7 @@ async function recomputeScan(scan: GritScoreScan): Promise<{ items: GritScoreIte
   const confirmed = await countConfirmedReferees(scan.id);
   const verificationTier = resolveVerificationTier(items, confirmed);
   const config = await getScoreConfig();
-  const input = { items: items.map(scoreInputFor), verificationTier };
+  const input = await scoreInputWithTrust(scan.id, items.map(scoreInputFor), verificationTier);
   const result = computeScore(input, config);
   const isPro = await isOwnerPro(scan.userId);
   const tips = isPro ? buildTips(result, input.items) : null;
@@ -823,6 +842,42 @@ async function ensureFreshScan(scan: GritScoreScan): Promise<GritScoreScan> {
   if (!(await scanNeedsScoreRefresh(scan, items))) return scan;
   await recomputeScan(scan);
   return (await findScanById(scan.id)) ?? scan;
+}
+
+/** Called when a barter completes (community order or classic match).
+ *  Refreshes each party's card(s) so the completed barter lands as proof
+ *  immediately, and notifies the owner when their score actually rose.
+ *  Fire-and-forget safe: never throws into the completion flow. */
+export async function applyBarterCompletionToGritScore(userIds: string[]): Promise<void> {
+  try {
+    await ensureGritScoreDb();
+    for (const userId of [...new Set(userIds.filter(Boolean))]) {
+      const scans = await listScansForUser(userId);
+      for (const scan of scans) {
+        const beforeItems = await listItems(scan.id);
+        const beforeRefs = new Set(beforeItems.map((i) => i.sourceRef).filter(Boolean));
+        const beforeScore = scan.score ?? null;
+        await recomputeScan(scan);
+        const fresh = await findScanById(scan.id);
+        const afterItems = await listItems(scan.id);
+        const newBarter = afterItems.filter(
+          (i) => i.sourceRef && i.evidenceType === "barter_completion" && !beforeRefs.has(i.sourceRef),
+        ).length;
+        const afterScore = fresh?.score ?? null;
+        if (newBarter > 0 && beforeScore !== null && afterScore !== null && afterScore > beforeScore) {
+          await db.insert(notificationsTable).values({
+            userId,
+            type: "GRITSCORE_BARTER_BOOST",
+            title: `Your GritScore rose +${afterScore - beforeScore}`,
+            message: `Completed barter added as proof on your card. Your score is now ${afterScore}/900.`,
+            linkUrl: `/gritscore?card=${scan.id}`,
+          });
+        }
+      }
+    }
+  } catch (err) {
+    logger.warn({ err }, "[gritscore] barter completion boost failed");
+  }
 }
 
 async function requireOwnScan(req: Request, res: Response): Promise<GritScoreScan | null> {
@@ -1291,6 +1346,10 @@ router.get("/scans/:id", authenticate, gritDbGate, async (req: Request, res: Res
           link: r.status === "PENDING" && !isRefereeLinkExpired(r) ? `${baseUrl()}/gritscore/referee?token=${r.token}` : null,
         })),
         reviews: { count: stats.count, average: stats.average, latest: reviews.slice(0, 5), items: reviews },
+        // Card view tracking is Pro: free owners get a locked teaser, never the count.
+        views: pro
+          ? { locked: false, ...(await cardViewStats(scan.id)) }
+          : { locked: true, count: null, lastViewedAt: null },
         priceInr: GRITSCORE_PRO.priceInr,
         days: GRITSCORE_PRO.days,
       },
@@ -1438,7 +1497,7 @@ router.post("/scans/:id/recompute", authenticate, gritDbGate, writeLimiter, asyn
     const { items } = await recomputeScan(scan);
     const fresh = await findScanById(scan.id);
     const config = await getScoreConfig();
-    const input = { items: items.map(scoreInputFor), verificationTier: fresh?.verificationTier ?? scan.verificationTier };
+    const input = await scoreInputWithTrust(scan.id, items.map(scoreInputFor), fresh?.verificationTier ?? scan.verificationTier);
     const result = computeScore(input, config);
     res.json({
       success: true,
@@ -1690,6 +1749,8 @@ async function publicPayload(scan: GritScoreScan, viewerId: string | null): Prom
       template: cardTemplate(scan, ownerPro),
       photoUrl: safePhotoUrl(scan.photoUrl),
       isProCard: ownerPro,
+      // Hire-me is a Pro feature: only Pro cards expose a message target.
+      hireMe: { enabled: ownerPro, ownerId: ownerPro ? scan.userId : null },
       watermark: !ownerPro,
       confirmedReferees: confirmed,
       referees: referees
@@ -1751,6 +1812,39 @@ router.get("/public/:slug", optionalAuth, gritDbGate, async (req: Request, res: 
     if (!payload) {
       res.status(404).json({ success: false, message: "This scorecard does not exist or is private." });
       return;
+    }
+    // View tracking (Pro): count non-owner views; notify the Pro owner at
+    // most once a day so a shared link cannot spam their notifications.
+    if (req.user?.id !== scan.userId) {
+      try {
+        const viewerHash = req.user?.id ? `user:${req.user.id}` : `ip:${ipHash(req)}`;
+        const view = await recordCardView(scan.id, viewerHash);
+        if (view.counted && (await isOwnerPro(scan.userId))) {
+          const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+          const [recentNote] = await db
+            .select({ id: notificationsTable.id })
+            .from(notificationsTable)
+            .where(
+              and(
+                eq(notificationsTable.userId, scan.userId),
+                eq(notificationsTable.type, "GRITSCORE_CARD_VIEW"),
+                gt(notificationsTable.createdAt, since),
+              ),
+            )
+            .limit(1);
+          if (!recentNote) {
+            await db.insert(notificationsTable).values({
+              userId: scan.userId,
+              type: "GRITSCORE_CARD_VIEW",
+              title: "Someone viewed your GritScore card",
+              message: `Your card has ${view.count} view${view.count === 1 ? "" : "s"} so far.`,
+              linkUrl: `/gritscore?card=${scan.id}`,
+            });
+          }
+        }
+      } catch (err) {
+        logger.warn({ err }, "[gritscore] card view tracking failed");
+      }
     }
     res.json({ success: true, data: payload });
   } catch (err) {
@@ -1825,11 +1919,66 @@ router.post("/public/:slug/reviews", optionalAuth, gritDbGate, reviewLimiter, as
       message: `${reviewerName} rated your card ${stars}/5${comment ? `: "${comment.slice(0, 120)}"` : ""}.`,
       linkUrl: `/gritscore?card=${scan.id}`,
     });
+    await recomputeScan(scan).catch((err) => logger.warn({ err }, "[gritscore] review recompute failed"));
     const stats = await reviewStats(scan.id);
     res.status(201).json({ success: true, data: { count: stats.count, average: stats.average } });
   } catch (err) {
     logger.error({ err }, "[gritscore] review create failed");
     res.status(500).json({ success: false, message: "Could not add your review" });
+  }
+});
+
+// ---- Pro features: hire-me + WhatsApp share --------------------------------
+
+/** Hire-me gate: only Pro cards can be hired from. Returns the message
+ *  request URL; the existing message-request rules apply from there. */
+router.post("/public/:slug/hire", authenticate, gritDbGate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const scan = await findScanBySlug(String(req.params.slug || ""));
+    if (!scan || !scan.isPublic) {
+      res.status(404).json({ success: false, message: "This scorecard does not exist or is private." });
+      return;
+    }
+    if (req.user!.id === scan.userId) {
+      res.status(400).json({ success: false, message: "This is your own card." });
+      return;
+    }
+    if (!(await isOwnerPro(scan.userId))) {
+      res.status(402).json({ success: false, code: "PAYWALL", message: "Hire-me is a GritScore Pro feature on this card." });
+      return;
+    }
+    res.json({ success: true, data: { messageUrl: `/messages.html?to=${encodeURIComponent(scan.userId)}` } });
+  } catch (err) {
+    logger.error({ err }, "[gritscore] hire failed");
+    res.status(500).json({ success: false, message: "Could not open messaging" });
+  }
+});
+
+/** One-tap WhatsApp share payload (Pro only): card image + link + text. */
+router.get("/scans/:id/whatsapp-share", authenticate, gritDbGate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const owned = await requireOwnScan(req, res);
+    if (!owned) return;
+    if (!(await isOwnerPro(req.user!.id))) {
+      res.status(402).json({ success: false, code: "PAYWALL", message: "WhatsApp card sharing is a GritScore Pro feature." });
+      return;
+    }
+    const scan = await ensureFreshScan(owned);
+    const publicUrl = `${baseUrl()}/score/${scan.slug}`;
+    const scoreText = scan.score != null ? `My GritScore is ${scan.score}/900. ` : "";
+    const text = `${scoreText}Proof, not claims — see my scorecard: ${publicUrl}`;
+    res.json({
+      success: true,
+      data: {
+        text,
+        publicUrl,
+        imageUrl: `${baseUrl()}/api/gritscore/public/${encodeURIComponent(scan.slug)}/card.png`,
+        whatsappUrl: `https://wa.me/?text=${encodeURIComponent(text)}`,
+      },
+    });
+  } catch (err) {
+    logger.error({ err }, "[gritscore] whatsapp share failed");
+    res.status(500).json({ success: false, message: "Could not prepare the share" });
   }
 });
 
@@ -2290,7 +2439,7 @@ router.get("/admin/scans/:id", adminGuard, gritDbGate, async (req: Request, res:
       .where(eq(gritscoreReviewsTable.scanId, scan.id))
       .orderBy(desc(gritscoreReviewsTable.createdAt));
     const config = await getScoreConfig();
-    const input = { items: items.map(scoreInputFor), verificationTier: scan.verificationTier };
+    const input = await scoreInputWithTrust(scan.id, items.map(scoreInputFor), scan.verificationTier);
     const result = computeScore(input, config);
     res.json({
       success: true,

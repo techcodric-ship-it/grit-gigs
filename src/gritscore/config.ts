@@ -32,16 +32,18 @@ export const SCORE_MAX = SCORE_MIN + SCORE_RANGE;
 /** Bump when the scoring rules change. ensureGritScoreDb() stamps this into
  *  gritscore_config and moves updated_at, so every stored card refreshes on
  *  its next read without anyone pressing Recompute. */
-export const SCORE_ENGINE_VERSION = 2;
+export const SCORE_ENGINE_VERSION = 3;
 
 /** Thin-file discipline: one work item plus one referee is still thin evidence.
  *  A confirmed referee lifts the self-report cap, but not the depth ceiling. */
 export const DEPTH_CAPS: readonly (number | null)[] = Object.freeze([
   300, // no scored work
-  500, // 1 item
-  650, // 2 items
-  750, // 3 items
-  // 4+ items stay uncapped; strong evidence can still reach Legend.
+  500, // 1 item — a starter card, however polished
+  590, // 2 items
+  660, // 3 items
+  720, // 4 items — 742 needs five scored items and a referee
+  790, // 5 items — 850 needs six or more
+  // 6+ items stay uncapped; Legend also needs a referee (see caps below).
 ]);
 
 export function depthCapForItemCount(count: number): number | null {
@@ -54,18 +56,18 @@ export function depthCapForItemCount(count: number): number | null {
  *  link; an unverifiable claim is worth almost nothing but is never zero, so a
  *  single weak item does not produce a misleading 300. */
 export const EVIDENCE_VALUE: Record<EvidenceType, number> = {
-  liveLink: 1.0,
-  github: 1.0,
-  published: 1.0,
-  certificate: 1.0,
+  liveLink: 0.92,
+  github: 0.92,
+  published: 0.92,
+  certificate: 0.92,
   // A completed barter needs BOTH parties to accept the other's delivery, so
   // it is recorded evidence rather than a self-claim. A review the owner
   // *received* is real feedback but easier to farm, hence the lower value.
-  barter_completion: 1.0,
-  barter_review: 0.7,
-  file: 0.7,
-  screenshot: 0.5,
-  none: 0.1,
+  barter_completion: 0.9,
+  barter_review: 0.6,
+  file: 0.6,
+  screenshot: 0.38,
+  none: 0.06,
 };
 
 export interface ScoreWeights {
@@ -102,8 +104,10 @@ export const DEFAULT_CONFIG: ScoreConfig = {
   weights: { ...DEFAULT_WEIGHTS },
   evidenceValue: { ...EVIDENCE_VALUE },
   caps: {
-    self_reported: 600,
-    evidence_checked: null,
+    self_reported: 540,
+    // Checked links alone top out at 720: 742+ requires a confirmed
+    // referee, and Legend (850+) requires deep evidence on top of that.
+    evidence_checked: 720,
     third_party_confirmed: null,
   },
   tiers: [
@@ -113,7 +117,7 @@ export const DEFAULT_CONFIG: ScoreConfig = {
     { name: "Rising", min: 500 },
     { name: "Starter", min: 300 },
   ],
-  saturateAfter: 2.5,
+  saturateAfter: 3.2,
   configUpdatedAt: null,
 };
 

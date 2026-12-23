@@ -50,23 +50,25 @@ describe("card templates", () => {
   });
 
   it("values platform-recorded barter evidence without changing the score scale", () => {
-    expect(EVIDENCE_VALUE.barter_completion).toBe(1.0);
-    expect(EVIDENCE_VALUE.barter_review).toBe(0.7);
-    // Existing evidence values are untouched.
-    expect(EVIDENCE_VALUE.liveLink).toBe(1.0);
-    expect(EVIDENCE_VALUE.file).toBe(0.7);
-    expect(EVIDENCE_VALUE.screenshot).toBe(0.5);
-    expect(EVIDENCE_VALUE.none).toBe(0.1);
+    expect(EVIDENCE_VALUE.barter_completion).toBe(0.9);
+    expect(EVIDENCE_VALUE.barter_review).toBe(0.6);
+    // Professional curve: even checked links are not worth a perfect 1.0.
+    expect(EVIDENCE_VALUE.liveLink).toBe(0.92);
+    expect(EVIDENCE_VALUE.file).toBe(0.6);
+    expect(EVIDENCE_VALUE.screenshot).toBe(0.38);
+    expect(EVIDENCE_VALUE.none).toBe(0.06);
   });
 
-  it("strictly ceilings thin cards and unlocks full range at four scored works", () => {
+  it("strictly ceilings thin cards and unlocks full range at six scored works", () => {
     expect(depthCapForItemCount(0)).toBe(300);
     expect(depthCapForItemCount(1)).toBe(500);
-    expect(depthCapForItemCount(2)).toBe(650);
-    expect(depthCapForItemCount(3)).toBe(750);
-    expect(depthCapForItemCount(4)).toBeNull();
+    expect(depthCapForItemCount(2)).toBe(590);
+    expect(depthCapForItemCount(3)).toBe(660);
+    expect(depthCapForItemCount(4)).toBe(720);
+    expect(depthCapForItemCount(5)).toBe(790);
+    expect(depthCapForItemCount(6)).toBeNull();
     expect(depthCapForItemCount(8)).toBeNull();
-    expect(DEPTH_CAPS[DEPTH_CAPS.length - 1]).toBe(750);
+    expect(DEPTH_CAPS[DEPTH_CAPS.length - 1]).toBe(790);
   });
 
   it("has a version stamp so rule changes refresh stored cards automatically", () => {

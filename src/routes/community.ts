@@ -10,6 +10,7 @@ import { getCommunityQuota, consumeProposal, refundProposal, grantQuotaBundle, Q
 import { resolveGigAmount, canAfford } from "../lib/wallet-guards";
 import { areConnected } from "../lib/connections";
 import { PLATFORM_COMMISSION_PCT } from "../lib/subscriptions";
+import { applyBarterCompletionToGritScore } from "../gritscore/router";
 import { notifyAllUsersNewListing } from "../lib/email";
 import multer from "multer";
 import path from "path";
@@ -2054,6 +2055,8 @@ router.put("/community/orders/:id/complete", authenticate, async (req: Request, 
       : `${req.user!.firstName} marked your order as completed.`,
     `/orders`
   );
+  // Completed barter = GritScore proof for both sides (+10..+18, notified).
+  if (isBarter) void applyBarterCompletionToGritScore([order.buyerId, order.sellerId]);
   const completeFlags = await orderDeliveryFlags(order);
   res.status(200).json({
     success: true,

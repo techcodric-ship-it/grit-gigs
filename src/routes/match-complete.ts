@@ -8,6 +8,7 @@ import {
 import { conversationsTable, messagesTable } from "../db/schema/messages";
 import { notificationsTable, usersTable } from "../db/schema/users";
 import { authenticate } from "../middlewares/authenticate";
+import { applyBarterCompletionToGritScore } from "../gritscore/router";
 import { sendNotificationEmail } from "../lib/email";
 import { eq, desc, and, sql, inArray } from "drizzle-orm";
 
@@ -376,6 +377,7 @@ router.put("/barter/matches/:id/accept-delivery", authenticate, async (req: Requ
       .set({ status: "COMPLETED", completedAt: new Date(), updatedAt: new Date() })
       .where(eq(barterMatchesTable.id, matchId));
     await setRequestStatuses(match, "COMPLETED");
+    void applyBarterCompletionToGritScore([match.user1Id, match.user2Id]);
     emailUser(match.user1Id, "Exchange completed!", "Both parties have accepted. Please leave a review for your exchange partner.");
     emailUser(match.user2Id, "Exchange completed!", "Both parties have accepted. Please leave a review for your exchange partner.");
   } else {

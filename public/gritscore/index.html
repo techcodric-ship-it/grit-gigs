@@ -648,7 +648,7 @@ document.addEventListener('DOMContentLoaded', function () {
       bar.innerHTML = '<div class="gs-promo-copy">' +
         '<span class="gs-promo-k">GritScore Pro</span>' +
         '<b>Active on your account</b>' +
-        '<span>Full breakdown, verified Pro tick, next-point tips, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
+        '<span>Hire-me button, WhatsApp sharing, card view tracking, verified Pro tick, full breakdown, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
       '</div>';
       return;
     }
@@ -657,7 +657,7 @@ document.addEventListener('DOMContentLoaded', function () {
     bar.innerHTML = '<div class="gs-promo-copy">' +
       '<span class="gs-promo-k">Free plan · ' + state.freeScans + ' scorecard</span>' +
       '<b>GritScore Pro — ' + money(state.priceInr) + ' / ' + state.days + ' days</b>' +
-      '<span>Full breakdown, verified Pro tick, next-point tips, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
+      '<span>Hire-me button, WhatsApp sharing, card view tracking, verified Pro tick, full breakdown, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
     '</div>' +
     '<button class="gs-btn sm" type="button" id="upgradeInline">See what Pro adds</button>';
     var link = $('upgradeInline');
@@ -1515,7 +1515,11 @@ document.addEventListener('DOMContentLoaded', function () {
           '<button class="gs-btn subtle sm" type="button" data-action="copy" data-url="' + GS.esc(scan.publicUrl) + '">Copy link</button>' +
           '<a class="gs-btn subtle sm" href="' + GS.API + '/scans/' + GS.esc(scan.id) + '/card.png" data-download="png">Download image</a>' : '') +
         '<a class="gs-btn subtle sm" href="' + GS.API + '/scans/' + GS.esc(scan.id) + '/card.pdf" data-download="pdf" data-pro="' + (data.isPro ? '1' : '0') + '">PDF export' + (data.isPro ? '' : ' · Pro') + '</a>' +
+        (scan.isPublic ? '<button class="gs-btn subtle sm" type="button" data-action="whatsapp">WhatsApp share' + (data.isPro ? '' : ' · Pro') + '</button>' : '') +
       '</div>' +
+      (data.views && !data.views.locked
+        ? '<p class="gs-hint" style="margin:10px 0 0;">Card views: <b>' + data.views.count + '</b>' + (data.views.lastViewedAt ? ' · last viewed ' + GS.esc(GS.timeAgo(data.views.lastViewedAt) || '') : '') + '</p>'
+        : '<p class="gs-hint" style="margin:10px 0 0;">Card views are a Pro feature — see how many people viewed your card. <a href="#" data-action="upgrade">Unlock it</a>.</p>') +
     '</div>';
 
     // Owner controls
@@ -1718,6 +1722,7 @@ document.addEventListener('DOMContentLoaded', function () {
           else GS.toast(url);
           return;
         }
+        if (action === 'whatsapp') return whatsappShare(scan, data.isPro, btn);
         if (action === 'save') return saveSettings(scan.id);
         if (action === 'saveContent') return saveContent(scan.id);
         if (action === 'removePhoto') { e.preventDefault(); return removePhoto(scan.id); }
@@ -1768,6 +1773,35 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var photoInput = detailView.querySelector('#photoInput');
     if (photoInput) photoInput.addEventListener('change', function () { uploadPhoto(scan, photoInput); });
+  }
+
+  // One-tap WhatsApp share (Pro): native share with the card image where the
+  // browser supports files, otherwise WhatsApp with text + card link.
+  function whatsappShare(scan, isPro, btn) {
+    if (!isPro) { showUpgrade('WhatsApp card sharing is part of GritScore Pro.'); return; }
+    btn.disabled = true;
+    GS.request('/scans/' + scan.id + '/whatsapp-share').then(function (res) {
+      if (!res.ok || !res.data.success) {
+        btn.disabled = false;
+        if (res.status === 402) showUpgrade('WhatsApp card sharing is part of GritScore Pro.');
+        else GS.toast((res.data && res.data.message) || 'Could not prepare the share');
+        return;
+      }
+      var share = res.data.data;
+      var fallback = function () { btn.disabled = false; window.open(share.whatsappUrl, '_blank', 'noopener'); };
+      if (navigator.share && navigator.canShare) {
+        GS.authedFetch(GS.API + '/scans/' + scan.id + '/card.png', {})
+          .then(function (r) { if (!r.ok) throw new Error('image'); return r.blob(); })
+          .then(function (blob) {
+            var file = new File([blob], 'gritscore-' + scan.slug + '.png', { type: 'image/png' });
+            if (!navigator.canShare({ files: [file] })) { fallback(); return; }
+            return navigator.share({ files: [file], text: share.text, url: share.publicUrl })
+              .then(function () { btn.disabled = false; })
+              .catch(function (err) { if (err && err.name === 'AbortError') { btn.disabled = false; } else fallback(); });
+          })
+          .catch(fallback);
+      } else fallback();
+    }).catch(function () { btn.disabled = false; GS.toast('Could not prepare the share'); });
   }
 
   // The API expects the bearer token in a header, so a plain anchor click would
@@ -1937,6 +1971,9 @@ document.addEventListener('DOMContentLoaded', function () {
         '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Unlimited rescans and multiple cards</span></li>' +
         '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>More referee invites per card</span></li>' +
         '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Verified Pro tick on your card</span></li>' +
+        '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Hire-me button on your public card</span></li>' +
+        '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>One-tap WhatsApp card sharing</span></li>' +
+        '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Card view tracking and view alerts</span></li>' +
       '</ul>' +
       '<button class="gs-btn" type="button" id="gsUpgradeBuy">Get GritScore Pro</button>' +
       '<p class="gs-hint" style="margin-top:10px;">One payment, ' + state.days + ' days. Does not change your Grit&amp;Gigs membership.</p>';

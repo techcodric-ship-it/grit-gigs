@@ -112,6 +112,18 @@ export const gritscoreReviewsTable = pgTable("gritscore_reviews", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** One row per counted public-card view (deduped per viewer in db.ts).
+ *  View counts are a Pro feature; rows are kept for free cards too so the
+ *  count is ready the moment the owner upgrades. */
+export const gritscoreCardViewsTable = pgTable("gritscore_card_views", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  scanId: uuid("scan_id")
+    .notNull()
+    .references(() => gritscoreScansTable.id, { onDelete: "cascade" }),
+  viewerHash: varchar("viewer_hash", { length: 64 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const gritscoreEntitlementsTable = pgTable("gritscore_entitlements", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull(),

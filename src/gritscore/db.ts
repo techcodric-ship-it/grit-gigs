@@ -15,6 +15,7 @@ import {
   type ScoreWeights,
 } from "./config";
 import {
+  gritscoreCardViewsTable,
   gritscoreConfigTable,
   gritscoreEntitlementsTable,
   gritscoreItemsTable,
@@ -125,6 +126,15 @@ CREATE TABLE IF NOT EXISTS gritscore_reviews (
 CREATE INDEX IF NOT EXISTS gritscore_reviews_scan_idx ON gritscore_reviews (scan_id, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS gritscore_reviews_user_uniq
   ON gritscore_reviews (scan_id, reviewer_user_id) WHERE reviewer_user_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS gritscore_card_views (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  scan_id UUID NOT NULL REFERENCES gritscore_scans(id) ON DELETE CASCADE,
+  viewer_hash VARCHAR(64) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS gritscore_card_views_scan_idx ON gritscore_card_views (scan_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS gritscore_card_views_dedupe_idx ON gritscore_card_views (scan_id, viewer_hash, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS gritscore_entitlements (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -476,4 +486,45 @@ export async function deleteScanData(scan: GritScoreScan): Promise<void> {
     }
   }
   await db.delete(gritscoreScansTable).where(eq(gritscoreScansTable.id, scan.id));
+}
+
+/** Count a public-card view, deduped: the same viewer counts once per 6h so
+ *  refreshes and the owner's own checks cannot inflate the number. */
+export async function recordCardView(
+  scanId: string,
+  viewerHash: string,
+): Promise<{ count: number; counted: boolean; lastViewedAt: Date | null }> {
+  const since = new Date(Date.now() - 6 * 60 * 60 * 1000);
+  const [recent] = await db
+    .select({ id: gritscoreCardViewsTable.id })
+    .from(gritscoreCardViewsTable)
+    .where(
+      and(
+        eq(gritscoreCardViewsTable.scanId, scanId),
+        eq(gritscoreCardViewsTable.viewerHash, viewerHash),
+        gt(gritscoreCardViewsTable.createdAt, since),
+      ),
+    )
+    .limit(1);
+  let counted = false;
+  if (!recent) {
+    await db.insert(gritscoreCardViewsTable).values({ scanId, viewerHash });
+    counted = true;
+  }
+  const stats = await cardViewStats(scanId);
+  return { ...stats, counted };
+}
+
+export async function cardViewStats(scanId: string): Promise<{ count: number; lastViewedAt: Date | null }> {
+  const [row] = await db
+    .select({
+      c: count(),
+      last: sql<string | null>`MAX(${gritscoreCardViewsTable.createdAt})`,
+    })
+    .from(gritscoreCardViewsTable)
+    .where(eq(gritscoreCardViewsTable.scanId, scanId));
+  return {
+    count: Number(row?.c ?? 0),
+    lastViewedAt: row?.last ? new Date(row.last) : null,
+  };
 }

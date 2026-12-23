@@ -10,7 +10,7 @@ export interface VerificationItem {
  *  - any confirmed referee  → third_party_confirmed
  *  - every proof-bearing item reachable (no dead/duplicate) and at least one
  *    positively checked → evidence_checked
- *  - otherwise              → self_reported (and the score is capped at 600)
+ *  - otherwise              → self_reported (and the score is capped at 540)
  *
  * "blocked" (401/403/429) is treated as unverified but not as a lie: sites
  * like LinkedIn refuse bots, and punishing that would punish real people.
