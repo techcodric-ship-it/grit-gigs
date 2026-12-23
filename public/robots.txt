@@ -1,5 +1,19 @@
 User-agent: *
 Allow: /
 Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+Disallow: /buy-more
+Disallow: /dashboard
+Disallow: /design-preview
+Disallow: /design-system
+Disallow: /google-callback
+Disallow: /reset-password
+Disallow: /verify-email
 
 Sitemap: https://www.gritandgigs.in/sitemap.xml
