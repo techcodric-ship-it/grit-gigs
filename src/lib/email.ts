@@ -53,59 +53,119 @@ interface EmailOptions {
   replyTo?: string;
 }
 
+// Exact brand lockup: "Grit" black, "&Gigs" violet #6C3FE8, one word, one
+// line (nowrap), same baseline as the logo. Never split or recolour.
+// Syne 800 like the website logo; clients that block web fonts fall back to
+// a bold system sans.
+const BRAND_LOCKUP = `<span style="white-space:nowrap;text-transform:none;font-family:'Syne',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:800;letter-spacing:-0.04em;color:#17151d;">Grit<span style="color:#6C3FE8;">&amp;Gigs</span></span>`;
+
 export function layout(content: string): string {
+  // Email-safe: table layout + inline styles (many clients strip <style>).
+  // The <style> block only enhances clients that keep it (button hover,
+  // content classes used by the individual email bodies).
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="light"/>
+  <meta name="supported-color-schemes" content="light"/>
+  <title>Grit&amp;Gigs</title>
+  <!-- Syne for the brand lockup; unsupported clients ignore this and use the
+       bold system-sans fallback in the lockup's font stack. -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;display=swap" rel="stylesheet"/>
   <style>
-    body { margin: 0; padding: 0; background: #f4f4f6; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .wrap { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
-    .card { background: #fff; border-radius: 16px; padding: 40px 32px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-    .logo { text-align: center; margin-bottom: 32px; }
-    .logo img { display: block; border: 0; border-radius: 10px; }
-    .logo-text { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: #0A0A0F; }
-    .logo-text span { color: #6C3FE8; }
-    .divider { height: 1px; background: #e8e8ec; margin: 28px 0; }
-    .footer { text-align: center; padding: 20px 16px 0; }
-    .footer p { margin: 4px 0; font-size: 0.76rem; color: #999; }
-    .footer a { color: #6C3DE0; text-decoration: none; }
-    .btn { display: inline-block; background: #6C3DE0; color: #fff !important; font-weight: 600; font-size: 0.9rem; padding: 12px 32px; border-radius: 10px; text-decoration: none; }
-    .btn:hover { background: #5B2FC0; }
-    h1 { font-size: 1.3rem; font-weight: 700; color: #1a1a2e; margin: 0 0 12px; }
-    p { font-size: 0.9rem; color: #555; line-height: 1.65; margin: 0 0 16px; }
-    .otp { font-size: 2.2rem; font-weight: 800; text-align: center; letter-spacing: 10px; background: #f4f4f6; color: #1a1a2e; padding: 20px; border-radius: 12px; margin: 20px 0; }
-    .meta { font-size: 0.78rem; color: #aaa; }
-    .brand { color: #6C3DE0; font-weight: 700; }
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap');
+    body { margin:0 !important; padding:0 !important; background:#fbfaff; }
+    img { border:0; height:auto; line-height:100%; outline:none; text-decoration:none; }
+    table { border-collapse:collapse !important; }
+    .btn { display:inline-block; background-color:#6C3FE8; background-image:linear-gradient(135deg,#7b4dff,#6C3FE8); color:#ffffff !important; font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-weight:700; font-size:15px; line-height:1; padding:14px 30px; border-radius:999px; text-decoration:none; }
+    .btn:hover { background-color:#5b32c9; }
+    h1 { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:24px; line-height:1.25; font-weight:800; letter-spacing:-0.02em; color:#17151d; margin:0 0 14px; }
+    p { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:15px; color:#4b4657; line-height:1.7; margin:0 0 16px; }
+    .otp { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:36px; font-weight:800; text-align:center; letter-spacing:10px; background:#f0eaff; color:#17151d; padding:22px 12px 22px 22px; border:1px solid #ddd0ff; border-radius:16px; margin:22px 0; }
+    .meta { font-size:12.5px; color:#8a8499; }
+    .meta p { font-size:12.5px; color:#8a8499; }
+    .brand { color:#6C3FE8; font-weight:700; }
+    @media only screen and (max-width:620px) {
+      .email-wrap { width:100% !important; }
+      .email-pad { padding-left:16px !important; padding-right:16px !important; }
+      .email-card-pad { padding:30px 22px !important; }
+      h1 { font-size:21px !important; }
+    }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="logo">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
-        <tr>
-          <td style="padding-right:10px;vertical-align:middle;">
-            <img src="${APP_URL}/favicon-192.png?v=11" width="40" height="40" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:10px;"/>
-          </td>
-          <td style="vertical-align:middle;">
-            <span class="logo-text">Grit<span>&amp;Gigs</span></span>
-          </td>
-        </tr>
-      </table>
-    </div>
-    <div class="card">
-      ${content}
-    </div>
-    <div class="divider" style="max-width:560px;margin:28px auto 0;"></div>
-    <div class="footer">
-      <p><span class="brand">Grit&amp;Gigs</span> — India's skill marketplace</p>
-      <p><a href="${APP_URL}">${APP_URL}</a></p>
-      <p style="margin-top:8px;">If you didn't request this email, you can safely ignore it.</p>
-    </div>
-  </div>
+<body style="margin:0;padding:0;background-color:#fbfaff;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fbfaff;">
+    <tr>
+      <td align="center" style="padding:28px 12px 34px;">
+        <table role="presentation" class="email-wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;">
+          <tr>
+            <td class="email-pad" style="padding:0 8px 20px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
+                <tr>
+                  <td style="padding-right:10px;vertical-align:middle;">
+                    <img src="${APP_URL}/favicon-192.png?v=11" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
+                  </td>
+                  <td style="vertical-align:middle;font-size:23px;line-height:1;">${BRAND_LOCKUP}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#ffffff;border:1px solid #ece6ff;border-radius:24px;box-shadow:0 18px 45px rgba(108,63,232,0.10);overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td style="height:6px;line-height:6px;font-size:6px;background-color:#6C3FE8;background-image:linear-gradient(90deg,#6C3FE8,#9b7bff,#6C3FE8);">&nbsp;</td></tr>
+                <tr>
+                  <td class="email-card-pad" style="padding:38px 40px 34px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+                    ${content}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:24px 16px 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
+              <p style="margin:0 0 6px;font-size:15px;line-height:1.4;">${BRAND_LOCKUP}<span style="color:#8a8499;"> &mdash; Trade skills. Build proof.</span></p>
+              <p style="margin:0 0 6px;font-size:12.5px;line-height:1.6;">
+                <a href="${APP_URL}/feed" style="color:#6C3FE8;text-decoration:none;font-weight:600;">Feed</a>
+                <span style="color:#cfc8e6;">&nbsp;&middot;&nbsp;</span>
+                <a href="${APP_URL}/explore" style="color:#6C3FE8;text-decoration:none;font-weight:600;">Explore</a>
+                <span style="color:#cfc8e6;">&nbsp;&middot;&nbsp;</span>
+                <a href="${APP_URL}/gritscore" style="color:#6C3FE8;text-decoration:none;font-weight:600;">GritScore</a>
+              </p>
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#a39db3;">You&rsquo;re receiving this because you have a Grit&amp;Gigs account.<br/>If you didn&rsquo;t request this email, you can safely ignore it.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>`;
+}
+
+/** Body for admin-composed mail (single user + email-all): subject as the
+ *  heading, the typed message as paragraphs, one violet CTA. Everything the
+ *  admin typed is escaped — it is text, never HTML. */
+export function adminEmailHtml(subject: string, message: string): string {
+  const paragraphs = message
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#4b4657;">${htmlEscape(block).replace(/\n/g, "<br/>")}</p>`)
+    .join("");
+  return `<p style="margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#6C3FE8;">A message from ${BRAND_LOCKUP}</p>
+    <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#17151d;">${htmlEscape(subject.trim())}</h1>
+    ${paragraphs}
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px auto 6px;">
+      <tr>
+        <td align="center" bgcolor="#6C3FE8" style="border-radius:999px;background-color:#6C3FE8;background-image:linear-gradient(135deg,#7b4dff,#6C3FE8);">
+          <a href="${APP_URL}/feed" class="btn" style="display:inline-block;padding:14px 30px;font-size:15px;font-weight:700;line-height:1;color:#ffffff;text-decoration:none;border-radius:999px;">Open Grit&amp;Gigs &rarr;</a>
+        </td>
+      </tr>
+    </table>`;
 }
 
 async function sendResend({ to, subject, html, replyTo }: EmailOptions): Promise<boolean> {
@@ -232,7 +292,7 @@ export async function sendAdminEmail(to: string, subject: string, message: strin
   return sendResend({
     to,
     subject,
-    html: `<p>${htmlEscape(message).replace(/\n/g, "<br/>")}</p>`,
+    html: adminEmailHtml(subject, message),
     replyTo,
   });
 }

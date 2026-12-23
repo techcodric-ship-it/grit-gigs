@@ -36,7 +36,7 @@ import { uploadToSupabase, ensureBucketExists, UPLOADS_BUCKET } from "../lib/sto
 import { PROJECT_ROOT } from "../lib/root";
 import { calcWithdrawFee } from "../lib/withdrawals";
 import { grantQuotaBundle } from "../lib/community-quota";
-import { sendAdminEmail, sendNotificationEmail, layout } from "../lib/email";
+import { sendAdminEmail, sendNotificationEmail, layout, adminEmailHtml } from "../lib/email";
 import { adminAuth } from "../middlewares/adminAuth";
 import { waitlistTable } from "./equity";
 import { creditReferrerReward, reverseReferrerReward } from "../lib/referrals";
@@ -862,7 +862,7 @@ router.post("/admin/email-all", async (req: Request, res: Response) => {
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
     const FROM_EMAIL = process.env.EMAIL_FROM || "Grit&Gigs <team@gritandgigs.in>";
     if (!RESEND_API_KEY) return res.status(500).json({ success: false, message: "Resend API key not configured" });
-    const html = `<p>${message.trim().replace(/\n/g, "<br/>")}</p>`;
+    const html = adminEmailHtml(subject, message);
     let sent = 0;
     for (const email of recipients) {
       try {
