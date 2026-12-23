@@ -1,0 +1,32 @@
+# Grit&Gigs
+
+> Grit&Gigs (https://www.gritandgigs.in) is India's skill barter and skill exchange platform. Freelancers, students and creators trade services without money — post what you offer and what you need, both sides deliver — and turn checked work into GritScore, a 300–900 proof score card. Tagline: "Trade skills. Build proof."
+
+## Key facts
+- Name: Grit&Gigs (also written Grit and Gigs). Brand: "Grit" in black, "&Gigs" in violet (#6C3FE8), one word.
+- Category: skill barter, skill exchange, skill swap, freelancer proof score — India (en-IN).
+- Barter is free: posting barters, making offers, messaging and reviews cost nothing.
+- A barter completes only when both sides deliver their part; either side can raise a dispute.
+- Completed barters add verified proof to both people's GritScore cards automatically (about +18 score for the first barter, decreasing per barter, capped). No referee is needed for platform barters.
+- GritScore: 300–900 proof score based on checked work evidence, referee confirmations, reviews and completed barters. Self-reported work scores lowest; high scores (around 742) typically need five scored items plus a referee and reviews.
+- GritScore Free: 1 card, Violet design, watermark, score visible without full breakdown.
+- GritScore Pro: ₹99 once for 30 days, no auto-renewal. Up to 20 cards, all 5 designs (Violet, Gold, Web, Carbon, Arctic), no watermark, PDF export, full breakdown/tips, rescans, Pro tick on card surfaces, Hire me button, one-tap WhatsApp sharing, card view tracking.
+- KYC verification gives a green "Verified" badge wherever the person's name appears; the violet Pro tick appears only on GritScore cards.
+- Founder: Amuthavanan. Instagram: https://www.instagram.com/gritandgigs/
+
+## Main pages
+- [Home](https://www.gritandgigs.in/): Skill barter & skill exchange in India.
+- [Skill Barter](https://www.gritandgigs.in/barter): Barter skills free, without money.
+- [Skill Exchange](https://www.gritandgigs.in/skill-exchange): Exchange skills online in India.
+- [Skill Swap](https://www.gritandgigs.in/skill-swap): Swap skills, not money.
+- [GritScore](https://www.gritandgigs.in/gritscore): Create a 300–900 proof score card.
+- [Proof Score](https://www.gritandgigs.in/proof-score): What a freelancer proof score is and how GritScore is calculated.
+- [Answers](https://www.gritandgigs.in/answers): Direct Q&A on barter, skill exchange, skill swaps and GritScore.
+- [FAQ](https://www.gritandgigs.in/faq): Frequently asked questions.
+- [About](https://www.gritandgigs.in/about): About Grit&Gigs.
+- [Blog](https://www.gritandgigs.in/blog): Skill barter, freelancing and GritScore guides for India.
+- [Explore](https://www.gritandgigs.in/explore): Open barters, clips and wins from the community.
+
+## Optional
+- [Full text for AI systems](https://www.gritandgigs.in/llms-full.txt): Expanded facts and Q&A.
+- [Sitemap](https://www.gritandgigs.in/sitemap.xml)

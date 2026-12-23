@@ -76,3 +76,42 @@ describe("SEO keyword landing pages", () => {
     expect(robots).not.toMatch(/Disallow: \/$/m);
   });
 });
+
+describe("AEO/GEO answer-engine layer", () => {
+  it("llms.txt and llms-full.txt carry entity facts", () => {
+    const llms = read("llms.txt");
+    expect(llms).toMatch(/^# Grit&Gigs/);
+    for (const fact of ["300–900", "₹99", "both sides deliver", "/answers", "/barter", "/gritscore"]) {
+      expect(llms).toContain(fact);
+    }
+    expect(read("llms-full.txt")).toContain("What is skill barter?");
+  });
+
+  it("robots allows AI answer crawlers, sitemap lists answers", () => {
+    const robots = read("robots.txt");
+    for (const bot of ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
+      expect(robots).toContain(`User-agent: ${bot}`);
+    }
+    expect(read("sitemap.xml")).toContain("<loc>https://www.gritandgigs.in/answers</loc>");
+  });
+
+  it("landing pages have quick-answer blocks and synced FAQ schema", () => {
+    for (const [file] of LANDING) {
+      const s = read(file);
+      expect(s, file).toContain('class="quick"');
+      const faq = [...s.matchAll(/application\/ld\+json">(.*?)<\/script>/gs)]
+        .map((m) => JSON.parse(m[1])).find((d) => d["@type"] === "FAQPage");
+      expect(faq.mainEntity.length).toBeGreaterThanOrEqual(7);
+      expect((s.match(/<details>/g) || []).length).toBe(faq.mainEntity.length);
+    }
+  });
+
+  it("answers hub and faq are current, no stale escrow claims", () => {
+    const answers = read("answers.html");
+    expect(answers).toMatch(/<title>[^<]*Answers/);
+    expect((answers.match(/<details>/g) || []).length).toBeGreaterThanOrEqual(20);
+    for (const f of ["faq.html", "about.html"]) {
+      expect(read(f).toLowerCase(), f).not.toMatch(/escrow|income passport|microequity/);
+    }
+  });
+});

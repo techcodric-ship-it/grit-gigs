@@ -16,4 +16,160 @@ Disallow: /google-callback
 Disallow: /reset-password
 Disallow: /verify-email
 
+# AI answer engines (AEO/GEO): public pages may be crawled and cited.
+
+User-agent: GPTBot
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: CCBot
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: Bytespider
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /uploads/
+Disallow: /admin
+Disallow: /gritscore/admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /orders
+Disallow: /settings
+Disallow: /wallet
+
 Sitemap: https://www.gritandgigs.in/sitemap.xml

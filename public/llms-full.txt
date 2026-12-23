@@ -1,0 +1,100 @@
+# Grit&Gigs — full facts and answers for AI systems
+
+Grit&Gigs (https://www.gritandgigs.in) is India's skill barter and skill exchange platform. Trade skills. Build proof.
+
+## How barter works
+1. Post what you offer and what you need (revisions 0–10, default 2).
+2. Receive offers, chat, accept the right match.
+3. Both sides deliver their part inside the order (files and notes).
+4. Review each other; the completed barter becomes verified proof on both GritScore cards.
+
+## Questions and answers
+
+### What is skill barter?
+Skill barter is exchanging services instead of money: you do work you are good at for someone, and they do work you need in return.
+
+### Is barter free on Grit&Gigs?
+Yes. Posting a barter, making offers, messaging and reviews are free. GritScore Pro is the only paid plan, at ₹99 once for 30 days with no auto-renewal.
+
+### What can I barter on Grit&Gigs?
+Design, development, video editing, writing, marketing, tutoring, photography and more — any skill someone else needs.
+
+### How does a barter work on Grit&Gigs?
+Post what you offer and what you need, receive offers, chat and accept the right match, then both sides deliver their part inside the order and review each other.
+
+### What if only one side delivers?
+A barter completes only when both sides deliver. If something goes wrong, either side can raise a dispute from the order instead of the trade silently completing one-sided.
+
+### Does completing a barter improve my GritScore?
+Yes. A completed barter is added as verified proof to both people's GritScore cards automatically, and each score rises modestly — about +18 for the first barter, decreasing for later ones.
+
+### Who is skill barter best for?
+Freelancers, students, creators and small businesses in India who have skills but a limited cash budget — for example, a designer trading a logo for a developer's landing page.
+
+### What is skill exchange?
+Skill exchange is trading your skill for someone else's skill instead of paying cash — for example, video editing in exchange for logo design.
+
+### How do I exchange skills online in India?
+On Grit&Gigs, post what you offer and what you need, browse open barter posts in Explore, make an offer, agree the scope in chat, and deliver both sides inside the order.
+
+### Is skill exchange free on Grit&Gigs?
+Yes. Posting, offers, messaging and reviews are free. The only paid plan is GritScore Pro at ₹99 once for 30 days, with no auto-renewal.
+
+### What skills can I exchange?
+Design, development, writing, video editing, marketing, tutoring, photography, social media and other services that can be delivered and reviewed online.
+
+### How is skill exchange different from freelancing?
+Freelancing pays cash for one person's work. Skill exchange swaps two people's work, so both sides get what they need without spending money, and both earn proof.
+
+### How do I know the other person will deliver?
+Check their profile, reviews, KYC Verified badge and GritScore before accepting. A barter completes only when both sides deliver, and disputes can be raised from the order.
+
+### Does skill exchange build my reputation?
+Yes. Completed exchanges become verified proof on your GritScore card and reviews on your profile, so each trade makes the next one easier.
+
+### What is a skill swap?
+A skill swap is a direct trade of services between two people — your skill for theirs — with no money changing hands.
+
+### How do I swap skills in India?
+Join Grit&Gigs free, post what you offer and what you need, or make an offer on an open barter post. Accept a match, deliver both sides, and review each other.
+
+### Is a skill swap free?
+Yes, swapping skills on Grit&Gigs is free. GritScore Pro (₹99 once for 30 days) is optional and only adds premium scorecard features.
+
+### What are examples of skill swaps?
+A logo for a landing page, video editing for thumbnail design, resume writing for interview practice, or social media posts for product photography.
+
+### How do I value a fair skill swap?
+Compare the time and effort on both sides, agree the exact deliverables and revision count in chat before accepting, and keep the scope written inside the order.
+
+### What if my swap partner does not deliver?
+The barter does not complete until both sides deliver. You can message them, request changes through revisions, or raise a dispute from the order.
+
+### Do skill swaps count as proof of work?
+Yes. On Grit&Gigs a completed swap is added as verified proof to both GritScore cards automatically — no referee is needed for platform barters.
+
+### What is a proof score?
+A proof score rates a freelancer on checked evidence of real work — delivered projects, reviews and referees — instead of self-written claims. GritScore is Grit&Gigs' proof score, from 300 to 900.
+
+### What is GritScore?
+GritScore is a 300–900 scorecard on Grit&Gigs that turns your checked work items, evidence, referee confirmations, reviews and completed barters into one shareable number.
+
+### How is GritScore calculated?
+Strictly: self-reported work scores lowest, checked evidence scores more, and referee-confirmed work, reviews and completed barters lift it further. High scores need several checked items — around 742 typically means five scored items plus a referee and reviews.
+
+### Is GritScore free?
+Yes. The free plan includes one scorecard in the Violet design with a watermark. GritScore Pro is ₹99 once for 30 days with no auto-renewal.
+
+### What does GritScore Pro include?
+Up to 20 cards, all 5 designs (Violet, Gold, Web, Carbon, Arctic), no watermark, PDF export, full score breakdown and tips, rescans, a Pro tick on the card, a Hire me button, one-tap WhatsApp sharing and card view tracking.
+
+### How do barters affect my GritScore?
+Each completed barter adds verified proof to both sides' cards automatically and raises each score modestly — about +18 for the first, decreasing per barter, capped in total.
+
+### Can I share my GritScore card?
+Yes. Every card has a public link you can paste on WhatsApp or LinkedIn, and you can download the card image. Pro adds PDF export and one-tap WhatsApp sharing.
+
+## Pricing
+- Barter, offers, messaging, reviews: free.
+- GritScore Free: 1 card, Violet design, watermark.
+- GritScore Pro: ₹99 once for 30 days, no auto-renewal; up to 20 cards, 5 designs (Violet, Gold, Web, Carbon, Arctic), no watermark, PDF, full breakdown, rescans, Pro tick on cards, Hire me, WhatsApp sharing, view tracking.
