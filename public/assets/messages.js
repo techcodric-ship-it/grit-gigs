@@ -28,6 +28,8 @@
   // back over the socket, so this stops the optimistic bubble and the socket
   // copy from both landing.
   var seenMsgIds = {};
+  var mediaItems = []; // attachments in open thread, for lightbox prev/next
+  var lbIndex = -1;
 
   var q = new URLSearchParams(location.search);
   var sharePostId = q.get('share');
@@ -538,7 +540,7 @@
     renderRequestBanner();
     if (isMobile()) document.body.classList.add('msg-open');
     $('thread').innerHTML = '<div class="loading">Loading messages…</div>';
-    seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null;
+    seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null; mediaItems = []; closeLightbox();
     window._pendingAtts = [];
     renderPendingAtts();
     $('msgBox').value = '';
@@ -855,17 +857,22 @@
     regularAtts.forEach(function (a) {
       var u = a.url || '';
       var t = a.type || '';
-      if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u)) {
-        lastAttKind = 'image';
-        atts += '<div class="att att-img"><a href="' + c.esc(u) + '" target="_blank" rel="noopener"><img src="' + c.esc(u) + '" alt="" loading="lazy"/></a></div>';
-      } else if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) {
-        lastAttKind = 'video';
-        atts += '<div class="att att-video"><video src="' + c.esc(u) + '" controls playsinline preload="metadata"></video></div>';
+      var kind = (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif|heic|heif|svg)(\?|$)/i.test(u)) ? 'image'
+        : (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) ? 'video' : 'file';
+      lastAttKind = kind;
+      var idx = mediaItems.length;
+      mediaItems.push({ url: u, type: t, name: a.name || '', size: a.size || 0, kind: kind,
+        sender: mine ? 'You' : (personName(sender, '') || 'Member'), createdAt: m.createdAt || null });
+      if (kind === 'image') {
+        atts += '<div class="att att-img"><button type="button" class="att-open" data-media="' + idx + '" aria-label="View image"><img src="' + c.esc(u) + '" alt="" loading="lazy"/></button></div>';
+      } else if (kind === 'video') {
+        atts += '<div class="att att-video"><button type="button" class="att-open" data-media="' + idx + '" aria-label="Play video">'
+          + '<video src="' + c.esc(u) + '#t=0.1" playsinline preload="metadata" muted></video>'
+          + '<span class="att-play"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span></button></div>';
       } else {
-        lastAttKind = 'file';
-        atts += '<div class="att att-file"><a class="file-chip" href="' + c.esc(u) + '" target="_blank" rel="noopener" download>'
+        atts += '<div class="att att-file"><button type="button" class="file-chip" data-media="' + idx + '">'
           + '<span class="file-ico">\u{1F4C4}</span><span class="file-meta"><b>' + c.esc(a.name || 'Attachment') + '</b>'
-          + (a.size ? '<small>' + fmtSize(a.size) + '</small>' : '') + '</span><span class="file-dl">\u2193</span></a></div>';
+          + (a.size ? '<small>' + fmtSize(a.size) + '</small>' : '') + '</span><span class="file-dl">\u2193</span></button></div>';
       }
     });
     var when = new Date(m.createdAt || Date.now());
@@ -927,6 +934,183 @@
       });
     }
     return el;
+  }
+
+
+  // ── media lightbox (Instagram-style, never opens a new tab) ──
+  var lbZoom = { scale: 1, x: 0, y: 0 };
+  function lbEl() { return $('mediaLightbox'); }
+  function lbApplyZoom() {
+    var img = document.querySelector('#lbContent img.lb-img');
+    if (img) img.style.transform = 'translate(' + lbZoom.x + 'px,' + lbZoom.y + 'px) scale(' + lbZoom.scale + ')';
+  }
+  function lbResetZoom() { lbZoom = { scale: 1, x: 0, y: 0 }; lbApplyZoom(); }
+  function fileNameOf(item) {
+    if (item.name) return item.name;
+    try { return decodeURIComponent(String(item.url).split('?')[0].split('/').pop()) || 'download'; }
+    catch (e) { return 'download'; }
+  }
+  function downloadMedia(item) {
+    if (!item || !item.url) return;
+    var name = fileNameOf(item);
+    fetch(item.url).then(function (r) {
+      if (!r.ok) throw new Error('bad');
+      return r.blob();
+    }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }).catch(function () {
+      var a = document.createElement('a');
+      a.href = item.url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+  function renderLightbox() {
+    var item = mediaItems[lbIndex];
+    var box = lbEl();
+    if (!item || !box) return;
+    lbResetZoom();
+    $('lbSender').textContent = item.sender || '';
+    var when = item.createdAt ? new Date(item.createdAt) : null;
+    $('lbTime').textContent = (when && !isNaN(when))
+      ? when.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) + ', '
+        + when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    $('lbCount').textContent = mediaItems.length > 1 ? (lbIndex + 1) + ' / ' + mediaItems.length : '';
+    $('lbPrev').hidden = lbIndex <= 0;
+    $('lbNext').hidden = lbIndex >= mediaItems.length - 1;
+    var content = $('lbContent');
+    content.innerHTML = '';
+    $('lbHint').textContent = '';
+    if (item.kind === 'image') {
+      var img = document.createElement('img');
+      img.className = 'lb-img'; img.src = item.url; img.alt = item.name || 'Image';
+      content.appendChild(img);
+      $('lbHint').textContent = 'Double-tap or pinch to zoom';
+    } else if (item.kind === 'video') {
+      var v = document.createElement('video');
+      v.src = item.url; v.controls = true; v.autoplay = true; v.playsInline = true;
+      content.appendChild(v);
+      var play = v.play(); if (play && play.catch) play.catch(function () {});
+    } else if (/^audio\//.test(item.type) || /\.(mp3|wav|m4a|aac|flac)(\?|$)/i.test(item.url)) {
+      var au = document.createElement('audio');
+      au.src = item.url; au.controls = true; au.autoplay = true;
+      content.appendChild(au);
+    } else if (/pdf$/i.test(item.type) || /\.pdf(\?|$)/i.test(item.url) || /^text\//.test(item.type)) {
+      var fr = document.createElement('iframe');
+      fr.className = 'lb-file'; fr.src = item.url; fr.title = fileNameOf(item);
+      content.appendChild(fr);
+    } else {
+      var card = document.createElement('div');
+      card.className = 'lb-file-card';
+      card.innerHTML = '<div class="fi">\u{1F4C4}</div><b></b><small></small><br/>';
+      card.querySelector('b').textContent = fileNameOf(item);
+      card.querySelector('small').textContent = item.size ? fmtSize(item.size) : 'No preview for this file type';
+      var dl = document.createElement('button');
+      dl.type = 'button'; dl.className = 'lb-dl'; dl.textContent = 'Download file';
+      dl.addEventListener('click', function () { downloadMedia(item); });
+      card.appendChild(dl);
+      content.appendChild(card);
+    }
+  }
+  function openLightbox(idx) {
+    if (!mediaItems[idx]) return;
+    lbIndex = idx;
+    var box = lbEl();
+    box.classList.add('open');
+    box.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderLightbox();
+    $('lbClose').focus();
+  }
+  function closeLightbox() {
+    var box = lbEl();
+    if (!box || !box.classList.contains('open')) return;
+    var v = box.querySelector('video,audio');
+    if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    box.classList.remove('open');
+    box.setAttribute('aria-hidden', 'true');
+    $('lbContent').innerHTML = '';
+    document.body.style.overflow = '';
+    lbIndex = -1;
+  }
+  function stepLightbox(dir) {
+    var next = lbIndex + dir;
+    if (next < 0 || next >= mediaItems.length) return;
+    var v = lbEl().querySelector('video,audio');
+    if (v) v.pause();
+    lbIndex = next;
+    renderLightbox();
+  }
+  function wireLightbox() {
+    var box = lbEl();
+    if (!box || box._wired) return;
+    box._wired = true;
+    $('thread').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-media]') : null;
+      if (btn) openLightbox(Number(btn.getAttribute('data-media')));
+    });
+    $('lbClose').addEventListener('click', closeLightbox);
+    $('lbPrev').addEventListener('click', function () { stepLightbox(-1); });
+    $('lbNext').addEventListener('click', function () { stepLightbox(1); });
+    $('lbDownload').addEventListener('click', function () { downloadMedia(mediaItems[lbIndex]); });
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target === $('lbStage')) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!box.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+    var stage = $('lbStage');
+    var pointers = {}, pinchDist = 0, startX = 0, startY = 0, panX = 0, panY = 0, moved = false, lastTap = 0;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.target.closest && e.target.closest('.lb-nav')) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var pts = Object.values(pointers);
+      if (pts.length === 2) pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      startX = e.clientX; startY = e.clientY; panX = lbZoom.x; panY = lbZoom.y; moved = false;
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!pointers[e.pointerId]) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var pts = Object.values(pointers);
+      if (pts.length === 2 && pinchDist) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        lbZoom.scale = Math.min(4, Math.max(1, lbZoom.scale * (d / pinchDist)));
+        pinchDist = d; moved = true; lbApplyZoom();
+        return;
+      }
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
+      if (lbZoom.scale > 1) { lbZoom.x = panX + dx; lbZoom.y = panY + dy; lbApplyZoom(); }
+    });
+    function pointerEnd(e) {
+      var wasPinch = Object.keys(pointers).length > 1;
+      delete pointers[e.pointerId];
+      if (wasPinch || lbZoom.scale > 1) { if (lbZoom.scale <= 1.01) lbResetZoom(); return; }
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (dy > 90 && Math.abs(dy) > Math.abs(dx)) { closeLightbox(); return; }
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) { stepLightbox(dx < 0 ? 1 : -1); return; }
+      if (!moved && e.target.classList && e.target.classList.contains('lb-img')) {
+        var now = Date.now();
+        if (now - lastTap < 320) { lbZoom.scale = lbZoom.scale > 1 ? 1 : 2.2; if (lbZoom.scale === 1) { lbZoom.x = 0; lbZoom.y = 0; } lbApplyZoom(); lastTap = 0; }
+        else lastTap = now;
+      }
+    }
+    stage.addEventListener('pointerup', pointerEnd);
+    stage.addEventListener('pointercancel', function (e) { delete pointers[e.pointerId]; });
+    stage.addEventListener('wheel', function (e) {
+      var img = document.querySelector('#lbContent img.lb-img');
+      if (!img) return;
+      e.preventDefault();
+      lbZoom.scale = Math.min(4, Math.max(1, lbZoom.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+      if (lbZoom.scale === 1) { lbZoom.x = 0; lbZoom.y = 0; }
+      lbApplyZoom();
+    }, { passive: false });
   }
 
   function scrollBottom(smooth) { var t = $('thread'); if (smooth && t.scrollTo) t.scrollTo({ top: t.scrollHeight, behavior: 'smooth' }); else t.scrollTop = t.scrollHeight; }
@@ -2077,6 +2261,7 @@
     if (av) av.src = c.avatarFor(me);
   }
   if (!isMobile()) document.body.classList.remove('msg-open');
+  wireLightbox();
   refreshConversations();
   connectSocket();
   loadOnline();

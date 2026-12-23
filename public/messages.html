@@ -558,7 +558,7 @@
     .nc-list{max-height:300px;}
   }
   @media (prefers-reduced-motion:reduce){#newChatModal .modal,#shareModal .modal,#profileModal .modal{animation:none;}.btn-violet{transition:none;}}
-.msg .att a.file-chip{display:flex;align-items:center;gap:10px;background:rgba(108,63,232,.07);border:1px solid rgba(108,63,232,.16);border-radius:14px;padding:10px 12px;margin-top:6px;text-decoration:none;color:inherit;max-width:280px}.msg-row.mine .att a.file-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}.file-ico{font-size:20px}.file-meta{flex:1;min-width:0;display:flex;flex-direction:column}.file-meta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-meta small{font-size:11px;opacity:.7}.file-dl{font-weight:800}
+.msg .att .file-chip{display:flex;align-items:center;gap:10px;background:rgba(108,63,232,.07);border:1px solid rgba(108,63,232,.16);border-radius:14px;padding:10px 12px;margin-top:6px;text-decoration:none;color:inherit;max-width:280px}.msg-row.mine .att .file-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}.file-ico{font-size:20px}.file-meta{flex:1;min-width:0;display:flex;flex-direction:column}.file-meta b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file-meta small{font-size:11px;opacity:.7}.file-dl{font-weight:800}
 
   /* ── Media bubbles: shrink-wrap the image/video/file, no filler ── */
   .msg .bubble.has-media,.msg .bubble.media-bubble,.msg .bubble.file-bubble{width:fit-content;max-width:min(360px,100%);}
@@ -567,7 +567,7 @@
   .msg .att{width:fit-content;max-width:100%;}
   .msg .att + .att{margin-top:4px;}
   .msg .bubble.has-media .att{margin-top:6px;}
-  .msg .att-img a{display:block;line-height:0;}
+  .msg .att-img .att-open{display:block;line-height:0;}
   .msg .att-img img,.msg .att-video video{display:block;width:auto;height:auto;max-width:min(352px,72vw);max-height:480px;border-radius:18px;object-fit:cover;margin:0;background:#f0eef7;}
   .msg .att-video video{background:#000;}
   .msg .bubble.has-media .att-img img,.msg .bubble.has-media .att-video video{max-width:min(328px,68vw);}
@@ -582,6 +582,41 @@
     .msg .bubble.has-media .att-img img,.msg .bubble.has-media .att-video video{max-width:min(328px,72vw);}
     .msg .att-file .file-chip{max-width:min(320px,76vw);}
   }
+
+  /* ── Instagram-style media lightbox ── */
+  .msg .att button.att-open{display:block;padding:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:18px;max-width:100%;}
+  .msg .att button.att-open:focus-visible{outline:3px solid rgba(108,63,232,.55);outline-offset:2px;}
+  .msg .att-video .att-open{position:relative;}
+  .msg .att-video .att-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+  .msg .att-video .att-play i{width:52px;height:52px;border-radius:50%;background:rgba(20,12,50,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;}
+  .msg .att-video .att-play svg{width:22px;height:22px;fill:#fff;margin-left:3px;}
+  .msg .att button.file-chip{cursor:pointer;font:inherit;text-align:left;}
+  #mediaLightbox{position:fixed;inset:0;z-index:400;background:rgba(8,6,18,.96);display:none;flex-direction:column;color:#fff;}
+  #mediaLightbox.open{display:flex;animation:lbIn .22s ease;}
+  @keyframes lbIn{from{opacity:0}to{opacity:1}}
+  .lb-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;}
+  .lb-cap{flex:1;min-width:0;}
+  .lb-cap b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lb-cap small{color:rgba(255,255,255,.65);font-size:12px;}
+  .lb-count{color:rgba(255,255,255,.7);font-size:13px;font-variant-numeric:tabular-nums;}
+  .lb-btn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .lb-btn:hover{background:rgba(255,255,255,.22);}
+  .lb-btn svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .lb-stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;}
+  .lb-stage img.lb-img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;will-change:transform;}
+  .lb-stage video{max-width:100%;max-height:100%;width:auto;height:auto;background:#000;}
+  .lb-stage iframe.lb-file{width:min(920px,94vw);height:100%;border:0;border-radius:14px;background:#fff;}
+  .lb-stage audio{width:min(520px,90vw);}
+  .lb-file-card{text-align:center;padding:32px 24px;max-width:min(420px,90vw);}
+  .lb-file-card .fi{font-size:64px;}
+  .lb-file-card b{display:block;margin:14px 0 6px;word-break:break-word;}
+  .lb-file-card small{color:rgba(255,255,255,.65);}
+  .lb-dl{margin-top:20px;background:#6C3FE8;color:#fff;border:0;border-radius:999px;padding:13px 26px;font:inherit;font-weight:700;cursor:pointer;}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;}
+  .lb-prev{left:12px;} .lb-next{right:12px;}
+  .lb-nav[hidden]{display:none;}
+  .lb-bottom{padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.6);font-size:12px;min-height:18px;}
+  @media (prefers-reduced-motion:reduce){#mediaLightbox.open{animation:none;}}
 </style>
 </head>
 <body>
@@ -785,9 +820,25 @@
   </div>
 </div>
 
+
+<!-- media lightbox -->
+<div id="mediaLightbox" role="dialog" aria-modal="true" aria-label="Media viewer" aria-hidden="true">
+  <div class="lb-top">
+    <div class="lb-cap"><b id="lbSender"></b><small id="lbTime"></small></div>
+    <span class="lb-count" id="lbCount"></span>
+    <button type="button" class="lb-btn" id="lbDownload" title="Download" aria-label="Download"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>
+    <button type="button" class="lb-btn" id="lbClose" title="Close" aria-label="Close">&times;</button>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <button type="button" class="lb-btn lb-nav lb-prev" id="lbPrev" aria-label="Previous">&#8249;</button>
+    <div id="lbContent" style="display:contents;"></div>
+    <button type="button" class="lb-btn lb-nav lb-next" id="lbNext" aria-label="Next">&#8250;</button>
+  </div>
+  <div class="lb-bottom" id="lbHint"></div>
+</div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=64"></script>
-  <script src="/assets/messages.js?v=23"></script>
+  <script src="/assets/messages.js?v=24"></script>
 
 </body>
 </html>
