@@ -1,23 +1,23 @@
 /* ==========================================================================
    Grit&Gigs — refreshed product tokens
-   Instagram x Reddit direction: white and warm neutral surfaces, purple used as
-   a sharp accent only where it signals action, trust or importance.
+   White + Violet premium: white surfaces, violet-tinted neutrals, #6C3FE8 as
+   the sharp accent where it signals action, trust or importance.
    ========================================================================== */
 
 :root {
   /* ---- Brand ------------------------------------------------------------ */
-  --gg-paper: #F5F5F7;
-  --gg-paper-2: #F0F1F4;
+  --gg-paper: #F7F5FC;
+  --gg-paper-2: #F0EBFA;
   --gg-surface: #FFFFFF;
-  --gg-surface-2: #FAFAFB;
-  --gg-ink: #111114;
-  --gg-ink-2: #3E3E47;
-  --gg-ink-3: #6B6B76;
-  --gg-line: #E5E5EA;
-  --gg-line-strong: #D7D7DE;
-  --gg-accent: #5B3DF5;
-  --gg-accent-deep: #4832D5;
-  --gg-accent-soft: #EFEAFF;
+  --gg-surface-2: #FCFAFF;
+  --gg-ink: #17151D;
+  --gg-ink-2: #3D3658;
+  --gg-ink-3: #6B6780;
+  --gg-line: #E7E1F0;
+  --gg-line-strong: #D6CDE7;
+  --gg-accent: #6C3FE8;
+  --gg-accent-deep: #5327C9;
+  --gg-accent-soft: #F3EEFF;
   --gg-on-accent: #FFFFFF;
   --gg-success: #1F8F64;
   --gg-success-soft: #E9F8F0;
@@ -70,8 +70,8 @@
   --gg-radius-lg: 16px;
   --gg-radius-pill: 999px;
 
-  --gg-shadow-sm: 0 1px 2px rgba(17, 17, 20, 0.04);
-  --gg-shadow: 0 1px 2px rgba(17, 17, 20, 0.04), 0 12px 24px rgba(17, 17, 20, 0.04);
+  --gg-shadow-sm: 0 1px 2px rgba(53, 28, 120, 0.04);
+  --gg-shadow: 0 1px 2px rgba(53, 28, 120, 0.04), 0 12px 32px rgba(53, 28, 120, 0.07);
 
   /* ---- Motion ----------------------------------------------------------- */
   --gg-ease: cubic-bezier(0.22, 0.61, 0.36, 1);

@@ -43,7 +43,7 @@ select:focus-visible {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(245, 245, 247, 0.9);
+  background: rgba(251, 250, 255, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--gg-line);
@@ -77,7 +77,7 @@ select:focus-visible {
   justify-content: center;
   border-radius: 8px;
   background: linear-gradient(135deg, var(--gg-accent-soft), rgba(255,255,255,0.6));
-  border: 1px solid rgba(91, 61, 245, 0.12);
+  border: 1px solid rgba(108, 63, 232, 0.14);
 }
 
 .nav-logo-mark img { width: 20px; height: 20px; }
@@ -486,7 +486,7 @@ h1, h2, h3, h4 {
   background: var(--gg-accent-soft);
   border-radius: 999px;
   color: var(--gg-accent);
-  border: 1px solid rgba(91, 61, 245, 0.08);
+  border: 1px solid rgba(108, 63, 232, 0.10);
   margin-bottom: 0;
 }
 

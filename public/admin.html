@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Admin Panel — Grit&amp;Gigs</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -21,7 +21,7 @@
   --shl:0 12px 40px rgba(10,10,15,0.12);
   --r:8px;--rm:12px;--rl:18px;--rxl:24px;--fw:248px;
   --accent:#6C3FE8;--border:var(--bd);--text:var(--ink);
-  font-family:'DM Sans',sans-serif;
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
 html,body{height:100%;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
 h1,h2,h3,h4{font-family:'Syne',sans-serif;letter-spacing:-.02em;}
@@ -38,9 +38,9 @@ a{text-decoration:none;color:inherit;}
 .login-divider{height:1px;background:var(--bd);margin:18px 0;}
 .fg{margin-bottom:16px;}
 .fl{display:block;font-size:.76rem;font-weight:600;color:var(--ink);margin-bottom:4px;}
-.fi{width:100%;padding:10px 12px;border-radius:var(--r);border:1.5px solid var(--bd2);font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--ink);background:var(--bg);transition:border-color .2s,box-shadow .2s;outline:none;}
+.fi{width:100%;padding:10px 12px;border-radius:var(--r);border:1.5px solid var(--bd2);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:.85rem;color:var(--ink);background:var(--bg);transition:border-color .2s,box-shadow .2s;outline:none;}
 .fi:focus{border-color:var(--violet);background:var(--white);box-shadow:0 0 0 3px rgba(108,63,232,.1);}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--r);font-weight:600;font-size:.85rem;cursor:pointer;border:none;transition:all .2s;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--r);font-weight:600;font-size:.85rem;cursor:pointer;border:none;transition:all .2s;white-space:nowrap;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
 .btn-full{width:100%;}
 .bp{background:var(--violet);color:#fff;box-shadow:0 3px 12px rgba(108,63,232,.25);}
 .bp:hover{background:var(--vd);transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,63,232,.3);}
@@ -102,7 +102,7 @@ a{text-decoration:none;color:inherit;}
 .pp{background:var(--gl);color:var(--gold);}
 .pd{background:var(--okl);color:var(--ok);}
 .perr{background:var(--errl);color:var(--err);}
-.pbanned{background:#1C1C2E;color:#fff;}
+.pbanned{background:#3B1D8F;color:#fff;}
 
 /* ── CARDS ── */
 .card{background:var(--white);border-radius:var(--rl);border:1px solid var(--bd);padding:20px;transition:box-shadow .2s;}
@@ -145,7 +145,7 @@ a{text-decoration:none;color:inherit;}
 
 /* ── TABS ── */
 .tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:2px solid var(--bd);padding-bottom:0;overflow-x:auto;flex-wrap:nowrap;}
-.tab{padding:8px 14px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap;}
+.tab{padding:8px 14px;border:none;background:none;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:.76rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap;}
 .tab:hover{color:var(--ink);}
 .tab.active{color:var(--violet);border-bottom-color:var(--violet);}
 
@@ -183,7 +183,7 @@ a{text-decoration:none;color:inherit;}
 .wallet-card-mini .wval{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;position:relative;z-index:1;}
 
 /* ── MOBILE TOGGLE ── */
-.mob-toggle{display:none;position:fixed;top:11px;left:11px;z-index:200;width:34px;height:34px;border-radius:var(--r);background:var(--ink2);border:none;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.mob-toggle{display:none;position:fixed;top:11px;left:11px;z-index:200;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7C4DFF,#6C3FE8);box-shadow:0 8px 20px rgba(108,63,232,.32);border:none;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
 .mob-toggle span{width:15px;height:2px;background:#fff;border-radius:1px;}
 .sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;}
 
@@ -216,7 +216,7 @@ a{text-decoration:none;color:inherit;}
 .bp{background:linear-gradient(135deg,#7c4dff,#6C3FE8 55%,#5327c9);}
 /* Designed confirm dialog (replaces native confirm) */
 .ggc-backdrop{position:fixed;inset:0;z-index:4000;background:rgba(24,16,48,.52);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
-.ggc{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:26px 24px 22px;box-shadow:0 28px 70px rgba(53,28,120,.30);text-align:center;font-family:'DM Sans',sans-serif}
+.ggc{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:26px 24px 22px;box-shadow:0 28px 70px rgba(53,28,120,.30);text-align:center;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .ggc-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f0eaff,#e4d8ff);color:#6C3FE8;font-size:24px;font-weight:800}
 .ggc h3{margin:0 0 8px;font-size:19px;color:#1d1830}
 .ggc p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#7c7594}
@@ -225,6 +225,15 @@ a{text-decoration:none;color:inherit;}
 .ggc-cancel{background:#fff;border:1.5px solid #e6def7;color:#3d3658}
 .ggc-cancel:hover{background:#f6f2ff}
 .ggc-ok{background:linear-gradient(135deg,#7c4dff,#6C3FE8 55%,#5327c9);border:none;color:#fff;box-shadow:0 10px 24px rgba(108,63,232,.34)}
+/* Modal scroll: dvh cap + internal scroll so tall panels never clip */
+.mo{padding:24px 16px;overflow:hidden}
+.md{max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#D9CCFF transparent;margin:auto}
+.mc{position:sticky;top:0;float:right;width:36px;height:36px;background:#F3EFFF;color:#6C3FE8;z-index:5}
+.mc:hover{background:#FFE4E6;color:#E11D48}
+.mc svg{display:block}
+.nb-icon svg{display:block}
+.empty-icon svg{display:block;margin:0 auto}
+@media(max-width:768px){.mo{padding:0;align-items:flex-end}.md{max-width:none;max-height:94dvh;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -671,7 +680,7 @@ a{text-decoration:none;color:inherit;}
   <div id="toolLeadsSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;"></div>
   <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
     <button class="btn bs btn-sm" onclick="loadToolLeads()">⟳ Refresh</button>
-    <button class="btn bs btn-sm" onclick="exportToolLeads()">⭳ Export CSV</button>
+    <button class="btn bs btn-sm" onclick="exportToolLeads()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Export CSV</button>
   </div>
   <div id="toolLeadsContent"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
 </div>
@@ -684,7 +693,7 @@ a{text-decoration:none;color:inherit;}
 <!-- ══════════ USER DETAIL MODAL (FULL CONTROL) ══════════ -->
 <div class="mo" id="userModal">
   <div class="md">
-    <button class="mc" onclick="closeModal('userModal')">✕</button>
+    <button class="mc" onclick="closeModal('userModal')" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="userModalContent"></div>
   </div>
 </div>
@@ -692,7 +701,7 @@ a{text-decoration:none;color:inherit;}
 <!-- ══════════ REPORT ACTION MODAL ══════════ -->
 <div class="mo" id="reportModal">
   <div class="md" style="max-width:500px;">
-    <button class="mc" onclick="closeModal('reportModal')">✕</button>
+    <button class="mc" onclick="closeModal('reportModal')" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="mh">Report Details</h2>
     <div id="reportModalBody"></div>
   </div>
@@ -701,7 +710,7 @@ a{text-decoration:none;color:inherit;}
 <!-- ══════════ CONFIRM MODAL ══════════ -->
 <div class="mo" id="confirmModal">
   <div class="md" style="max-width:380px;">
-    <button class="mc" onclick="closeModal('confirmModal')">✕</button>
+    <button class="mc" onclick="closeModal('confirmModal')" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="mh">Confirm Action</h2>
     <p class="ms" id="confirmMsg">Are you sure?</p>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -714,7 +723,7 @@ a{text-decoration:none;color:inherit;}
 <!-- ══════════ MESSAGE COMPOSER MODAL ══════════ -->
 <div class="mo" id="messageModal">
   <div class="md" style="max-width:480px;">
-    <button class="mc" onclick="closeModal('messageModal')">✕</button>
+    <button class="mc" onclick="closeModal('messageModal')" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="mh">Send Message</h2>
     <p class="ms" style="margin-bottom:12px;">To: <strong id="messageRecipientName">—</strong></p>
     <div class="fg">
@@ -735,7 +744,7 @@ a{text-decoration:none;color:inherit;}
 <!-- ══════════ ANNOUNCEMENT MODAL ══════════ -->
 <div class="mo" id="announcementModal">
   <div class="md" style="max-width:500px;">
-    <button class="mc" onclick="closeModal('announcementModal')">✕</button>
+    <button class="mc" onclick="closeModal('announcementModal')" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="mh">Send Announcement</h2>
     <p class="ms" style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">This will send a message to ALL users in their admin support conversation.</p>
     <div class="fg">
@@ -751,7 +760,7 @@ a{text-decoration:none;color:inherit;}
 <!-- ═══ SQUAD DETAIL MODAL ═══ -->
 <div class="mo" id="squadModal">
   <div class="md" style="max-width:760px;">
-    <button class="mc" onclick="closeModal('squadModal')">✕</button>
+    <button class="mc" onclick="closeModal('squadModal')" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="squadModalHeader"></div>
     <div id="squadModalBody"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
@@ -794,7 +803,7 @@ function notify(msg, type = 'ok') {
   const b = document.getElementById('notifBanner');
   const el = document.createElement('div');
   el.className = `nb-item ${type}`;
-  el.innerHTML = `<span class="nb-icon">${type === 'err' ? '✕' : '✓'}</span><span class="nb-content"><span class="nb-title">${esc(msg)}</span></span>`;
+  el.innerHTML = `<span class="nb-icon">${type === 'err' ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</span><span class="nb-content"><span class="nb-title">${esc(msg)}</span></span>`;
   b.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3500);
@@ -1411,7 +1420,7 @@ async function loadUsers(page) {
 
 function renderUsers(list) {
   const el = document.getElementById('usersList');
-  if (!list.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-title">No users found</div></div>`; return; }
+  if (!list.length) { el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No users found</div></div>`; return; }
   el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>GG ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Last Login</th><th>Joined</th><th></th></tr></thead><tbody>${list.map(u => `<tr>
     <td>${u.profilePhoto ? `<img src="${esc(u.profilePhoto)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;"/>` : `<div class="av" style="width:28px;height:28px;font-size:9px;flex-shrink:0;">${((u.firstName||'?')[0]).toUpperCase()}</div>`}</td>
     <td class="tdt" style="font-size:.7rem">${esc(ggId(u.id))}</td>
@@ -1453,7 +1462,7 @@ async function loadAdminOrders(page) {
     document.getElementById('ordNextPage').disabled = (page * 20) >= total;
     document.getElementById('ordPageInfo').textContent = `Page ${page} of ${Math.max(1, Math.ceil(total/20))} (${total} orders)`;
     if (!rows.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-title">No orders found</div></div>`;
+      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No orders found</div></div>`;
       return;
     }
     el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Service</th><th>Buyer</th><th>Seller</th><th>Amount</th><th>Status</th><th>Placed</th></tr></thead><tbody>${rows.map(o => `<tr>
@@ -1847,7 +1856,7 @@ async function loadReports(page) {
 
 function renderReports(list) {
   const el = document.getElementById('reportsList');
-  if (!list.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-title">No reports found</div></div>`; return; }
+  if (!list.length) { el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No reports found</div></div>`; return; }
   el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Reporter</th><th>Target</th><th>Reason</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>${list.map(r => `<tr>
     <td style="font-size:.7rem">${esc(ggId(r.id))}</td>
     <td class="tdt">${esc((r.reporterFirstName||'')+' '+(r.reporterLastName||'')||'—')}</td>
@@ -1900,7 +1909,7 @@ async function loadKyc() {
     const r = await api('/admin/kyc/pending');
     const docs = Array.isArray(r.data)?r.data:[];
     const el = document.getElementById('kycList');
-    if (!docs.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">✓</div><div class="empty-title">All clear</div><div class="empty-sub">No pending KYC reviews</div></div>`; return; }
+    if (!docs.length) { el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><div class="empty-title">All clear</div><div class="empty-sub">No pending KYC reviews</div></div>`; return; }
     el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Document</th><th>Email</th><th>Submitted</th><th></th></tr></thead><tbody>${docs.map(d => `<tr>
       <td class="tdt">${esc(d.firstName+' '+d.lastName)}</td>
       <td style="font-size:.78rem;">${esc(d.docType||'—')}</td>
@@ -2099,7 +2108,7 @@ async function loadPendingWithdrawals() {
     const wds = Array.isArray(r.data) ? r.data : [];
     const el = document.getElementById('withdrawalsContent');
     if (!wds.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-title">No pending withdrawals</div><div class="empty-sub">Users haven't requested any withdrawals yet.</div></div>`;
+      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No pending withdrawals</div><div class="empty-sub">Users haven't requested any withdrawals yet.</div></div>`;
       return;
     }
     el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>
@@ -2132,7 +2141,7 @@ async function loadWithdrawalHistory() {
     const r = await api('/admin/withdrawals/history');
     const rows = Array.isArray(r.data) ? r.data : [];
     if (!rows.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-title">No withdrawals yet</div></div>`;
+      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No withdrawals yet</div></div>`;
       return;
     }
     el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>
@@ -2183,7 +2192,7 @@ async function loadReferrals() {
     const rows = Array.isArray(r.data) ? r.data : [];
     const el = document.getElementById('referralsContent');
     if (!rows.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-title">No referrals yet</div><div class="empty-sub">Users haven't invited anyone yet.</div></div>`;
+      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No referrals yet</div><div class="empty-sub">Users haven't invited anyone yet.</div></div>`;
       return;
     }
     const statusPill = {
@@ -2405,7 +2414,7 @@ function renderToolLeads() {
     `<div style="background:var(--white);border:1px solid var(--bd);border-radius:var(--rm);padding:14px;grid-column:span 2;"><div style="font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">Top services wanted</div><div style="font-size:.9rem;font-weight:700;margin-top:4px;">${top}</div></div>`;
 
   if (!_toolLeads.length) {
-    el.innerHTML = `<div class="empty"><div class="empty-icon">✦</div><div class="empty-title">No calculator leads yet</div><div class="empty-sub">People who use the free Rate &amp; Budget Calculator appear here.</div></div>`;
+    el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No calculator leads yet</div><div class="empty-sub">People who use the free Rate &amp; Budget Calculator appear here.</div></div>`;
     return;
   }
 

@@ -20,9 +20,9 @@
 #pricing .pricing-box {
   position: relative; z-index: 3;
   width: min(430px, 100%); flex: none;
-  background: #FFFFFF; border: 1px solid #E5E5EA; border-radius: 18px;
+  background: #FFFFFF; border: 1px solid #E7E1F0; border-radius: 18px;
   padding: 22px 24px; margin: 0;
-  box-shadow: 0 2px 10px rgba(16,16,24,.04);
+  box-shadow: 0 2px 10px rgba(53,28,120,.05);
   transition: transform .7s var(--gg-ease), box-shadow .7s var(--gg-ease), border-color .5s var(--gg-ease);
 }
 #pricing.pricing-outside:hover .pricing-box,
@@ -92,9 +92,9 @@
 #pricing.pricing-outside.show-back .pcard-flip { transform: rotateY(180deg); transition-delay: .15s; }
 
 #pricing .pcard-face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-#pricing .pcard-front { background: #11182B; color: #fff; transform: rotateY(0deg) translateZ(1px); z-index: 2; opacity: 1; transition: opacity 0s linear .45s; }
-#pricing .pcard-front::after { content:""; position:absolute; inset:0; z-index:1; background: linear-gradient(180deg, rgba(17,24,43,.42) 0%, rgba(17,24,43,.06) 30%, rgba(17,24,43,.68) 70%, #11182B 100%); }
-#pricing .pcard-back { transform: rotateY(180deg) translateZ(1px); background: #F7F5FF; color: #11182B; z-index: 1; opacity: 0; transition: opacity 0s linear .45s; }
+#pricing .pcard-front { background: #1D1438; color: #fff; transform: rotateY(0deg) translateZ(1px); z-index: 2; opacity: 1; transition: opacity 0s linear .45s; }
+#pricing .pcard-front::after { content:""; position:absolute; inset:0; z-index:1; background: linear-gradient(180deg, rgba(29,20,56,.42) 0%, rgba(29,20,56,.06) 30%, rgba(29,20,56,.68) 70%, #1D1438 100%); }
+#pricing .pcard-back { transform: rotateY(180deg) translateZ(1px); background: #F7F5FF; color: #1D1830; z-index: 1; opacity: 0; transition: opacity 0s linear .45s; }
 /* Robust swap: don't rely on backface-visibility alone (mobile webviews can mirror the front). */
 #pricing.pricing-outside.show-back .pcard-front { opacity: 0; transition-delay: .15s; pointer-events: none; }
 #pricing.pricing-outside.show-back .pcard-back  { opacity: 1; transition-delay: .15s; pointer-events: auto; }
@@ -114,28 +114,28 @@
 #pricing .pcard-score {
   position:absolute; top:84px; left:50%; transform:translateX(-50%); z-index:3;
   width:120px; padding:8px 8px 9px; text-align:center; border-radius:14px;
-  background:linear-gradient(180deg, rgba(20,27,48,.92), rgba(10,14,28,.88));
+  background:linear-gradient(180deg, rgba(36,24,72,.92), rgba(24,16,48,.88));
   border:1px solid rgba(255,255,255,.13);
   box-shadow:0 10px 26px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
   backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
 }
-#pricing .pcard-score-eyebrow { display:block; font:800 7px/1 'Inter',sans-serif; letter-spacing:.17em; text-transform:uppercase; color:#9AA4C4; }
+#pricing .pcard-score-eyebrow { display:block; font:800 7px/1 'Inter',sans-serif; letter-spacing:.17em; text-transform:uppercase; color:#C4B5FD; }
 #pricing .pcard-score-main { display:flex; align-items:baseline; justify-content:center; gap:3px; margin-top:3px; line-height:1; }
 #pricing .pcard-score-main b { font:800 30px/1 'Syne',sans-serif; letter-spacing:-.05em; color:#FFFFFF; }
-#pricing .pcard-score-den { font:700 10px/1 'Inter',sans-serif; color:#AEB7D4; letter-spacing:.02em; }
+#pricing .pcard-score-den { font:700 10px/1 'Inter',sans-serif; color:#D8CFFB; letter-spacing:.02em; }
 #pricing .pcard-score-caption { display:block; font:700 6.5px/1 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#C4B5FD; margin-top:5px; }
 #pricing .pcard-info { position:absolute; left:14px; right:14px; bottom:14px; z-index:2; }
 #pricing .pcard-name { font:800 18px 'Syne',sans-serif; letter-spacing:-.02em; }
 #pricing .pcard-pro-tick { display:inline-block; width:.72em; height:.72em; margin-left:.14em; vertical-align:-.04em; flex:none; }
-#pricing .pcard-head { font-size:9px; color:#B9C1D9; margin-top:2px; }
+#pricing .pcard-head { font-size:9px; color:#D8CFFB; margin-top:2px; }
 #pricing .pcard-rate { font-size:8px; color:#D8CFFB; margin-top:5px; display:flex; align-items:center; gap:4px; }
 #pricing .pcard-rate b { color:#F4EBFF; }
 #pricing .pcard-stars { color:#E2BC6B; letter-spacing:-1px; }
-#pricing .pcard-scale { font-size:7px; color:#A7AED0; margin-top:2px; }
+#pricing .pcard-scale { font-size:7px; color:#C4B5FD; margin-top:2px; }
 #pricing .pcard-trust { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
-#pricing .pcard-trust span { font-size:8px; padding:3px 6px; border-radius:999px; background:rgba(255,255,255,.1); color:#E6EAF6; }
+#pricing .pcard-trust span { font-size:8px; padding:3px 6px; border-radius:999px; background:rgba(255,255,255,.12); color:#F3EEFF; }
 #pricing .pcard-trust span.ok { color:#9AE6B4; }
-#pricing .pcard-hint { font-size:8px; color:#8F99B8; margin-top:8px; }
+#pricing .pcard-hint { font-size:8px; color:#C4B5FD; margin-top:8px; }
 
 #pricing .pcard-back-inner { height:100%; padding:13px 13px 16px; display:flex; flex-direction:column; gap:6px; transition:transform 1.2s var(--gg-ease); }
 #pricing.pricing-outside:hover .pcard-back-inner,
@@ -143,38 +143,38 @@
 #pricing.pricing-outside.open .pcard-back-inner { transform: translateY(-58px); }
 #pricing .pcard-back-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; }
 #pricing .pcard-back h4 { font:800 13px 'Syne',sans-serif; margin:0; line-height:1.15; }
-#pricing .pcard-sub { font-size:8px; color:#5B6479; margin:2px 0 0; }
+#pricing .pcard-sub { font-size:8px; color:#6B6780; margin:2px 0 0; }
 #pricing .pcard-tier { font-size:7px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; background:#EDE7FB; color:#5B34C7; padding:3px 6px; border-radius:999px; white-space:nowrap; }
-#pricing .pcard-about { font-size:7.5px; line-height:1.45; color:#4B5063; margin:0; }
+#pricing .pcard-about { font-size:7.5px; line-height:1.45; color:#4A4660; margin:0; }
 #pricing .pcard-stats { display:flex; gap:6px; }
-#pricing .pcard-stats div { flex:1; background:#fff; border:1px solid #E3E0EE; border-radius:7px; padding:5px; text-align:center; }
+#pricing .pcard-stats div { flex:1; background:#fff; border:1px solid #E6DEF7; border-radius:7px; padding:5px; text-align:center; }
 #pricing .pcard-stats b { font:800 12px 'Syne',sans-serif; display:block; }
-#pricing .pcard-stats span { font-size:7px; color:#5B6479; text-transform:uppercase; letter-spacing:.05em; }
+#pricing .pcard-stats span { font-size:7px; color:#6B6780; text-transform:uppercase; letter-spacing:.05em; }
 #pricing .pcard-sec { font-size:8px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color:#6C3FE8; display:flex; justify-content:space-between; gap:6px; margin-top:1px; }
-#pricing .pcard-sec span { font-size:7px; letter-spacing:0; color:#7C8090; font-weight:600; text-transform:none; }
-#pricing .pcard-bar { font-size:7px; color:#5B6479; }
-#pricing .pcard-bar em { float:right; font-style:normal; font-weight:700; color:#11182B; }
-#pricing .pcard-bar .track { height:4px; border-radius:4px; background:#E3E0EE; margin-top:2px; overflow:hidden; }
+#pricing .pcard-sec span { font-size:7px; letter-spacing:0; color:#8A84A3; font-weight:600; text-transform:none; }
+#pricing .pcard-bar { font-size:7px; color:#6B6780; }
+#pricing .pcard-bar em { float:right; font-style:normal; font-weight:700; color:#1D1830; }
+#pricing .pcard-bar .track { height:4px; border-radius:4px; background:#E6DEF7; margin-top:2px; overflow:hidden; }
 #pricing .pcard-bar .track i { display:block; height:100%; border-radius:4px; width:0; transition:width 1.1s var(--gg-ease) .5s; }
 #pricing.pricing-outside:hover .pcard-bar .track i,
 #pricing.pricing-outside:focus-within .pcard-bar .track i,
 #pricing.pricing-outside.open .pcard-bar .track i { width: var(--v,70%); }
-#pricing .pcard-item { background:#fff; border:1px solid #E3E0EE; border-radius:7px; padding:6px 7px; display:flex; justify-content:space-between; gap:6px; align-items:center; }
+#pricing .pcard-item { background:#fff; border:1px solid #E6DEF7; border-radius:7px; padding:6px 7px; display:flex; justify-content:space-between; gap:6px; align-items:center; }
 #pricing .pcard-item strong { font-size:8px; display:block; }
-#pricing .pcard-item span { font-size:7px; color:#5B6479; display:block; }
+#pricing .pcard-item span { font-size:7px; color:#6B6780; display:block; }
 #pricing .pcard-badge { font-size:6.5px; font-weight:800; white-space:nowrap; padding:3px 5px; border-radius:999px; background:#E6F4EC; color:#1B8458; }
 #pricing .pcard-badge.link { background:#EDE7FB; color:#5B34C7; }
 #pricing .pcard-links { display:flex; flex-wrap:wrap; gap:4px; }
-#pricing .pcard-links span { font-size:7px; padding:3px 6px; border:1px solid #DDD7EE; border-radius:999px; background:#fff; color:#4B5063; }
-#pricing .pcard-rev { background:#fff; border:1px solid #E3E0EE; border-radius:7px; padding:6px 7px; }
+#pricing .pcard-links span { font-size:7px; padding:3px 6px; border:1px solid #E6DEF7; border-radius:999px; background:#fff; color:#4A4660; }
+#pricing .pcard-rev { background:#fff; border:1px solid #E6DEF7; border-radius:7px; padding:6px 7px; }
 #pricing .pcard-rev-top { display:flex; align-items:center; justify-content:space-between; gap:4px; }
 #pricing .pcard-rev-top b { font-size:8px; }
-#pricing .pcard-rev p { font-size:7px; line-height:1.4; color:#4B5063; margin:3px 0 2px; }
-#pricing .pcard-rev small { font-size:6.5px; color:#8A8FA0; }
+#pricing .pcard-rev p { font-size:7px; line-height:1.4; color:#4A4660; margin:3px 0 2px; }
+#pricing .pcard-rev small { font-size:6.5px; color:#8A84A3; }
 #pricing .pcard-skills { display:flex; flex-wrap:wrap; gap:4px; }
 #pricing .pcard-skills span { font-size:7px; padding:3px 6px; border-radius:999px; background:#EDE7FB; color:#5430C9; }
-#pricing .pcard-tag { font-size:7px; line-height:1.4; color:#5B6479; border-top:1px solid #E3E0EE; padding-top:6px; }
-#pricing .pcard-foot { display:flex; justify-content:space-between; font-size:6.5px; color:#9A9EAD; }
+#pricing .pcard-tag { font-size:7px; line-height:1.4; color:#6B6780; border-top:1px solid #E6DEF7; padding-top:6px; }
+#pricing .pcard-foot { display:flex; justify-content:space-between; font-size:6.5px; color:#9A92B8; }
 
 @media (max-width: 700px) {
   #pricing.pricing-outside { display: block !important; }

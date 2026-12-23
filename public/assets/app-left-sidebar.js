@@ -28,7 +28,7 @@
       return '<a class="app-side-link' + (isActive(item[1]) ? ' active' : '') + '" href="' + item[1] + '" title="' + item[0] + '"' + (isActive(item[1]) ? ' aria-current="page"' : '') + '>' +
         '<span class="app-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true">' + item[2] + '</svg></span>' +
         '<span class="app-side-label">' + item[0] + '</span>' + badge + '</a>';
-    }).join('') + '<a class="app-side-link app-side-profile' + (path === '/profile.html' ? ' active' : '') + '" href="/profile.html" id="appSideProfile" title="Profile"' + (path === '/profile.html' ? ' aria-current="page"' : '') + '><span class="app-side-icon"><img id="appSideAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt="" /></span><span class="app-side-label">Profile</span></a>';
+    }).join('') + '<a class="app-side-link app-side-profile' + (path === '/profile.html' ? ' active' : '') + '" href="/profile.html" id="appSideProfile" title="Profile"' + (path === '/profile.html' ? ' aria-current="page"' : '') + '><span class="app-side-icon"><img id="appSideAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0eaff&textColor=6c3fe8" alt="" /></span><span class="app-side-label">Profile</span></a>';
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('desktop-app-shell');
 
@@ -45,7 +45,7 @@
       if (me && me.id && pf) pf.href = '/profile.html?id=' + encodeURIComponent(me.id);
       if (me && av) {
         var photo = me.profilePhoto || me.avatarUrl || me.photoUrl || '';
-        av.src = photo || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(me.email || me.firstName || 'grit') + '&backgroundColor=f0f0f0&textColor=262626&bold=true';
+        av.src = photo || 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(me.email || me.firstName || 'grit') + '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true';
       }
     } catch (e) {}
     var source = document.getElementById('navAv');

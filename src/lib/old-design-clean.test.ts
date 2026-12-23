@@ -60,7 +60,7 @@ describe("old-design spots stay fixed", () => {
     expect(pub("assets/onboarding.js")).not.toContain("margin-left:3px");
     expect(pub("assets/onboarding.js")).not.toContain("background:#0A0A0F;color:#A5B4FC");
     expect(pub("js/main.js")).not.toMatch(/⏱|🔄|📤|📍/);
-    expect(pub("feed.html")).toMatch(/onboarding\.js\?v=3/);
+    expect(pub("feed.html")).toMatch(/onboarding\.js\?v=4/);
   });
 
   it("post detail, violet sign-in, no boot flash", () => {
@@ -78,9 +78,9 @@ describe("old-design spots stay fixed", () => {
   });
 
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=88/);
-    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=70/);
-    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=33/);
-    expect(pub("blog.html")).toMatch(/main\.css\?v=5/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=89/);
+    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=71/);
+    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=34/);
+    expect(pub("blog.html")).toMatch(/main\.css\?v=6/);
   });
 });

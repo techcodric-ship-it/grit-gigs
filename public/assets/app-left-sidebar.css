@@ -27,13 +27,13 @@
     column-gap: 14px;
     padding: 0 14px;
     border-radius: 10px;
-    color: var(--ink, #262626);
+    color: var(--ink, #17151D);
     font-size: 16px;
     line-height: 24px;
     font-weight: 500;
     text-decoration: none;
   }
-  .app-side-link:hover { background: var(--bg, #fafafa); }
+  .app-side-link:hover { background: var(--bg, #F5F1FF); }
   .app-side-link.active { font-weight: 800; }
   .app-side-icon { width: 24px; height: 24px; display: grid; place-items: center; }
   .app-side-icon svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

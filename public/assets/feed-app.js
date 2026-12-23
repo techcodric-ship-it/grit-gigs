@@ -606,7 +606,7 @@
     if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/logo.svg?v=4';
     if (u && u.profilePhoto) return u.profilePhoto;
     var seed = (u && (u.email || u.firstName)) || 'grit';
-    return 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(seed) + '&backgroundColor=f0f0f0&textColor=262626&bold=true';
+    return 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(seed) + '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true';
   }
   function handleFor(u) {
     if (!u) return '@hustler';
@@ -1832,12 +1832,12 @@
       }
       var html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
         '<b style="font-size:16px;">' + Number(d.total || users.length).toLocaleString('en-IN') + ' likes</b>' +
-        '<button id="likersClose" style="border:none;background:none;font-size:18px;cursor:pointer;line-height:1;">✕</button></div>';
+        '<button id="likersClose" aria-label="Close" style="flex:none;width:36px;height:36px;border:none;border-radius:50%;background:#F3EFFF;color:#6C3FE8;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
       users.forEach(function (u) {
         html += '<a data-liker href="/profile.html?id=' + esc(u.id) + '" style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;text-decoration:none;color:inherit;">' +
           '<img src="' + esc(avatarFor(u)) + '" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;"/>' +
           '<span style="min-width:0;"><b>' + esc((u.firstName || 'Hustler') + ' ' + (u.lastName || '')) + '</b>' +
-          '<div style="font-size:12.5px;color:var(--ink-2,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.city ? u.city : handleFor(u)) + '</div></span></a>';
+          '<div style="font-size:12.5px;color:var(--ink-2,#6B6780);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.city ? u.city : handleFor(u)) + '</div></span></a>';
       });
       body.innerHTML = html;
       var cl = document.getElementById('likersClose');
@@ -2089,7 +2089,7 @@
     var navAv = document.getElementById('navAv');
     if (navAv) {
       if (token && me) navAv.src = avatarFor(me);
-      else navAv.src = 'https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626';
+      else navAv.src = 'https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0eaff&textColor=6c3fe8';
     }
     if (typeof window.onAuthed === 'function') window.onAuthed(token, me);
   }

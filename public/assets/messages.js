@@ -400,7 +400,7 @@
     });
     var filtered = visible.filter(function (cv) { return !term || convName(cv).toLowerCase().indexOf(term) !== -1; });
     if (!filtered.length) {
-      el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--dusk,#6b7280);font-size:13px;">'
+      el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--dusk,#6B6780);font-size:13px;">'
         + (term ? 'No chats match that search.' : 'No chats yet. Tap + New to message someone you follow, or share a post!') + '</div>';
       return;
     }
@@ -1826,7 +1826,7 @@
   function renderGroups() {
     var el = $('groupPane');
     el.innerHTML = '<button class="primary" id="grpNew" style="margin-bottom:4px;">+ Create group</button>' +
-      (groups.length ? '' : '<div style="padding:20px;text-align:center;color:#8a8ea3;font-size:13px;">No groups yet. Create one or join an open group.</div>');
+      (groups.length ? '' : '<div style="padding:20px;text-align:center;color:#8A84A3;font-size:13px;">No groups yet. Create one or join an open group.</div>');
     $('grpNew').addEventListener('click', function () { openGroupModal(); });
     if (!groups.length) return;
     groups.forEach(function (g) {
@@ -2566,7 +2566,7 @@
 
   // ── not authed ──
   function renderNotAuthed() {
-    $('convList').innerHTML = '<div style="padding:20px;text-align:center;color:var(--dusk,#6b7280);font-size:13px;">Sign in to see your messages.</div><button class="primary" id="joinBtn" style="margin:0 auto;display:block;">Sign in</button>';
+    $('convList').innerHTML = '<div style="padding:20px;text-align:center;color:var(--dusk,#6B6780);font-size:13px;">Sign in to see your messages.</div><button class="primary" id="joinBtn" style="margin:0 auto;display:block;">Sign in</button>';
     var b = $('joinBtn');
     if (b) b.addEventListener('click', function () { c.openLogin(); });
   }

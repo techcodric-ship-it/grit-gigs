@@ -12,8 +12,8 @@ const gT = () => localStorage.getItem('se_token');
 const gU = () => { try { return JSON.parse(localStorage.getItem('se_user') || 'null'); } catch(e) { return null; } };
 const sU = u  => localStorage.setItem('se_user', JSON.stringify(u));
 function kycBadge(v) { return v ? '<span title="KYC verified" style="display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#047857;border:1px solid #6ee7b7;font-size:.62rem;font-weight:800;padding:2px 7px 2px 5px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;box-shadow:0 1px 4px rgba(16,185,129,.18);"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>' : ''; }
-function banBadge(u) { return (u && u.isActive === false) ? '<span style="display:inline-flex;align-items:center;gap:2px;background:#fee2e2;color:#b91c1c;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">\u26d4 Banned</span>' : ''; }
-if (typeof planBadge !== 'function') { window.planBadge = function(v) { if (!v) return ''; var g={STARTER:'#059669',PRO:'#7C3AED',SQUAD:'#D97706'}; return '<span style="display:inline-flex;align-items:center;gap:2px;background:' + (g[v]||'#6C3FE8') + ';color:#fff;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">' + v + '</span>'; }; }
+function banBadge(u) { return (u && u.isActive === false) ? '<span style="display:inline-flex;align-items:center;gap:2px;background:#fee2e2;color:#b91c1c;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">Banned</span>' : ''; }
+if (typeof planBadge !== 'function') { window.planBadge = function(v) { if (!v) return ''; var g={STARTER:'#059669',PRO:'#6C3FE8',SQUAD:'#D97706'}; return '<span style="display:inline-flex;align-items:center;gap:2px;background:' + (g[v]||'#6C3FE8') + ';color:#fff;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">' + v + '</span>'; }; }
 
 let _rp = null;
 async function api(endpoint, opts = {}, _rt = false) {
@@ -156,7 +156,7 @@ var badgeEl = document.getElementById('mainNavPlanBadge');
         if (badgeEl && pr.success && pr.data.plan) {
           var b = pr.data.plan.badge || (pr.data.plan.id ? pr.data.plan.id.toUpperCase() : '');
           try { localStorage.setItem('se_plan_cache', JSON.stringify({ badge: b || null })); } catch(e){}
-          var _g={STARTER:'#059669',PRO:'#7C3AED',SQUAD:'#D97706'};
+          var _g={STARTER:'#059669',PRO:'#6C3FE8',SQUAD:'#D97706'};
           badgeEl.innerHTML = b
             ? '<span style="display:inline-flex;align-items:center;gap:4px;background:' + (_g[b]||'#6C3FE8') + ';color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:middle;">' + b + '</span>'
             : '<span style="font-size:.65rem;color:var(--violet);font-weight:600;margin-right:6px;vertical-align:middle;">Starter</span>';
@@ -197,7 +197,7 @@ window.doLogout = function() {
           try {
             var pr2 = JSON.parse(localStorage.getItem('se_plan_cache') || 'null');
             if (pr2 && pr2.badge) {
-              planBadgeHtml = (function(){var g={STARTER:'#059669',PRO:'#7C3AED',SQUAD:'#D97706'};return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+(g[pr2.badge]||'#6C3FE8')+';color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:middle;">'+pr2.badge+'</span>';})();
+              planBadgeHtml = (function(){var g={STARTER:'#059669',PRO:'#6C3FE8',SQUAD:'#D97706'};return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+(g[pr2.badge]||'#6C3FE8')+';color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:middle;">'+pr2.badge+'</span>';})();
             } else if (pr2) {
               planBadgeHtml = '<span style="font-size:.65rem;color:var(--violet);font-weight:600;margin-right:6px;vertical-align:middle;">Starter</span>';
             }
@@ -544,7 +544,7 @@ window.openServiceModal = async function(serviceId, title, price, profilePhoto, 
     <input type="hidden" id="selectedPkgId" value="${s.packages?.[0]?.id||''}"/>
     <input type="hidden" id="selectedPkgPrice" value="${s.packages?.[0]?.priceInr||0}"/>
     <input type="hidden" id="currentServiceId" value="${s.id}"/>
-    <div style="margin-bottom:18px;"><div style="font-weight:600;margin-bottom:10px;font-size:0.9rem;">Your requirements</div><textarea id="orderRequirements" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid rgba(10,10,15,0.15);font-family:'DM Sans',sans-serif;font-size:0.86rem;outline:none;resize:vertical;" rows="3" placeholder="Describe what you need specifically..."></textarea></div>
+    <div style="margin-bottom:18px;"><div style="font-weight:600;margin-bottom:10px;font-size:0.9rem;">Your requirements</div><textarea id="orderRequirements" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #E6DEF7;background:#FCFAFF;font-family:'Inter',system-ui,sans-serif;font-size:0.86rem;outline:none;resize:vertical;" rows="3" placeholder="Describe what you need specifically..."></textarea></div>
     <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" onclick="placeOrder()">
       Continue — ₹<span id="modalPrice">${(s.packages?.[0]?.priceInr||0).toLocaleString('en-IN')}</span>
     </button>
@@ -749,7 +749,7 @@ if (path.includes('barter')) {
               ov.className = 'modal-overlay open';
               ov.id = 'aiMatchModal';
               ov.style.cursor = 'pointer';
-              ov.innerHTML = '<div class="modal" style="max-width:600px;max-height:85vh;overflow-y:auto;padding:24px 28px;cursor:default;" onclick="event.stopPropagation()"><button class="modal-close" onclick="document.getElementById(\'aiMatchModal\')?.remove();document.body.style.overflow=\'\'">&times;</button><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6C3DE0,#A78BFA);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;">AI</div><div><div style="font-size:1rem;font-weight:700;">AI Match Suggestions</div><div style="font-size:.78rem;color:var(--muted);">Based on your post — ranked by fit</div></div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;" id="aiMatchList"></div></div>';
+              ov.innerHTML = '<div class="modal" style="max-width:600px;max-height:85vh;overflow-y:auto;padding:24px 28px;cursor:default;" onclick="event.stopPropagation()"><button class="modal-close" onclick="document.getElementById(\'aiMatchModal\')?.remove();document.body.style.overflow=\'\'">&times;</button><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6C3FE8,#A78BFA);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;">AI</div><div><div style="font-size:1rem;font-weight:700;">AI Match Suggestions</div><div style="font-size:.78rem;color:var(--muted);">Based on your post — ranked by fit</div></div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;" id="aiMatchList"></div></div>';
               ov.addEventListener('click', function() { ov.remove(); document.body.style.overflow = ''; });
               document.body.appendChild(ov);
               document.body.style.overflow = 'hidden';
@@ -759,9 +759,9 @@ if (path.includes('barter')) {
                   const ini = ((r.user?.firstName||'?')[0] + (r.user?.lastName||'')[0] || '?').toUpperCase();
                   list.innerHTML += '<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--bd);cursor:pointer;transition:all .15s;" onmouseenter="this.style.borderColor=\'var(--violet)\';this.style.background=\'var(--vl)\'" onmouseleave="this.style.borderColor=\'var(--bd)\';this.style.background=\'transparent\'" onclick="document.getElementById(\'aiMatchModal\')?.remove();document.body.style.overflow=\'\';openBDet(\'' + r.id + '\')">' +
                     (r.imageUrl ? '<div style="width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0;"><img src="' + r.imageUrl + '" style="width:100%;height:100%;object-fit:cover;"/></div>' : '') +
-                    (r.user?.profilePhoto ? '<img src="' + r.user.profilePhoto + '" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>' : '<div style="width:36px;height:36px;border-radius:50%;background:#ede9fe;color:#6C3DE0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">' + ini + '</div>') +
+                    (r.user?.profilePhoto ? '<img src="' + r.user.profilePhoto + '" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>' : '<div style="width:36px;height:36px;border-radius:50%;background:#ede9fe;color:#6C3FE8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">' + ini + '</div>') +
                     '<div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:.82rem;">' + (r.skillOffered || '') + '</div><div style="font-size:.68rem;color:var(--muted);">Offered by ' + (r.user?.firstName || '?') + ' · Needs: ' + (r.skillNeeded || '?') + '</div></div>' +
-                    '<span style="font-size:.55rem;font-weight:700;padding:3px 8px;border-radius:100px;background:#ede9fe;color:#6C3DE0;white-space:nowrap;">' + (r.score ? Math.round(r.score * 10) / 10 : '') + ' match</span>' +
+                    '<span style="font-size:.55rem;font-weight:700;padding:3px 8px;border-radius:100px;background:#ede9fe;color:#6C3FE8;white-space:nowrap;">' + (r.score ? Math.round(r.score * 10) / 10 : '') + ' match</span>' +
                   '</div>';
                 });
               }
@@ -862,11 +862,11 @@ function showPhonePrompt(data) {
       '<button class="modal-close" onclick="document.getElementById(\'phonePromptOverlay\')?.remove();document.getElementById(\'phonePromptOverlay\')?.classList.remove(\'open\');document.body.style.overflow=\'\'">&times;</button>' +
       '<div style="margin:8px 0 4px;font-size:1.2rem;font-weight:700;">Phone number required</div>' +
       '<div style="font-size:0.85rem;color:var(--muted);margin-bottom:20px;">Enter your phone number to complete signup</div>' +
-      '<input id="phonePromptInput" type="tel" inputmode="numeric" placeholder="+91 98765 43210" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:0.95rem;background:var(--bg);color:var(--text);outline:none;box-sizing:border-box;" />' +
-      '<div id="phonePromptError" style="color:#C0392B;font-size:0.82rem;margin:6px 0 0;display:none;"></div>' +
+      '<input id="phonePromptInput" type="tel" inputmode="numeric" placeholder="+91 98765 43210" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:0.95rem;background:#FCFAFF;color:var(--text);outline:none;box-sizing:border-box;" />' +
+      '<div id="phonePromptError" style="color:#E11D48;font-size:0.82rem;margin:6px 0 0;display:none;"></div>' +
       '<div style="display:flex;gap:10px;margin-top:18px;">' +
-        '<button onclick="document.getElementById(\'phonePromptOverlay\')?.remove();document.body.style.overflow=\'\';localStorage.removeItem(\'se_token\');localStorage.removeItem(\'se_refresh\');localStorage.removeItem(\'se_user\');window.location.href=\'index.html\';" style="flex:1;padding:11px 0;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--muted);font-size:0.88rem;font-weight:600;cursor:pointer;">Cancel</button>' +
-        '<button id="phonePromptSubmit" style="flex:1;padding:11px 0;border-radius:10px;border:none;background:#6C3FE8;color:#fff;font-size:0.88rem;font-weight:600;cursor:pointer;">Continue</button>' +
+        '<button onclick="document.getElementById(\'phonePromptOverlay\')?.remove();document.body.style.overflow=\'\';localStorage.removeItem(\'se_token\');localStorage.removeItem(\'se_refresh\');localStorage.removeItem(\'se_user\');window.location.href=\'index.html\';" style="flex:1;padding:11px 0;border-radius:12px;border:1.5px solid #E6DEF7;background:#fff;color:#3D3658;font-size:0.88rem;font-weight:600;cursor:pointer;">Cancel</button>' +
+        '<button id="phonePromptSubmit" style="flex:1;padding:11px 0;border-radius:12px;border:none;background:linear-gradient(135deg,#7C4DFF,#6C3FE8 55%,#5327C9);color:#fff;box-shadow:0 10px 24px rgba(108,63,232,.34);font-size:0.88rem;font-weight:600;cursor:pointer;">Continue</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(ov);
@@ -884,7 +884,7 @@ function showPhonePrompt(data) {
     if (!phone) {
       errEl.textContent = 'Please enter your phone number';
       errEl.style.display = 'block';
-      inp.style.borderColor = '#C0392B';
+      inp.style.borderColor = '#E11D48';
       return;
     }
     inp.disabled = true;

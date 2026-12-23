@@ -1,20 +1,19 @@
-/* Grit&Gigs — Instagram-style feed layer for the homepage.
-   Palette: purple + black on white. No gradients. */
+/* Grit&Gigs — White + Violet premium homepage layer. */
 
 :root {
-  --ig-bg: #FAFAFA;
+  --ig-bg: #FBFAFF;
   --ig-card: #FFFFFF;
-  --ig-line: #DBDBDB;
-  --ig-line-soft: #EFEFEF;
-  --ig-ink: #0F0F0F;
-  --ig-ink-2: #262626;
-  --ig-muted: #737373;
-  --ig-soft: #F5F5F5;
-  --ig-purple: #5B21B6;
-  --ig-purple-deep: #4C1D95;
-  --ig-purple-light: #F5F3FF;
-  --ig-purple-line: #E9DDFF;
-  --ig-purple-soft: #DDD6FE;
+  --ig-line: #E6DEF7;
+  --ig-line-soft: #F0EBFA;
+  --ig-ink: #17151D;
+  --ig-ink-2: #33304A;
+  --ig-muted: #6B6780;
+  --ig-soft: #F5F1FF;
+  --ig-purple: #6C3FE8;
+  --ig-purple-deep: #5327C9;
+  --ig-purple-light: #F3EEFF;
+  --ig-purple-line: #E6DEF7;
+  --ig-purple-soft: #D9CCFF;
 }
 
 body {
@@ -100,7 +99,7 @@ header {
   place-items: center;
   transition: background .15s ease;
 }
-.story:hover .story-ring { background: var(--ig-ink); }
+.story:hover .story-ring { background: var(--ig-purple); }
 
 .story-in {
   width: 100%;
@@ -432,14 +431,14 @@ section.block { padding: 52px 0 !important; }
 .soon li { color: var(--ig-ink-2) !important; }
 .soon li::before { border-color: var(--ig-purple) !important; }
 .soon-card {
-  background: var(--ig-ink) !important;
+  background: linear-gradient(135deg,#7C4DFF,var(--ig-purple) 55%,var(--ig-purple-deep)) !important;
   border: 0 !important;
   border-radius: 12px !important;
   box-shadow: none !important;
 }
-.soon-card .sc-label { color: #A3A3A3 !important; }
+.soon-card .sc-label { color: #E9E2FF !important; }
 .soon-card .sc-tier { background: var(--ig-purple) !important; color: #fff !important; }
-.soon-card .sc-note { color: #A3A3A3 !important; }
+.soon-card .sc-note { color: #E9E2FF !important; }
 .soon .tag {
   background: #fff !important;
   color: var(--ig-purple) !important;
@@ -506,7 +505,7 @@ section.block { padding: 52px 0 !important; }
   box-shadow: none;
 }
 .price.hot {
-  background: var(--ig-ink) !important;
+  background: linear-gradient(160deg,#7C4DFF,var(--ig-purple) 55%,var(--ig-purple-deep)) !important;
   border: 0 !important;
   box-shadow: none !important;
   transform: none !important;
@@ -519,18 +518,18 @@ section.block { padding: 52px 0 !important; }
   border-radius: 0 !important;
 }
 .price-name { font-family: inherit !important; font-size: .66rem !important; letter-spacing: .14em !important; }
-.price.hot .price-name { color: #A3A3A3 !important; }
+.price.hot .price-name { color: #E9E2FF !important; }
 .price.hot .price-amt { color: #fff !important; }
-.price.hot .price-desc { color: #D4D4D4 !important; }
-.price.hot ul li { color: #E5E5E5 !important; }
+.price.hot .price-desc { color: #EDE7FB !important; }
+.price.hot ul li { color: #F3EEFF !important; }
 .price.hot li::before { border-color: #fff !important; }
 .price.hot .btn-price {
-  background: var(--ig-purple) !important;
-  color: #fff !important;
+  background: #fff !important;
+  color: var(--ig-purple) !important;
   border-radius: 8px !important;
   font-weight: 600 !important;
 }
-.price.hot .btn-price:hover { background: var(--ig-purple-deep) !important; }
+.price.hot .btn-price:hover { background: #F3EEFF !important; color: var(--ig-purple-deep) !important; }
 .price-note { color: var(--ig-muted) !important; }
 
 /* ---------- blog cards ---------- */
@@ -578,15 +577,15 @@ section.block { padding: 52px 0 !important; }
 
 /* ---------- final CTA ---------- */
 .cta {
-  background: var(--ig-ink) !important;
+  background: linear-gradient(135deg,#7C4DFF,var(--ig-purple) 55%,var(--ig-purple-deep)) !important;
   border-radius: 12px !important;
   padding: 48px 32px !important;
   box-shadow: none;
 }
 .cta h2 { color: #fff !important; }
-.cta p { color: #A3A3A3 !important; }
-.cta .btn-primary { background: var(--ig-purple) !important; color: #fff !important; box-shadow: none !important; }
-.cta .btn-primary:hover { background: var(--ig-purple-deep) !important; }
+.cta p { color: #EDE7FB !important; }
+.cta .btn-primary { background: #fff !important; color: var(--ig-purple) !important; box-shadow: 0 10px 24px rgba(24,16,48,.22) !important; }
+.cta .btn-primary:hover { background: #F3EEFF !important; color: var(--ig-purple-deep) !important; }
 .cta .btn-outline { border-radius: 8px !important; border-color: rgba(255, 255, 255, .3) !important; }
 .cta .btn-outline:hover { background: rgba(255, 255, 255, .1) !important; }
 

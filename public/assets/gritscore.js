@@ -259,7 +259,7 @@
     var name = [u.firstName, u.lastName].filter(Boolean).join(' ').trim();
     return 'https://api.dicebear.com/9.x/initials/svg?seed=' +
       encodeURIComponent(name || u.email || 'grit') +
-      '&backgroundColor=f0f0f0&textColor=262626&bold=true';
+      '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true';
   }
 
   function paintAvatar(u) {

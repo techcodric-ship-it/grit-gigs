@@ -35,7 +35,7 @@
     font-weight: 500;
     text-decoration: none;
   }
-  .feed-side-link:hover { background: #f5f5f5; }
+  .feed-side-link:hover { background: #F5F1FF; }
   .feed-side-link.active { font-weight: 800; }
   .feed-side-link svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .feed-side-link.active svg { fill: #fff; stroke: #6c3fe8; }

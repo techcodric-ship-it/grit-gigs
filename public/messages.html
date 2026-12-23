@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Messages — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=88"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=89"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
 <style>
   .wrap{display:block;padding:76px 0 0;}
   .msg-wrap{display:flex;height:calc(100vh - 76px);align-items:stretch;background:#fff;}
@@ -89,9 +89,9 @@
   .barter-banner a{font-weight:700;color:#6C3FE8;}
   .share-bar .x{margin-left:auto;cursor:pointer;font-weight:800;color:#8a8ea3;border:none;background:none;}
   .share-card{display:flex;gap:12px;align-items:center;background:#faf8ff;border:1px solid #ece7fb;border-radius:14px;padding:10px;}
-  .share-card-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 64px;background:#eee;display:block;}
+  .share-card-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 64px;background:#F0EAFF;display:block;}
   .share-card-thumb-fallback{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#6C3FE8;background:#f0e9ff;}
-  .share-card-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 44px;background:#eee;}
+  .share-card-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 44px;background:#F0EAFF;}
   .share-card-meta{min-width:0;display:flex;flex-direction:column;gap:3px;}
   .share-card-meta b{font-size:14px;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .share-card-meta span{font-size:12px;color:#7a7f92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -102,7 +102,7 @@
   .share-target{width:100%;display:flex;align-items:center;gap:12px;padding:10px 8px;border:none;background:#fff;border-radius:12px;cursor:pointer;text-align:left;}
   .share-target:hover{background:#faf8ff;}
   .share-target + .share-target{border-top:1px solid #f3f1f8;}
-  .share-target-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 42px;background:#eee;}
+  .share-target-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 42px;background:#F0EAFF;}
   .share-target-meta{min-width:0;flex:1;}
   .share-target-name{font-size:14px;font-weight:600;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .share-target-sub{font-size:12px;color:#8a8ea3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
@@ -519,7 +519,7 @@
   #shareModal .fld input[type=text]{width:100%;box-sizing:border-box;border:1.5px solid #e6e1f5;border-radius:14px;padding:11px 14px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:#1a1a2e;}
   #shareModal .fld input[type=text]:focus{border-color:#6C3FE8;box-shadow:0 0 0 3px rgba(108,63,232,.14);}
   /* profile info modal */
-  #profileModal .modal{padding:0 0 22px;overflow:hidden;}
+  #profileModal .modal{padding:0 0 22px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
   .pi-hero{position:relative;padding:0 24px 4px;text-align:center;}
   .pi-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:104px;background:linear-gradient(120deg,#3b1d8f,#6C3FE8 55%,#9b6bff);border-radius:0 0 28px 28px;}
   .pi-hero::after{content:'';position:absolute;right:-30px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.16);filter:blur(2px);}
@@ -682,7 +682,7 @@
   .sys-card{display:flex;gap:11px;align-items:flex-start;width:min(440px,100%);box-sizing:border-box;background:linear-gradient(135deg,#fff,#faf8ff);border:1px solid #e7e0fb;border-radius:16px;padding:11px 13px;box-shadow:0 8px 24px rgba(60,40,140,.09);text-align:left}
   .sys-ico{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8B6CFF,#6C3FE8);color:#fff;box-shadow:0 6px 16px rgba(108,63,232,.32)}
   .sys-ico svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .sys-deliver .sys-ico{background:linear-gradient(135deg,#5b8cff,#6C3FE8);box-shadow:0 6px 16px rgba(91,140,255,.32)}
+  .sys-deliver .sys-ico{background:linear-gradient(135deg,#8B6CFF,#14B8A6);box-shadow:0 6px 16px rgba(20,184,166,.30)}
   .sys-revision .sys-ico{background:linear-gradient(135deg,#f5b544,#e8890c);box-shadow:0 6px 16px rgba(232,137,12,.30)}
   .sys-revision{border-color:#f6e3bd;background:linear-gradient(135deg,#fff,#fffaf0)}
   .sys-complete .sys-ico{background:linear-gradient(135deg,#2fbf71,#159a52);box-shadow:0 6px 16px rgba(21,154,82,.30)}
@@ -975,7 +975,7 @@
   <div class="lb-bottom" id="lbHint"></div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="/assets/onboarding.js?v=3"></script> <script src="/assets/feed-app.js?v=70"></script>
+<script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=71"></script>
   <script src="/assets/messages.js?v=30"></script>
 
 </body>
