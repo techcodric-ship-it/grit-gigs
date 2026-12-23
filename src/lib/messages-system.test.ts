@@ -73,7 +73,7 @@ describe("system card wiring", () => {
     expect(page).toContain('id="barter-system-messages"');
     expect(page).toContain(".sys-complete .sys-ico");
     expect(page).toContain(".sys-revision .sys-ico");
-    expect(page).toContain("/assets/messages.js?v=32");
+    expect(page).toContain("/assets/messages\.js\?v=33");
     expect(client).toContain("sys-row");
     expect(client).toContain("(mine ? ' mine' : ' theirs')");
     expect(page).toContain(".msg-row.sys-row.mine{align-self:flex-end");

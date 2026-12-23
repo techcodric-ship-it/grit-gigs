@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Profile — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=92"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=93"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
 <style>
 .pcard{background:#fff;border:1px solid #ececf0;border-radius:16px;margin-bottom:14px;overflow:hidden}
 .pbanner{height:120px;background:linear-gradient(115deg,#111 0%,#2b2b33 55%,#eab308 175%)}
@@ -221,7 +221,8 @@ body{background:#f5f4fa}
 @media(prefers-reduced-motion:reduce){.pbanner,.pbanner::before,.pbanner::after,.skills span{animation:none}.pbanner-btn{transition:none}.pcard.pReveal{opacity:1;transform:none}.pavring .arc,.pgsRing .arc,.pTabInk,.grid .tile,.workcard,.pbtn{transition:none}}
 
 /* ===== Profile loading skeleton: White + Violet ===== */
-#loading{padding:0;text-align:left}
+#loading{padding:0;text-align:left;background:none;border:0;box-shadow:none;min-height:0;margin:0;font-size:inherit;line-height:inherit;color:inherit;overflow:visible}
+#loading::before,#loading::after{display:none}
 .psk-card{background:rgba(255,255,255,.92);border:1px solid var(--pline);border-radius:20px;box-shadow:0 10px 30px rgba(60,40,140,.07);overflow:hidden;margin-bottom:14px}
 .psk-banner{height:200px;position:relative;overflow:hidden;background:linear-gradient(115deg,#3b1d8f,#6C3FE8 55%,#9b6bff 115%)}
 .psk-banner::before{content:"";position:absolute;width:220px;height:220px;right:-40px;top:-110px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.5),transparent 65%)}
@@ -626,7 +627,7 @@ body{background:#f5f4fa}
     if (tab === 'liked') { url = '/community/me/liked-posts?limit=30'; emptyMsg = 'No liked posts yet.'; }
     else if (tab === 'commented') { url = '/community/me/commented-posts?limit=30'; emptyMsg = 'No commented posts yet.'; }
     else { url = '/community/feed?authorId=' + encodeURIComponent(profId) + '&limit=30'; emptyMsg = 'No posts yet.'; }
-    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;"><h3>Loading\u2026</h3></div>';
+    grid.innerHTML = '<div class="loading" style="grid-column:1/-1;" role="status" aria-label="Loading posts">Loading posts</div><div class="loading" style="grid-column:1/-1;" aria-hidden="true"></div>';
     c.api(url).then(function (fr) { renderPostList(fr, emptyMsg); }, function () { renderPostList(null, emptyMsg); });
   }
 
@@ -799,7 +800,7 @@ body{background:#f5f4fa}
     var card = $('pKycCard');
     if (!own || !c.token()) { card.style.display = 'none'; return; }
     card.style.display = '';
-    $('kycBody').innerHTML = '<div class="kycsub">Loading…</div>';
+    $('kycBody').innerHTML = '<div class="gg-skel-rows" role="status" aria-label="Loading KYC status"><div class="gg-skel-l" style="width:55%"></div><div class="gg-skel-l" style="width:80%"></div></div>';
     if (u && u.kycVerified) { renderKyc('APPROVED', null); return; }
     c.api('/kyc/status').then(function (r) {
       var doc = (r.ok && r.d && r.d.data && r.d.data.kyc) || null;

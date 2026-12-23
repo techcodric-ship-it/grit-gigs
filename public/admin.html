@@ -10,6 +10,7 @@
 <title>Admin Panel — Grit&amp;Gigs</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
+.adm-skel{padding:8px 2px}.adm-skel span{display:block;height:14px;border-radius:7px;margin:0 0 12px;background:linear-gradient(100deg,#ece8fa 40%,#f8f5ff 50%,#e2d9fb 60%);background-size:200% 100%;animation:admShimmer 1.3s ease-in-out infinite}@keyframes admShimmer{from{background-position:180% 0}to{background-position:-80% 0}}@media(prefers-reduced-motion:reduce){.adm-skel span{animation:none}}
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --ink:#0A0A0F;--ink2:#1C1C2E;--bg:#F4F3EF;--bg2:#ECEAE4;
@@ -495,7 +496,7 @@ select.fi{width:auto}
       <div style="font-size:.7rem;color:var(--muted);" id="loginChartMax">—</div>
     </div>
     <div id="loginChart" style="display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--bd);padding-bottom:2px;">
-      <div style="font-size:.8rem;color:var(--muted);">Loading...</div>
+      <div class="adm-skel" role="status" aria-label="Loading"><span style="width:42%"></span><span style="width:72%"></span><span style="width:55%"></span></div>
     </div>
     <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:6px;">
       <span id="loginChartStart">—</span>
@@ -511,7 +512,7 @@ select.fi{width:auto}
     <span style="font-size:.78rem;color:var(--muted);" id="loginDayInfo">—</span>
   </div>
 
-  <div id="loginUsersList"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
+  <div id="loginUsersList"><div class="adm-skel" role="status" aria-label="Loading"><span style="width:42%"></span><span style="width:72%"></span><span style="width:55%"></span></div></div>
 
   <div class="pagination">
     <button class="btn bs btn-sm" id="loginPrevPage" onclick="loadLoginUsers(currentLoginPage-1)" disabled>← Prev</button>
@@ -539,7 +540,7 @@ select.fi{width:auto}
     <button class="btn bs btn-sm" onclick="setOrderStatus('CANCELLED',this)">Cancelled</button>
     <button class="btn bs btn-sm" onclick="setOrderStatus('REJECTED',this)">Rejected</button>
   </div>
-  <div id="ordersList"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
+  <div id="ordersList"><div class="adm-skel" role="status" aria-label="Loading"><span style="width:42%"></span><span style="width:72%"></span><span style="width:55%"></span></div></div>
   <div class="pagination">
     <button class="btn bs btn-sm" id="ordPrevPage" disabled onclick="loadAdminOrders(orderPage-1)">← Prev</button>
     <span style="font-size:.78rem;color:var(--muted)" id="ordPageInfo">Page 1</span>
@@ -661,7 +662,7 @@ select.fi{width:auto}
     <button class="btn bs btn-sm" onclick="loadActivity()">⟳ Refresh</button>
     <button class="btn bs btn-sm" onclick="toggleActivityAuto()" id="activityAutoBtn">▶ Auto-refresh</button>
   </div>
-  <div id="activityContent"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
+  <div id="activityContent"><div class="adm-skel" role="status" aria-label="Loading"><span style="width:42%"></span><span style="width:72%"></span><span style="width:55%"></span></div></div>
 </div>
 
   </div>
@@ -1262,7 +1263,7 @@ async function loadAdminOrders(page) {
   orderPage = page;
   const el = document.getElementById('ordersList');
   if (!el) return;
-  el.innerHTML = `<p style="font-size:.82rem;color:var(--muted);">Loading...</p>`;
+  el.innerHTML = `<div class="adm-skel" role="status" aria-label="Loading"><span style="width:42%"></span><span style="width:72%"></span><span style="width:55%"></span></div>`;
   try {
     const q = new URLSearchParams({ page: String(page), limit: '20' });
     if (orderStatus) q.set('status', orderStatus);

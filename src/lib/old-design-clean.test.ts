@@ -97,7 +97,7 @@ describe("old-design spots stay fixed", () => {
   });
 
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=92/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=93/);
     expect(pub("feed.html")).toMatch(/feed-app\.js\?v=75/);
     expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=35/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=6/);
@@ -147,4 +147,19 @@ describe("post author badges", () => {
     expect(profile).toContain("loadError('No profile selected.')");
     expect(profile).toContain("classList.add('is-error')");
   });
+  it("no plain Loading text states, skeletons everywhere", () => {
+    const css = pub("assets/feed.css");
+    expect(css).toContain("Premium loading skeleton");
+    expect(css).toContain("ggLoadShimmer");
+    for (const f of ["feed.html","profile.html","wallet.html","buy-more.html","settings.html","messages.html","assets/messages.js","admin.html","gritscore/admin.html","gritscore/index.html","js/main.js"]) {
+      const s = pub(f);
+      expect(s, f).not.toMatch(/(people-empty|kycsub|gs-muted gs-small|class="empty")[^>]*>Loading/);
+      expect(s, f).not.toMatch(/'Loading\.\.\.'|Loading\.\.\.<\/p>/);
+    }
+    expect(pub("admin.html")).toContain("adm-skel");
+    expect(pub("gritscore/admin.html")).toContain("gs-skeleton");
+    expect(pub("assets/messages.js")).toContain("gg-skel-rows");
+    expect(pub("profile.html")).toContain("#loading::before,#loading::after{display:none}");
+  });
+
 });

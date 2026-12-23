@@ -551,7 +551,7 @@
     showChatUi();
     renderRequestBanner();
     if (isMobile()) document.body.classList.add('msg-open');
-    $('thread').innerHTML = '<div class="loading">Loading messages…</div>';
+    $('thread').innerHTML = '<div class="loading" role="status" aria-label="Loading messages">Loading messages</div>';
     seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null; mediaItems = []; messagesById = {}; clearReplyTo(); closeLightbox(); closeReactionPopups();
     window._pendingAtts = [];
     renderPendingAtts();
@@ -1282,8 +1282,8 @@
     var cardsHtml = sharedAtts.map(sharedCardHtml).join('');
     if (legacy) {
       cardsHtml += '<div class="shared-card shared-loading" data-legacy="1"><div class="shared-media"><div class="shared-shimmer"></div></div>'
-        + '<div class="shared-body"><div class="shared-text" style="margin:0 0 12px;">Loading shared '
-        + (legacy.type === 'shared_profile' ? 'profile' : 'post') + '&hellip;</div></div></div>';
+        + '<div class="shared-body"><div class="shared-text" style="margin:0 0 12px;" role="status" aria-label="Loading shared '
+        + (legacy.type === 'shared_profile' ? 'profile' : 'post') + '"><span class="gg-skel-l" style="display:block;width:70%"></span><span class="gg-skel-l" style="display:block;width:45%"></span></div></div></div>';
     }
     if (regularAtts.length && /^Sent file(:.*)?$/i.test(noteText)) noteText = '';
     var timeHtml = c.timeAgo(m.createdAt || new Date().toISOString()) + tickHtml(m);
@@ -1974,7 +1974,7 @@
   function loadGroupPeople() {
     var seq = ++groupCreate.seq;
     var term = ($('groupPeopleSearch').value || '').trim();
-    $('groupPeopleList').innerHTML = '<div class="people-empty">Loading people…</div>';
+    $('groupPeopleList').innerHTML = '<div class="gg-skel-rows" role="status" aria-label="Loading people">' + '<div class="gg-skel-row"><span class="gg-skel-c"></span><span style="flex:1"><span class="gg-skel-l" style="display:block;width:42%"></span><span class="gg-skel-l" style="display:block;width:64%"></span></span></div>'.repeat(3) + '</div>';
     fetchFollowConnections(term).then(function (people) {
       if (seq !== groupCreate.seq) return;
       groupCreate.people = people;
@@ -2137,7 +2137,7 @@
     var term = ($('gdInviteSearch').value || '').trim();
     var memberIds = {};
     groupDetail.members.forEach(function (m) { memberIds[m.id] = 1; });
-    $('gdInviteList').innerHTML = '<div class="people-empty">Loading people…</div>';
+    $('gdInviteList').innerHTML = '<div class="gg-skel-rows" role="status" aria-label="Loading people">' + '<div class="gg-skel-row"><span class="gg-skel-c"></span><span style="flex:1"><span class="gg-skel-l" style="display:block;width:42%"></span><span class="gg-skel-l" style="display:block;width:64%"></span></span></div>'.repeat(3) + '</div>';
     fetchFollowConnections(term).then(function (people) {
       if (seq !== groupDetail.seq) return;
       var eligible = people.filter(function (p) { return !memberIds[p.id]; });
@@ -2630,7 +2630,7 @@
   function loadNewChatPeople() {
     var seq = ++newChat.seq;
     var term = ($('newChatSearch').value || '').trim();
-    $('newChatList').innerHTML = '<div class="people-empty">Loading people…</div>';
+    $('newChatList').innerHTML = '<div class="gg-skel-rows" role="status" aria-label="Loading people">' + '<div class="gg-skel-row"><span class="gg-skel-c"></span><span style="flex:1"><span class="gg-skel-l" style="display:block;width:42%"></span><span class="gg-skel-l" style="display:block;width:64%"></span></span></div>'.repeat(3) + '</div>';
     fetchFollowConnections(term).then(function (people) {
       if (seq !== newChat.seq) return;
       newChat.people = people;

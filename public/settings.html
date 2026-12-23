@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Settings — Grit&amp;Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=92"/>
+<link rel="stylesheet" href="/assets/feed.css?v=93"/>
 <style>
   :root{--violet:#6C3FE8;--violet2:#9b6bff;--ink:#17142b;--muted:#5b5872;--line:rgba(23,20,43,.1);--bg:#f5f4fa;--card:rgba(255,255,255,.96);}
   *{box-sizing:border-box;}
@@ -291,7 +291,7 @@
   }
   function load() {
     var cached = c.me();
-    if (!cached) $('pName').textContent = 'Loading...';
+    if (!cached) $('pName').innerHTML = '<span class="gg-skel-l" style="display:block;width:150px;height:18px" role="status" aria-label="Loading"></span>';
     var me = c.me();
     var ep = (me && me.id) ? '/users/' + encodeURIComponent(me.id) : '/users/' + (c.userId && c.userId() ? encodeURIComponent(c.userId()) : 'me');
     c.api(ep).then(function (r) {

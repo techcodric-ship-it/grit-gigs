@@ -597,7 +597,7 @@ window.placeOrder = async function() {
 async function loadBarterPage(q = '', category = '', city = '', sort = 'newest') {
   const grid = document.querySelector('.barter-cards-grid');
   if (!grid) return;
-  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">Loading exchanges...</div>';
+  grid.innerHTML = '<div role="status" aria-label="Loading exchanges" style="grid-column:1/-1;min-height:150px;border:1px solid #ece7fb;border-radius:20px;background:linear-gradient(100deg,#f3effd 40%,#faf8ff 50%,#f3effd 60%);background-size:200% 100%;animation:ggMainShimmer 1.3s ease-in-out infinite"></div><style>@keyframes ggMainShimmer{from{background-position:180% 0}to{background-position:-80% 0}}@media(prefers-reduced-motion:reduce){}</style>';
 
   let endpoint = '/barter/requests?limit=12';
   if (sort) endpoint += '&sort=' + encodeURIComponent(sort);

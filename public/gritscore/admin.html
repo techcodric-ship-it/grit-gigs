@@ -57,7 +57,7 @@
             <button class="gs-btn ghost sm" type="button" id="refreshBtn">Refresh</button>
           </div>
         </div>
-        <div id="scanList"><p class="gs-muted gs-small">Loading…</p></div>
+        <div id="scanList"><div role="status" aria-label="Loading"><div class="gs-skeleton" style="width:42%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:72%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:55%;"></div></div></div>
         <div class="gs-between" style="margin-top:14px;">
           <button class="gs-btn subtle sm" type="button" id="prevPage">Previous</button>
           <span class="gs-muted gs-small" id="pageLabel">Page 1</span>
@@ -81,9 +81,9 @@
         <div id="grantMsg" class="gs-alert" style="margin-bottom:16px;" hidden></div>
         <div id="proSummary" class="gs-grid gs-3" style="margin-bottom:16px;"></div>
         <h3 class="gs-h2" style="font-size:1rem;margin-bottom:10px;">Entitlements</h3>
-        <div id="proEntitlements"><p class="gs-muted gs-small">Loading…</p></div>
+        <div id="proEntitlements"><div role="status" aria-label="Loading"><div class="gs-skeleton" style="width:42%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:72%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:55%;"></div></div></div>
         <h3 class="gs-h2" style="font-size:1rem;margin:20px 0 10px;">Order ledger</h3>
-        <div id="proOrders"><p class="gs-muted gs-small">Loading…</p></div>
+        <div id="proOrders"><div role="status" aria-label="Loading"><div class="gs-skeleton" style="width:42%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:72%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:55%;"></div></div></div>
       </div>
     </section>
 
@@ -106,7 +106,7 @@
       </div>
       <div class="gs-card">
         <h2 class="gs-h2">Fixed configuration</h2>
-        <div id="fixedConfig" class="gs-muted gs-small">Loading…</div>
+        <div id="fixedConfig"><div role="status" aria-label="Loading"><div class="gs-skeleton" style="width:42%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:72%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:55%;"></div></div></div>
       </div>
     </section>
   </div>
@@ -350,7 +350,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function loadPro() {
     $('proSummary').innerHTML = '<div class="gs-skeleton" style="height:64px;"></div>';
-    $('proEntitlements').innerHTML = '<p class="gs-muted gs-small">Loading…</p>';
+    $('proEntitlements').innerHTML = '<div role="status" aria-label="Loading"><div class="gs-skeleton" style="width:42%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:72%;margin-bottom:12px;"></div><div class="gs-skeleton" style="width:55%;"></div></div>';
     $('proOrders').innerHTML = '';
     api('/admin/pro').then(function (res) {
       if (!res.ok || !res.data.success) { GS.toast((res.data && res.data.message) || 'Could not load Pro data'); return; }
