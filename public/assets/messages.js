@@ -544,7 +544,7 @@
     activeConv = cv;
     activeGroupId = null;
     awaitingFirstMessage = false;
-    if (cv.isGroup) activeGroupId = cv.communityGroupId || cv.groupId || cv.conversationId || cv.id;
+    if (cv.isGroup) activeGroupId = cv.communityGroupId || cv.id;
     joinConversation(convId);
     renderActivePane();
     renderHeader(cv);
@@ -581,7 +581,7 @@
       scrollBottom();
     });
     if (!isPendingIncoming(cv)) markRead(convId);
-    if (cv.isGroup && (cv.communityGroupId || cv.groupId)) { activeGroupId = cv.communityGroupId || cv.groupId; }
+    if (cv.isGroup) { activeGroupId = cv.communityGroupId || cv.id; }
   }
 
   function renderHeader(cv) {
@@ -603,7 +603,7 @@
       + '<span class="sub' + (isOnlineConv(cv) ? ' online' : '') + '" style="display:block;">' + c.esc(sub) + '</span></span></button>';
     var hid = $('mhead').querySelector('[data-head-id]');
     if (hid) hid.addEventListener('click', function () {
-      if (cv.isGroup) openGroupDetail(activeGroupId || cv.communityGroupId || cv.groupId || cv.id);
+      if (cv.isGroup) openGroupDetail(cv.communityGroupId || cv.id);
       else if (cv.otherUser && cv.otherUser.id) openProfileInfo(cv.otherUser.id, cv.otherUser);
     });
     var bk = $('mhead').querySelector('[data-back]');
@@ -2082,7 +2082,7 @@
     if (found) return Promise.resolve(found);
     convs.forEach(function (cv) {
       if (!found && cv.isGroup && (cv.id === id || cv.conversationId === id) && (cv.communityGroupId || cv.groupId)) {
-        found = cv.communityGroupId || cv.groupId;
+        found = cv.communityGroupId || cv.id;
       }
     });
     if (found) return Promise.resolve(found);
@@ -2106,10 +2106,11 @@
     if (photo) { img.src = photo; img.style.display = 'block'; fb.style.display = 'none'; }
     else { img.removeAttribute('src'); img.style.display = 'none'; fb.style.display = 'flex'; fb.textContent = initialOf(g.name); }
     var circle = $('gdPhotoCircle');
-    circle.classList.toggle('clickable', groupDetail.isOwner);
-    if (groupDetail.isOwner) circle.setAttribute('for', 'gdPhotoFile'); else circle.removeAttribute('for');
-    $('gdPhotoBadge').style.display = groupDetail.isOwner ? 'flex' : 'none';
-    $('gdPhotoActs').className = 'gd-photo-acts' + (groupDetail.isOwner ? ' on' : '');
+    var canPhoto = groupDetail.isOwner && g.isCommunityGroup !== false;
+    circle.classList.toggle('clickable', canPhoto);
+    if (canPhoto) circle.setAttribute('for', 'gdPhotoFile'); else circle.removeAttribute('for');
+    $('gdPhotoBadge').style.display = canPhoto ? 'flex' : 'none';
+    $('gdPhotoActs').className = 'gd-photo-acts' + (canPhoto ? ' on' : '');
     $('gdPhotoRemove').style.display = photo ? '' : 'none';
     // Invite stays owner-only (backend enforces it too).
     $('gdInviteWrap').style.display = groupDetail.isOwner ? '' : 'none';
@@ -2189,14 +2190,28 @@
   }
   function openGroupDetail(groupId) {
     if (!groupId) return;
+    // Never dead-end a member: if the API fails, render from the open
+    // conversation's own member list instead of an error toast.
+    var localFallback = function () {
+      var cv = activeConv;
+      if (!cv || !cv.isGroup) { c.toast('Could not load group details', true); return; }
+      groupDetail.id = cv.communityGroupId || cv.id;
+      groupDetail.group = { id: groupDetail.id, name: convName(cv), description: '', photoUrl: groupPhotoOf(cv) || null, ownerId: null };
+      groupDetail.members = cv.members || [];
+      groupDetail.isOwner = false;
+      $('gdErr').textContent = '';
+      $('gdInviteSearch').value = '';
+      renderGroupDetail();
+      $('groupDetailModal').classList.add('open');
+    };
     findGroupId(groupId).then(function (gid) {
-      if (!gid) { c.toast('Could not load group details', true); return null; }
+      if (!gid) { localFallback(); return null; }
       activeGroupId = gid;
       groupDetail.id = gid;
       return c.api('/messages/groups/' + gid);
     }).then(function (r) {
       if (!r) return;
-      if (!r.ok) { c.toast('Could not load group details', true); return; }
+      if (!r.ok) { localFallback(); return; }
       var d = r.d.data || {};
       groupDetail.group = d.group || {};
       groupDetail.members = d.members || [];
@@ -2206,7 +2221,7 @@
       renderGroupDetail();
       $('groupDetailModal').classList.add('open');
       loadInvitePeople();
-    }).catch(function () { c.toast('Could not load group details', true); });
+    }).catch(localFallback);
   }
   function setGroupPhotoBusy(busy, label) {
     groupDetail.photoBusy = busy;

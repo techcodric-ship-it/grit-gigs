@@ -1378,39 +1378,113 @@ router.get("/messages/groups", authenticate, async (req, res): Promise<void> => 
   });
 });
 
-router.get("/messages/groups/:groupId", authenticate, async (req, res): Promise<void> => {
-  const gid = String(req.params.groupId);
-  let [group] = await db
+
+// Resolve any id the client may hand us for a group chat: community group id,
+// conversation id, or the linked squad / squad-order / project-bid id (squad
+// chats expose groupId = squad id in the conversations list, and the header
+// used to pass that straight through — the old lookup only knew group and
+// conversation ids, so squad groups like "Pixel Forge" 404'd). Returns a
+// community-group-shaped row; squad/project chats get one built from the
+// conversation. Never throws on a non-UUID id (Postgres would 500 on the
+// uuid comparison).
+type ResolvedGroup = {
+  id: string; name: string; description: string | null; photoUrl: string | null;
+  ownerId: string; conversationId: string; createdAt: Date;
+  conv: typeof conversationsTable.$inferSelect | null;
+  isCommunityGroup: boolean;
+};
+async function resolveGroup(gid: string, meId: string): Promise<ResolvedGroup | null> {
+  if (!UUID_RE.test(gid)) return null;
+  const [group] = await db
     .select()
     .from(communityGroupsTable)
     .where(or(eq(communityGroupsTable.id, gid), eq(communityGroupsTable.conversationId, gid)))
     .limit(1);
-  if (!group) {
-    // Squad/project group chats have no community_groups row: build details
-    // from the conversation itself so group info still opens.
+  if (group) {
     const [conv] = await db.select().from(conversationsTable)
-      .where(and(eq(conversationsTable.id, gid), eq(conversationsTable.isGroup, true))).limit(1);
-    if (!conv) {
+      .where(eq(conversationsTable.id, group.conversationId)).limit(1);
+    return { ...group, conv: conv ?? null, isCommunityGroup: true };
+  }
+  const convs = await db.select().from(conversationsTable).where(and(
+    eq(conversationsTable.isGroup, true),
+    or(
+      eq(conversationsTable.id, gid),
+      eq(conversationsTable.groupId, gid),
+      eq(conversationsTable.squadOrderId, gid),
+      eq(conversationsTable.projectBidId, gid),
+    ),
+  ));
+  if (!convs.length) return null;
+  // Prefer the exact conversation, then one the caller belongs to, then the
+  // plain squad chat over a project-team chat sharing the same squad id.
+  const mine = new Set(
+    (await db.select({ conversationId: conversationParticipantsTable.conversationId })
+      .from(conversationParticipantsTable)
+      .where(and(
+        eq(conversationParticipantsTable.userId, meId),
+        inArray(conversationParticipantsTable.conversationId, convs.map((c) => c.id)),
+      ))).map((r) => r.conversationId),
+  );
+  const rank = (c: typeof convs[number]) =>
+    (c.id === gid ? 0 : 4) + (mine.has(c.id) || c.user1Id === meId || c.user2Id === meId ? 0 : 2) + (c.projectBidId ? 1 : 0);
+  const conv = [...convs].sort((a, b) => rank(a) - rank(b))[0];
+  let ownerId = conv.user1Id;
+  let description: string | null = null;
+  if (conv.groupId) {
+    const [squad] = await db.select().from(squadsTable).where(eq(squadsTable.id, conv.groupId)).limit(1);
+    if (squad) { ownerId = squad.leaderId ?? ownerId; description = squad.description ?? null; }
+  }
+  return {
+    id: conv.id, name: conv.groupName ?? "Group", description, photoUrl: null,
+    ownerId, conversationId: conv.id, createdAt: conv.createdAt, conv, isCommunityGroup: false,
+  };
+}
+async function groupMemberIds(group: ResolvedGroup): Promise<string[]> {
+  const rows = await db
+    .select({ userId: conversationParticipantsTable.userId })
+    .from(conversationParticipantsTable)
+    .where(eq(conversationParticipantsTable.conversationId, group.conversationId));
+  const ids = new Set(rows.map((r) => r.userId));
+  // Old squad chats can predate participant rows for some members; union in
+  // the conversation pair and the squad roster so members never vanish.
+  if (group.conv) { ids.add(group.conv.user1Id); ids.add(group.conv.user2Id); }
+  if (group.conv?.groupId) {
+    const roster = await db.select({ userId: squadMembersTable.userId })
+      .from(squadMembersTable).where(eq(squadMembersTable.squadId, group.conv.groupId));
+    for (const r of roster) ids.add(r.userId);
+  }
+  return [...ids];
+}
+
+router.get("/messages/groups/:groupId", authenticate, async (req, res): Promise<void> => {
+  try {
+    const group = await resolveGroup(String(req.params.groupId), req.user!.id);
+    if (!group) {
       res.status(404).json({ success: false, message: "Group not found" });
       return;
     }
-    group = { id: conv.id, name: conv.groupName ?? "Group", description: null, photoUrl: null, ownerId: conv.user1Id, conversationId: conv.id, createdAt: conv.createdAt } as typeof group;
+    const memberIds = await groupMemberIds(group);
+    const members = memberIds.length
+      ? await db
+          .select({
+            id: usersTable.id,
+            firstName: usersTable.firstName,
+            lastName: usersTable.lastName,
+            profilePhoto: usersTable.profilePhoto,
+            tagline: usersTable.tagline,
+            city: usersTable.city,
+            kycVerified: usersTable.kycVerified,
+          })
+          .from(usersTable)
+          .where(inArray(usersTable.id, memberIds))
+      : [];
+    await attachPlanBadges(members);
+    const { conv: _conv, ...groupOut } = group;
+    res.json({ success: true, data: { group: { ...groupOut, photoUrl: group.photoUrl ?? null }, members } });
+  } catch (err) {
+    console.error("[messages] group details failed", err);
+    res.status(500).json({ success: false, message: "Could not load group details" });
   }
-  const members = await db
-    .select({
-      id: usersTable.id,
-      firstName: usersTable.firstName,
-      lastName: usersTable.lastName,
-      profilePhoto: usersTable.profilePhoto,
-      tagline: usersTable.tagline,
-      city: usersTable.city,
-      kycVerified: usersTable.kycVerified,
-    })
-    .from(conversationParticipantsTable)
-    .innerJoin(usersTable, eq(usersTable.id, conversationParticipantsTable.userId))
-    .where(eq(conversationParticipantsTable.conversationId, group.conversationId));
-  await attachPlanBadges(members);
-  res.json({ success: true, data: { group: { ...group, photoUrl: group.photoUrl ?? null }, members } });
 });
 
 router.post(
@@ -1464,22 +1538,10 @@ router.delete("/messages/groups/:groupId/photo", authenticate, requireGroupOwner
 });
 
 router.post("/messages/groups/:groupId/join", authenticate, async (req, res): Promise<void> => {
-  const gid = String(req.params.groupId);
-  let [group] = await db
-    .select()
-    .from(communityGroupsTable)
-    .where(or(eq(communityGroupsTable.id, gid), eq(communityGroupsTable.conversationId, gid)))
-    .limit(1);
+  const group = await resolveGroup(String(req.params.groupId), req.user!.id);
   if (!group) {
-    // Squad/project group chats have no community_groups row: build details
-    // from the conversation itself so group info still opens.
-    const [conv] = await db.select().from(conversationsTable)
-      .where(and(eq(conversationsTable.id, gid), eq(conversationsTable.isGroup, true))).limit(1);
-    if (!conv) {
-      res.status(404).json({ success: false, message: "Group not found" });
-      return;
-    }
-    group = { id: conv.id, name: conv.groupName ?? "Group", description: null, photoUrl: null, ownerId: conv.user1Id, conversationId: conv.id, createdAt: conv.createdAt } as typeof group;
+    res.status(404).json({ success: false, message: "Group not found" });
+    return;
   }
   const me = req.user!.id;
   const [existing] = await db
@@ -1499,14 +1561,7 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
     res.status(400).json({ success: false, message: "Paste a member's profile id to invite" });
     return;
   }
-  const groupId = String(req.params.groupId);
-  const [group] = UUID_RE.test(groupId)
-    ? await db
-        .select()
-        .from(communityGroupsTable)
-        .where(eq(communityGroupsTable.id, groupId))
-        .limit(1)
-    : [];
+  const group = await resolveGroup(String(req.params.groupId), req.user!.id);
   if (!group) {
     res.status(404).json({ success: false, message: "Group not found" });
     return;
@@ -1538,6 +1593,11 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
   }
   if (!existing) {
     await db.insert(conversationParticipantsTable).values({ conversationId: group.conversationId, userId: inviteeId });
+    if (group.conv?.groupId) {
+      await db.insert(squadMembersTable)
+        .values({ squadId: group.conv.groupId, userId: inviteeId })
+        .onConflictDoNothing();
+    }
     await db.insert(notificationsTable).values({
       userId: inviteeId,
       type: "NEW_MESSAGE",

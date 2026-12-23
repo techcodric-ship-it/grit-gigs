@@ -130,3 +130,35 @@ describe("follow restriction", () => {
     expect(block).not.toContain("FOLLOW_ONLY_ERROR");
   });
 });
+
+describe("group details resolution (Pixel Forge regression)", () => {
+  const js = readFileSync(resolve(ROOT, "public", "assets", "messages.js"), "utf8");
+
+  it("backend resolves squad/project linked ids, not just group/conversation", () => {
+    const block = routes.slice(routes.indexOf("async function resolveGroup"), routes.indexOf('router.get("/messages/groups/:groupId"'));
+    expect(block).toContain("conversationsTable.groupId");
+    expect(block).toContain("conversationsTable.squadOrderId");
+    expect(block).toContain("conversationsTable.projectBidId");
+    expect(block).toContain("UUID_RE.test(gid)");
+  });
+
+  it("members union participants, conversation pair and squad roster", () => {
+    const block = routes.slice(routes.indexOf("async function groupMemberIds"), routes.indexOf('router.get("/messages/groups/:groupId"'));
+    expect(block).toContain("conversationParticipantsTable");
+    expect(block).toContain("group.conv.user1Id");
+    expect(block).toContain("squadMembersTable");
+  });
+
+  it("GET + join share the resolver and GET never throws uncaught", () => {
+    expect(routeBlock('router.get("/messages/groups/:groupId"')).toContain("resolveGroup(");
+    expect(routeBlock('router.get("/messages/groups/:groupId"')).toContain("catch (err)");
+    expect(routeBlock('router.post("/messages/groups/:groupId/join"')).toContain("resolveGroup(");
+  });
+
+  it("client passes conversation id and falls back to local members", () => {
+    expect(js).toContain("openGroupDetail(cv.communityGroupId || cv.id)");
+    expect(js).not.toContain("openGroupDetail(activeGroupId");
+    expect(js).toContain("localFallback");
+    expect(js).toContain("groupDetail.members = cv.members || []");
+  });
+});
