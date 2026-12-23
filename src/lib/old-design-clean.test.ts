@@ -37,8 +37,34 @@ describe("old-design spots stay fixed", () => {
     }
   });
 
+  it("deep-audit leftovers stay fixed", () => {
+    // No old blue in compose/story/toast/profile spots
+    for (const f of ["assets/feed.css", "feed.html", "profile.html"]) {
+      expect(pub(f), f).not.toMatch(/#1d4ed8|#eff6ff|#bfdbfe|#38bdf8|#0284c7|#f0f9ff/i);
+    }
+    // Admin toast is a premium card, not a dark full-width bar; no emoji icons
+    const admin = pub("admin.html");
+    expect(admin).toContain(".nb-item{width:min(440px,100%)");
+    expect(admin).not.toMatch(/📭|📦|💸|📣|🧮|📢|🔨|🗑|💬|✉️|📄/);
+    // Google callback is light White+Violet, not dark plain
+    expect(pub("google-callback.html")).not.toContain("#0A0A0F");
+    expect(pub("google-callback.html")).toContain('class="card"');
+    // Emoji tile placeholders replaced with SVG on explore/profile/buy-more/rate
+    for (const f of ["explore.html", "profile.html"]) {
+      expect(pub(f), f).not.toMatch(/🔐|💬/);
+    }
+    expect(pub("buy-more.html")).not.toContain("💡");
+    expect(pub("rate-calculator.html")).not.toContain("🎉");
+    expect(pub("orders.html")).not.toContain("📦 Shipping");
+    // Onboarding brand lockup has no gap; no black icon tiles
+    expect(pub("assets/onboarding.js")).not.toContain("margin-left:3px");
+    expect(pub("assets/onboarding.js")).not.toContain("background:#0A0A0F;color:#A5B4FC");
+    expect(pub("js/main.js")).not.toMatch(/⏱|🔄|📤|📍/);
+    expect(pub("feed.html")).toMatch(/onboarding\.js\?v=3/);
+  });
+
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=86/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=87/);
     expect(pub("feed.html")).toMatch(/feed-app\.js\?v=69/);
     expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=32/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=5/);

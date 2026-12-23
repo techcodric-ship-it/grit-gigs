@@ -510,7 +510,7 @@ window.openServiceModal = async function(serviceId, title, price, profilePhoto, 
       </div>
       <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">${p.description}</div>
       <div style="display:flex;gap:12px;font-size:0.75rem;color:var(--text-muted);">
-        <span>⏱ ${p.deliveryDays} days</span><span>🔄 ${p.revisions === 999 ? 'Unlimited' : p.revisions} revisions</span>
+        <span>${p.deliveryDays} days</span><span>${p.revisions === 999 ? 'Unlimited' : p.revisions} revisions</span>
       </div>
     </div>`).join('');
 
@@ -549,7 +549,7 @@ window.openServiceModal = async function(serviceId, title, price, profilePhoto, 
       Continue — ₹<span id="modalPrice">${(s.packages?.[0]?.priceInr||0).toLocaleString('en-IN')}</span>
     </button>
     <button class="btn" style="width:100%;justify-content:center;margin-top:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);" onclick="shareItem('freelance','${s.id}','${s.title.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">
-      📤 Share
+      Share
     </button>
     <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;"><div style="font-weight:600;margin-bottom:8px;font-size:0.9rem;">Reviews</div>${reviewsHtml}</div>`;
 
@@ -1132,7 +1132,7 @@ window.openUserProfile = async function(userId) {
         '<div style="font-weight:700;font-size:1.08rem;line-height:1.25;color:var(--ink);">' + escU(u.firstName || '') + ' ' + escU(u.lastName || '') + banBadge(u) + '</div>' +
         '<div style="font-size:.62rem;color:var(--text-muted);letter-spacing:.03em;margin-top:2px;">' + escU((u.ggId || '')) + '</div>' +
         (u.tagline ? '<div style="font-size:.8rem;color:var(--text-secondary);margin-top:3px;">' + escU(u.tagline) + '</div>' : '') +
-        ((u.city || u.country) ? '<div style="font-size:.74rem;color:var(--text-muted);margin-top:4px;">📍 ' + escU([u.city, u.country].filter(Boolean).join(', ')) + '</div>' : '') +
+        ((u.city || u.country) ? '<div style="font-size:.74rem;color:var(--text-muted);margin-top:4px;">' + escU([u.city, u.country].filter(Boolean).join(', ')) + '</div>' : '') +
         '<div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;align-items:center;">' +
           '<span style="font-size:.74rem;font-weight:700;color:var(--violet);">★ ' + escU(u.reputationScore || 0) + ' Rep</span>' +
           (u.planBadge ? planBadge(u.planBadge) : '') +

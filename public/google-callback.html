@@ -3,10 +3,10 @@
 <head>
     <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
 <meta charset="UTF-8"><title>Signing in...</title>
-<style>body{background:#0A0A0F;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;font-family:system-ui,sans-serif}.spinner{width:32px;height:32px;border:3px solid rgba(255,255,255,0.15);border-top-color:var(--violet,#6C3FE8);border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}p{color:rgba(255,255,255,0.6);margin-top:16px}</style>
+<style>body{background:linear-gradient(135deg,#fbfaff,#f0eaff 55%,#e4d8ff);color:#17151d;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;font-family:Inter,system-ui,sans-serif;padding:20px;box-sizing:border-box}.card{background:rgba(255,255,255,.94);border:1px solid #e6defc;border-radius:22px;box-shadow:0 24px 60px rgba(53,28,120,.16);padding:34px 40px;text-align:center}.spinner{width:34px;height:34px;margin:0 auto;border:3px solid #e4d8ff;border-top-color:#6C3FE8;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}p{color:#6b6780;margin:16px 0 0;font-size:14.5px;font-weight:600}</style>
 </head>
 <body>
-<div style="text-align:center"><div class="spinner"></div><p>Completing sign-in...</p></div>
+<div class="card"><div class="spinner"></div><p>Completing sign-in...</p></div>
 <script>
 (function(){
   var params = new URLSearchParams(window.location.search);
@@ -20,12 +20,12 @@
     var wrap = document.createElement('div');
     wrap.style.textAlign = 'center';
     var p = document.createElement('p');
-    p.style.color = '#ef4444';
+    p.style.color = '#be123c';
     p.textContent = 'Sign-in failed: ' + error;
     var retry = document.createElement('a');
     retry.href = '/?login=1';
     retry.textContent = 'Try again';
-    retry.style.cssText = 'display:inline-block;margin-top:12px;padding:8px 20px;background:var(--violet,#6C3FE8);color:#fff;border-radius:6px;text-decoration:none;';
+    retry.style.cssText = 'display:inline-block;margin-top:14px;padding:11px 24px;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;border-radius:12px;text-decoration:none;font-weight:700;box-shadow:0 8px 20px rgba(108,63,232,.30);';
     wrap.appendChild(p);
     wrap.appendChild(retry);
     document.body.appendChild(wrap);

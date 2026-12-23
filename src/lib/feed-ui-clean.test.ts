@@ -31,7 +31,7 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span>What you need back</span>');
     expect(FEED).toContain('<span>Get offers in feed</span>');
     expect(CSS).toContain(".start-barter-hero");
-    expect(FEED).toMatch(/feed\.css\?v=86/);
+    expect(FEED).toMatch(/feed\.css\?v=87/);
     expect(CSS).not.toContain(".story.active .lbl{color:#4c2ab8");
   });
 

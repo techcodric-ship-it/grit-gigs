@@ -961,7 +961,7 @@ html body .nav-logo-mark:has(img) img {
 .bt-chip{border:1px solid #ddd4f8;background:#fff;color:#4a3a70;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;transition:all .12s ease;}
 .bt-chip:hover{background:#6C3FE8;color:#fff;border-color:#6C3FE8;transform:translateY(-1px);}
 .compose-modal .kind.on[data-kind="BARTER"]{background:#f0ebff;color:#5b35c9;border-color:#d8ccfb;}
-.compose-modal .kind.on[data-kind="POST"]{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
+.compose-modal .kind.on[data-kind="POST"]{background:#f4f0ff;color:#6C3FE8;border-color:#ddd0fb;}
 .compose-modal .kind.on[data-kind="WIN"]{background:#fffbeb;color:#b45309;border-color:#fde68a;}
 .compose-modal .kind.on[data-kind="TIPS"]{background:#fff7ed;color:#c2410c;border-color:#fed7aa;}
 .compose-modal .kind.on[data-kind="REEL"]{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
@@ -1453,7 +1453,7 @@ html body .nav-logo-mark:has(img) img {
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 .toast-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c4dff,#6C3FE8);color:#fff;box-shadow:0 6px 16px rgba(108,63,232,.35)}
 .toast.err .toast-ic{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 6px 16px rgba(225,29,72,.3)}
-.toast.info .toast-ic{background:linear-gradient(135deg,#38bdf8,#0284c7)}
+.toast.info .toast-ic{background:linear-gradient(135deg,#a78bfa,#7c4dff);box-shadow:0 6px 16px rgba(124,77,255,.3)}
 .toast-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .toast-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
 .toast-tx b{font-size:14px;line-height:1.3}

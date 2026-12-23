@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=86"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=8"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=87"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=8"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 </head>
 <body class="feed-sidebar-page">
@@ -289,7 +289,7 @@
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=69"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=3"></script> <script src="/assets/feed-app.js?v=69"></script>
 <script>
 (function () {
   var c = window.community;
@@ -328,11 +328,11 @@
 
   // -- stories (quick kind filter chips) --
   var storyDefs = [
-    { k: '', lbl: 'All', bg: '#f3f4f6', fg: '#4b5563', svg: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>' },
+    { k: '', lbl: 'All', bg: '#f5f3fa', fg: '#5b5872', svg: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>' },
     { k: 'BARTER', lbl: 'Barter', bg: '#ecfdf5', fg: '#059669', svg: '<path d="M4 9h13"/><path d="m14 6 3 3-3 3"/><path d="M20 15H7"/><path d="m10 12-3 3 3 3"/>' },
     { k: 'WIN', lbl: 'Wins', bg: '#fffbeb', fg: '#d97706', svg: '<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.7 4"/><path d="M16.5 5.5H19a2.5 2.5 0 0 1-2.7 4"/><path d="M12 14v3"/><path d="M9 20h6"/><path d="M10 17h4"/>' },
     { k: 'TIPS', lbl: 'Tips', bg: '#fff7ed', fg: '#ea580c', svg: '<path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4.9 1 .9 1.6h5.2c0-.6.3-1.2.9-1.6A6 6 0 0 0 12 3Z"/>' },
-    { k: 'POST', lbl: 'Posts', bg: '#f0f9ff', fg: '#0284c7', svg: '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="m9 17-2 4 6-4"/>' },
+    { k: 'POST', lbl: 'Posts', bg: '#f4f0ff', fg: '#6C3FE8', svg: '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="m9 17-2 4 6-4"/>' },
     { k: 'REEL', lbl: 'Clips', bg: '#fff1f2', fg: '#e11d48', svg: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17"/><path d="M8.5 4v5"/><path d="M15.5 4v5"/><path d="m11 12.2 4 2.3-4 2.3v-4.6Z"/>' },
   ];
   var storiesEl = $('stories');

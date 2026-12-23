@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Explore — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=86"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=87"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
 <style id="explore-design">
 body.explorepage{background:#f5f4fa}
 body.explorepage .wrap{padding-top:76px}
@@ -183,7 +183,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
   <div class="modal" style="max-width:900px;"></div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=69"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=3"></script> <script src="/assets/feed-app.js?v=69"></script>
 <script>
 (function () {
   var c = window.community;
@@ -293,7 +293,7 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
     div.className = 'tile';
     var img = a.imageUrl
       ? '<img src="' + c.esc(a.imageUrl) + '" loading="lazy"/>'
-      : '<div style="position:absolute;inset:0;display:grid;place-items:center;background:#efefef;font-size:30px;">🔐</div>';
+      : '<div style="position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#EDE9FE,#DDD3FC);"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6C3FE8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>';
     var who = a.partner ? ((a.partner.firstName || '') + ' ' + (a.partner.lastName || '')).trim() : null;
     var sub = a.subtitle || (who ? 'with ' + who : '');
     div.innerHTML =
@@ -324,7 +324,7 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
         img = '<img src="' + c.esc(med.url) + '" loading="lazy"/>';
       }
     } else {
-      img = '<div style="position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#EDE9FE,#DDD3FC);color:#6C3FE8;font-size:30px;">' + (kind === 'CLIP' ? '▶' : '💬') + '</div>';
+      img = '<div style="position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#EDE9FE,#DDD3FC);">' + (kind === 'CLIP' ? '<svg width="34" height="34" viewBox="0 0 24 24" fill="#6C3FE8" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg>' : '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6C3FE8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>') + '</div>';
     }
     div.innerHTML =
       img +

@@ -46,7 +46,7 @@
       '#gritOb .card{position:relative;background:#fff;color:#1a1a1f;border-radius:18px;width:560px;max-width:100%;max-height:94vh;overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.35);padding:24px 26px 18px}' +
       '#gritOb .brand{font-family:Syne,sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:-.04em;text-align:center;line-height:1.1;margin-bottom:2px}' +
       '#gritOb .brand span{color:#0A0A0F}' +
-      '#gritOb .brand span+span{color:#6C3FE8;margin-left:3px}' +
+      '#gritOb .brand span+span{color:#6C3FE8}' +
       '#gritOb .prog{height:5px;background:#eee;border-radius:99px;margin:12px 0 8px;overflow:hidden}' +
       '#gritOb .prog i{display:block;height:100%;background:linear-gradient(90deg,#6C3FE8,#8B5CF6);border-radius:99px;transition:width .25s}' +
       '#gritOb .steplbl{font-size:12px;color:#6b7280;text-align:center;margin-bottom:14px}' +
@@ -61,7 +61,7 @@
       '#gritOb .role{flex:1;min-width:150px;border:1.5px solid #e3e3e8;background:#fafafa;border-radius:14px;padding:16px 12px;cursor:pointer;text-align:center;font-family:inherit;transition:.15s}' +
       '#gritOb .role:hover{border-color:#c9c9d4;background:#f4f4f6}' +
       '#gritOb .role.sel{border-color:#6C3FE8;background:#F4F0FF;box-shadow:0 0 0 3px rgba(108,63,232,.2)}' +
-      '#gritOb .role .ic{width:40px;height:40px;border-radius:50%;background:#0A0A0F;color:#A5B4FC;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;transition:.15s}' +
+      '#gritOb .role .ic{width:40px;height:40px;border-radius:50%;background:#f0eaff;color:#6C3FE8;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;transition:.15s}' +
       '#gritOb .role.sel .ic{background:#6C3FE8;color:#fff}' +
       '#gritOb .role b{display:block;font-size:14.5px;margin-bottom:4px}' +
       '#gritOb .role small{display:block;font-size:12px;color:#6b7280;line-height:1.4}' +
@@ -85,7 +85,7 @@
       '#gritOb .ok{color:#16a34a}' +
       '#gritOb .drop{border:1.5px dashed #d0d0d8;background:#fafafa;border-radius:14px;padding:20px 16px;text-align:center;cursor:pointer;font-family:inherit}' +
       '#gritOb .drop:hover{border-color:#6C3FE8;background:#F4F0FF}' +
-      '#gritOb .drop .ic{width:42px;height:42px;border-radius:50%;background:#0A0A0F;color:#A5B4FC;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}' +
+      '#gritOb .drop .ic{width:42px;height:42px;border-radius:50%;background:#f0eaff;color:#6C3FE8;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}' +
       '#gritOb .drop b{display:block;font-size:14px;margin-bottom:4px}' +
       '#gritOb .drop small{color:#6b7280;font-size:12.5px}' +
       '#gritOb .drop input{display:none}' +
