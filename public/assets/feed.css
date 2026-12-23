@@ -1170,3 +1170,148 @@ html body .nav-logo-mark:has(img) img {
 .ddmenu button.dd-item.dd-logout:hover{background:#fff1f2;}
 .ddmenu button.dd-item.dd-logout svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 @media (prefers-reduced-motion:reduce){#railUser .rail-logout,#railUser .rail-signin{transition:none;}}
+
+/* ── Instagram-style comments: 1 preview on card + animated sheet ── */
+.post-card .view-all-comments{
+  display:block;margin:1px 0 3px;padding:2px 0;border:none;background:none;
+  color:#8A84A3;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left;
+}
+.post-card .view-all-comments:hover{color:#6C3FE8;text-decoration:underline;text-underline-offset:2px;}
+.post-card .cmt-preview{
+  cursor:pointer;line-height:1.45;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.post-card .cmt-preview:focus-visible,.post-card .view-all-comments:focus-visible{
+  outline:2px solid #6C3FE8;outline-offset:2px;border-radius:6px;
+}
+.comments-backdrop{
+  z-index:140;background:rgba(18,14,38,.52);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.comments-backdrop.open{animation:commentsFade .22s ease both;}
+.comments-backdrop.closing{animation:commentsFadeOut .2s ease both;}
+@keyframes commentsFade{from{opacity:0}to{opacity:1}}
+@keyframes commentsFadeOut{from{opacity:1}to{opacity:0}}
+.comments-sheet{
+  display:flex;flex-direction:column;width:100%;max-width:560px;
+  height:min(760px,92dvh);max-height:92dvh;padding:0;overflow:hidden;
+  border-radius:24px;background:#fff;
+  box-shadow:0 28px 70px rgba(35,20,90,.30);
+  animation:commentsPop .3s cubic-bezier(.3,1.2,.4,1) both;
+  transition:transform .18s ease;
+}
+.comments-backdrop.closing .comments-sheet{animation:commentsSink .2s ease both;}
+@keyframes commentsPop{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes commentsSink{to{opacity:0;transform:translateY(34px)}}
+.comments-handle{display:none;}
+.comments-head{
+  flex:none;display:flex;align-items:center;justify-content:center;position:relative;
+  min-height:54px;padding:10px 54px;border-bottom:1px solid #F0EBFA;background:#fff;
+}
+.comments-head b{font-size:16px;font-weight:800;color:#1D1830;letter-spacing:-.01em;}
+.comments-close{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;display:grid;place-items:center;border:none;border-radius:50%;
+  background:#F5F1FF;color:#3A3550;cursor:pointer;transition:background .15s,color .15s,transform .15s;
+}
+.comments-close svg{width:19px;height:19px;}
+.comments-close:hover{background:#EDE5FF;color:#6C3FE8;}
+.comments-close:active{transform:translateY(-50%) scale(.94);}
+.comments-post-head{
+  flex:none;display:flex;gap:11px;align-items:flex-start;
+  padding:13px 18px;border-bottom:1px solid #F5F1FC;background:linear-gradient(180deg,#FCFAFF,#fff);
+}
+.comments-post-head:empty{display:none;}
+.comments-av{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:#F0EAFF;}
+.comments-post-meta{min-width:0;flex:1;}
+.comments-post-author{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;}
+.comments-post-author a{color:#1D1830;font-size:14px;font-weight:800;text-decoration:none;}
+.comments-post-author a:hover{color:#6C3FE8;text-decoration:underline;text-underline-offset:2px;}
+.comments-post-author span{color:#9A92B8;font-size:12px;}
+.comments-post-caption{
+  margin-top:2px;color:#4A4660;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.comments-list{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:8px 18px 14px;scrollbar-width:thin;scrollbar-color:#D9CCFF transparent;
+}
+.comments-row{
+  display:flex;gap:11px;padding:10px 0;animation:commentsRowIn .24s ease both;
+}
+@keyframes commentsRowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.comments-row.is-pending{opacity:.55;}
+.comments-body{min-width:0;flex:1;}
+.comments-line{font-size:14px;line-height:1.5;color:#26213A;overflow-wrap:anywhere;}
+.comments-name{margin-right:6px;color:#1D1830;font-weight:800;text-decoration:none;}
+.comments-name:hover{color:#6C3FE8;text-decoration:underline;text-underline-offset:2px;}
+.comments-meta{margin-top:2px;color:#A39BBD;font-size:11.5px;font-weight:600;}
+.comments-empty{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:52px 20px;text-align:center;color:#8A84A3;
+}
+.comments-empty b{color:#26213A;font-size:16px;}
+.comments-empty-ic{
+  width:54px;height:54px;display:grid;place-items:center;margin-bottom:7px;
+  border-radius:50%;background:#F0EAFF;color:#6C3FE8;
+}
+.comments-empty-ic .i svg{width:26px;height:26px;display:block;}
+.comments-retry,.comments-load-more{
+  margin:12px auto 4px;display:block;min-height:40px;padding:9px 18px;
+  border:1px solid #D9CCFF;border-radius:999px;background:#fff;color:#6C3FE8;
+  font:inherit;font-size:13.5px;font-weight:750;cursor:pointer;
+}
+.comments-retry:hover,.comments-load-more:hover:not(:disabled){background:#F5F1FF;}
+.comments-load-more:disabled{opacity:.55;cursor:default;}
+.comments-skel{display:flex;gap:11px;padding:12px 0;}
+.comments-skel-av{width:38px;height:38px;flex:0 0 38px;border-radius:50%;}
+.comments-skel-lines{flex:1;display:flex;flex-direction:column;gap:7px;padding-top:3px;}
+.comments-skel-lines i{display:block;height:11px;border-radius:99px;}
+.comments-skel-av,.comments-skel-lines i{
+  background:linear-gradient(90deg,#F1EDFA 25%,#E4DBFB 50%,#F1EDFA 75%);
+  background-size:200% 100%;animation:commentsShimmer 1.2s ease infinite;
+}
+@keyframes commentsShimmer{from{background-position:180% 0}to{background-position:-20% 0}}
+.comments-form{
+  flex:none;display:flex;align-items:center;gap:10px;
+  padding:11px 14px calc(11px + env(safe-area-inset-bottom));
+  border-top:1px solid #F0EBFA;background:#fff;
+}
+.comments-form-av{width:34px;height:34px;flex-basis:34px;}
+.comments-form input{
+  flex:1;min-width:0;min-height:42px;padding:10px 15px;border:1px solid transparent;
+  border-radius:999px;background:#F7F5FC;color:#26213A;font:inherit;font-size:14px;outline:none;
+  transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.comments-form input:focus{background:#fff;border-color:#D9CCFF;box-shadow:0 0 0 3px rgba(108,63,232,.12);}
+.comments-form button{
+  flex:none;min-height:42px;padding:10px 16px;border:none;border-radius:999px;
+  background:linear-gradient(135deg,#6C3FE8,#8B5CF6);color:#fff;
+  font:inherit;font-size:14px;font-weight:800;cursor:pointer;
+  box-shadow:0 7px 18px rgba(108,63,232,.25);transition:opacity .15s,transform .15s;
+}
+.comments-form button:hover:not(:disabled){transform:translateY(-1px);}
+.comments-form button:disabled{opacity:.38;cursor:default;box-shadow:none;}
+@media (max-width:760px){
+  .comments-backdrop{padding:0;align-items:flex-end;}
+  .comments-sheet{
+    max-width:none;height:min(88dvh,760px);max-height:88dvh;
+    border-radius:24px 24px 0 0;animation:commentsUp .34s cubic-bezier(.3,1.12,.4,1) both;
+  }
+  .comments-backdrop.closing .comments-sheet{animation:commentsDown .2s ease both;}
+  .comments-handle{
+    display:block;flex:none;width:42px;height:5px;margin:9px auto 2px;
+    border-radius:99px;background:#DCD2F5;touch-action:none;
+  }
+  .comments-head{min-height:50px;padding-top:6px;touch-action:none;}
+  .comments-post-head,.comments-list{padding-left:15px;padding-right:15px;}
+  .comments-form input{font-size:16px;}
+}
+@keyframes commentsUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes commentsDown{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){
+  .comments-backdrop.open,.comments-backdrop.closing,.comments-sheet,
+  .comments-backdrop.closing .comments-sheet,.comments-row,
+  .comments-skel-av,.comments-skel-lines i{animation:none;}
+  .comments-sheet,.comments-close,.comments-form input,.comments-form button{transition:none;}
+}

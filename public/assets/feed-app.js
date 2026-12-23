@@ -273,7 +273,7 @@
 
   // ── modals ──
   function openModal(id) { var m = document.getElementById(id); if (m) m.classList.add('open'); }
-  function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(function (x) { if (x.id === 'phoneModal') return; x.classList.remove('open'); }); }
+  function closeModals() { closeComments(true); document.querySelectorAll('.modal-backdrop').forEach(function (x) { if (x.id === 'phoneModal' || x.id === 'commentsModal') return; x.classList.remove('open'); }); document.body.style.overflow = ''; }
   function openLogin() {
     closeModals();
     var m = document.getElementById('loginModal');
@@ -666,6 +666,363 @@
   }
   function isVideoUrl(u) { return /\.(mp4|webm|m4v|mov)(\?|$)/i.test(u); }
 
+  // ── Instagram-style comments ──
+  // A card never grows with its thread: it shows the latest comment only,
+  // plus "View all N comments" when there is more. The full thread lives in
+  // one animated sheet (centered modal on desktop, bottom sheet on mobile)
+  // shared by feed, explore and profile because they share renderPost().
+  var postRowsById = {};
+  var commentCountByPost = {};
+  var latestCommentByPost = {};
+  var commentsState = {
+    postId: null, row: null, total: 0, offset: 0, hasMore: false,
+    loading: false, seq: 0, pendingOwn: 0, lastFocus: null, prevOverflow: ''
+  };
+
+  function commentAuthorName(a) {
+    a = a || {};
+    return [a.firstName, a.lastName].filter(Boolean).join(' ') || 'Hustler';
+  }
+  function commentPreviewHtml(postId, c) {
+    if (!c) return '';
+    var ca = c.author || {};
+    var cname = '<b>' + esc(ca.firstName || 'hustler') + '</b>';
+    if (ca.id) cname = '<a class="cmt-name" href="/profile.html?id=' + esc(ca.id) + '">' + cname + '</a>';
+    return '<div class="cmt cmt-preview" data-comments="' + esc(postId) + '" role="button" tabindex="0" aria-label="Open comments">' +
+      cname + ' <span>' + esc(c.content) + '</span></div>';
+  }
+  function paintCommentPreview(card, postId, count) {
+    var box = card && card.querySelector('.card-comments');
+    if (!box) return;
+    count = Math.max(0, Number(count || 0));
+    if (!count) { box.innerHTML = ''; return; }
+    var html = '';
+    if (count > 1) {
+      html += '<button type="button" class="view-all-comments" data-comments="' + esc(postId) + '">View all ' +
+        fmtCount(count) + ' comments</button>';
+    }
+    html += commentPreviewHtml(postId, latestCommentByPost[postId]);
+    box.innerHTML = html;
+  }
+  function patchCommentCount(postId, count, latest) {
+    if (!postId || typeof count !== 'number' || isNaN(count)) return;
+    count = Math.max(0, count);
+    commentCountByPost[postId] = count;
+    if (latest) latestCommentByPost[postId] = latest;
+    if (!count) delete latestCommentByPost[postId];
+    var row = postRowsById[postId];
+    if (row && row.post) row.post.commentCount = count;
+    document.querySelectorAll('.card[data-id="' + postId + '"]').forEach(function (card) {
+      card.querySelectorAll('[data-comments="' + postId + '"] .c').forEach(function (n) {
+        n.textContent = fmtCount(count);
+      });
+      paintCommentPreview(card, postId, count);
+    });
+    if (commentsState.postId === postId) {
+      commentsState.total = count;
+      var title = document.getElementById('commentsTitle');
+      if (title) title.textContent = 'Comments' + (count ? ' · ' + fmtCount(count) : '');
+    }
+  }
+
+  function commentRowHtml(c, pending) {
+    var a = c.author || {};
+    var name = esc(commentAuthorName(a));
+    if (a.id) name = '<a class="comments-name" href="/profile.html?id=' + esc(a.id) + '">' + name + '</a>';
+    return '<div class="comments-row' + (pending ? ' is-pending' : '') + '" data-comment-id="' + esc(c.id || '') + '">' +
+      '<img class="comments-av" src="' + esc(avatarFor(a)) + '" alt=""/>' +
+      '<div class="comments-body"><div class="comments-line">' + name +
+      '<span class="comments-text">' + esc(c.content) + '</span></div>' +
+      '<div class="comments-meta">' + esc(pending ? 'Posting…' : timeAgo(c.createdAt)) + '</div></div></div>';
+  }
+  function commentsSkeletonHtml() {
+    var row = '<div class="comments-skel" aria-hidden="true"><span class="comments-skel-av"></span>' +
+      '<span class="comments-skel-lines"><i style="width:42%"></i><i style="width:78%"></i></span></div>';
+    return row + row + row;
+  }
+  function commentsEmptyHtml() {
+    return '<div class="comments-empty"><div class="comments-empty-ic">' + COMMENT_ICON + '</div>' +
+      '<b>No comments yet</b><span>Start the conversation.</span></div>';
+  }
+  function paintCommentsHead(row) {
+    var head = document.getElementById('commentsPostHead');
+    if (!head) return;
+    if (!row) { head.innerHTML = ''; return; }
+    var p = row.post || row;
+    var author = row.author || {};
+    var caption = String(p.content || '').trim();
+    head.innerHTML =
+      '<img class="comments-av" src="' + esc(avatarFor(author)) + '" alt=""/>' +
+      '<div class="comments-post-meta"><div class="comments-post-author">' +
+      (author.id
+        ? '<a href="/profile.html?id=' + esc(author.id) + '">' + esc(commentAuthorName(author)) + '</a>'
+        : esc(commentAuthorName(author))) +
+      '<span>' + esc(handleFor(author)) + (p.createdAt ? ' · ' + esc(timeAgo(p.createdAt)) : '') + '</span></div>' +
+      (caption ? '<div class="comments-post-caption">' + esc(caption) + '</div>' : '') + '</div>';
+  }
+
+  function ensureCommentsModal() {
+    var m = document.getElementById('commentsModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'commentsModal';
+    m.className = 'modal-backdrop comments-backdrop';
+    m.innerHTML =
+      '<div class="modal comments-sheet" role="dialog" aria-modal="true" aria-labelledby="commentsTitle">' +
+        '<div class="comments-handle" aria-hidden="true"></div>' +
+        '<div class="comments-head"><b id="commentsTitle">Comments</b>' +
+        '<button type="button" class="comments-close" id="commentsClose" aria-label="Close comments">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
+        '<div class="comments-post-head" id="commentsPostHead"></div>' +
+        '<div class="comments-list" id="commentsList" aria-live="polite"></div>' +
+        '<form class="comments-form" id="commentsForm">' +
+          '<img class="comments-av comments-form-av" id="commentsFormAv" alt=""/>' +
+          '<input id="commentsInput" type="text" maxlength="500" placeholder="Add a comment..." autocomplete="off" aria-label="Add a comment"/>' +
+          '<button type="submit" id="commentsSubmit" disabled>Post</button>' +
+        '</form>' +
+      '</div>';
+    document.body.appendChild(m);
+    var sheet = m.querySelector('.comments-sheet');
+    var list = m.querySelector('#commentsList');
+    var input = m.querySelector('#commentsInput');
+    var submit = m.querySelector('#commentsSubmit');
+
+    m.addEventListener('click', function (e) { if (e.target === m) closeComments(); });
+    m.querySelector('#commentsClose').addEventListener('click', function () { closeComments(); });
+    input.addEventListener('input', function () { submit.disabled = !input.value.trim(); });
+    m.querySelector('#commentsForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text || !commentsState.postId) return;
+      if (!token) { openLogin(); return; }
+      input.value = '';
+      submit.disabled = true;
+      submitComment(commentsState.postId, text).then(function (ok) {
+        if (!ok && !input.value) { input.value = text; submit.disabled = false; }
+        input.focus();
+      });
+    });
+    list.addEventListener('scroll', function () {
+      if (commentsState.hasMore && !commentsState.loading &&
+          list.scrollTop + list.clientHeight >= list.scrollHeight - 240) {
+        loadCommentsPage(false);
+      }
+    });
+    list.addEventListener('click', function (e) {
+      if (e.target.closest('#commentsLoadMore')) loadCommentsPage(false);
+      if (e.target.closest('#commentsRetry')) loadCommentsPage(true);
+    });
+    // Swipe down from the handle/header dismisses the mobile bottom sheet.
+    var dragY = null, dragDy = 0;
+    function dragStart(e) {
+      if (window.innerWidth > 760) return;
+      dragY = e.touches[0].clientY; dragDy = 0;
+      sheet.style.transition = 'none';
+    }
+    function dragMove(e) {
+      if (dragY === null) return;
+      dragDy = Math.max(0, e.touches[0].clientY - dragY);
+      sheet.style.transform = 'translateY(' + dragDy + 'px)';
+    }
+    function dragEnd() {
+      if (dragY === null) return;
+      sheet.style.transition = '';
+      sheet.style.transform = '';
+      var shouldClose = dragDy > 90;
+      dragY = null; dragDy = 0;
+      if (shouldClose) closeComments();
+    }
+    [m.querySelector('.comments-handle'), m.querySelector('.comments-head')].forEach(function (el) {
+      el.addEventListener('touchstart', dragStart, { passive: true });
+      el.addEventListener('touchmove', dragMove, { passive: true });
+      el.addEventListener('touchend', dragEnd);
+      el.addEventListener('touchcancel', dragEnd);
+    });
+    return m;
+  }
+
+  function loadCommentsPage(reset) {
+    var postId = commentsState.postId;
+    var list = document.getElementById('commentsList');
+    if (!postId || !list || commentsState.loading) return Promise.resolve();
+    if (reset) { commentsState.offset = 0; commentsState.hasMore = true; }
+    if (!commentsState.hasMore) return Promise.resolve();
+    var seq = commentsState.seq;
+    var offset = commentsState.offset;
+    commentsState.loading = true;
+    if (reset) list.innerHTML = commentsSkeletonHtml();
+    else {
+      var more = list.querySelector('#commentsLoadMore');
+      if (more) { more.disabled = true; more.textContent = 'Loading…'; }
+    }
+    return api('/community/posts/' + encodeURIComponent(postId) +
+      '/comments?limit=50&offset=' + offset).then(function (r) {
+      if (seq !== commentsState.seq || postId !== commentsState.postId) return;
+      commentsState.loading = false;
+      if (!r.ok) {
+        if (reset) {
+          list.innerHTML = '<div class="comments-empty"><b>Could not load comments</b>' +
+            '<span>' + esc((r.d && r.d.message) || 'Please try again.') + '</span>' +
+            '<button type="button" class="comments-retry" id="commentsRetry">Retry</button></div>';
+        } else {
+          var btn = list.querySelector('#commentsLoadMore');
+          if (btn) { btn.disabled = false; btn.textContent = 'Load more comments'; }
+          toast('Could not load more comments', true);
+        }
+        return;
+      }
+      var d = r.d.data || {};
+      var rows = d.comments || [];
+      var known = {};
+      list.querySelectorAll('[data-comment-id]').forEach(function (n) { known[n.dataset.commentId] = true; });
+      var html = rows.filter(function (c) { return !known[c.id]; })
+        .map(function (c) { return commentRowHtml(c, false); }).join('');
+      if (reset) list.innerHTML = html || commentsEmptyHtml();
+      else {
+        var oldMore = list.querySelector('#commentsLoadMore');
+        if (oldMore) oldMore.remove();
+        if (html) list.insertAdjacentHTML('beforeend', html);
+      }
+      commentsState.offset = offset + rows.length;
+      commentsState.hasMore = !!d.hasMore;
+      patchCommentCount(postId, Number(d.total || 0), rows[0] && offset === 0 ? rows[0] : undefined);
+      if (commentsState.hasMore) {
+        list.insertAdjacentHTML('beforeend',
+          '<button type="button" class="comments-load-more" id="commentsLoadMore">Load more comments</button>');
+      }
+    }).catch(function () {
+      if (seq !== commentsState.seq) return;
+      commentsState.loading = false;
+      if (reset) {
+        list.innerHTML = '<div class="comments-empty"><b>Could not load comments</b><span>Network error.</span>' +
+          '<button type="button" class="comments-retry" id="commentsRetry">Retry</button></div>';
+      }
+    });
+  }
+
+  function openComments(postId, row) {
+    if (!postId) return;
+    var m = ensureCommentsModal();
+    var sheet = m.querySelector('.comments-sheet');
+    var input = m.querySelector('#commentsInput');
+    var submit = m.querySelector('#commentsSubmit');
+    commentsState.seq += 1;
+    commentsState.postId = postId;
+    commentsState.row = row || postRowsById[postId] || null;
+    commentsState.total = Number(commentCountByPost[postId] || 0);
+    commentsState.offset = 0;
+    commentsState.hasMore = true;
+    commentsState.loading = false;
+    if (!m.classList.contains('open')) {
+      commentsState.lastFocus = document.activeElement;
+      commentsState.prevOverflow = document.body.style.overflow || '';
+    }
+    paintCommentsHead(commentsState.row);
+    var title = m.querySelector('#commentsTitle');
+    title.textContent = 'Comments' + (commentsState.total ? ' · ' + fmtCount(commentsState.total) : '');
+    var av = m.querySelector('#commentsFormAv');
+    av.src = avatarFor(me || getUser() || {});
+    av.style.display = token ? '' : 'none';
+    input.value = '';
+    input.placeholder = token ? 'Add a comment...' : 'Sign in to comment';
+    submit.disabled = true;
+    sheet.style.transform = '';
+    m.classList.remove('closing');
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (!commentsState.row) {
+      api('/community/posts/' + encodeURIComponent(postId)).then(function (r) {
+        if (!r.ok || commentsState.postId !== postId) return;
+        commentsState.row = r.d.data;
+        postRowsById[postId] = r.d.data;
+        paintCommentsHead(r.d.data);
+      }).catch(function () {});
+    }
+    loadCommentsPage(true);
+    setTimeout(function () {
+      if (window.innerWidth > 760) input.focus();
+      else m.querySelector('#commentsClose').focus();
+    }, 80);
+  }
+
+  function closeComments(instant) {
+    var m = document.getElementById('commentsModal');
+    if (!m || !m.classList.contains('open')) return;
+    commentsState.seq += 1;
+    var finish = function () {
+      m.classList.remove('open');
+      m.classList.remove('closing');
+      var otherOpen = document.querySelector('.modal-backdrop.open');
+      document.body.style.overflow = otherOpen ? 'hidden' : commentsState.prevOverflow;
+      commentsState.postId = null;
+      commentsState.row = null;
+      if (commentsState.lastFocus && commentsState.lastFocus.focus) commentsState.lastFocus.focus();
+    };
+    if (instant) { finish(); return; }
+    m.classList.add('closing');
+    setTimeout(finish, 200);
+  }
+
+  function submitComment(postId, text) {
+    if (!token) { openLogin(); return Promise.resolve(false); }
+    var user = me || getUser() || {};
+    var author = {
+      id: user.id, firstName: user.firstName || 'You',
+      lastName: user.lastName || '', profilePhoto: user.profilePhoto || null
+    };
+    var temp = {
+      id: 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2),
+      content: text, createdAt: new Date().toISOString(), author: author
+    };
+    var prevCount = Number(commentCountByPost[postId] || 0);
+    var prevLatest = latestCommentByPost[postId];
+    var popupOpen = commentsState.postId === postId;
+    var list = popupOpen ? document.getElementById('commentsList') : null;
+    if (popupOpen) commentsState.pendingOwn += 1;
+    patchCommentCount(postId, prevCount + 1, temp);
+    if (list) {
+      var empty = list.querySelector('.comments-empty');
+      if (empty) empty.remove();
+      list.insertAdjacentHTML('afterbegin', commentRowHtml(temp, true));
+      list.scrollTop = 0;
+    }
+    return api('/community/posts/' + encodeURIComponent(postId) + '/comment', {
+      method: 'POST', body: { content: text }
+    }).then(function (r) {
+      if (popupOpen) commentsState.pendingOwn = Math.max(0, commentsState.pendingOwn - 1);
+      if (!r.ok) throw new Error((r.d && r.d.message) || 'Failed');
+      var saved = r.d.data || {};
+      var savedComment = {
+        id: saved.id, content: saved.content || text,
+        createdAt: saved.createdAt || temp.createdAt, author: saved.author || author
+      };
+      if (list) {
+        var pending = list.querySelector('[data-comment-id="' + temp.id + '"]');
+        if (pending) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = commentRowHtml(savedComment, false);
+          pending.replaceWith(tmp.firstChild);
+        }
+      }
+      patchCommentCount(postId, Number(saved.commentCount || prevCount + 1), savedComment);
+      return true;
+    }).catch(function (err) {
+      if (popupOpen) commentsState.pendingOwn = Math.max(0, commentsState.pendingOwn - 1);
+      if (list) {
+        var pending = list.querySelector('[data-comment-id="' + temp.id + '"]');
+        if (pending) pending.remove();
+        if (!list.querySelector('.comments-row')) list.innerHTML = commentsEmptyHtml();
+      }
+      if (latestCommentByPost[postId] === temp) {
+        if (prevLatest) latestCommentByPost[postId] = prevLatest;
+        else delete latestCommentByPost[postId];
+      }
+      patchCommentCount(postId, prevCount);
+      toast(err && err.message ? err.message : 'Network error', true);
+      return false;
+    });
+  }
+
   // ── render a post card ──
   function renderPost(row, opts) {
     var p = row.post || row;
@@ -680,6 +1037,9 @@
     el.className = 'card post-card' + (isClip ? ' reel-card' : '');
     el.dataset.id = p.id;
     el.dataset.kind = kind;
+    postRowsById[p.id] = row;
+    commentCountByPost[p.id] = Number(p.commentCount || 0);
+    if (row.comments && row.comments[0]) latestCommentByPost[p.id] = row.comments[0];
     var followBtn = '';
     if (token && !isMine) {
       followBtn = '<button class="follow' + (row.followingAuthor ? ' on' : '') + '" data-follow="' + esc(p.userId) + '">' + (row.followingAuthor ? 'Following' : 'Follow') + '</button>';
@@ -760,13 +1120,10 @@
     var caption = '<div class="card-caption' + (kind === 'BARTER' ? ' barter-caption' : '') + '">' + captionHead + '<div>' + captionName + '<span class="cap-short">' + esc(capText.slice(0, cutAt)) + '</span>' + (capLong ? '<span class="cap-rest" style="display:none">' + esc(capText.slice(cutAt)) + '</span><span class="more" data-more="' + esc(p.id) + '"> · more</span>' : '') + '</div>' +
       (tagsHtml ? '<div class="tags">' + tagsHtml + '</div>' : '') + '</div>';
 
-    var commentsHtml = (row.comments || []).slice(0, 2).map(function (c) {
-      var ca = c.author || {};
-      var cname = '<b>' + esc(ca.firstName || 'hustler') + '</b>';
-      if (ca.id) cname = '<a class="cmt-name" href="/profile.html?id=' + esc(ca.id) + '">' + cname + '</a>';
-      return '<div class="cmt">' + cname + ' ' + esc(c.content) + '</div>';
-    }).join('');
-    var moreCmts = (row.comments && row.comments.length >= 2) ? '<a data-open="' + esc(p.id) + '" style="cursor:pointer;">View all ' + Number(p.commentCount || 0) + ' comments</a><br/>' : '';
+    var commentsHtml = commentPreviewHtml(p.id, (row.comments || [])[0]);
+    var moreCmts = Number(p.commentCount || 0) > 1
+      ? '<button type="button" class="view-all-comments" data-comments="' + esc(p.id) + '">View all ' + fmtCount(p.commentCount) + ' comments</button>'
+      : '';
 
     el.innerHTML =
       '<div class="card-head">' +
@@ -779,7 +1136,7 @@
       workBar +
       '<div class="card-actions">' +
         '<button class="like' + (row.likedByMe ? ' liked' : '') + '" data-like="' + esc(p.id) + '">' + HEART_ICON + '<span class="c">' + fmtCount(p.likeCount) + '</span></button>' +
-        '<button data-open="' + esc(p.id) + '">' + COMMENT_ICON + '<span class="c">' + fmtCount(p.commentCount) + '</span></button>' +
+        '<button type="button" data-comments="' + esc(p.id) + '" aria-label="View comments">' + COMMENT_ICON + '<span class="c">' + fmtCount(p.commentCount) + '</span></button>' +
         '<span class="views" title="Views" aria-label="Views">' + EYE_ICON + '<span class="v" data-view-count="' + esc(p.id) + '">' + fmtCount(p.viewCount) + '</span><span class="lbl">views</span></span>' +
         '<button class="sp" data-share="' + esc(p.id) + '">' + SHARE_ICON + '</button>' +
       '</div>' +
@@ -848,15 +1205,12 @@
     function sendComment() {
       if (!token) { openLogin(); return; }
       var text = cmtIn.value.trim();
-      if (!text) return;
+      if (!text || cmtBtn.disabled) return;
+      cmtIn.value = '';
       cmtBtn.disabled = true;
-      api('/community/posts/' + p.id + '/comment', { method: 'POST', body: { content: text } }).then(function (r) {
+      submitComment(p.id, text).then(function (ok) {
         cmtBtn.disabled = false;
-        if (!r.ok) { toast(r.d.message || 'Failed', true); return; }
-        cmtIn.value = '';
-        var box = el.querySelector('.card-comments');
-        box.appendChild(domComment(r.d.data, r.d.data.author));
-        el.querySelectorAll('[data-open="' + p.id + '"] .c').forEach(function (n) { n.textContent = Number(r.d.data.commentCount).toLocaleString('en-IN'); });
+        if (!ok && !cmtIn.value) cmtIn.value = text;
       });
     }
     if (cmtIn) cmtIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') sendComment(); });
@@ -1456,6 +1810,7 @@
     openLogin: openLogin,
     openRegister: openRegister,
     openPost: openPost,
+    openComments: openComments,
     share: openShare,
     shareProfile: openShareProfile,
     openOrderModal: openOrderModal,
@@ -1471,6 +1826,12 @@
       var box = m.parentElement;
       var rest = box && box.querySelector('.cap-rest');
       if (rest) { rest.style.display = 'inline'; m.remove(); return; }
+    }
+    var cm = e.target.closest('[data-comments]');
+    if (cm && !e.target.closest('.cmt-name')) {
+      e.preventDefault();
+      openComments(cm.getAttribute('data-comments'));
+      return;
     }
     var sh = e.target.closest('[data-share]');
     if (sh) {
@@ -1492,13 +1853,21 @@
       location.href = '/messages.html?to=' + encodeURIComponent(msgBtn.getAttribute('data-msg'));
     }
     var bd = e.target.closest('.modal-backdrop');
-    if (bd && bd.id !== 'phoneModal' && e.target === bd) bd.classList.remove('open');
+    if (bd && bd.id !== 'phoneModal' && bd.id !== 'commentsModal' && e.target === bd) bd.classList.remove('open');
   });
 
   document.addEventListener('keydown', function (e) {
+    var preview = e.target.closest && e.target.closest('.cmt-preview[data-comments]');
+    if (preview && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      openComments(preview.getAttribute('data-comments'));
+      return;
+    }
     if (e.key !== 'Escape') return;
     var pm = document.getElementById('phoneModal');
     if (pm && pm.classList.contains('open')) return;
+    var cm = document.getElementById('commentsModal');
+    if (cm && cm.classList.contains('open')) { closeComments(); return; }
     closeModals();
   });
 
@@ -1533,11 +1902,28 @@
         var lk = card.querySelector('.card-likes');
         if (lk) lk.textContent = Number(nn.likeCount).toLocaleString('en-IN') + ' likes';
       }
-      if (typeof nn.commentCount === 'number') {
-        card.querySelectorAll('[data-open="' + postId + '"] .c').forEach(function (n) { n.textContent = Number(nn.commentCount).toLocaleString('en-IN'); });
-      }
+
       if (typeof nn.viewCount === 'number') patchViewCount(postId, nn.viewCount);
     });
+    if (typeof nn.commentCount === 'number') {
+      var prevCommentCount = Number(commentCountByPost[postId] || 0);
+      patchCommentCount(postId, nn.commentCount);
+      // Someone else commented while the sheet is open: pull the newest one
+      // in live (own optimistic rows are already there, hence pendingOwn).
+      if (commentsState.postId === postId && nn.commentCount > prevCommentCount && !commentsState.pendingOwn) {
+        api('/community/posts/' + encodeURIComponent(postId) + '/comments?limit=1&offset=0').then(function (r) {
+          if (!r.ok || commentsState.postId !== postId) return;
+          var latest = r.d.data && r.d.data.comments && r.d.data.comments[0];
+          var list = document.getElementById('commentsList');
+          if (!latest || !list || list.querySelector('[data-comment-id="' + latest.id + '"]')) return;
+          var empty = list.querySelector('.comments-empty');
+          if (empty) empty.remove();
+          list.insertAdjacentHTML('afterbegin', commentRowHtml(latest, false));
+          commentsState.offset += 1;
+          patchCommentCount(postId, Number(r.d.data.total || nn.commentCount), latest);
+        }).catch(function () {});
+      }
+    }
     if (feedDelegates.onChanged) { try { feedDelegates.onChanged(postId, nn); } catch (e) {} }
   }
   var socket = null, socketRetry = null;

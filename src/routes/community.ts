@@ -876,6 +876,51 @@ router.get("/community/posts/:id", optionalAuth, async (req: Request, res: Respo
   res.status(200).json({ success: true, data: row });
 });
 
+// Full comment list for the Instagram-style comments sheet. Feed cards only
+// carry the latest comment; this endpoint pages newest-first so opening the
+// sheet never has to grow the card or truncate at the detail view's 50.
+router.get("/community/posts/:id/comments", optionalAuth, async (req: Request, res: Response): Promise<void> => {
+  const postId = String(req.params.id);
+  const [post] = await db
+    .select({ id: communityPostsTable.id, kind: communityPostsTable.kind })
+    .from(communityPostsTable)
+    .where(eq(communityPostsTable.id, postId))
+    .limit(1);
+  if (!post || post.kind === "GIG" || post.kind === "PROJECT") {
+    res.status(404).json({ success: false, message: "Post not found" });
+    return;
+  }
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
+  const offset = Math.max(0, Number(req.query.offset) || 0);
+  const [totalRow] = await db
+    .select({ n: count() })
+    .from(communityCommentsTable)
+    .where(eq(communityCommentsTable.postId, postId));
+  const total = Number(totalRow?.n ?? 0);
+  const rows = await db
+    .select({
+      id: communityCommentsTable.id,
+      content: communityCommentsTable.content,
+      createdAt: communityCommentsTable.createdAt,
+      author: {
+        id: usersTable.id,
+        firstName: usersTable.firstName,
+        lastName: usersTable.lastName,
+        profilePhoto: usersTable.profilePhoto,
+      },
+    })
+    .from(communityCommentsTable)
+    .innerJoin(usersTable, eq(communityCommentsTable.userId, usersTable.id))
+    .where(eq(communityCommentsTable.postId, postId))
+    .orderBy(desc(communityCommentsTable.createdAt), desc(communityCommentsTable.id))
+    .limit(limit)
+    .offset(offset);
+  res.status(200).json({
+    success: true,
+    data: { comments: rows, total, limit, offset, hasMore: offset + rows.length < total },
+  });
+});
+
 // Record a real post view. Opened detail views and played clips call this once
 // per browser session; the author's own views are not inflated.
 router.post("/community/posts/:id/view", optionalAuth, async (req: Request, res: Response): Promise<void> => {

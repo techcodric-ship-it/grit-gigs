@@ -6,6 +6,7 @@ const ROOT = resolve(__dirname, "..", "..");
 const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 const FEED = read("public/feed.html");
 const CSS = read("public/assets/feed.css");
+const FEED_APP = read("public/assets/feed-app.js");
 
 describe("clean premium feed UI", () => {
   it("renders the six filter chips in order with an active All and a Barter accent", () => {
@@ -30,7 +31,7 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span>What you need back</span>');
     expect(FEED).toContain('<span>Get offers in feed</span>');
     expect(CSS).toContain(".start-barter-hero");
-    expect(FEED).toMatch(/feed\.css\?v=76/);
+    expect(FEED).toMatch(/feed\.css\?v=77/);
     expect(CSS).not.toContain(".story.active .lbl{color:#4c2ab8");
   });
 
@@ -42,6 +43,18 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('sbh-swap-icon');
     expect(CSS).toContain(".start-barter-hero .sbh-top");
     expect(CSS).toContain("backdrop-filter");
+  });
+
+  it("keeps comments Instagram-style: one preview plus an animated sheet", () => {
+    expect(FEED_APP).toContain("commentPreviewHtml(p.id, (row.comments || [])[0])");
+    expect(FEED_APP).toContain("View all ' + fmtCount(p.commentCount) + ' comments");
+    expect(FEED_APP).toContain("data-comments=\"' + esc(p.id) + '\" aria-label=\"View comments\"");
+    expect(FEED_APP).toContain("function openComments(postId, row)");
+    expect(FEED_APP).toContain("'/comments?limit=50&offset='");
+    expect(FEED_APP).toContain("function submitComment(postId, text)");
+    expect(CSS).toContain(".comments-sheet");
+    expect(CSS).toContain("@keyframes commentsUp");
+    expect(CSS).toContain("@media (prefers-reduced-motion:reduce)");
   });
 
   it("ships no mojibake in public HTML, CSS or JS", () => {
