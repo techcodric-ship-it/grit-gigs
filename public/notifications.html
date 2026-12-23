@@ -32,23 +32,22 @@
 @keyframes ntfIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 .ntf.unread{background:linear-gradient(90deg,rgba(108,63,232,.07),rgba(108,63,232,.02));}
 .ntf.unread:hover{background:linear-gradient(90deg,rgba(108,63,232,.1),rgba(108,63,232,.03));}
-.ntf .ico{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;}
-.ntf .ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.ntf .ico svg.fill{fill:currentColor;stroke:none;}
-.ico-pink{background:#fdeef4;color:#e11d63;}
-.ico-amber{background:#fdf3e0;color:#d97706;}
-.ico-green{background:#e6f6ee;color:#1b8458;}
-.ico-violet{background:#efeaff;color:#6C3FE8;}
-.ico-violet{background:#f0eaff;color:#6C3FE8;}
-.ico-grey{background:#f1f0f6;color:#6b7280;}
+.ntf .ico{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;line-height:1;}
+.ntf .ico svg{width:21px;height:21px;display:block;}
+.ico-pink{background:#ffe4ec;}
+.ico-amber{background:#fdf0d5;}
+.ico-green{background:#dcf5e8;}
+.ico-violet{background:#efeaff;}
+.ico-indigo{background:#e6e8ff;}
+.ico-grey{background:#eef0f4;}
 .ntf .tx{flex:1;min-width:0;font-size:14px;color:#5b5872;line-height:1.45;}
 .ntf .tx b{display:block;font-weight:700;color:#17142b;font-size:14.5px;letter-spacing:-.01em;margin-bottom:1px;}
 .ntf .msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .ntf .ago{font-size:11.5px;color:#a09cb4;margin-top:4px;font-weight:600;}
 .ntf .dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#6C3FE8;margin-top:7px;box-shadow:0 0 0 4px rgba(108,63,232,.14);}
 .ntf-empty{text-align:center;background:#fff;border:1px solid #ece9f7;border-radius:18px;padding:44px 20px;box-shadow:0 10px 30px rgba(60,40,140,.06);}
-.ntf-empty .ring{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#efeaff;color:#6C3FE8;display:grid;place-items:center;font-size:30px;line-height:1;}
-.ntf-empty .ring svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.ntf-empty .ring{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#efeaff;display:grid;place-items:center;line-height:1;}
+.ntf-empty .ring svg{width:32px;height:32px;display:block;}
 .ntf-empty h3{margin:0 0 6px;color:#17142b;font-size:17px;}
 .ntf-empty p{margin:0;color:#8a87a0;font-size:13.5px;line-height:1.55;}
 .ntf-empty .pbtn{margin-top:16px;min-height:42px;}
@@ -179,15 +178,15 @@
 
   var list = $('ntfList');
   var ICONS = {
-    heart: ['ico-pink', '\u2764\uFE0F'],
-    star: ['ico-amber', '\u2B50'],
-    badge: ['ico-green', '\u2705'],
-    swap: ['ico-violet', '\uD83D\uDD04'],
-    chat: ['ico-violet', '\uD83D\uDCAC'],
-    user: ['ico-violet', '\uD83D\uDC64'],
-    box: ['ico-amber', '\uD83D\uDCE6'],
-    mail: ['ico-violet', '\uD83D\uDCE9'],
-    bell: ['ico-grey', '\uD83D\uDD14']
+    heart: ['ico-pink', '<svg viewBox="0 0 24 24"><path fill="#e11d48" d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>'],
+    star: ['ico-amber', '<svg viewBox="0 0 24 24"><path fill="#f59e0b" d="m12 2.6 2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9Z"/></svg>'],
+    badge: ['ico-green', '<svg viewBox="0 0 24 24"><path fill="#16a34a" d="M12 2.5 4.5 5.3v6c0 4.9 3.2 8.7 7.5 10.2 4.3-1.5 7.5-5.3 7.5-10.2v-6Z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m8.7 11.8 2.3 2.3 4.4-4.7"/></svg>'],
+    swap: ['ico-violet', '<svg viewBox="0 0 24 24"><path fill="#6C3FE8" d="M7.2 3.8 3 8l4.2 4.2V9.4h9.6V6.6H7.2Z"/><path fill="#9b7bff" d="m16.8 20.2 4.2-4.2-4.2-4.2v2.8H7.2v2.8h9.6Z"/></svg>'],
+    chat: ['ico-indigo', '<svg viewBox="0 0 24 24"><path fill="#5b5bd6" d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.7 6.6-.2 1-.7 2.1-1.5 2.9 1.9-.1 3.7-.8 5.1-1.8.8.2 1.7.3 2.7.3 5.5 0 10-3.9 10-8.7S17.5 3 12 3Z"/><circle cx="7.8" cy="11.7" r="1.35" fill="#fff"/><circle cx="12" cy="11.7" r="1.35" fill="#fff"/><circle cx="16.2" cy="11.7" r="1.35" fill="#fff"/></svg>'],
+    user: ['ico-violet', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.4" fill="#6C3FE8"/><path fill="#6C3FE8" d="M3.5 20.5c1-3.9 4.3-5.8 8.5-5.8s7.5 1.9 8.5 5.8Z"/></svg>'],
+    box: ['ico-amber', '<svg viewBox="0 0 24 24"><path fill="#d97706" d="M12 2.8 3.2 7.4v9.2L12 21.2l8.8-4.6V7.4Z"/><path fill="#f59e0b" d="M12 2.8 3.2 7.4 12 12l8.8-4.6Z"/><path fill="#b45309" d="M12 12v9.2l8.8-4.6V7.4Z" opacity=".55"/><path fill="#fff7e6" d="M10.4 4.9 6 7.2l1.7.9 4.4-2.3Z"/></svg>'],
+    mail: ['ico-violet', '<svg viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6" fill="#6C3FE8"/><path fill="#fff" d="m4.6 7.2 7.4 5.4 7.4-5.4v1.9L12 14.5 4.6 9.1Z"/></svg>'],
+    bell: ['ico-grey', '<svg viewBox="0 0 24 24"><path fill="#6b7280" d="M12 2.8a6.2 6.2 0 0 0-6.2 6.2c0 4.6-1.6 6-2.6 6.9-.4.4-.1 1.1.5 1.1h16.6c.6 0 .9-.7.5-1.1-1-.9-2.6-2.3-2.6-6.9A6.2 6.2 0 0 0 12 2.8Z"/><path fill="#9ca3af" d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0Z"/></svg>']
   };
   // Never show raw links in Activity: legacy share text becomes a label.
   function cleanNotifText(s) {
@@ -216,7 +215,7 @@
     if (/message|inbox/.test(t)) return ICONS.mail;
     return ICONS.bell;
   }
-  var BELL = '\uD83D\uDD14';
+  var BELL = ICONS.bell[1];
   function emptyState(title, sub, btn) {
     return '<div class="ntf-empty"><div class="ring">' + BELL + '</div><h3>' + title + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + (btn || '') + '</div>';
   }
