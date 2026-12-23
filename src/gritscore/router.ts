@@ -853,6 +853,29 @@ export async function applyBarterCompletionToGritScore(userIds: string[]): Promi
     await ensureGritScoreDb();
     for (const userId of [...new Set(userIds.filter(Boolean))]) {
       const scans = await listScansForUser(userId);
+      if (!scans.length) {
+        // No card yet: proof waits, nudge them to claim it (max once / 7 days).
+        const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        const [recent] = await db
+          .select({ id: notificationsTable.id })
+          .from(notificationsTable)
+          .where(and(
+            eq(notificationsTable.userId, userId),
+            eq(notificationsTable.type, "GRITSCORE_CLAIM_PROOF"),
+            gt(notificationsTable.createdAt, since),
+          ))
+          .limit(1);
+        if (!recent) {
+          await db.insert(notificationsTable).values({
+            userId,
+            type: "GRITSCORE_CLAIM_PROOF",
+            title: "Barter completed!",
+            message: "Create your GritScore card to claim your proof",
+            linkUrl: "/gritscore",
+          });
+        }
+        continue;
+      }
       for (const scan of scans) {
         const beforeItems = await listItems(scan.id);
         const beforeRefs = new Set(beforeItems.map((i) => i.sourceRef).filter(Boolean));
