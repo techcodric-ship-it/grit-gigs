@@ -32,7 +32,7 @@
 @keyframes ntfIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 .ntf.unread{background:linear-gradient(90deg,rgba(108,63,232,.07),rgba(108,63,232,.02));}
 .ntf.unread:hover{background:linear-gradient(90deg,rgba(108,63,232,.1),rgba(108,63,232,.03));}
-.ntf .ico{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;}
+.ntf .ico{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;}
 .ntf .ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .ntf .ico svg.fill{fill:currentColor;stroke:none;}
 .ico-pink{background:#fdeef4;color:#e11d63;}
@@ -47,7 +47,7 @@
 .ntf .ago{font-size:11.5px;color:#a09cb4;margin-top:4px;font-weight:600;}
 .ntf .dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#6C3FE8;margin-top:7px;box-shadow:0 0 0 4px rgba(108,63,232,.14);}
 .ntf-empty{text-align:center;background:#fff;border:1px solid #ece9f7;border-radius:18px;padding:44px 20px;box-shadow:0 10px 30px rgba(60,40,140,.06);}
-.ntf-empty .ring{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#efeaff;color:#6C3FE8;display:grid;place-items:center;}
+.ntf-empty .ring{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#efeaff;color:#6C3FE8;display:grid;place-items:center;font-size:30px;line-height:1;}
 .ntf-empty .ring svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .ntf-empty h3{margin:0 0 6px;color:#17142b;font-size:17px;}
 .ntf-empty p{margin:0;color:#8a87a0;font-size:13.5px;line-height:1.55;}
@@ -179,15 +179,15 @@
 
   var list = $('ntfList');
   var ICONS = {
-    heart: ['ico-pink', '<svg class="fill" viewBox="0 0 24 24"><path d="M12 20.3 4.9 13a4.7 4.7 0 0 1 6.6-6.6l.5.5.5-.5A4.7 4.7 0 0 1 19 13Z"/></svg>'],
-    star: ['ico-amber', '<svg class="fill" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8Z"/></svg>'],
-    badge: ['ico-green', '<svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m8.6 11.9 2.3 2.3 4.5-4.6"/></svg>'],
-    swap: ['ico-violet', '<svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 12 4 4-4 4"/><path d="M21 16H8"/></svg>'],
-    chat: ['ico-violet', '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/></svg>'],
-    user: ['ico-violet', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>'],
-    box: ['ico-amber', '<svg viewBox="0 0 24 24"><path d="M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z"/><path d="M3.3 8.3 12 13.3l8.7-5"/><path d="M12 13.3V21"/></svg>'],
-    mail: ['ico-violet', '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>'],
-    bell: ['ico-grey', '<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>']
+    heart: ['ico-pink', '\u2764\uFE0F'],
+    star: ['ico-amber', '\u2B50'],
+    badge: ['ico-green', '\u2705'],
+    swap: ['ico-violet', '\uD83D\uDD04'],
+    chat: ['ico-violet', '\uD83D\uDCAC'],
+    user: ['ico-violet', '\uD83D\uDC64'],
+    box: ['ico-amber', '\uD83D\uDCE6'],
+    mail: ['ico-violet', '\uD83D\uDCE9'],
+    bell: ['ico-grey', '\uD83D\uDD14']
   };
   // Never show raw links in Activity: legacy share text becomes a label.
   function cleanNotifText(s) {
@@ -216,7 +216,7 @@
     if (/message|inbox/.test(t)) return ICONS.mail;
     return ICONS.bell;
   }
-  var BELL = '<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+  var BELL = '\uD83D\uDD14';
   function emptyState(title, sub, btn) {
     return '<div class="ntf-empty"><div class="ring">' + BELL + '</div><h3>' + title + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + (btn || '') + '</div>';
   }
