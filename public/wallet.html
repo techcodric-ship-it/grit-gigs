@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Transactions — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=75"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=5" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=76"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=3"/><script src="/assets/app-left-sidebar.js?v=5" defer></script>
 <style> body{background:var(--bg,#fbfaff);color:var(--text,#1a1a2e);font-family:var(--font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);} .wrap{display:block;max-width:760px;margin:0 auto;padding:76px 20px 60px;} .card{background:#fff;border:1px solid var(--line,#eee);border-radius:16px;padding:20px;margin-bottom:18px;} h2{font-size:1.35rem;margin:0 0 4px;} .sub{color:var(--text-muted,#777);font-size:0.92rem;margin-bottom:16px;}  .row{display:flex;gap:12px;flex-wrap:wrap;} .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:11px 18px;font-weight:600;font-size:0.92rem;cursor:pointer;text-decoration:none;transition:.15s;} .primary{background:var(--violet,#6C3FE8);color:#fff;} .primary:hover{background:#5a34c6;} .ghost{background:var(--bg-alt,#f4f1ff);color:var(--violet,#6C3FE8);} .ghost:hover{background:#e9e2ff;} .mini{width:100%;border-radius:10px;background:#fdfdfe;} .mini .sep{height:1px;background:var(--line,#eee);margin:14px 0;} .mini h4{font-size:0.95rem;margin:0 0 8px;} .txn{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line,#f3f3f6);} .txn:last-child{border-bottom:none;} .txn .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--bg-alt,#f4f1ff);} .txn .b{flex:1;min-width:0;} .txn .t{font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .txn .d{font-size:0.78rem;color:var(--text-muted,#999);} .txn .a{font-weight:700;font-size:0.95rem;} .credit{color:var(--green,#1a9e6c);} .debit{color:var(--signal,#8a2be2);} .hist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;} .hist-head h4{margin:0;} .dl-btn{min-height:40px;border-radius:999px;padding:9px 16px;font-size:0.88rem;} .dl-btn:disabled{opacity:.6;cursor:wait;}  .filter-bar{background:#fff;border:1px solid #ece7fb;border-radius:16px;padding:14px;margin:12px 0 8px;box-shadow:0 10px 30px rgba(108,63,232,.10);}
 .filter-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
 .chip{appearance:none;border:1px solid #e2d9fb;background:#f7f4ff;color:#4b3a8f;border-radius:999px;padding:7px 13px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;min-height:34px;transition:.15s;white-space:nowrap;}
@@ -23,7 +23,33 @@
 .filters input,.filters select{height:42px;min-height:42px;width:100%;box-sizing:border-box;border:1px solid #e2d9fb;border-radius:11px;padding:0 11px;font:inherit;font-size:.88rem;font-weight:500;background:#fdfcff;color:inherit;transition:border-color .15s,box-shadow .15s;}
 .filters input:hover,.filters select:hover{border-color:#cdbcf7;}
 .filters input:focus,.filters select:focus{outline:none;border-color:#6C3FE8;box-shadow:0 0 0 3px rgba(108,63,232,.16);background:#fff;}
-@media(max-width:640px){.filters{grid-template-columns:1fr 1fr;}.filter-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}.filter-chips::-webkit-scrollbar{display:none;}.txn-count{margin-left:0;}} .rcpt-btn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e6e2f5);background:#f4f1ff;color:var(--violet,#6C3FE8);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;} .rcpt-btn:hover{background:#e9e2ff;} .rcpt-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .rcpt-btn:disabled{opacity:.55;cursor:wait;}
+@media(max-width:640px){.filters{grid-template-columns:1fr 1fr;}.filter-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}.filter-chips::-webkit-scrollbar{display:none;}.txn-count{margin-left:0;}}
+/* Mobile overflow guard (360-390px): date/select intrinsic min-widths and
+   stacked paddings pushed the filter bar + rows out of the card. */
+html,body{overflow-x:clip;}
+.wrap,.card,.mini,.filter-bar{max-width:100%;min-width:0;}
+.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.2fr);}
+.filters input,.filters select{min-width:0;max-width:100%;}
+.txn .a{flex:none;white-space:nowrap;}
+.txn .ic{flex:none;}
+@media(max-width:640px){
+.wrap{padding:68px 12px 48px;}
+.card{padding:14px;border-radius:14px;}
+.filter-bar{padding:12px;}
+.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+.filters input,.filters select{padding:0 8px;font-size:.84rem;}
+.filter-chips{max-width:100%;-webkit-overflow-scrolling:touch;}
+.chip{flex:none;padding:7px 11px;}
+.txn-count,.clear-btn{flex:none;}
+.hist-head{gap:8px;}
+.dl-btn{padding:9px 13px;font-size:.84rem;white-space:nowrap;}
+.txn{gap:8px;}
+.txn .ic{width:30px;height:30px;font-size:.9rem;}
+.txn .t{font-size:.86rem;}
+.txn .d{font-size:.72rem;overflow-wrap:anywhere;}
+.txn .a{font-size:.88rem;}
+.rcpt-btn{width:36px;height:36px;}
+} .rcpt-btn{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#e6e2f5);background:#f4f1ff;color:var(--violet,#6C3FE8);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;} .rcpt-btn:hover{background:#e9e2ff;} .rcpt-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;} .rcpt-btn:disabled{opacity:.55;cursor:wait;}
 </style>
 </head>
 <body>
@@ -68,7 +94,7 @@
   <div id="txns"><div class="empty">Loading…</div></div>
 </div>
 </div>
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=60"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=61"></script>
 <div class="toast" id="toast"></div>
 <script>
 (function () {

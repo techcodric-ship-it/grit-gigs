@@ -628,6 +628,7 @@ async function isOwnerPro(userId: string): Promise<boolean> {
 
 async function buildCardData(scan: GritScoreScan, items: GritScoreItem[], opts: { ownerView: boolean; isPro: boolean }): Promise<CardData> {
   const showScore = opts.ownerView || canShowExactScore({ showExactScore: scan.showExactScore, score: scan.score });
+  const [stats, referees] = await Promise.all([reviewStats(scan.id), listReferees(scan.id)]);
   return {
     displayName: scan.displayName || "Grit&Gigs member",
     headline: scan.headline,
@@ -638,6 +639,12 @@ async function buildCardData(scan: GritScoreScan, items: GritScoreItem[], opts: 
     proofItems: proofItemsFor(items),
     watermark: !opts.isPro,
     showScore,
+    photoUrl: safePhotoUrl(scan.photoUrl),
+    itemCount: items.length,
+    proofCount: items.filter((i) => i.evidenceStatus === "ok").length,
+    confirmedReferees: referees.filter((r) => r.status === "CONFIRMED").length,
+    reviewAverage: stats.average,
+    reviewCount: stats.count,
   };
 }
 
@@ -1783,7 +1790,7 @@ router.get("/public/:slug/card.png", gritDbGate, async (req: Request, res: Respo
     const pro = await isOwnerPro(scan.userId);
     const png = await renderCardPng(await buildCardData(scan, items, { ownerView: false, isPro: pro }));
     res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, max-age=300");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
     res.send(png);
   } catch (err) {
     logger.error({ err }, "[gritscore] public png failed");
@@ -1808,7 +1815,7 @@ router.get("/public/:slug/card.pdf", gritDbGate, async (req: Request, res: Respo
     const pdf = await renderCardPdf(await buildCardData(scan, items, { ownerView: false, isPro: true }));
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="gritscore-${scan.slug}.pdf"`);
-    res.setHeader("Cache-Control", "public, max-age=300");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
     res.send(pdf);
   } catch (err) {
     logger.error({ err }, "[gritscore] public pdf failed");

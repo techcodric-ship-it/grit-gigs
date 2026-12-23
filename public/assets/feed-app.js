@@ -1361,15 +1361,15 @@
       menu.innerHTML =
         '<div class="dd-head">' +
         '<img class="av" src="' + avatarFor(me) + '" alt=""/>' +
-        '<div class="nm">' + esc(me.firstName || 'Hustler') + '</div>' +
-        '<div class="ct">' + esc(handleFor(me)) + '</div>' +
+        '<div><div class="nm">' + esc(me.firstName || 'Hustler') + '</div>' +
+        '<div class="ct">' + esc(handleFor(me)) + '</div></div>' +
         '</div>' +
         '<a class="dd-item" href="/profile.html?id=' + esc(me.id) + '" data-go="/profile.html?id=' + esc(me.id) + '">View profile</a>' +
         '<a class="dd-item" href="/wallet.html">Transactions</a>' +
         '<a class="dd-item" href="/orders.html">Orders</a>' +
         '<a class="dd-item" href="/settings.html">Settings</a>' +
         '<div class="dd-sep"></div>' +
-        '<button class="dd-item" id="ddLogout" style="color:#E5484D;">Log out</button>';
+        '<button class="dd-item dd-logout" id="ddLogout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>';
       menu.querySelectorAll('a.dd-item[data-go]').forEach(function (x) {
         x.addEventListener('click', function (e) {
           e.preventDefault();
@@ -1397,12 +1397,12 @@
     if (rail) {
       if (token && me) {
         rail.innerHTML =
-          '<a class="top-item" href="/profile.html?id=' + esc(me.id) + '"><img class="av" src="' + esc(avatarFor(me)) + '" alt=""/><div><div class="nm">' + esc(me.firstName || 'Hustler') + '</div><div class="ct">' + esc(handleFor(me)) + '</div></div></a>' +
-          '<button style="width:100%;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-weight:600;" id="logoutBtn">Log out</button>';
+          '<a class="rail-user" href="/profile.html?id=' + esc(me.id) + '"><img class="av" src="' + esc(avatarFor(me)) + '" alt=""/><div><div class="nm">' + esc(me.firstName || 'Hustler') + '</div><div class="ct">' + esc(handleFor(me)) + '</div></div></a>' +
+          '<button class="rail-logout" id="logoutBtn"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>';
         var lo = document.getElementById('logoutBtn');
         if (lo) lo.addEventListener('click', function () { clearSession(); toast('Logged out'); refreshAuthedUI(); if (location.pathname === '/feed' || location.pathname === '/feed.html') location.reload(); });
       } else {
-        rail.innerHTML = '<p style="font-size:14px;color:var(--ink-2);margin:0 0 12px;">Join the hustle — like, comment, hire, and grow.</p><button style="width:100%;background:var(--ink);color:#fff;border:none;border-radius:8px;padding:9px;font-weight:600;" id="railSignIn">Sign in</button>';
+        rail.innerHTML = '<p style="font-size:14px;color:var(--ink-2);margin:0;">Join the hustle — like, comment, hire, and grow.</p><button class="rail-signin" id="railSignIn">Sign in</button>';
         var si = document.getElementById('railSignIn');
         if (si) si.addEventListener('click', function () { openLogin(); });
       }
