@@ -1447,3 +1447,19 @@ html body .nav-logo-mark:has(img) img {
 .gg-confirm-ok:active{transform:scale(.98)}
 @media (max-width:640px){.gg-confirm-backdrop{align-items:flex-end;padding:0}.gg-confirm{max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}.gg-confirm input{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.gg-confirm,.gg-confirm-backdrop{animation:none}.gg-confirm-actions button{transition:none}}
+
+/* Premium toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px) scale(.97);display:flex;align-items:center;gap:11px;max-width:min(92vw,430px);padding:12px 16px 14px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);color:#17151d;border:1px solid #e6defc;border-radius:16px;box-shadow:0 18px 44px rgba(53,28,120,.22);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.25,1.15);z-index:400;overflow:hidden}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c4dff,#6C3FE8);color:#fff;box-shadow:0 6px 16px rgba(108,63,232,.35)}
+.toast.err .toast-ic{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 6px 16px rgba(225,29,72,.3)}
+.toast.info .toast-ic{background:linear-gradient(135deg,#38bdf8,#0284c7)}
+.toast-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.toast-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.toast-tx b{font-size:14px;line-height:1.3}
+.toast-tx small{font-size:12.5px;color:#6b6780;line-height:1.35}
+.toast-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#6C3FE8,#a78bfa);transform-origin:left;transform:scaleX(0)}
+.toast.err .toast-bar{background:#e11d48}
+.toast.show .toast-bar{animation:toastBar 3.2s linear forwards}
+@keyframes toastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.toast{transition:opacity .15s}.toast.show .toast-bar{animation:none}}

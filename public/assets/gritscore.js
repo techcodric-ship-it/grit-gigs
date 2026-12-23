@@ -91,8 +91,14 @@
 
   function toast(message, ms) {
     var el = document.getElementById('gsToast');
-    if (!el) return;
-    el.textContent = message;
+    if (!el) { el = document.createElement('div'); el.id = 'gsToast'; el.className = 'gs-toast'; document.body.appendChild(el); }
+    var err = /could not|failed|error|enter |invalid|not allowed|too (large|many)|please/i.test(String(message));
+    el.innerHTML = '<span class="gs-toast-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+      (err ? '<path d="M12 6v8"/><path d="M12 17.5h.01"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>') +
+      '</svg></span><span class="gs-toast-tx"></span>';
+    el.querySelector('.gs-toast-tx').textContent = message;
+    el.className = 'gs-toast' + (err ? ' err' : '');
+    void el.offsetWidth;
     el.classList.add('show');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { el.classList.remove('show'); }, ms || 3200);

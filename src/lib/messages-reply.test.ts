@@ -171,12 +171,12 @@ describe("messages client", () => {
   it("desktop hover button stays reachable across the gap", () => {
     expect(page).toContain(".msg-reply-btn::after");
     expect(page).toContain(".msg-row.mine .msg-reply-btn::after");
-    expect(client).toContain("closest('.msg-reply-btn')) return;");
+    expect(client).toContain("closest('.msg-reply-btn') || e.target.closest('.msg-react-btn')");
   });
 
   it("send carries replyToId and respects the request gate", () => {
     expect(client).toContain("payload.replyToId = reply.id");
     expect(client).toContain("reqStatus(activeConv) === 'accepted'");
-    expect(page).toContain("/assets/messages.js?v=29");
+    expect(page).toContain("/assets/messages.js?v=30");
   });
 });

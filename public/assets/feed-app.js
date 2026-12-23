@@ -12,16 +12,33 @@
   var me = getUser();
 
   var toastEl = document.getElementById('toast');
+  var TOAST_SUB = { 'Following': 'Their posts will show in your feed', 'Unfollowed': 'You will no longer see their posts', 'All caught up': 'No new notifications', 'G&G ID copied': 'Share it so people can find you' };
+  function toastParts(msg) {
+    msg = String(msg == null ? '' : msg);
+    if (TOAST_SUB[msg]) return [msg, TOAST_SUB[msg]];
+    var m = msg.match(/^(.{3,60}?)\s[\u2014-]\s(.+)$/) || msg.match(/^(.{3,60}?[.!])\s+(.+)$/);
+    return m ? [m[1], m[2]] : [msg, ''];
+  }
   function toast(msg, isErr) {
-    if (!toastEl) {
+    if (!toastEl || !document.body.contains(toastEl)) {
       toastEl = document.createElement('div');
       toastEl.id = 'toast';
       document.body.appendChild(toastEl);
     }
-    toastEl.textContent = msg;
-    toastEl.className = 'toast show' + (isErr ? ' err' : '');
+    var kind = isErr ? 'err' : (/\u2026$|\.\.\.$|waiting/i.test(String(msg)) ? 'info' : 'ok');
+    var parts = toastParts(msg);
+    toastEl.innerHTML = '<span class="toast-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+      (kind === 'ok' ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : kind === 'err' ? '<path d="M12 6v8"/><path d="M12 17.5h.01"/>' : '<path d="M12 11v6"/><path d="M12 7.5h.01"/>') +
+      '</svg></span><span class="toast-tx"><b></b><small></small></span><span class="toast-bar"></span>';
+    toastEl.querySelector('b').textContent = parts[0];
+    var sub = toastEl.querySelector('small');
+    sub.textContent = parts[1]; if (!parts[1]) sub.remove();
+    toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
+    toastEl.className = 'toast';
+    void toastEl.offsetWidth;
+    toastEl.className = 'toast show ' + kind;
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { toastEl.className = 'toast'; }, 2600);
+    toast._t = setTimeout(function () { toastEl.className = 'toast ' + kind; }, 3200);
   }
 
 

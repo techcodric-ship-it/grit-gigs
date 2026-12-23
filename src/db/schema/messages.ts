@@ -5,6 +5,7 @@ import {
   uuid,
   jsonb,
   boolean,
+  unique,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
@@ -68,8 +69,29 @@ export const messagesTable = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Custom SVG message reactions: one row per user per message (tapping the
+// same reaction removes it, a different one swaps it). `reaction` stores a
+// key from src/lib/message-reactions.ts, never an emoji.
+export const messageReactionsTable = pgTable(
+  "message_reactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    messageId: uuid("message_id")
+      .notNull()
+      .references(() => messagesTable.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    reaction: text("reaction").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [unique("message_reactions_message_user_unique").on(t.messageId, t.userId)],
+);
+
 export type Conversation = typeof conversationsTable.$inferSelect;
 export type Message = typeof messagesTable.$inferSelect;
+export type MessageReaction = typeof messageReactionsTable.$inferSelect;
 export type ConversationParticipant = typeof conversationParticipantsTable.$inferSelect;
 
 export const communityGroupsTable = pgTable("community_groups", {

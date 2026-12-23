@@ -100,6 +100,10 @@
         }
         refreshConversations();
       });
+      socket.on('message:reaction', function (d) {
+        if (!d || !activeConv || d.conversationId !== activeConv.id) return;
+        applyReactions(d.messageId, d.reactions);
+      });
       socket.on('message:read', function (d) {
         if (!d || !activeConv || d.conversationId !== activeConv.id) return;
         if (d.readerId && d.readerId === meId) return;
@@ -548,7 +552,7 @@
     renderRequestBanner();
     if (isMobile()) document.body.classList.add('msg-open');
     $('thread').innerHTML = '<div class="loading">Loading messages…</div>';
-    seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null; mediaItems = []; messagesById = {}; clearReplyTo(); closeLightbox();
+    seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null; mediaItems = []; messagesById = {}; clearReplyTo(); closeLightbox(); closeReactionPopups();
     window._pendingAtts = [];
     renderPendingAtts();
     $('msgBox').value = '';
@@ -953,6 +957,161 @@
     c.toast('Original message is not in the loaded thread');
   }
 
+  // ── custom message reactions (designed SVG icons, no emojis) ──
+  // Long-press (touch) or right-click (laptop) opens the bar above the
+  // bubble; swipe-right still replies, and the bar carries a Reply action
+  // too, so the old long-press-to-reply is not lost.
+  var REACTIONS = [
+    { key: 'love', label: 'Love', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e93d82" d="M12 20.3 4.9 13a4.7 4.7 0 0 1 6.6-6.6l.5.5.5-.5A4.7 4.7 0 0 1 19.1 13Z"/><circle cx="8.6" cy="8.2" r="1.5" fill="#fff" opacity=".55"/></svg>' },
+    { key: 'fire', label: 'On fire', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff7a18" d="M12 2.8c1 2.9 4.6 5.2 4.6 9.2a4.6 4.6 0 1 1-9.2 0c0-1.7.8-3.1 1.8-4.4.4 1 1 1.8 1.9 2.3C10.7 7.3 11.1 4.9 12 2.8Z"/><path fill="#ffc53d" d="M12 21a2.7 2.7 0 0 1-2.7-2.7c0-1.8 1.5-2.8 2.7-4.6 1.2 1.8 2.7 2.8 2.7 4.6A2.7 2.7 0 0 1 12 21Z"/></svg>' },
+    { key: 'bolt', label: 'Energy', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb020" stroke="#e8890c" stroke-width="1.2" stroke-linejoin="round" d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z"/></svg>' },
+    { key: 'star', label: 'Star', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc531" stroke="#e8a00c" stroke-width="1.2" stroke-linejoin="round" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9Z"/></svg>' },
+    { key: 'swap', label: 'Swap', svg: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0aa596" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12.5M13.5 3.8 16.7 7l-3.2 3.2"/><path d="M20 17H7.5M10.5 13.8 7.3 17l3.2 3.2"/></svg>' },
+    { key: 'crown', label: 'Legend', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="1.5" fill="#ffc531"/><circle cx="4.3" cy="8" r="1.3" fill="#ffc531"/><circle cx="19.7" cy="8" r="1.3" fill="#ffc531"/><path fill="#8B6CFF" d="M3.2 17.6h17.6L19.2 8.8l-4.7 4.1L12 5.6l-2.5 7.3L4.8 8.8Z"/><rect x="4" y="19" width="16" height="2.2" rx="1.1" fill="#6C3FE8"/></svg>' }
+  ];
+  var REACTION_BY_KEY = {};
+  REACTIONS.forEach(function (r) { REACTION_BY_KEY[r.key] = r; });
+  var reactionBarEl = null;
+  var reactionWhoEl = null;
+  var reactionPending = {};
+
+  function emptyReactions() { return { types: [], count: 0, mine: null, entries: [] }; }
+  function normalizeReactions(r) {
+    if (!r || !Array.isArray(r.entries)) return emptyReactions();
+    var entries = r.entries.filter(function (e) { return e && REACTION_BY_KEY[e.reaction]; });
+    var types = REACTIONS.map(function (x) { return x.key; })
+      .filter(function (k) { return entries.some(function (e) { return e.reaction === k; }); });
+    var mine = null;
+    entries.forEach(function (e) { if (e.userId === meId) mine = e.reaction; });
+    return { types: types, count: entries.length, mine: mine, entries: entries };
+  }
+  function reactionChipHtml(m) {
+    var r = normalizeReactions(m && m.reactions);
+    if (!r.count) return '';
+    var who = r.entries.map(function (e) {
+      return (e.userId === meId ? 'You' : e.name) + ' · ' + REACTION_BY_KEY[e.reaction].label;
+    }).join(', ');
+    return '<button type="button" class="rxn-chip' + (r.mine ? ' mine' : '') + '" data-rxn-who="' + c.esc(m.id) + '"'
+      + ' title="' + c.esc(who) + '" aria-label="Reactions: ' + c.esc(who) + '">'
+      + r.types.map(function (k) { return '<span class="rxn-chip-ico">' + REACTION_BY_KEY[k].svg + '</span>'; }).join('')
+      + (r.count > 1 ? '<span class="rxn-chip-count">' + r.count + '</span>' : '')
+      + '</button>';
+  }
+  function paintReactionChip(msgId) {
+    var row = document.querySelector('#thread .msg-row[data-msg-id="' + msgId + '"]');
+    if (!row) return;
+    var slot = row.querySelector('.msg-reactions');
+    if (slot) slot.innerHTML = reactionChipHtml(messagesById[msgId]);
+  }
+  function applyReactions(msgId, summary) {
+    var m = messagesById[msgId];
+    if (!m) return;
+    m.reactions = normalizeReactions(summary);
+    paintReactionChip(msgId);
+  }
+  function toggleReaction(msgId, key) {
+    var m = messagesById[msgId];
+    if (!m || !activeConv || reactionPending[msgId]) return;
+    var before = normalizeReactions(m.reactions);
+    var entries = before.entries.filter(function (e) { return e.userId !== meId; });
+    if (before.mine !== key) {
+      entries.push({ reaction: key, userId: meId, name: personName(me, 'You'), profilePhoto: me && me.profilePhoto });
+    }
+    applyReactions(msgId, { entries: entries });
+    reactionPending[msgId] = 1;
+    c.api('/messages/conversations/' + activeConv.id + '/messages/' + encodeURIComponent(msgId) + '/reaction',
+      { method: 'POST', body: { reaction: key } }).then(function (r) {
+      delete reactionPending[msgId];
+      if (r.ok && r.d.data) applyReactions(msgId, r.d.data.reactions);
+      else { applyReactions(msgId, before); c.toast((r.d && r.d.message) || 'Could not react', true); }
+    }).catch(function () {
+      delete reactionPending[msgId];
+      applyReactions(msgId, before);
+      c.toast('Network error — reaction not saved', true);
+    });
+  }
+  function closeReactionPopups() {
+    if (reactionBarEl) { reactionBarEl.remove(); reactionBarEl = null; }
+    if (reactionWhoEl) { reactionWhoEl.remove(); reactionWhoEl = null; }
+    var bd = $('rxnBackdrop');
+    if (bd) bd.remove();
+  }
+  function reactionBackdrop() {
+    var bd = document.createElement('div');
+    bd.id = 'rxnBackdrop';
+    bd.className = 'rxn-backdrop';
+    bd.addEventListener('pointerdown', function (e) { e.preventDefault(); closeReactionPopups(); });
+    document.body.appendChild(bd);
+    return bd;
+  }
+  function placePopup(el, anchorRect, alignRight) {
+    el.style.visibility = 'hidden';
+    document.body.appendChild(el);
+    var w = el.offsetWidth, h = el.offsetHeight;
+    var left = alignRight ? anchorRect.right - w : anchorRect.left;
+    left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+    var top = anchorRect.top - h - 10;
+    if (top < 66) top = Math.min(anchorRect.bottom + 10, window.innerHeight - h - 8);
+    el.style.left = left + 'px';
+    el.style.top = Math.max(8, top) + 'px';
+    el.style.visibility = '';
+  }
+  function openReactionBar(row) {
+    if (!row || !canReply()) return;
+    var msgId = row.getAttribute('data-msg-id');
+    var m = messagesById[msgId];
+    if (!m) return;
+    closeReactionPopups();
+    var mine = normalizeReactions(m.reactions).mine;
+    reactionBackdrop();
+    var bar = document.createElement('div');
+    bar.className = 'rxn-bar';
+    bar.setAttribute('role', 'menu');
+    bar.setAttribute('aria-label', 'React to this message');
+    bar.innerHTML = REACTIONS.map(function (r) {
+      return '<button type="button" class="rxn-btn' + (mine === r.key ? ' on' : '') + '" data-rxn="' + r.key + '"'
+        + ' title="' + r.label + '" aria-label="' + r.label + (mine === r.key ? ' (tap to remove)' : '') + '">'
+        + '<span class="rxn-ico rxn-' + r.key + '">' + r.svg + '</span><span class="rxn-label">' + r.label + '</span></button>';
+    }).join('')
+      + '<span class="rxn-sep" aria-hidden="true"></span>'
+      + '<button type="button" class="rxn-btn rxn-reply" data-rxn-reply="1" title="Reply" aria-label="Reply to this message">'
+      + '<span class="rxn-ico rxn-reply-ico">' + REPLY_SVG + '</span><span class="rxn-label">Reply</span></button>';
+    bar.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-rxn],[data-rxn-reply]') : null;
+      if (!btn) return;
+      closeReactionPopups();
+      if (btn.hasAttribute('data-rxn-reply')) setReplyToMessage(messagesById[msgId]);
+      else toggleReaction(msgId, btn.getAttribute('data-rxn'));
+    });
+    reactionBarEl = bar;
+    var anchor = row.querySelector('.bubble,.shared-card,.msg') || row;
+    placePopup(bar, anchor.getBoundingClientRect(), row.classList.contains('mine'));
+    var first = bar.querySelector('.rxn-btn.on') || bar.querySelector('.rxn-btn');
+    if (first && window.matchMedia && window.matchMedia('(pointer:fine)').matches) first.focus();
+  }
+  function openReactionWho(chip) {
+    var msgId = chip.getAttribute('data-rxn-who');
+    var m = messagesById[msgId];
+    var r = normalizeReactions(m && m.reactions);
+    if (!r.count) return;
+    closeReactionPopups();
+    reactionBackdrop();
+    var box = document.createElement('div');
+    box.className = 'rxn-who';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Who reacted');
+    box.innerHTML = '<div class="rxn-who-title">Reactions</div>' + r.entries.map(function (e) {
+      var name = e.userId === meId ? 'You' : e.name;
+      return '<div class="rxn-who-row"><img src="' + c.esc(c.avatarFor({ firstName: name, profilePhoto: e.profilePhoto })) + '" alt=""/>'
+        + '<span class="rxn-who-name">' + c.esc(name) + '</span>'
+        + '<span class="rxn-who-ico">' + REACTION_BY_KEY[e.reaction].svg + '</span>'
+        + '<span class="rxn-who-label">' + REACTION_BY_KEY[e.reaction].label + '</span></div>';
+    }).join('');
+    reactionWhoEl = box;
+    var row = chip.closest('.msg-row');
+    placePopup(box, chip.getBoundingClientRect(), !!(row && row.classList.contains('mine')));
+  }
+
   // ── barter system messages ──
   // Barter events (accept / deliver / revision / complete / dispute) land in
   // chat as plain text from the server — some prefixed with three word
@@ -1040,6 +1199,7 @@
     if (m && m.id) {
       if (seenMsgIds[m.id]) return null;
       seenMsgIds[m.id] = 1;
+      m.reactions = normalizeReactions(m.reactions);
       messagesById[m.id] = m;
     }
     var mine = m.senderId === meId;
@@ -1151,6 +1311,7 @@
     var replyBtnHtml = m.id
       ? '<span class="swipe-reply-ico" aria-hidden="true">' + REPLY_SVG + '</span>'
         + '<button type="button" class="msg-reply-btn" data-reply-id="' + c.esc(m.id) + '" aria-label="Reply to this message" title="Reply">' + REPLY_SVG + '</button>'
+        + '<button type="button" class="msg-react-btn" data-react-id="' + c.esc(m.id) + '" aria-label="React to this message" title="React">' + REACTION_BY_KEY.love.svg + '</button>'
       : '';
     var el = document.createElement('div');
     el.className = 'msg-row' + (mine ? ' mine' : '') + (grouped ? ' grp-follow' : '') + (animate ? ' pop' : '');
@@ -1158,7 +1319,8 @@
     if (mine && m.readAt) el.setAttribute('data-read', '1');
     el.innerHTML = replyBtnHtml + av
       + '<div class="msg">' + nameHtml + standaloneQuoteHtml + bubbleHtml + cardsHtml
-      + (bubbleHtml ? '' : '<div class="mt">' + timeHtml + '</div>') + '</div>';
+      + (bubbleHtml ? '' : '<div class="mt">' + timeHtml + '</div>')
+      + '<div class="msg-reactions">' + reactionChipHtml(m) + '</div></div>';
     $('thread').appendChild(el);
     wireSharedClips(el);
     lastMsgMeta = { senderId: m.senderId, when: when, el: el };
@@ -1326,7 +1488,7 @@
       if (!canReply()) return;
       var target = e.target;
       if (!target.closest) return;
-      if (target.closest('.msg-reply-btn') || target.closest('video') || target.closest('.sys-row')) return;
+      if (target.closest('.msg-reply-btn') || target.closest('.msg-react-btn') || target.closest('.rxn-chip') || target.closest('video') || target.closest('.sys-row')) return;
       var row = target.closest('.msg-row[data-msg-id]');
       if (!row) return;
       clearTimeout(row._swipeTimer);
@@ -1352,7 +1514,7 @@
           suppressClickUntil = Date.now() + 700;
           if (window.getSelection) window.getSelection().removeAllRanges();
           if (navigator.vibrate) { try { navigator.vibrate(10); } catch (err) {} }
-          setReplyToMessage(messagesById[state.msgId]);
+          openReactionBar(state.row);
         }, 550);
       }
     });
@@ -1398,7 +1560,7 @@
     thread.addEventListener('click', function (e) {
       // Never suppress the reply button itself: a short desktop drag that
       // fell short of the threshold must not eat the follow-up click.
-      if (e.target.closest && e.target.closest('.msg-reply-btn')) return;
+      if (e.target.closest && (e.target.closest('.msg-reply-btn') || e.target.closest('.msg-react-btn') || e.target.closest('.rxn-chip'))) return;
       if (Date.now() < suppressClickUntil) {
         e.preventDefault();
         e.stopPropagation();
@@ -1412,6 +1574,18 @@
         setReplyToMessage(messagesById[replyBtn.getAttribute('data-reply-id')]);
         return;
       }
+      var reactBtn = e.target.closest('[data-react-id]');
+      if (reactBtn) {
+        e.preventDefault();
+        openReactionBar(reactBtn.closest('.msg-row'));
+        return;
+      }
+      var whoChip = e.target.closest('[data-rxn-who]');
+      if (whoChip) {
+        e.preventDefault();
+        openReactionWho(whoChip);
+        return;
+      }
       var quote = e.target.closest('[data-quote-id]');
       if (quote) {
         e.preventDefault();
@@ -1419,7 +1593,17 @@
       }
     });
     thread.addEventListener('contextmenu', function (e) {
-      if (Date.now() < suppressClickUntil) e.preventDefault();
+      if (Date.now() < suppressClickUntil) { e.preventDefault(); return; }
+      if (!e.target.closest || !canReply()) return;
+      if (e.target.closest('a') || e.target.closest('.sys-row')) return;
+      var row = e.target.closest('.msg-row[data-msg-id]');
+      if (!row) return;
+      e.preventDefault();
+      openReactionBar(row);
+    });
+    thread.addEventListener('scroll', function () { closeReactionPopups(); }, { passive: true });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeReactionPopups();
     });
     thread.addEventListener('dragstart', function (e) {
       if (e.target.closest && e.target.closest('img, a')) e.preventDefault();

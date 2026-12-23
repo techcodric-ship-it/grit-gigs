@@ -55,12 +55,13 @@ async function api(endpoint, opts = {}, _rt = false) {
 function showToast(msg, type = 'info') {
   let t = document.getElementById('toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
-  t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:9999;padding:13px 18px;border-radius:12px;font-size:0.86rem;font-family:'DM Sans',sans-serif;max-width:300px;line-height:1.5;box-shadow:0 8px 32px rgba(0,0,0,0.18);transform:translateY(80px);opacity:0;transition:all 0.32s ease;`;
-  t.style.background = type === 'error' ? '#C0392B' : type === 'success' ? '#1A7A5E' : '#1C1C2E';
-  t.style.color = 'white';
-  t.innerHTML = msg;
-  requestAnimationFrame(() => { t.style.transform = 'translateY(0)'; t.style.opacity = '1'; });
-  setTimeout(() => { t.style.transform = 'translateY(80px)'; t.style.opacity = '0'; }, 3500);
+  const err = type === 'error';
+  t.style.cssText = `position:fixed;bottom:24px;left:50%;z-index:9999;display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:16px;font-size:14px;font-weight:600;font-family:Inter,system-ui,sans-serif;max-width:min(92vw,430px);line-height:1.35;background:rgba(255,255,255,.97);color:#17151d;border:1px solid #e6defc;box-shadow:0 18px 44px rgba(53,28,120,.22);transform:translate(-50%,18px) scale(.97);opacity:0;transition:all .3s cubic-bezier(.2,.9,.25,1.15);pointer-events:none;`;
+  t.innerHTML = '<span style="flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,' + (err ? '#fb7185,#e11d48' : '#7c4dff,#6C3FE8') + ')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (err ? '<path d="M12 6v8"/><path d="M12 17.5h.01"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>') + '</svg></span><span></span>';
+  t.lastChild.textContent = msg;
+  requestAnimationFrame(() => { t.style.transform = 'translate(-50%,0) scale(1)'; t.style.opacity = '1'; });
+  clearTimeout(t._hide);
+  t._hide = setTimeout(() => { t.style.transform = 'translate(-50%,18px) scale(.97)'; t.style.opacity = '0'; }, 3400);
 }
 
 /* ── modal ── */

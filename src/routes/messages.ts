@@ -10,6 +10,7 @@ import {
   conversationsTable,
   conversationParticipantsTable,
   messagesTable,
+  messageReactionsTable,
   usersTable,
   notificationsTable,
   communityGroupsTable,
@@ -33,6 +34,12 @@ import {
   type ReplySnapshot,
   type ReplyTargetRow,
 } from "../lib/message-reply";
+import {
+  parseReaction,
+  reactionAction,
+  summarizeReactions,
+  type MessageReactionSummary,
+} from "../lib/message-reactions";
 
 const uploadsDir = path.join(PROJECT_ROOT, "uploads", "messages");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
@@ -152,6 +159,48 @@ async function replySnapshotsFor(
   }
   return snapshots;
 }
+
+// ── Custom message reactions ─────────────────────────────────────────────
+// Summaries keyed by message id for a page of messages (chip + who list).
+async function reactionsFor(
+  messageIds: string[],
+  viewerId: string,
+): Promise<Map<string, MessageReactionSummary>> {
+  const summaries = new Map<string, MessageReactionSummary>();
+  const ids = [...new Set(messageIds.filter((id) => UUID_RE.test(id)))];
+  if (!ids.length) return summaries;
+  const rows = await db
+    .select({
+      messageId: messageReactionsTable.messageId,
+      reaction: messageReactionsTable.reaction,
+      userId: messageReactionsTable.userId,
+      firstName: usersTable.firstName,
+      lastName: usersTable.lastName,
+      profilePhoto: usersTable.profilePhoto,
+      role: usersTable.role,
+    })
+    .from(messageReactionsTable)
+    .innerJoin(usersTable, eq(usersTable.id, messageReactionsTable.userId))
+    .where(inArray(messageReactionsTable.messageId, ids))
+    .orderBy(messageReactionsTable.createdAt);
+  const byMessage = new Map<string, { reaction: string; userId: string; name: string; profilePhoto: string | null }[]>();
+  for (const row of rows) {
+    const list = byMessage.get(row.messageId) ?? [];
+    list.push({
+      reaction: row.reaction,
+      userId: row.userId,
+      name: row.role === "ADMIN" ? "Grit&Gigs Admin" : fullName(row),
+      profilePhoto: row.role === "ADMIN" ? "/logo.svg?v=4" : row.profilePhoto,
+    });
+    byMessage.set(row.messageId, list);
+  }
+  for (const [messageId, list] of byMessage) {
+    summaries.set(messageId, summarizeReactions(list, viewerId));
+  }
+  return summaries;
+}
+
+const EMPTY_REACTIONS: MessageReactionSummary = { types: [], count: 0, mine: null, entries: [] };
 
 /**
  * Ids (from `candidateIds`, or everyone when omitted) who follow `meId`
@@ -745,10 +794,12 @@ router.get("/messages/conversations/:conversationId/messages", authenticate, asy
   const [admin] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.email, "amuthavananfl@gmail.com")).limit(1);
   const senderMap = new Map(senders.map(s => [s.id, admin && s.id === admin.id ? { ...s, firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: "/logo.svg?v=4" } : s]));
   const replySnapshots = await replySnapshotsFor(messages, convId);
+  const reactionSummaries = await reactionsFor(messages.map(m => m.id), req.user!.id);
   const result = messages.map(m => ({
     ...m,
     sender: senderMap.get(m.senderId) ?? null,
     replyTo: m.replyToId ? replySnapshots.get(m.replyToId) ?? null : null,
+    reactions: reactionSummaries.get(m.id) ?? EMPTY_REACTIONS,
   }));
 
   if (!conv.requestStatus || conv.requestStatus === "accepted") {
@@ -1085,6 +1136,73 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
   }
 
   res.status(201).json({ success: true, data: { message: messagePayload } });
+});
+
+// Toggle / change / remove my custom reaction on a message. One reaction
+// per user per message: same key again removes it, a different key swaps
+// it, null clears it. Participants of an accepted chat only (same gate as
+// replying); the fresh summary is broadcast to the conversation room.
+router.post("/messages/conversations/:conversationId/messages/:messageId/reaction", authenticate, async (req, res): Promise<void> => {
+  const convId = String(req.params.conversationId);
+  const messageId = String(req.params.messageId);
+  const parsed = parseReaction((req.body ?? {}).reaction);
+  if (!parsed.ok) { res.status(400).json({ success: false, message: "Unknown reaction", code: "REACTION_INVALID" }); return; }
+  if (!UUID_RE.test(convId) || !UUID_RE.test(messageId)) {
+    res.status(404).json({ success: false, message: "Message not found" }); return;
+  }
+  const [conv] = await db.select().from(conversationsTable).where(eq(conversationsTable.id, convId)).limit(1);
+  if (!conv) { res.status(404).json({ success: false, message: "Conversation not found" }); return; }
+  if (conv.isGroup) {
+    const [part] = await db.select({ id: conversationParticipantsTable.id }).from(conversationParticipantsTable)
+      .where(and(eq(conversationParticipantsTable.conversationId, convId), eq(conversationParticipantsTable.userId, req.user!.id)))
+      .limit(1);
+    if (!part) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
+  } else if (conv.user1Id !== req.user!.id && conv.user2Id !== req.user!.id) {
+    res.status(403).json({ success: false, message: "Forbidden" }); return;
+  }
+  if (!conv.isGroup && conv.requestStatus && conv.requestStatus !== "accepted") {
+    res.status(403).json({ success: false, message: "Accept the message request before reacting", code: "MESSAGE_REQUEST_PENDING" });
+    return;
+  }
+  const [message] = await db.select({ id: messagesTable.id, conversationId: messagesTable.conversationId })
+    .from(messagesTable).where(eq(messagesTable.id, messageId)).limit(1);
+  if (!message || message.conversationId !== convId) {
+    res.status(404).json({ success: false, message: "Message not found" }); return;
+  }
+
+  const [existing] = await db.select().from(messageReactionsTable)
+    .where(and(eq(messageReactionsTable.messageId, messageId), eq(messageReactionsTable.userId, req.user!.id)))
+    .limit(1);
+  const action = reactionAction(existing?.reaction, parsed.value);
+  if (action === "add") {
+    await db.insert(messageReactionsTable)
+      .values({ messageId, userId: req.user!.id, reaction: parsed.value! })
+      .onConflictDoUpdate({
+        target: [messageReactionsTable.messageId, messageReactionsTable.userId],
+        set: { reaction: parsed.value!, updatedAt: new Date() },
+      });
+  } else if (action === "change") {
+    await db.update(messageReactionsTable)
+      .set({ reaction: parsed.value!, updatedAt: new Date() })
+      .where(eq(messageReactionsTable.id, existing!.id));
+  } else if (action === "remove") {
+    await db.delete(messageReactionsTable).where(eq(messageReactionsTable.id, existing!.id));
+  }
+
+  const summaries = await reactionsFor([messageId], req.user!.id);
+  const reactions = summaries.get(messageId) ?? EMPTY_REACTIONS;
+  const io = req.app.get("io");
+  if (io) {
+    io.to(`conv:${convId}`).emit("message:reaction", {
+      conversationId: convId,
+      messageId,
+      actorId: req.user!.id,
+      // Entries carry names/photos; `mine` is viewer-specific, so clients
+      // recompute it from entries for themselves.
+      reactions: { ...reactions, mine: null },
+    });
+  }
+  res.json({ success: true, data: { messageId, reactions } });
 });
 
 router.put("/messages/conversations/:conversationId/read", authenticate, async (req, res): Promise<void> => {

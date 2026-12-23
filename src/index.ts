@@ -907,6 +907,18 @@ app.set("io", io);
       // Swipe-to-reply: quoted message in the same conversation.
       await col(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_id UUID REFERENCES messages(id) ON DELETE SET NULL`);
       await col(`CREATE INDEX IF NOT EXISTS idx_messages_reply_to ON messages(reply_to_id)`);
+      // Custom SVG message reactions: one per user per message.
+      await col(`CREATE TABLE IF NOT EXISTS message_reactions (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        message_id UUID NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        reaction TEXT NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+        CONSTRAINT message_reactions_message_user_unique UNIQUE (message_id, user_id)
+      )`);
+      await col(`CREATE INDEX IF NOT EXISTS idx_message_reactions_message ON message_reactions(message_id)`);
+      await col(`CREATE INDEX IF NOT EXISTS idx_message_reactions_user ON message_reactions(user_id)`);
       await col(`UPDATE messages SET attachments = COALESCE(attachments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('url', file_url, 'name', file_name)) WHERE file_url IS NOT NULL AND (attachments IS NULL OR attachments = '[]'::jsonb OR attachments = '[{}]'::jsonb)`);
       await col(`ALTER TABLE barter_requests ADD COLUMN IF NOT EXISTS skill_needed TEXT`);
       await col(`ALTER TABLE barter_requests ADD COLUMN IF NOT EXISTS offer_category TEXT`);
