@@ -406,7 +406,7 @@
       var item = document.createElement('div');
       item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '') + (unread ? ' unread' : '');
       item.innerHTML = av +
-        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
+        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (!cv.isGroup && cv.otherUser && cv.otherUser.kycVerified ? ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>' : '') + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
         '<div class="clast">' + c.esc(last) + '</div></div>' +
         '<div class="cmeta">' + (lastAt ? '<div>' + c.esc(lastAt) + '</div>' : '') + (unread ? '<div class="badge">' + unread + '</div>' : '') + '</div>';
       item.addEventListener('click', function () { openConv(cv.id); });

@@ -682,6 +682,10 @@
     loading: false, seq: 0, pendingOwn: 0, lastFocus: null, prevOverflow: ''
   };
 
+  function kycBadgeHtml(u) {
+    if (!u || !u.kycVerified) return '';
+    return ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
+  }
   function commentAuthorName(a) {
     a = a || {};
     return [a.firstName, a.lastName].filter(Boolean).join(' ') || 'Hustler';
@@ -692,7 +696,7 @@
     var cname = '<b>' + esc(ca.firstName || 'hustler') + '</b>';
     if (ca.id) cname = '<a class="cmt-name" href="/profile.html?id=' + esc(ca.id) + '">' + cname + '</a>';
     return '<div class="cmt cmt-preview" data-comments="' + esc(postId) + '" role="button" tabindex="0" aria-label="Open comments">' +
-      cname + ' <span>' + esc(c.content) + '</span></div>';
+      cname + kycBadgeHtml(ca) + ' <span>' + esc(c.content) + '</span></div>';
   }
   function paintCommentPreview(card, postId, count) {
     var box = card && card.querySelector('.card-comments');
@@ -734,7 +738,7 @@
     if (a.id) name = '<a class="comments-name" href="/profile.html?id=' + esc(a.id) + '">' + name + '</a>';
     return '<div class="comments-row' + (pending ? ' is-pending' : '') + '" data-comment-id="' + esc(c.id || '') + '">' +
       '<img class="comments-av" src="' + esc(avatarFor(a)) + '" alt=""/>' +
-      '<div class="comments-body"><div class="comments-line">' + name +
+      '<div class="comments-body"><div class="comments-line">' + name + kycBadgeHtml(a) +
       '<span class="comments-text">' + esc(c.content) + '</span></div>' +
       '<div class="comments-meta">' + esc(pending ? 'Posting…' : timeAgo(c.createdAt)) + '</div></div></div>';
   }
@@ -759,7 +763,7 @@
       '<div class="comments-post-meta"><div class="comments-post-author">' +
       (author.id
         ? '<a href="/profile.html?id=' + esc(author.id) + '">' + esc(commentAuthorName(author)) + '</a>'
-        : esc(commentAuthorName(author))) +
+        : esc(commentAuthorName(author))) + kycBadgeHtml(author) +
       '<span>' + esc(handleFor(author)) + (p.createdAt ? ' · ' + esc(timeAgo(p.createdAt)) : '') + '</span></div>' +
       (caption ? '<div class="comments-post-caption">' + esc(caption) + '</div>' : '') + '</div>';
   }
@@ -1131,7 +1135,7 @@
     el.innerHTML =
       '<div class="card-head">' +
         '<img class="av" src="' + esc(avatarFor(author)) + '" alt=""/>' +
-        '<div class="who"><a href="/profile.html?id=' + esc(author.id) + '"><div class="nm">' + esc(author.firstName || 'Hustler') + (author.kycVerified ? ' <span class="vh">VERIFIED</span>' : '') + '</div>' +
+        '<div class="who"><a href="/profile.html?id=' + esc(author.id) + '"><div class="nm">' + esc(author.firstName || 'Hustler') + kycBadgeHtml(author) + '</div>' +
         '<div class="meta">' + esc(handleFor(author)) + (author.city ? ' · ' + esc(author.city) : '') + '</div></a></div>' +
         followBtn +
       '</div>' +

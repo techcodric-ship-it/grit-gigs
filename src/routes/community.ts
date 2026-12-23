@@ -353,7 +353,7 @@ interface PostRowShape {
     id: string;
     content: string;
     createdAt: Date;
-    author: { id: string; firstName: string; lastName: string; profilePhoto: string | null };
+    author: { id: string; firstName: string; lastName: string; profilePhoto: string | null; kycVerified?: boolean };
   }[];
   // State of the work behind a BARTER / PROJECT post, so the UI can warn a
   // freelancer before they bid on something already finished or underway.
@@ -399,15 +399,15 @@ async function loadFollowingSet(userId: string | undefined, authorIds: string[])
   return out;
 }
 
-async function loadCommentAuthors(commentRows: (typeof communityCommentsTable.$inferSelect)[], postIds: string[]): Promise<Record<string, { id: string; firstName: string; lastName: string; profilePhoto: string | null }[]>> {
-  const map: Record<string, { id: string; firstName: string; lastName: string; profilePhoto: string | null }[]> = {};
+async function loadCommentAuthors(commentRows: (typeof communityCommentsTable.$inferSelect)[], postIds: string[]): Promise<Record<string, { id: string; firstName: string; lastName: string; profilePhoto: string | null; kycVerified: boolean }[]>> {
+  const map: Record<string, { id: string; firstName: string; lastName: string; profilePhoto: string | null; kycVerified: boolean }[]> = {};
   for (const postId of postIds) map[postId] = [];
   if (!commentRows.length) return map;
   const userIds = [...new Set(commentRows.map((c) => c.userId))];
-  let authors: { id: string; firstName: string; lastName: string; profilePhoto: string | null }[] = [];
+  let authors: { id: string; firstName: string; lastName: string; profilePhoto: string | null; kycVerified: boolean }[] = [];
   if (userIds.length) {
     authors = await db
-      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto })
+      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified })
       .from(usersTable)
       .where(inArray(usersTable.id, userIds));
   }
@@ -914,6 +914,7 @@ router.get("/community/posts/:id/comments", optionalAuth, async (req: Request, r
         firstName: usersTable.firstName,
         lastName: usersTable.lastName,
         profilePhoto: usersTable.profilePhoto,
+        kycVerified: usersTable.kycVerified,
       },
     })
     .from(communityCommentsTable)
