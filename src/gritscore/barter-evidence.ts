@@ -112,16 +112,6 @@ function safeDeliveryUrl(raw: string | null | undefined): string | null {
   return value;
 }
 
-/** Completed chain barter (3–4 freelancers, no direct match needed). */
-export interface ChainCompletionRow {
-  chainId: string;
-  givesSkill: string;
-  receivesSkill: string;
-  deliveryLink: string | null;
-  completedAt: Date | null;
-  createdAt: Date;
-}
-
 export interface BuildBarterDraftsArgs {
   userId: string;
   matches: MatchRow[];
@@ -129,7 +119,6 @@ export interface BuildBarterDraftsArgs {
   deliveries: DeliveryRow[];
   reviews: ReviewRow[];
   communityOrders?: CommunityBarterOrderRow[];
-  chainCompletions?: ChainCompletionRow[];
   limit?: number;
 }
 
@@ -142,7 +131,6 @@ export function buildBarterDrafts({
   deliveries,
   reviews,
   communityOrders = [],
-  chainCompletions = [],
   limit = BARTER_EVIDENCE_CAP,
 }: BuildBarterDraftsArgs): BarterEvidenceDraft[] {
   const cap = Math.max(0, Math.min(Math.floor(limit), BARTER_EVIDENCE_CAP));
@@ -207,25 +195,6 @@ export function buildBarterDrafts({
       skills: skillsFrom(...order.skills),
       evidenceStatus: "ok",
       evidenceNote: "Both sides delivered this barter",
-    });
-  }
-
-  for (const chain of chainCompletions) {
-    const date = ymd(chain.completedAt ?? chain.createdAt);
-    const offered = cleanSkill(chain.givesSkill);
-    const needed = cleanSkill(chain.receivesSkill);
-    push({
-      sourceRef: `barter:chain:${chain.chainId}`,
-      evidenceType: "barter_completion",
-      title: `${offered || "A skill"} ↔ ${needed || "a skill"} (chain barter)`.slice(0, 200),
-      description: `Completed a chain barter on Grit&Gigs: delivered ${offered || "a skill"} and received ${needed || "a skill"}. Every member delivered and accepted inside the platform.`.slice(0, 500),
-      role: "Chain barter completion",
-      startDate: date,
-      endDate: date,
-      proofUrl: safeDeliveryUrl(chain.deliveryLink),
-      skills: skillsFrom(offered, needed),
-      evidenceStatus: "ok",
-      evidenceNote: "Chain barter completed on Grit&Gigs",
     });
   }
 

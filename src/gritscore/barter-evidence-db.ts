@@ -146,32 +146,7 @@ export async function collectBarterEvidence(userId: string, limit = BARTER_EVIDE
       /* community tables may be absent on older deployments — skip */
     }
 
-    // Completed chain barters count as proof too (raw SQL: chain tables are
-    // ensured lazily and may not exist on older deployments).
-    let chainCompletions: Parameters<typeof buildBarterDrafts>[0]["chainCompletions"] = [];
-    try {
-      const result = await pool.query(
-        `SELECT c.id AS chain_id, m.gives_skill, m.receives_skill, m.delivery_link,
-                c.completed_at, c.created_at
-           FROM chain_members m JOIN chain_barters c ON c.id = m.chain_id
-          WHERE m.user_id = $1 AND c.status = 'COMPLETED'
-          ORDER BY c.completed_at DESC NULLS LAST
-          LIMIT 6`,
-        [userId],
-      );
-      chainCompletions = result.rows.map((row: Record<string, unknown>) => ({
-        chainId: String(row.chain_id),
-        givesSkill: String(row.gives_skill ?? ""),
-        receivesSkill: String(row.receives_skill ?? ""),
-        deliveryLink: row.delivery_link == null ? null : String(row.delivery_link),
-        completedAt: row.completed_at ? new Date(row.completed_at as string) : null,
-        createdAt: new Date(row.created_at as string),
-      }));
-    } catch {
-      /* chain tables may not exist yet — skip chain evidence */
-    }
-
-    return buildBarterDrafts({ userId, matches, requests, deliveries, reviews, communityOrders, chainCompletions, limit });
+    return buildBarterDrafts({ userId, matches, requests, deliveries, reviews, communityOrders, limit });
   } catch (err) {
     // null means "could not read", so callers keep any derived rows already on
     // the card instead of mistaking a transient failure for no barter history.
