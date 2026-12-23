@@ -119,6 +119,19 @@
     .btn,.choose-btn,.fld input,.fld select,.fld textarea{transition:none;}
     .primary:hover,.choose-btn:hover{transform:none;}
   }
+  /* choose buttons: .fld label{display:block} was overriding inline-flex,
+     leaving icon+text top-left in a tall oval — force centered flex */
+  .fld label.choose-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:0;padding:0 18px;text-align:center;line-height:1.2;}
+  .fld label.choose-btn svg{flex:0 0 auto;width:17px;height:17px;}
+  .choose .remove-btn{justify-content:center;}
+  @media (max-width:640px){
+    .card{overflow:clip;}
+    .choose{grid-template-columns:1fr;}
+    .choose-btn,.choose .remove-btn{width:100%;}
+    .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom));}
+    .save-bar{bottom:calc(16px + env(safe-area-inset-bottom));margin:16px 0 0;padding:10px;}
+    .save-bar .btn{min-height:52px;}
+  }
 </style>
 <noscript><style>.reveal{opacity:1;transform:none;}</style></noscript>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
