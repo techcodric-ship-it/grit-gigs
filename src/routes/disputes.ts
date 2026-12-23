@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, and, desc, or, inArray } from "drizzle-orm";
 import { db, disputesTable, ordersTable, projectsTable, barterRequestsTable, barterMatchesTable, communityOrdersTable, servicesTable, usersTable, notificationsTable } from "../db";
 import { authenticate } from "../middlewares/authenticate";
+import { postOrderSystemMessage, disputeSystemText } from "../lib/order-system-message";
 
 const router: IRouter = Router();
 
@@ -10,7 +11,7 @@ const router: IRouter = Router();
 // request id, owner-only). ORDER targetId may be a service order id or a
 // community order id. Either party may raise; otherPartyId gets notified.
 async function resolveDisputeTarget(targetType: string, targetId: string, userId: string):
-  Promise<{ otherPartyId: string | null; kind: "match" | "communityOrder" | "order" | "project" | "barterRequest" } | { error: number; message: string }> {
+  Promise<{ otherPartyId: string | null; kind: "match" | "communityOrder" | "order" | "project" | "barterRequest"; buyerId?: string; sellerId?: string; orderKind?: string } | { error: number; message: string }> {
   if (targetType === "BARTER") {
     const [match] = await db.select().from(barterMatchesTable).where(eq(barterMatchesTable.id, targetId)).limit(1);
     if (match) {
@@ -20,7 +21,7 @@ async function resolveDisputeTarget(targetType: string, targetId: string, userId
     const [cOrder] = await db.select().from(communityOrdersTable).where(eq(communityOrdersTable.id, targetId)).limit(1);
     if (cOrder) {
       if (cOrder.buyerId !== userId && cOrder.sellerId !== userId) return { error: 403, message: "You are not party to this order" };
-      return { otherPartyId: cOrder.buyerId === userId ? cOrder.sellerId : cOrder.buyerId, kind: "communityOrder" };
+      return { otherPartyId: cOrder.buyerId === userId ? cOrder.sellerId : cOrder.buyerId, kind: "communityOrder", buyerId: cOrder.buyerId, sellerId: cOrder.sellerId, orderKind: cOrder.kind };
     }
     const [barter] = await db.select().from(barterRequestsTable).where(eq(barterRequestsTable.id, targetId)).limit(1);
     if (!barter) return { error: 404, message: "Barter match/order not found" };
@@ -36,7 +37,7 @@ async function resolveDisputeTarget(targetType: string, targetId: string, userId
     const [cOrder] = await db.select().from(communityOrdersTable).where(eq(communityOrdersTable.id, targetId)).limit(1);
     if (!cOrder) return { error: 404, message: "Order not found" };
     if (cOrder.buyerId !== userId && cOrder.sellerId !== userId) return { error: 403, message: "You are not party to this order" };
-    return { otherPartyId: cOrder.buyerId === userId ? cOrder.sellerId : cOrder.buyerId, kind: "communityOrder" };
+    return { otherPartyId: cOrder.buyerId === userId ? cOrder.sellerId : cOrder.buyerId, kind: "communityOrder", buyerId: cOrder.buyerId, sellerId: cOrder.sellerId, orderKind: cOrder.kind };
   }
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, targetId)).limit(1);
   if (!project) return { error: 404, message: "Project not found" };
@@ -62,6 +63,12 @@ router.post("/disputes", authenticate, async (req: Request, res: Response): Prom
   if (existing) { res.status(400).json({ success: false, message: "You already have an open dispute for this item" }); return; }
 
   const [dispute] = await db.insert(disputesTable).values({ targetType, targetId, raisedById: userId, reason: reason.trim() }).returning();
+  if (target.kind === "communityOrder" && target.orderKind === "BARTER" && target.buyerId && target.sellerId) {
+    void postOrderSystemMessage(req, {
+      buyerId: target.buyerId, sellerId: target.sellerId, senderId: userId,
+      text: disputeSystemText(reason),
+    });
+  }
 
   if (otherPartyId) {
     const [n] = await db.insert(notificationsTable).values({

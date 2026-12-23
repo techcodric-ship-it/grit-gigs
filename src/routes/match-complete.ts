@@ -289,7 +289,7 @@ router.post("/barter/matches/:id/deliver", authenticate, async (req: Request, re
     .where(eq(conversationsTable.matchId, matchId))
     .limit(1);
   if (conv) {
-    const msgStart = revisionNumber > 0 ? "🔄 *Project Re-delivered!*" : "📦 *Project Delivered!*";
+    const msgStart = revisionNumber > 0 ? "📦 *Project Re-delivered!*" : "📦 *Project Delivered!*";
     const inboxMsg = `${msgStart}\n\n${deliveryNote || "No description provided."}${link ? `\n\n🔗 Deliverable: ${link}` : ""}\n\n_Please review the delivery and respond._`;
     await db.insert(messagesTable).values({
       conversationId: conv.id,

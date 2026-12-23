@@ -257,6 +257,8 @@
       return (k === 'REEL' || k === 'CLIP') ? 'Shared a clip' : 'Shared a post';
     }
     if (lm.messageText) {
+      var sysPrev = parseBarterSystemMessage(lm.messageText);
+      if (sysPrev) return sysPrev.title;
       var legacy = detectLegacyShare(lm.messageText);
       if (legacy) return legacy.type === 'shared_profile' ? 'Shared a profile' : (/^\s*Clip\b/i.test(lm.messageText) ? 'Shared a clip' : 'Shared a post');
       return strip(lm.messageText).slice(0, 60);
@@ -863,7 +865,9 @@
       if (atts[i] && (atts[i].type === 'shared_post' || atts[i].type === 'shared_profile')) { shared = atts[i]; break; }
     }
     if (shared) return attachmentLabel(shared);
-    var text = String((m && m.messageText) || '').replace(/\s+/g, ' ').trim();
+    var sysSnap = parseBarterSystemMessage(m && m.messageText);
+    if (sysSnap) return sysSnap.title;
+    var text = String((m && m.messageText) || '').replace(/[\u2060\s]+/g, ' ').trim();
     var legacy = text ? detectLegacyShare(text) : null;
     if (legacy) {
       var note = legacyNoteText(text, legacy.matched).replace(/\s+/g, ' ').trim();
@@ -948,6 +952,90 @@
     // Original is outside the loaded page of the thread — ignore gracefully.
     c.toast('Original message is not in the loaded thread');
   }
+
+  // ── barter system messages ──
+  // Barter events (accept / deliver / revision / complete / dispute) land in
+  // chat as plain text from the server — some prefixed with three word
+  // joiners (classic exchanges), others as fixed emoji templates (community
+  // orders, gig orders, squads). Parse ONLY those exact anchored templates
+  // into a structured event so they render as a centered system card; any
+  // other text (including a user typing similar words mid-sentence) stays a
+  // normal bubble. All captured note/link text is escaped at render time.
+  function parseBarterSystemMessage(raw) {
+    var text = String(raw || '');
+    var marked = /^\u2060\u2060\u2060/.test(text);
+    var body = text.replace(/^\u2060+/, '').trim();
+    var m;
+    // Classic exchange templates (word-joiner marked).
+    if (marked) {
+      if (/^Exchange completed! Leave a review for your partner\.$/.test(body))
+        return { kind: 'complete', title: 'Exchange completed', subtitle: 'Leave a review for your partner.' };
+      if (/^Both sides have completed their part! Please deliver the project\.$/.test(body))
+        return { kind: 'accepted', title: 'Both sides ready', subtitle: 'Both sides have completed their part — please deliver the project.' };
+      if (/^I've accepted your deliverable! Waiting for you to accept mine\.$/.test(body))
+        return { kind: 'accepted', title: 'Deliverable accepted', subtitle: 'Waiting for the other side to accept too.' };
+      m = body.match(/^🔄 Revision requested(?::\s*([\s\S]+))?$/);
+      if (m) return { kind: 'revision', title: 'Revision requested', subtitle: (m[1] || '').trim() || 'Your partner asked for changes to the delivery.' };
+    }
+    // Community order accepted: "✅ Barter offer accepted (₹500)\nChat is open…"
+    m = body.match(/^✅ (Barter offer|Gig order|Proposal) accepted(?:\s*\((₹[\d,]+)\))?\nChat is open — discuss the work here\.$/);
+    if (m) return { kind: 'accepted', title: m[1] + ' accepted', subtitle: 'Chat is open — discuss the work here.', chip: m[2] || '' };
+    // Delivery: "📦 *Project Delivered!*\n\n<note>\n\n🔗 Deliverable: <link>\n\n_<footer>_"
+    m = body.match(/^📦 \*(Project Re-delivered!|Project Delivered!|Work Delivered!)\*( \(again\))?\n\n([\s\S]+)$/);
+    if (m) {
+      var rest = m[3];
+      var link = '';
+      var lm = rest.match(/\n\n🔗 Deliverable: (https?:\/\/\S+)/);
+      if (lm) { link = lm[1]; rest = rest.replace(lm[0], ''); }
+      rest = rest.replace(/\n\n_[^_]*_\s*$/, '').trim();
+      var again = /Re-delivered/.test(m[1]) || !!m[2];
+      return { kind: 'deliver', title: again ? 'Work re-delivered' : 'Work delivered',
+        subtitle: rest && rest !== 'No description provided.' ? rest : 'Review the delivery in Orders, then accept it or request a revision.',
+        link: link };
+    }
+    // Revision (gig orders / squads).
+    m = body.match(/^🔄 \*Revision [Rr]equested\*(?::\n\n([\s\S]+)|\n\n([\s\S]+))?$/);
+    if (m) {
+      var note = (m[1] || m[2] || '').replace(/\n\n_[^_]*_\s*$/, '').trim();
+      return { kind: 'revision', title: 'Revision requested', subtitle: note || 'Please review and update the work.' };
+    }
+    if (/^🚫 Exchange cancelled\.$/.test(body))
+      return { kind: 'cancelled', title: 'Exchange cancelled', subtitle: 'This barter was cancelled.' };
+    if (/^I've completed my part of the exchange!$/.test(body))
+      return { kind: 'accepted', title: 'Part completed', subtitle: 'Waiting for the partner to confirm.' };
+    // Dispute (no chat template exists yet — anchored so a future one renders).
+    m = body.match(/^(?:⚖️|🚨)\s*Dispute (?:raised|filed|opened)\b[.:-]?\s*([\s\S]*)$/i);
+    if (m) return { kind: 'dispute', title: 'Dispute raised', subtitle: (m[1] || '').trim() || 'Our team will review it shortly.' };
+    return null;
+  }
+  var SYS_ICONS = {
+    accepted: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    deliver: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z"/><path d="M3.3 8.3 12 13.3l8.7-5"/><path d="M12 13.3V21"/></svg>',
+    revision: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>',
+    complete: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>',
+    dispute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 21h14M12 6 6 6m6 0 6 0"/><path d="M6 6l-2.5 6a3.5 3.5 0 0 0 5 0L6 6ZM18 6l-2.5 6a3.5 3.5 0 0 0 5 0L18 6Z"/></svg>',
+    cancelled: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+  };
+  function systemOrderHref() {
+    if (activeConv && activeConv.orderId) return '/orders.html?id=' + encodeURIComponent(activeConv.orderId);
+    if (activeConv && activeConv.matchId) return '/orders.html?tab=exchanges';
+    if (ctxOrderId) return '/orders.html?id=' + encodeURIComponent(ctxOrderId);
+    if (ctxMatchId) return '/orders.html?tab=exchanges';
+    return '/orders.html';
+  }
+  function systemCardHtml(sys, m) {
+    var time = c.timeAgo(m.createdAt || new Date().toISOString());
+    return '<div class="sys-card sys-' + sys.kind + '" role="status">'
+      + '<span class="sys-ico">' + (SYS_ICONS[sys.kind] || SYS_ICONS.accepted) + '</span>'
+      + '<div class="sys-body"><div class="sys-title">' + c.esc(sys.title)
+      + (sys.chip ? ' <span class="sys-chip">' + c.esc(sys.chip) + '</span>' : '') + '</div>'
+      + (sys.subtitle ? '<div class="sys-sub">' + c.esc(sys.subtitle) + '</div>' : '')
+      + '<div class="sys-foot"><span class="sys-time">' + c.esc(time) + '</span>'
+      + (sys.link ? '<a class="sys-btn ghost" href="' + c.esc(sys.link) + '" target="_blank" rel="noopener noreferrer">Open deliverable</a>' : '')
+      + '<a class="sys-btn" href="' + systemOrderHref() + '">View order</a>'
+      + '</div></div></div>';
+  }
+
   function renderMessage(m, animate) {
     if (m && m.id) {
       if (seenMsgIds[m.id]) return null;
@@ -1001,6 +1089,18 @@
       var sep = document.createElement('div');
       sep.className = 'date-sep'; sep.textContent = dateLabel(when);
       $('thread').appendChild(sep);
+    }
+    // Barter system event: centered card, no avatar/reply/ticks, and it
+    // breaks any same-sender grouping run around it.
+    var sysEvent = (!allAtts.length && !m.replyToId) ? parseBarterSystemMessage(rawText) : null;
+    if (sysEvent) {
+      var sysEl = document.createElement('div');
+      sysEl.className = 'msg-row sys-row' + (animate ? ' pop' : '');
+      if (m.id) sysEl.setAttribute('data-msg-id', m.id);
+      sysEl.innerHTML = systemCardHtml(sysEvent, m);
+      $('thread').appendChild(sysEl);
+      lastMsgMeta = { senderId: null, when: when, el: null };
+      return sysEl;
     }
     var inGroup = !!(activeConv && activeConv.isGroup);
     var grouped = !newDay && lastMsgMeta && lastMsgMeta.senderId === m.senderId
@@ -1222,7 +1322,7 @@
       if (!canReply()) return;
       var target = e.target;
       if (!target.closest) return;
-      if (target.closest('.msg-reply-btn') || target.closest('video')) return;
+      if (target.closest('.msg-reply-btn') || target.closest('video') || target.closest('.sys-row')) return;
       var row = target.closest('.msg-row[data-msg-id]');
       if (!row) return;
       clearTimeout(row._swipeTimer);

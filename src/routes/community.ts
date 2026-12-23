@@ -12,6 +12,7 @@ import { resolveGigAmount, canAfford } from "../lib/wallet-guards";
 import { areConnected } from "../lib/connections";
 import { PLATFORM_COMMISSION_PCT } from "../lib/subscriptions";
 import { applyBarterCompletionToGritScore } from "../gritscore/router";
+import { postOrderSystemMessage, deliverSystemText, revisionSystemText, completeSystemText, cancelSystemText } from "../lib/order-system-message";
 import { notifyAllUsersNewListing } from "../lib/email";
 import multer from "multer";
 import path from "path";
@@ -2039,6 +2040,12 @@ router.put("/community/orders/:id/deliver", authenticate, async (req: Request, r
       ? `${req.user!.firstName} delivered. Please review it.`
       : `${req.user!.firstName} delivered their side of the barter. Please deliver yours too.`,
     `/orders`);
+  if (order.kind === "BARTER") {
+    void postOrderSystemMessage(req, {
+      buyerId: order.buyerId, sellerId: order.sellerId, senderId: meId,
+      text: deliverSystemText({ note, link, fileCount: files.length, redelivered: order.status === "REVISION" }),
+    });
+  }
   res.status(200).json({ success: true, data: { order: { ...(updated ?? order), ...flags }, delivery, ...flags, bothDelivered } });
 });
 
@@ -2218,7 +2225,13 @@ router.put("/community/orders/:id/complete", authenticate, async (req: Request, 
     `/orders`
   );
   // Completed barter = GritScore proof for both sides (+10..+18, notified).
-  if (isBarter) void applyBarterCompletionToGritScore([order.buyerId, order.sellerId]);
+  if (isBarter) {
+    void applyBarterCompletionToGritScore([order.buyerId, order.sellerId]);
+    void postOrderSystemMessage(req, {
+      buyerId: order.buyerId, sellerId: order.sellerId, senderId: req.user!.id,
+      text: completeSystemText(),
+    });
+  }
   const completeFlags = await orderDeliveryFlags(order);
   res.status(200).json({
     success: true,
@@ -2260,6 +2273,12 @@ router.put("/community/orders/:id/revise", authenticate, async (req: Request, re
     .insert(communityOrderDeliveriesTable)
     .values({ orderId: order.id, senderId: meId, note: note ? `Revision request: ${note}` : "Revision requested", files: [], isRevision: true });
   notify(otherId, "COMMUNITY_ORDER_REVISION", "Revision requested", note ? `${req.user!.firstName} requested a revision: ${note.slice(0, 120)}` : `${req.user!.firstName} requested a revision.`, `/orders`);
+  if (isBarter) {
+    void postOrderSystemMessage(req, {
+      buyerId: order.buyerId, sellerId: order.sellerId, senderId: meId,
+      text: revisionSystemText(note),
+    });
+  }
   const reviseFlags = await orderDeliveryFlags(order);
   res.status(200).json({ success: true, data: { ...updated, ...reviseFlags } });
 });
@@ -2280,6 +2299,14 @@ router.put("/community/orders/:id/cancel", authenticate, async (req: Request, re
   if (!updated) { res.status(409).json({ success: false, message: "Order state changed — cannot cancel now" }); return; }
   const other = order.buyerId === meId ? order.sellerId : order.buyerId;
   notify(other, "COMMUNITY_ORDER_CANCELLED", "Order cancelled", `${req.user!.firstName} cancelled the order.`, `/orders`);
+  if (order.kind === "BARTER") {
+    void postOrderSystemMessage(req, {
+      buyerId: order.buyerId, sellerId: order.sellerId,
+      senderId: meId === order.buyerId || meId === order.sellerId ? meId : order.buyerId,
+      text: cancelSystemText(),
+      createIfMissing: order.status !== "PENDING",
+    });
+  }
   res.status(200).json({ success: true, data: updated });
 });
 
