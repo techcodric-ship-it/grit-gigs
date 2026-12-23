@@ -2046,10 +2046,10 @@
         '<div><div class="nm">' + esc(me.firstName || 'Hustler') + '</div>' +
         '<div class="ct">' + esc(handleFor(me)) + '</div></div>' +
         '</div>' +
-        '<a class="dd-item" href="/profile.html?id=' + esc(me.id) + '" data-go="/profile.html?id=' + esc(me.id) + '">View profile</a>' +
-        '<a class="dd-item" href="/wallet.html">Transactions</a>' +
-        '<a class="dd-item" href="/orders.html">Orders</a>' +
-        '<a class="dd-item" href="/settings.html">Settings</a>' +
+        '<a class="dd-item" href="/profile.html?id=' + esc(me.id) + '" data-go="/profile.html?id=' + esc(me.id) + '"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>View profile</a>' +
+        '<a class="dd-item" href="/wallet.html"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6"/></svg>Transactions</a>' +
+        '<a class="dd-item" href="/orders.html"><svg viewBox="0 0 24 24"><path d="M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z"/><path d="M3.3 8.3 12 13.3l8.7-5"/><path d="M12 13.3V21"/></svg>Orders</a>' +
+        '<a class="dd-item" href="/settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Settings</a>' +
         '<div class="dd-sep"></div>' +
         '<button class="dd-item dd-logout" id="ddLogout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>';
       menu.querySelectorAll('a.dd-item[data-go]').forEach(function (x) {

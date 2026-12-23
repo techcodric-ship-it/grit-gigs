@@ -1182,6 +1182,18 @@ html body .nav-logo-mark:has(img) img {
 .ddmenu button.dd-item.dd-logout svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 @media (prefers-reduced-motion:reduce){#railUser .rail-logout,#railUser .rail-signin{transition:none;}}
 
+
+/* Topnav dropdown: escape .icons a sizing, one-line designed items */
+.ddmenu{width:min(260px,calc(100vw - 24px));box-sizing:border-box}
+.ddmenu .dd-head>div{min-width:0}
+.ddmenu .dd-head .nm,.ddmenu .dd-head .ct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddmenu a.dd-item,.ddmenu button.dd-item{display:flex;align-items:center;gap:11px;width:100%;height:auto;min-height:44px;padding:10px 12px;box-sizing:border-box;white-space:nowrap;font-size:14px;font-weight:650;color:var(--ink);text-decoration:none}
+.ddmenu a.dd-item svg,.ddmenu button.dd-item svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:#6C3FE8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ddmenu a.dd-item:hover{background:#f5f1ff;color:#5b32c8}
+.ddmenu button.dd-item.dd-logout{color:#e11d48}
+.ddmenu button.dd-item.dd-logout svg{stroke:currentColor}
+.ddmenu .dd-sep{margin:6px 4px}
+
 /* ── Instagram-style comments: 1 preview on card + animated sheet ── */
 .post-card .view-all-comments{
   display:block;margin:1px 0 3px;padding:2px 0;border:none;background:none;
