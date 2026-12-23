@@ -23,10 +23,12 @@
     nav.className = 'app-left-sidebar';
     nav.setAttribute('aria-label', 'Primary navigation');
     nav.innerHTML = items.map(function (item) {
-      return '<a class="app-side-link' + (isActive(item[1]) ? ' active' : '') + '" href="' + item[1] + '" title="' + item[0] + '">' +
+      var badge = item[0] === 'Messages' ? '<span class="app-side-badge" id="appSideMsgBadge" style="display:none;">0</span>'
+        : item[0] === 'Inbox' ? '<span class="app-side-badge" id="appSideNotifBadge" style="display:none;">0</span>' : '';
+      return '<a class="app-side-link' + (isActive(item[1]) ? ' active' : '') + '" href="' + item[1] + '" title="' + item[0] + '"' + (isActive(item[1]) ? ' aria-current="page"' : '') + '>' +
         '<span class="app-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true">' + item[2] + '</svg></span>' +
-        '<span class="app-side-label">' + item[0] + '</span></a>';
-    }).join('') + '<a class="app-side-link app-side-profile" href="/profile.html" id="appSideProfile" title="Profile"><span class="app-side-icon"><img id="appSideAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt="" /></span><span class="app-side-label">Profile</span></a>';
+        '<span class="app-side-label">' + item[0] + '</span>' + badge + '</a>';
+    }).join('') + '<a class="app-side-link app-side-profile' + (path === '/profile.html' ? ' active' : '') + '" href="/profile.html" id="appSideProfile" title="Profile"' + (path === '/profile.html' ? ' aria-current="page"' : '') + '><span class="app-side-icon"><img id="appSideAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt="" /></span><span class="app-side-label">Profile</span></a>';
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('desktop-app-shell');
 
@@ -52,6 +54,15 @@
     var navProfile = document.getElementById('navProfile');
     if (source && avatar && source.src && !source.src.includes('dicebear.com/9.x/initials/svg?seed=grit')) avatar.src = source.src;
     if (navProfile && profile) profile.href = navProfile.href;
+    // Mirror top-nav unread counts into the sidebar badges.
+    [['msgBadge', 'appSideMsgBadge'], ['notifBadge', 'appSideNotifBadge']].forEach(function (pair) {
+      var src = document.getElementById(pair[0]);
+      var dst = document.getElementById(pair[1]);
+      if (!dst) return;
+      var n = src ? parseInt(src.textContent, 10) || 0 : 0;
+      dst.textContent = n > 99 ? '99+' : String(n);
+      dst.style.display = n > 0 ? '' : 'none';
+    });
   }
 
   function start() {

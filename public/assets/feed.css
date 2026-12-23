@@ -77,13 +77,16 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .topnav .icons { display: flex; gap: 6px; align-items: center; }
 .topnav .icons a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink); font-size: 21px; }
 .topnav .icons a.on { background: #F0EAFF; }
-.topnav .icons a:hover { color: var(--ink-2); }
+.topnav .icons a { transition: background .15s ease, transform .15s ease; }
+.topnav .icons a:hover { color: var(--ink-2); background: #f5f1ff; }
+.topnav .icons a:active { transform: scale(.94); }
+.topnav .icons a:focus-visible { outline: 2px solid #6C3FE8; outline-offset: 2px; }
 .topnav .icons svg { width: 23px; height: 23px; fill: none; stroke: #6C3FE8; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: fill .12s ease; }
 .topnav .icons a.on svg { fill: #6C3FE8; stroke: #6C3FE8; }
 .topnav .icons a:hover svg { fill: #EFE6FF; }
-.topnav .avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.topnav .avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(108,63,232,.45); }
 .badge { position: relative; }
-.badge .cnt { position: absolute; top: 2px; right: 2px; background: var(--signal); color: #fff; font-size: 9px; font-weight: 700; min-width: 15px; height: 15px; border-radius: 8px; display: grid; place-items: center; padding: 0 3px; }
+.badge .cnt { position: absolute; top: 1px; right: 1px; background: linear-gradient(120deg,#8b6cff,#6C3FE8); color: #fff; font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 99px; display: grid; place-items: center; padding: 0 4px; box-shadow: 0 3px 8px rgba(108,63,232,.35); border: 1.5px solid #fff; }
 
 /* GritScore is new: a small flag on the top-nav icon and a pill in the desktop
    sidebar so people notice it. Flex order puts it directly after Home on the
