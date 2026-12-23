@@ -78,7 +78,7 @@ export function renderScoreShell(
   const description =
     card.summary?.slice(0, 200) ||
     `${verificationLabel(card.verificationTier)} proof summary${skills.length ? ` covering ${skills.join(", ")}` : ""}.`;
-  const image = `${input.origin}/api/gritscore/public/${encodeURIComponent(card.slug)}/card.png?v=2`;
+  const image = `${input.origin}/api/gritscore/public/${encodeURIComponent(card.slug)}/card.png?v=3`;
 
   let out = replaceMeta(html, {
     "og:type": "profile",
@@ -86,8 +86,8 @@ export function renderScoreShell(
     "og:description": description,
     "og:url": canonical,
     "og:image": image,
-    "og:image:width": "900",
-    "og:image:height": "1350",
+    "og:image:width": "680",
+    "og:image:height": "1320",
     "twitter:card": "summary_large_image",
     "twitter:title": title,
     "twitter:description": description,

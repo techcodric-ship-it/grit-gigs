@@ -1,4 +1,4 @@
-﻿// GritScore API. Mounted at /api/gritscore *before* the terminal 404 in
+// GritScore API. Mounted at /api/gritscore *before* the terminal 404 in
 // routes/index.ts (see app.ts). Public reads, owner writes, referee links and
 // admin tools share one router so the permission model is visible in one file.
 
@@ -49,7 +49,7 @@ import { classifyEvidence, detectAbuse, detectFileKind, normaliseUrl, checkProof
 import { normalisePortfolioLinks, publicLinks } from "./links";
 import { collectBarterEvidence } from "./barter-evidence-db";
 import { PdfExtractionError, extractPdfText, isPdf } from "./pdf";
-import { renderCardPdf, renderCardPng, type CardData } from "./card";
+import { renderCardDownloadPng, renderCardPdf, renderCardPng, type CardData, type CardItem } from "./card";
 import {
   completeGritScoreOrder,
   countConfirmedReferees,
@@ -626,9 +626,45 @@ async function isOwnerPro(userId: string): Promise<boolean> {
   return isProActive(await getActiveGritScorePro(userId));
 }
 
+function cardBadge(item: GritScoreItem): { badge: string; badgeKind: CardItem["badgeKind"] } {
+  if (item.evidenceType === "barter_completion") return { badge: "Barter verified", badgeKind: "barter" };
+  if (item.evidenceType === "barter_review") return { badge: "Review received", badgeKind: "barter" };
+  if (item.evidenceStatus === "ok") return { badge: "Checked", badgeKind: "ok" };
+  if (item.evidenceStatus === "blocked") return { badge: "Link is up", badgeKind: "warn" };
+  if (item.proofUrl) return { badge: "Link included", badgeKind: "link" };
+  if (item.proofFileName) return { badge: "File attached", badgeKind: "link" };
+  return { badge: "Self-reported", badgeKind: "self" };
+}
+
+function timeAgoLabel(value: Date | string | null | undefined): string {
+  const time = value ? new Date(value).getTime() : 0;
+  if (!time) return "recently";
+  const mins = Math.max(0, Math.floor((Date.now() - time) / 60000));
+  if (mins < 60) return mins <= 1 ? "just now" : `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  const months = Math.floor(days / 30);
+  return months < 12 ? `${months}mo ago` : `${Math.floor(months / 12)}y ago`;
+}
+
 async function buildCardData(scan: GritScoreScan, items: GritScoreItem[], opts: { ownerView: boolean; isPro: boolean }): Promise<CardData> {
   const showScore = opts.ownerView || canShowExactScore({ showExactScore: scan.showExactScore, score: scan.score });
-  const [stats, referees] = await Promise.all([reviewStats(scan.id), listReferees(scan.id)]);
+  const [stats, referees, reviews] = await Promise.all([
+    reviewStats(scan.id),
+    listReferees(scan.id),
+    listVisibleReviews(scan.id),
+  ]);
+  // Latest first, same ordering as the real card back (work dates, then added).
+  const latest = [...items].sort((a, b) => {
+    const work = (i: GritScoreItem) => Math.max(
+      i.startDate ? new Date(i.startDate).getTime() || 0 : 0,
+      i.endDate ? new Date(i.endDate).getTime() || 0 : 0,
+    );
+    return work(b) - work(a) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  const confirmedReferees = referees.filter((r) => r.status === "CONFIRMED");
   return {
     displayName: scan.displayName || "Grit&Gigs member",
     headline: scan.headline,
@@ -641,10 +677,31 @@ async function buildCardData(scan: GritScoreScan, items: GritScoreItem[], opts: 
     showScore,
     photoUrl: safePhotoUrl(scan.photoUrl),
     itemCount: items.length,
-    proofCount: items.filter((i) => i.evidenceStatus === "ok").length,
-    confirmedReferees: referees.filter((r) => r.status === "CONFIRMED").length,
+    // Front trust chip on the real card: checked OR a proof link/file present.
+    proofCount: items.filter((i) => i.evidenceStatus === "ok" || i.proofUrl || i.proofFileName).length,
+    checkedItems: items.filter((i) => i.evidenceStatus === "ok").length,
+    confirmedReferees: confirmedReferees.length,
     reviewAverage: stats.average,
     reviewCount: stats.count,
+    template: cardTemplate(scan, opts.isPro),
+    summary: scan.summary,
+    roles: scan.extracted?.roles?.slice(0, 4) ?? [],
+    items: latest.slice(0, 8).map((item) => ({
+      title: item.title,
+      description: item.description,
+      role: item.role,
+      dateRange: [item.startDate, item.endDate].filter(Boolean).join(" \u2013 ") || null,
+      ...cardBadge(item),
+      proofLabel: item.proofUrl ? proofLabel(item.proofUrl) : item.proofFileName ? "Attached file" : null,
+      skills: (item.skills ?? []).slice(0, 8),
+    })),
+    links: publicLinks(scan, items),
+    reviews: [...reviews]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 3)
+      .map((r) => ({ name: r.reviewerName, stars: r.stars, comment: r.comment, when: timeAgoLabel(r.createdAt) })),
+    referees: confirmedReferees.filter((r) => r.name).map((r) => ({ name: r.name as string, relation: r.relation })),
+    updatedLabel: timeAgoLabel(scan.updatedAt || scan.createdAt),
   };
 }
 
@@ -1830,7 +1887,8 @@ router.get("/scans/:id/card.png", authenticate, gritDbGate, async (req: Request,
     const scan = await ensureFreshScan(owned);
     const items = await listItems(scan.id);
     const pro = await isOwnerPro(req.user!.id);
-    const png = await renderCardPng(await buildCardData(scan, items, { ownerView: true, isPro: pro }));
+    // Download image = the real card, front and back side by side.
+    const png = await renderCardDownloadPng(await buildCardData(scan, items, { ownerView: true, isPro: pro }));
     res.setHeader("Content-Type", "image/png");
     res.setHeader("Cache-Control", "private, max-age=60");
     res.send(png);

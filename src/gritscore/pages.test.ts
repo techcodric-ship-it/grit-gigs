@@ -10,8 +10,8 @@ const SHELL = `<!DOCTYPE html>
 <meta property="og:title" content="Proof Score - Grit&amp;Gigs"/>
 <meta property="og:description" content="A shareable Proof Score."/>
 <meta property="og:image" content="https://www.gritandgigs.in/og-default.png"/>
-<meta property="og:image:width" content="900"/>
-<meta property="og:image:height" content="1350"/>
+<meta property="og:image:width" content="680"/>
+<meta property="og:image:height" content="1320"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="canonical" href="https://www.gritandgigs.in/score"/>
 </head>
@@ -33,7 +33,7 @@ describe("renderScoreShell", () => {
     expect(html).toContain('<meta property="og:title" content="Asha Rao - Elite Proof Score"/>');
     expect(html).toContain('<meta property="og:url" content="https://www.gritandgigs.in/score/asha-rao-4f2a1c"/>');
     expect(html).toContain(
-      '<meta property="og:image" content="https://www.gritandgigs.in/api/gritscore/public/asha-rao-4f2a1c/card.png?v=2"/>',
+      '<meta property="og:image" content="https://www.gritandgigs.in/api/gritscore/public/asha-rao-4f2a1c/card.png?v=3"/>',
     );
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
     expect(html).toContain("<title>Asha Rao - Elite Proof Score</title>");
