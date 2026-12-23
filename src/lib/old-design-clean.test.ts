@@ -34,10 +34,19 @@ describe("old-design spots stay fixed", () => {
     const s = pub("admin.html");
     expect(s).not.toMatch(/Grit Circles|Calculator Leads|data-p="(squads|withdrawals|referrals|tool-leads)"|id="ps-(squads|withdrawals|referrals|tool-leads)"/);
     expect(s).toContain("Premium White+Violet admin (all tabs)");
-    for (const tab of ["overview", "users", "logins", "orders", "reports", "kyc", "messages", "email", "activity"]) {
+    for (const tab of ["overview", "users", "logins", "orders", "gritscore", "reports", "kyc", "messages", "email", "activity"]) {
       expect(s).toContain(`data-p="${tab}"`);
       expect(s).toContain(`id="ps-${tab}"`);
     }
+  });
+
+  it("admin barter orders only, gritscore inside, live stats only", () => {
+    const s = pub("admin.html");
+    expect(s).toContain('data-p="gritscore"');
+    expect(s).toContain('id="ps-gritscore"');
+    expect(s).not.toContain('href="/gritscore/admin"');
+    for (const gone of ["Order GMV","Wallet Top-ups","Commissions Earned","Boost Earnings","User Wallet Balance"]) expect(s).not.toContain(gone);
+    for (const keep of ["Total Users","Barter Requests","Barter Orders","Community Posts","Disputes","KYC Pending","Active Subscriptions (Pro)"]) expect(s).toContain(keep);
   });
 
   it("blog tables scroll on mobile and mockups are noindex", () => {

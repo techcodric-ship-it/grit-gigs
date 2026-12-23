@@ -494,32 +494,16 @@ router.put("/admin/projects/:id", async (req: Request, res: Response) => {
 
 // ── Dashboard stats ──
 router.get("/admin/stats", async (req: Request, res: Response) => {
-  const [[{ users }], [{ services }], [{ projects }], [{ barters }], [{ orders }], [{ disputes }], [{ kycPending }], [{ gmv }], [{ topups }], [{ commissionsPaid }], [{ walletBalance }], [{ totalWithdrawn }], [{ pendingWithdrawals }], [{ activeSubs }], [{ communityPosts }], [{ spotlightEarnings }]] = await Promise.all([
+  const [[{ users }], [{ barters }], [{ orders }], [{ disputes }], [{ kycPending }], [{ activeSubs }], [{ communityPosts }]] = await Promise.all([
     db.select({ users: sql<number>`count(*)` }).from(usersTable),
-    db.select({ services: sql<number>`count(*)` }).from(servicesTable),
-    db.select({ projects: sql<number>`count(*)` }).from(projectsTable),
     db.select({ barters: sql<number>`count(*)` }).from(barterRequestsTable),
-    db.select({ orders: sql<number>`count(*)` }).from(ordersTable),
+    db.select({ orders: sql<number>`count(*)` }).from(communityOrdersTable).where(eq(communityOrdersTable.kind, "BARTER")),
     db.select({ disputes: sql<number>`count(*)` }).from(disputesTable),
     db.select({ kycPending: sql<number>`count(*)` }).from(kycDocumentsTable).where(eq(kycDocumentsTable.status, "PENDING")),
-    db.select({ gmv: sql<number>`COALESCE(SUM(${ordersTable.priceInr}), 0)` }).from(ordersTable),
-    db.select({ topups: sql<number>`COALESCE(SUM(${transactionsTable.amount}), 0)` }).from(transactionsTable).where(and(eq(transactionsTable.type, "CREDIT_PURCHASE"), eq(transactionsTable.status, "COMPLETED"))),
-    db.select({ commissionsPaid: sql<number>`COALESCE(SUM(${transactionsTable.amount}), 0)` }).from(transactionsTable).where(and(eq(transactionsTable.type, "COMMISSION"), eq(transactionsTable.status, "COMPLETED"))),
-    db.select({ walletBalance: sql<number>`COALESCE(SUM(${freelanceWalletsTable.balance}), 0)` }).from(freelanceWalletsTable),
-    db.select({ totalWithdrawn: sql<number>`COALESCE(SUM(${freelanceWalletsTable.totalWithdrawn}), 0)` }).from(freelanceWalletsTable),
-    db.select({ pendingWithdrawals: sql<number>`count(*)` }).from(withdrawalRequestsTable).where(eq(withdrawalRequestsTable.status, "PENDING")),
     db.select({ activeSubs: sql<number>`count(*)` }).from(userSubscriptionsTable).where(and(sql`${userSubscriptionsTable.planId} <> 'starter'`, sql`${userSubscriptionsTable.expiresAt} > NOW()`)),
     db.select({ communityPosts: sql<number>`count(*)` }).from(communityPostsTable),
-    db.select({ spotlightEarnings: sql<number>`COALESCE(SUM(${transactionsTable.amount}), 0)` }).from(transactionsTable).where(and(eq(transactionsTable.type, "SERVICE_PAYMENT"), eq(transactionsTable.status, "COMPLETED"), sql`${transactionsTable.description} LIKE 'Spotlight%'`)),
   ]);
-  res.json({
-    success: true,
-    data: {
-      users, services, projects, barters, orders, disputes, kycPending,
-      gmv, topups, commissionsPaid, walletBalance, totalWithdrawn,
-      pendingWithdrawals, activeSubs, communityPosts, spotlightEarnings,
-    },
-  });
+  res.json({ success: true, data: { users, barters, orders, disputes, kycPending, activeSubs, communityPosts } });
 });
 
 // ── Daily logins: unique users + total login events per IST day ──
@@ -1114,52 +1098,39 @@ router.get("/admin/withdrawals/history", async (_req: Request, res: Response) =>
   }
 });
 
-// ── Admin: all platform orders ──
+// ── Admin: barter orders only ──
 router.get("/admin/orders", async (req: Request, res: Response) => {
   const page = Math.max(1, parseInt(req.query.page as string) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 20));
   const offset = (page - 1) * limit;
   const statusFilter = req.query.status as string | undefined;
-  const validStatuses = ["PENDING", "ACCEPTED", "IN_PROGRESS", "DELIVERED", "REVISION_REQUESTED", "COMPLETED", "CANCELLED", "DISPUTED"];
-  const cond = statusFilter && validStatuses.includes(statusFilter) ? eq(ordersTable.status, statusFilter as never) : undefined;
+  const validStatuses = ["PENDING", "IN_PROGRESS", "DELIVERED", "REVISION", "COMPLETED", "CANCELLED", "REJECTED"];
+  const cond = statusFilter && validStatuses.includes(statusFilter)
+    ? and(eq(communityOrdersTable.kind, "BARTER"), eq(communityOrdersTable.status, statusFilter as never))
+    : eq(communityOrdersTable.kind, "BARTER");
   const [rows, [{ count }]] = await Promise.all([
-    db
-      .select({
-        id: ordersTable.id,
-        priceInr: ordersTable.priceInr,
-        status: ordersTable.status,
-        createdAt: ordersTable.createdAt,
-        completedAt: ordersTable.completedAt,
-        buyerId: ordersTable.buyerId,
-        sellerId: ordersTable.sellerId,
-        serviceId: ordersTable.serviceId,
-      })
-      .from(ordersTable)
-      .where(cond)
-      .orderBy(desc(ordersTable.createdAt))
-      .limit(limit)
-      .offset(offset),
-    db.select({ count: sql<number>`count(*)` }).from(ordersTable).where(cond),
+    db.select({
+        id: communityOrdersTable.id, status: communityOrdersTable.status,
+        createdAt: communityOrdersTable.createdAt, completedAt: communityOrdersTable.completedAt,
+        buyerId: communityOrdersTable.buyerId, sellerId: communityOrdersTable.sellerId,
+        postId: communityOrdersTable.postId,
+      }).from(communityOrdersTable).where(cond)
+      .orderBy(desc(communityOrdersTable.createdAt)).limit(limit).offset(offset),
+    db.select({ count: sql<number>`count(*)` }).from(communityOrdersTable).where(cond),
   ]);
   const userIds = [...new Set(rows.flatMap((r) => [r.buyerId, r.sellerId]))];
-  const serviceIds = [...new Set(rows.map((r) => r.serviceId))];
-  const [userRows, serviceRows] = await Promise.all([
-    userIds.length
-      ? db.select({ id: usersTable.id, name: sql<string>`TRIM(${usersTable.firstName} || ' ' || ${usersTable.lastName})` }).from(usersTable).where(inArray(usersTable.id, userIds))
-      : Promise.resolve([]),
-    serviceIds.length
-      ? db.select({ id: servicesTable.id, title: servicesTable.title }).from(servicesTable).where(inArray(servicesTable.id, serviceIds))
-      : Promise.resolve([]),
+  const postIds = [...new Set(rows.map((r) => r.postId))];
+  const [userRows, postRows] = await Promise.all([
+    userIds.length ? db.select({ id: usersTable.id, name: sql<string>`TRIM(${usersTable.firstName} || ' ' || ${usersTable.lastName})` }).from(usersTable).where(inArray(usersTable.id, userIds)) : Promise.resolve([]),
+    postIds.length ? db.select({ id: communityPostsTable.id, content: communityPostsTable.content, wantText: communityPostsTable.wantText }).from(communityPostsTable).where(inArray(communityPostsTable.id, postIds)) : Promise.resolve([]),
   ]);
-  const nameById: Record<string, string> = {};
-  for (const u of userRows) nameById[u.id] = u.name;
-  const titleById: Record<string, string> = {};
-  for (const s of serviceRows) titleById[s.id] = s.title;
+  const nameById: Record<string,string> = {}; for (const u of userRows) nameById[u.id]=u.name;
+  const postById: Record<string,{content:string;wantText:string|null}> = {}; for (const x of postRows) postById[x.id]=x;
   const data = rows.map((r) => ({
-    ...r,
-    buyerName: nameById[r.buyerId] || "—",
-    sellerName: nameById[r.sellerId] || "—",
-    serviceTitle: titleById[r.serviceId] || "—",
+    ...r, kind: "BARTER",
+    buyerName: nameById[r.buyerId] || "—", sellerName: nameById[r.sellerId] || "—",
+    postTitle: (postById[r.postId]?.content || "Barter post").slice(0, 120),
+    tradeText: postById[r.postId]?.wantText ? `Wants: ${postById[r.postId]!.wantText}` : "Skill swap",
   }));
   res.json({ success: true, data, total: Number(count) });
 });

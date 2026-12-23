@@ -113,6 +113,7 @@
 </main>
 
 <script>
+if(new URLSearchParams(location.search).get('embed')==='1'){document.documentElement.classList.add('gs-embed');var st=document.createElement('style');st.textContent='.gs-topbar{display:none}.gs-wrap{padding-top:8px}';document.head.appendChild(st);}
 document.addEventListener('DOMContentLoaded', function () {
   if (!window.GS) return;
   var GS = window.GS;

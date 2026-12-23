@@ -346,12 +346,11 @@ select.fi{width:auto}
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
       Overview
     </button>
-    <div class="ns">GritScore</div>
-    <a class="ni" href="/gritscore/admin">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m8.6 11.9 2.3 2.3 4.5-4.6"/></svg>
-      Scorecards, Pro &amp; payments
-    </a>
     <div class="ns">Platform</div>
+    <button class="ni" data-p="gritscore">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"/><path d="m8.6 11.9 2.3 2.3 4.5-4.6"/></svg>
+      GritScore
+    </button>
     <button class="ni" data-p="users">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
       Users
@@ -440,19 +439,12 @@ select.fi{width:auto}
     <div class="sc"><div class="sl">Pending Pro Orders</div><div class="sv" data-gs="pendingOrders">—</div></div>
     <div class="sc"><div class="sl">Referees Pending</div><div class="sv" data-gs="refereesPending">—</div></div>
   </div>
-  <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;">Marketplace &amp; Community</div>
+  <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;">Community &amp; Barter</div>
   <div class="sg" id="statsGrid">
     <div class="sc"><div class="sl">Total Users</div><div class="sv" data-k="users">—</div></div>
-    <div class="sc"><div class="sl">Services</div><div class="sv" data-k="services">—</div></div>
-    <div class="sc"><div class="sl">Projects</div><div class="sv" data-k="projects">—</div></div>
     <div class="sc"><div class="sl">Barter Requests</div><div class="sv" data-k="barters">—</div></div>
-    <div class="sc"><div class="sl">Orders</div><div class="sv" data-k="orders">—</div></div>
-    <div class="sc"><div class="sl">Order GMV</div><div class="sv" data-k="gmv" data-inr="1">—</div></div>
-    <div class="sc"><div class="sl">Wallet Top-ups</div><div class="sv" data-k="topups" data-inr="1">—</div></div>
-    <div class="sc"><div class="sl">Commissions Earned</div><div class="sv" data-k="commissionsPaid" data-inr="1">—</div></div>
-    <div class="sc"><div class="sl">Boost Earnings</div><div class="sv" data-k="spotlightEarnings" data-inr="1">—</div></div>
-    <div class="sc"><div class="sl">User Wallet Balance</div><div class="sv" data-k="walletBalance" data-inr="1">—</div></div>
-    <div class="sc"><div class="sl">Active Subscriptions</div><div class="sv" data-k="activeSubs">—</div></div>
+    <div class="sc"><div class="sl">Barter Orders</div><div class="sv" data-k="orders">—</div></div>
+    <div class="sc"><div class="sl">Active Subscriptions (Pro)</div><div class="sv" data-k="activeSubs">—</div></div>
     <div class="sc"><div class="sl">Community Posts</div><div class="sv" data-k="communityPosts">—</div></div>
     <div class="sc"><div class="sl">Disputes</div><div class="sv" data-k="disputes">—</div></div>
     <div class="sc"><div class="sl">KYC Pending</div><div class="sv" data-k="kycPending">—</div></div>
@@ -532,8 +524,8 @@ select.fi{width:auto}
 <div class="ps" id="ps-orders">
   <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
     <div>
-      <h1 style="font-size:1.2rem;">All Orders</h1>
-      <p style="font-size:.82rem;color:var(--muted);margin-top:3px;">Every order placed on the platform — buyer, seller, value and status.</p>
+      <h1 style="font-size:1.2rem;">Barter Orders</h1>
+      <p style="font-size:.82rem;color:var(--muted);margin-top:3px;">Barter orders only — both sides, post and status.</p>
     </div>
     <button class="btn bp btn-sm" onclick="loadAdminOrders(1)">⟳ Refresh</button>
   </div>
@@ -542,9 +534,10 @@ select.fi{width:auto}
     <button class="btn bs btn-sm" onclick="setOrderStatus('PENDING',this)">Pending</button>
     <button class="btn bs btn-sm" onclick="setOrderStatus('IN_PROGRESS',this)">In Progress</button>
     <button class="btn bs btn-sm" onclick="setOrderStatus('DELIVERED',this)">Delivered</button>
+    <button class="btn bs btn-sm" onclick="setOrderStatus('REVISION',this)">Revision</button>
     <button class="btn bs btn-sm" onclick="setOrderStatus('COMPLETED',this)">Completed</button>
     <button class="btn bs btn-sm" onclick="setOrderStatus('CANCELLED',this)">Cancelled</button>
-    <button class="btn bs btn-sm" onclick="setOrderStatus('DISPUTED',this)">Disputed</button>
+    <button class="btn bs btn-sm" onclick="setOrderStatus('REJECTED',this)">Rejected</button>
   </div>
   <div id="ordersList"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
   <div class="pagination">
@@ -552,6 +545,11 @@ select.fi{width:auto}
     <span style="font-size:.78rem;color:var(--muted)" id="ordPageInfo">Page 1</span>
     <button class="btn bs btn-sm" id="ordNextPage" onclick="loadAdminOrders(orderPage+1)">Next →</button>
   </div>
+</div>
+
+<!-- ═══ GRITSCORE (inside main admin) ═══ -->
+<div class="ps" id="ps-gritscore">
+  <iframe id="gritscoreFrame" title="GritScore admin" style="width:100%;height:calc(100dvh - 120px);min-height:560px;border:1px solid var(--bd);border-radius:var(--rl);background:#fff;"></iframe>
 </div>
 
 <!-- ═══ REPORTS ═══ -->
@@ -926,6 +924,7 @@ function loadPage(n) {
   else if (n==='users') loadUsers(1);
   else if (n==='logins') loadLogins();
   else if (n==='orders') loadAdminOrders(1);
+  else if (n==='gritscore') { const f=document.getElementById('gritscoreFrame'); if(f && !f.src) f.src='/gritscore/admin?embed=1'; }
   else if (n==='reports') loadReports(1);
   else if (n==='kyc') loadKyc();
   else if (n==='messages') { loadAdminConversations(); }
@@ -933,7 +932,7 @@ function loadPage(n) {
   else if (n==='activity') loadActivity();
 }
 
-const ADMIN_PAGES = ['overview','users','logins','orders','reports','kyc','messages','email','activity'];
+const ADMIN_PAGES = ['overview','users','logins','orders','gritscore','reports','kyc','messages','email','activity'];
 function gotoPage(n) {
   if (!ADMIN_PAGES.includes(n)) n = 'overview';
   document.querySelectorAll('.ni').forEach(b => { if (b.dataset.p) b.classList.toggle('active', b.dataset.p === n); });
@@ -1272,16 +1271,16 @@ async function loadAdminOrders(page) {
     const total = Number(r.total || 0);
     document.getElementById('ordPrevPage').disabled = page <= 1;
     document.getElementById('ordNextPage').disabled = (page * 20) >= total;
-    document.getElementById('ordPageInfo').textContent = `Page ${page} of ${Math.max(1, Math.ceil(total/20))} (${total} orders)`;
+    document.getElementById('ordPageInfo').textContent = `Page ${page} of ${Math.max(1, Math.ceil(total/20))} (${total} barter orders)`;
     if (!rows.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No orders found</div></div>`;
+      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No barter orders found</div></div>`;
       return;
     }
-    el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Service</th><th>Buyer</th><th>Seller</th><th>Amount</th><th>Status</th><th>Placed</th></tr></thead><tbody>${rows.map(o => `<tr>
-      <td class="tdt" style="max-width:260px;">${esc(o.serviceTitle)}</td>
+    el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Barter post</th><th>Offered by</th><th>Post owner</th><th>Trade</th><th>Status</th><th>Placed</th></tr></thead><tbody>${rows.map(o => `<tr>
+      <td class="tdt" style="max-width:260px;">${esc(o.postTitle)}</td>
       <td>${esc(o.buyerName)}<div style="font-size:.65rem;color:var(--muted);">${esc(ggId(o.buyerId))}</div></td>
       <td>${esc(o.sellerName)}<div style="font-size:.65rem;color:var(--muted);">${esc(ggId(o.sellerId))}</div></td>
-      <td><strong>₹${Number(o.priceInr||0).toLocaleString('en-IN')}</strong></td>
+      <td>${esc(o.tradeText || 'Skill swap')}</td>
       <td>${badge(o.status)}</td>
       <td style="font-size:.7rem;color:var(--muted);">${o.createdAt?new Date(o.createdAt).toLocaleDateString():'—'}</td>
     </tr>`).join('')}</tbody></table></div>`;
