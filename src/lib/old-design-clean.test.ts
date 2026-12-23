@@ -96,9 +96,23 @@ describe("old-design spots stay fixed", () => {
     }
   });
 
+  it("already-offered barter post shows disabled Offer sent", () => {
+    const app = pub("assets/feed-app.js");
+    expect(app).toContain("row.offerSent");
+    expect(app).toContain("offer-sent-cta");
+    expect(app).toContain("Offer sent");
+    expect(app).toContain("function markOfferSent(postId)");
+    expect(pub("feed.html")).toContain("c.markOfferSent(postId)");
+    const src = readFileSync(join(process.cwd(), "src/routes/community.ts"), "utf8");
+    expect(src).toContain("loadMyOfferMap(currentUserId, postIds)");
+    expect(src).toContain("offerSent: myOfferMap.has(post.id)");
+    expect(app).toContain("Waiting for them to accept");
+    expect(app).not.toContain("note: 'Waiting for them to deliver'");
+  });
+
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=93/);
-    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=76/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=94/);
+    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=77/);
     expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=35/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=6/);
   });

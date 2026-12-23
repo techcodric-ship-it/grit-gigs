@@ -1532,3 +1532,6 @@ html body .nav-logo-mark:has(img) img {
 .modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{position:sticky;bottom:-24px;z-index:3;margin-top:14px;padding:12px 0 2px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #F0EBFA}
 @media(max-width:640px){.modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{bottom:calc(-18px - env(safe-area-inset-bottom))}}
 
+
+.big-cta.offer-sent-cta { background: #E9F7EF; color: #157347; border: 1px solid #BFE8CF; box-shadow: none; cursor: default; }
+.big-cta.offer-sent-cta:hover { filter: none; transform: none; }

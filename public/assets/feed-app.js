@@ -704,7 +704,7 @@
   // closed:true means a bid would be wasted, so the bid button is suppressed.
   var WORK_STATES = {
     OPEN: { label: 'Open for offers', cls: 'open', closed: false, cta: '', note: '' },
-    PENDING: { label: 'Offers pending', cls: 'pending', closed: false, cta: '', note: 'Waiting for them to deliver' },
+    PENDING: { label: 'Offers pending', cls: 'pending', closed: false, cta: '', note: 'Waiting for acceptance' },
     IN_PROGRESS: { label: 'Work in progress', cls: 'busy', closed: true, cta: 'Work already in progress', note: 'do not bid' },
     REVISION: { label: 'Revisions in progress', cls: 'busy', closed: true, cta: 'Revisions in progress', note: 'do not bid' },
     DELIVERED: { label: 'Delivered', cls: 'busy', closed: true, cta: 'Already delivered', note: 'awaiting approval' },
@@ -1378,8 +1378,16 @@
     // the post is stated on the post itself, and the offer button is replaced
     // with the reason it is closed.
     var ws = kind === 'BARTER' ? workStatusInfo(row.workStatus) : null;
-    var workBar = ws ? '<div class="work-state ' + ws.cls + '"><span class="ws-dot"></span>' + esc(ws.label) +
-      (ws.note ? '<span class="ws-note">' + esc(ws.note) + '</span>' : '') + '</div>' : '';
+    // My own offer state reads from my side: pending = waiting for them to
+    // ACCEPT (deliver text only appears after acceptance).
+    var myWs = null;
+    if (kind === 'BARTER' && row.offerSent) {
+      if (row.myOfferStatus === 'PENDING') myWs = { label: 'Offer sent', cls: 'pending', note: 'Waiting for them to accept' };
+      else if (row.myOfferStatus === 'IN_PROGRESS') myWs = { label: 'Offer accepted', cls: 'busy', note: 'Accepted \u2014 time to deliver' };
+    }
+    var shownWs = myWs || ws;
+    var workBar = shownWs ? '<div class="work-state ' + shownWs.cls + '" data-work-state="' + esc(p.id) + '"><span class="ws-dot"></span><span class="ws-label">' + esc(shownWs.label) + '</span>' +
+      (shownWs.note ? '<span class="ws-note">' + esc(shownWs.note) + '</span>' : '') + '</div>' : '';
     // Every barter post states both sides of the trade: what is offered (the
     // post itself) and what the poster wants back. Older posts saved before
     // the field existed keep the row and the author gets a one-tap way to add
@@ -1405,9 +1413,11 @@
     // optional action buttons below media (for BARTER)
     var cta = '';
     if (kind === 'BARTER' && token && !isMine) {
-      cta = ws && ws.closed
-        ? '<div class="big-cta closed-cta">' + esc(ws.cta) + '</div>'
-        : '<button class="big-cta" data-offer="' + esc(p.id) + '">Make an offer</button>';
+      cta = row.offerSent
+        ? '<button type="button" class="big-cta offer-sent-cta" data-offer-sent="' + esc(p.id) + '" disabled aria-disabled="true">\u2713 Offer sent</button>'
+        : ws && ws.closed
+          ? '<div class="big-cta closed-cta">' + esc(ws.cta) + '</div>'
+          : '<button class="big-cta" data-offer="' + esc(p.id) + '">Make an offer</button>';
     }
 
     var tagsHtml = (p.tags && p.tags.length) ? p.tags.map(function (t) { return '<a href="/explore.html?q=' + encodeURIComponent(t) + '">#' + esc(t) + '</a> '; }).join('') : '';
@@ -1851,6 +1861,26 @@
     });
   }
 
+  // Flip every visible CTA for a post to the disabled "Offer sent" state
+  // right after sending (feed card + detail modal), and remember it on the
+  // cached row so re-renders keep it without a reload.
+  function markOfferSent(postId) {
+    if (!postId) return;
+    if (postRowsById[postId]) { postRowsById[postId].offerSent = true; postRowsById[postId].myOfferStatus = 'PENDING'; }
+    document.querySelectorAll('[data-work-state="' + postId + '"]').forEach(function (bar) {
+      bar.className = 'work-state pending';
+      bar.innerHTML = '<span class="ws-dot"></span><span class="ws-label">Offer sent</span><span class="ws-note">Waiting for them to accept</span>';
+    });
+    document.querySelectorAll('[data-offer="' + postId + '"]').forEach(function (b) {
+      b.textContent = '\u2713 Offer sent';
+      b.classList.add('offer-sent-cta');
+      b.disabled = true;
+      b.setAttribute('aria-disabled', 'true');
+      b.removeAttribute('data-offer');
+      b.setAttribute('data-offer-sent', postId);
+    });
+  }
+
   // ── offer modal ──
   // Only feed.html ships #orderModal markup. Explore/Profile render the same
   // "Make an offer" buttons, so inject + wire the identical modal there
@@ -1885,7 +1915,11 @@
       if (amt > 0) body.amount = amt;
       api('/community/posts/' + postId + '/order', { method: 'POST', body: body }).then(function (r) {
         btn.disabled = false;
-        if (!r.ok) { err.textContent = r.d.message || 'Failed'; toast(r.d.message || 'Could not send your offer', true); return; }
+        if (!r.ok) {
+          if (r.status === 409 || /already have an active request/i.test(r.d.message || '')) { markOfferSent(postId); m.classList.remove('open'); toast('Offer already sent'); return; }
+          err.textContent = r.d.message || 'Failed'; toast(r.d.message || 'Could not send your offer', true); return;
+        }
+        markOfferSent(postId);
         m.classList.remove('open');
         document.getElementById('orderReq').value = '';
         document.getElementById('orderAmt').value = '';
@@ -2146,6 +2180,7 @@
     share: openShare,
     shareProfile: openShareProfile,
     openOrderModal: openOrderModal,
+    markOfferSent: markOfferSent,
     refresh: refreshAuthedUI,
     googleLogin: googleLogin,
     setupProfile: setupProfile,

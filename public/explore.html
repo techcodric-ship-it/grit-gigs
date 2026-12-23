@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Explore — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=93"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=94"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
 <style id="explore-design">
 body.explorepage{background:#f5f4fa}
 body.explorepage .wrap{padding-top:76px}
@@ -182,7 +182,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
   <div class="modal" style="max-width:900px;"></div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=76"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=77"></script>
 <script>
 (function () {
   var c = window.community;
@@ -336,7 +336,7 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
       '</div>' +
       '<div class="tile-stats"><span class="tstat">' + TILE_HEART + '<b>' + Number(p.likeCount || 0) + '</b></span><span class="tstat">' + TILE_COMMENT + '<b>' + Number(p.commentCount || 0) + '</b></span><span class="tstat views">' + TILE_EYE + '<b data-view-count="' + c.esc(p.id) + '">' + Number(p.viewCount || 0) + '</b></span></div>';
     // Work-status ribbon on the tile itself, so it reads without opening the post.
-    if (ws) div.insertAdjacentHTML('afterbegin', '<span class="work-ribbon ' + ws.cls + '">' + c.esc(ws.label) + '</span>');
+    if (ws) div.insertAdjacentHTML('afterbegin', '<span class="work-ribbon ' + ws.cls + '">' + c.esc(row.offerSent && row.myOfferStatus === 'PENDING' ? 'Waiting for them to accept' : ws.label) + '</span>');
     div.addEventListener('click', function () {
       c.openPost(p.id);
     });

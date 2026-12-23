@@ -356,6 +356,10 @@ interface PostRowShape {
   };
   likedByMe: boolean;
   followingAuthor: boolean;
+  // True when the viewer already has an active barter offer on this post,
+  // so the CTA reads "Offer sent" (disabled) instead of "Make an offer".
+  offerSent: boolean;
+  myOfferStatus: string | null;
   comments: {
     id: string;
     parentId: string | null;
@@ -393,6 +397,26 @@ async function loadLikedSet(userId: string | undefined, postIds: string[]): Prom
     .from(communityLikesTable)
     .where(and(eq(communityLikesTable.userId, userId), inArray(communityLikesTable.postId, postIds)));
   for (const l of likes) out.add(l.postId);
+  return out;
+}
+
+const ACTIVE_OFFER_STATUSES = ["PENDING", "IN_PROGRESS", "DELIVERED", "REVISION"] as const;
+async function loadMyOfferMap(userId: string | undefined, postIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (!userId || !postIds.length) return out;
+  try {
+    const rows = await db
+      .select({ postId: communityOrdersTable.postId, status: communityOrdersTable.status })
+      .from(communityOrdersTable)
+      .where(and(
+        eq(communityOrdersTable.buyerId, userId),
+        inArray(communityOrdersTable.postId, postIds),
+        inArray(communityOrdersTable.status, [...ACTIVE_OFFER_STATUSES]),
+      ));
+    for (const r of rows) out.set(r.postId, r.status);
+  } catch (err) {
+    logger.warn({ err }, "my-offer lookup failed; posts render without offer state");
+  }
   return out;
 }
 
@@ -527,6 +551,7 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
     postIds,
   );
   const likedSet = await loadLikedSet(currentUserId, postIds);
+  const myOfferMap = await loadMyOfferMap(currentUserId, postIds);
   const followingSet = await loadFollowingSet(currentUserId, authorIds);
 
   const rows: PostRowShape[] = rawPosts.map((post) => {
@@ -550,6 +575,8 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
       post: { ...post, viewCount: visibleViewCount(post) },
       author: { ...author, isPro: proIds.has(post.userId) },
       likedByMe: likedSet.has(post.id),
+      offerSent: myOfferMap.has(post.id),
+      myOfferStatus: myOfferMap.get(post.id) ?? null,
       followingAuthor: followingSet.has(post.userId),
       comments,
       workStatus: workStatusByPost.get(post.id) ?? null,
