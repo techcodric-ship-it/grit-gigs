@@ -98,6 +98,42 @@
     toast._t = setTimeout(function () { el.classList.remove('show'); }, ms || 3200);
   }
 
+
+  // Designed confirm dialog — Promise-based replacement for native confirm().
+  function confirmDialog(opts) {
+    opts = typeof opts === 'string' ? { message: opts } : (opts || {});
+    return new Promise(function (resolve) {
+      var bd = document.createElement('div');
+      bd.className = 'gs-confirm-backdrop';
+      bd.innerHTML = '<div class="gs-confirm' + (opts.danger ? ' danger' : '') + '" role="alertdialog" aria-modal="true">' +
+        '<div class="gs-confirm-ic"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg></div>' +
+        '<h3></h3><p></p>' +
+        '<div class="gs-confirm-actions"><button type="button" class="gs-confirm-cancel"></button>' +
+        '<button type="button" class="gs-confirm-ok"></button></div></div>';
+      bd.querySelector('h3').textContent = opts.title || 'Are you sure?';
+      var msgEl = bd.querySelector('p');
+      msgEl.textContent = opts.message || '';
+      if (!opts.message) msgEl.style.display = 'none';
+      bd.querySelector('.gs-confirm-cancel').textContent = opts.cancelText || 'Cancel';
+      bd.querySelector('.gs-confirm-ok').textContent = opts.okText || 'Confirm';
+      var prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.body.appendChild(bd);
+      function done(val) {
+        document.removeEventListener('keydown', onKey, true);
+        document.body.style.overflow = prevOverflow;
+        bd.remove();
+        resolve(val);
+      }
+      function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); done(false); } }
+      document.addEventListener('keydown', onKey, true);
+      bd.addEventListener('click', function (e) { if (e.target === bd) done(false); });
+      bd.querySelector('.gs-confirm-cancel').addEventListener('click', function () { done(false); });
+      bd.querySelector('.gs-confirm-ok').addEventListener('click', function () { done(true); });
+      bd.querySelector('.gs-confirm-cancel').focus();
+    });
+  }
+
   function esc(value) {
     return String(value === null || value === undefined ? '' : value)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -319,6 +355,7 @@
     request: request,
     authedFetch: authedFetch,
     toast: toast,
+    confirmDialog: confirmDialog,
     esc: esc,
     plural: plural,
     frontFx: frontFx,

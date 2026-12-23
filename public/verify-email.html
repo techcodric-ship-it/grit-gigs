@@ -11,8 +11,8 @@
 <style>
 .nav-logo-mark img{width:26px;height:26px;object-fit:contain;display:block;border-radius:7px;}
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'DM Sans',sans-serif;background:#f5f5f7;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
-.vc{background:#fff;border-radius:20px;padding:48px 40px;max-width:440px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.06);}
+body{font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 20% 0%,rgba(139,108,255,.28),transparent 55%),radial-gradient(ellipse at 85% 100%,rgba(20,184,166,.16),transparent 50%),linear-gradient(160deg,#fbfaff,#f0eaff);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.vc{background:#fff;border:1px solid #eee7ff;border-radius:24px;padding:48px 40px;max-width:440px;width:100%;text-align:center;box-shadow:0 28px 70px rgba(53,28,120,.18);}
 .vc .nav-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;text-decoration:none;}
 .vc .nav-logo-mark{width:auto;min-width:44px;height:44px;padding:0 8px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;gap:1px;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.04em;box-shadow:0 1px 2px rgba(0,0,0,.03);}
 .vc .nav-logo-mark:has(img){width:auto!important;min-width:0!important;height:auto!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;}
@@ -23,15 +23,15 @@ body{font-family:'DM Sans',sans-serif;background:#f5f5f7;min-height:100vh;displa
 .vc .logo-text-black{color:#0A0A0F;}
 .vc .logo-text-blue{color:#6C3FE8;margin-left:3px;}
 .v-status{width:64px;height:64px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:16px;}
-.v-status.loading{background:#fef3c7;animation:pulse 1.5s ease-in-out infinite;}
-.v-status.success{background:#d1fae5;}
-.v-status.error{background:#fee2e2;}
+.v-status.loading{background:#f0eaff;color:#6C3FE8;animation:pulse 1.5s ease-in-out infinite;}
+.v-status.success{background:#d1fae5;color:#047857;}
+.v-status.error{background:#ffe4e6;color:#e11d48;}
 .v-title{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:6px;color:#0A0A0F;}
 .v-msg{font-size:.85rem;color:#6b7280;line-height:1.6;margin-bottom:22px;}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:11px 24px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;text-decoration:none;cursor:pointer;border:none;transition:all .15s;}
-.btn-p{background:#6C3FE8;color:#fff;}
+.btn-p{background:linear-gradient(135deg,#7c4dff,#6C3FE8 55%,#5327c9);color:#fff;box-shadow:0 10px 24px rgba(108,63,232,.34);border-radius:14px;min-height:48px;align-items:center;}
 .btn-p:hover{background:#5a2dd6;}
-.btn-o{background:transparent;color:#6C3FE8;border:1px solid #e5e7eb;}
+.btn-o{background:#fff;color:#6C3FE8;border:1.5px solid #e6def7;border-radius:14px;min-height:48px;align-items:center;}
 .btn-o:hover{background:#f5f5f7;}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
 </style>
@@ -42,7 +42,7 @@ body{font-family:'DM Sans',sans-serif;background:#f5f5f7;min-height:100vh;displa
     <div class="nav-logo-mark"><img src="/logo.svg?v=4" alt="" width="32" height="32"></div>
     <span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span>
   </a>
-  <div class="v-status loading" id="vStatusIcon">⏳</div>
+  <div class="v-status loading" id="vStatusIcon">…</div>
   <div class="v-title" id="vTitle">Verifying your email...</div>
   <div class="v-msg" id="vMsg">Please wait while we confirm your email address.</div>
   <div id="vActions"></div>
@@ -53,7 +53,7 @@ body{font-family:'DM Sans',sans-serif;background:#f5f5f7;min-height:100vh;displa
   const token = params.get('token');
   if (!token) {
     document.getElementById('vStatusIcon').className = 'v-status error';
-    document.getElementById('vStatusIcon').textContent = '❌';
+    document.getElementById('vStatusIcon').textContent = '✕';
     document.getElementById('vTitle').textContent = 'Invalid link';
     document.getElementById('vMsg').textContent = 'This verification link is missing a token. Please try signing up again.';
     document.getElementById('vActions').innerHTML = '<a href="/" class="btn btn-p">Go to Home</a>';
@@ -68,20 +68,20 @@ body{font-family:'DM Sans',sans-serif;background:#f5f5f7;min-height:100vh;displa
     const d = await res.json();
     if (d.success) {
       document.getElementById('vStatusIcon').className = 'v-status success';
-      document.getElementById('vStatusIcon').textContent = '✅';
+      document.getElementById('vStatusIcon').textContent = '✓';
       document.getElementById('vTitle').textContent = 'Email verified!';
       document.getElementById('vMsg').textContent = 'Your email has been verified successfully. You can now sign in to your account.';
       document.getElementById('vActions').innerHTML = '<a href="/" class="btn btn-p">Sign In Now</a>';
     } else {
       document.getElementById('vStatusIcon').className = 'v-status error';
-      document.getElementById('vStatusIcon').textContent = '❌';
+      document.getElementById('vStatusIcon').textContent = '✕';
       document.getElementById('vTitle').textContent = 'Verification failed';
       document.getElementById('vMsg').textContent = d.message || 'This link may be expired or invalid. Please try signing up again.';
       document.getElementById('vActions').innerHTML = '<a href="/" class="btn btn-p">Back to Home</a>';
     }
   } catch(e) {
     document.getElementById('vStatusIcon').className = 'v-status error';
-    document.getElementById('vStatusIcon').textContent = '❌';
+    document.getElementById('vStatusIcon').textContent = '✕';
     document.getElementById('vTitle').textContent = 'Something went wrong';
     document.getElementById('vMsg').textContent = 'Could not connect to the server. Please try again later.';
     document.getElementById('vActions').innerHTML = '<a href="/" class="btn btn-p">Back to Home</a>';

@@ -8,8 +8,8 @@
   --dusk: #8e8e8e;
   --line: #dbdbdb;
   --line-2: #eaeaea;
-  --blue: #0095f6;
-  --blue-2: #00376b;
+  --blue: #6C3FE8;
+  --blue-2: #5327c9;
   --volt: #4a8f10;
   --signal: #8a2be2;
   --story-a: #ff5c1a;
@@ -282,7 +282,7 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 /* Explore tile: work-status ribbon, kept clear of the kind tag and the counters. */
 .tile .work-ribbon { position: absolute; top: 30px; left: 8px; z-index: 2; font-size: 9.5px; font-weight: 700; padding: 3px 7px; border-radius: 4px; color: #fff; letter-spacing: .01em; }
 .tile .work-ribbon.open { background: #0E8A5F; }
-.tile .work-ribbon.pending { background: #0095F6; }
+.tile .work-ribbon.pending { background: #6C3FE8; }
 .tile .work-ribbon.busy { background: #D97706; }
 .tile .work-ribbon.done { background: #6C3FE8; }
 
@@ -469,7 +469,7 @@ h4.sub-title { font-size: 14px; font-weight: 600; margin: 20px 0 12px; }
 .qrow .ql { flex: 1; min-width: 0; }
 .qrow .ql strong { display: block; font-size: 14px; }
 .qrow .ql .sub { font-size: 12px; color: var(--dusk, #6b7280); margin: 2px 0 0; }
-.qrow .primary { flex: 0 0 auto; width: auto; padding: 9px 14px; border-radius: 9px; border: none; background: var(--blue, #5599ff); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.qrow .primary { flex: 0 0 auto; width: auto; padding: 9px 14px; border-radius: 9px; border: none; background: var(--blue, #6C3FE8); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
 /* ── profile dropdown (wallet + settings cluster) ── */
 .ddwrap { position: relative; }
 .ddmenu { position: absolute; top: calc(100% + 10px); right: 0; width: 224px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(20,20,30,.13); padding: 6px; z-index: 90; display: none; }
@@ -1426,3 +1426,24 @@ html body .nav-logo-mark:has(img) img {
   @keyframes ggSheetUp{from{transform:translateY(48px);opacity:.6}to{transform:none;opacity:1}}
 }
 @media (prefers-reduced-motion:reduce){.modal,.modal-backdrop.open{animation:none}.modal .primary,.modal .ghost{transition:none}}
+
+/* Designed confirm / prompt dialog (replaces native confirm/prompt/alert) */
+.gg-confirm-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(24,16,48,.52);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;animation:ggModalFade .2s ease both}
+.gg-confirm{background:#fff;border-radius:22px;max-width:400px;width:100%;padding:26px 24px 22px;box-shadow:0 28px 70px rgba(53,28,120,.30),0 0 0 1px #eee7ff;text-align:center;animation:ggModalPop .26s cubic-bezier(.3,1.25,.4,1) both}
+.gg-confirm-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f0eaff,#e4d8ff);color:#6C3FE8}
+.gg-confirm-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gg-confirm.danger .gg-confirm-ic{background:linear-gradient(135deg,#ffe4e6,#fecdd3);color:#e11d48}
+.gg-confirm h3{margin:0 0 8px;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#1d1830}
+.gg-confirm p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#7c7594}
+.gg-confirm input{width:100%;box-sizing:border-box;border:1.5px solid #e6def7;border-radius:13px;padding:12px 14px;font-size:15px;background:#fcfaff;margin:-6px 0 18px;outline:none}
+.gg-confirm input:focus{border-color:#6C3FE8;background:#fff;box-shadow:0 0 0 4px rgba(108,63,232,.14)}
+.gg-confirm-actions{display:flex;gap:12px}
+.gg-confirm-actions button{flex:1;min-height:48px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.gg-confirm-cancel{background:#fff;border:1.5px solid #e6def7;color:#3d3658}
+.gg-confirm-cancel:hover{background:#f6f2ff;border-color:#cfc0f5}
+.gg-confirm-ok{background:linear-gradient(135deg,#7c4dff,#6C3FE8 55%,#5327c9);border:none;color:#fff;box-shadow:0 10px 24px rgba(108,63,232,.34)}
+.gg-confirm.danger .gg-confirm-ok{background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 10px 24px rgba(225,29,72,.30)}
+.gg-confirm-ok:hover{transform:translateY(-1px)}
+.gg-confirm-ok:active{transform:scale(.98)}
+@media (max-width:640px){.gg-confirm-backdrop{align-items:flex-end;padding:0}.gg-confirm{max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}.gg-confirm input{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.gg-confirm,.gg-confirm-backdrop{animation:none}.gg-confirm-actions button{transition:none}}

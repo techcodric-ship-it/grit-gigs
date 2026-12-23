@@ -190,6 +190,41 @@ a{text-decoration:none;color:inherit;}
 @media(max-width:1100px){.sg{grid-template-columns:repeat(2,1fr);}.info-grid{grid-template-columns:1fr 1fr;}}
 @media(max-width:768px){.sb{transform:translateX(-100%);transition:transform .3s ease;}.sb.open{transform:translateX(0);}.sb-ov.open{display:block;}.mob-toggle{display:flex;}.main{margin-left:0;}.pb{padding:14px;}.topbar{padding:0 14px;}.sg{grid-template-columns:1fr 1fr;}.info-grid{grid-template-columns:1fr;}.md{padding:18px;}}
 @media(max-width:480px){.sg{grid-template-columns:1fr;}}
+
+/* ── White + Violet light theme (matches rest of app) ── */
+:root{--bg:#fbfaff;--bg2:#f0ebff;--bd:rgba(108,63,232,.12);--bd2:rgba(108,63,232,.22);}
+#loginScreen{background:linear-gradient(135deg,#fbfaff 0%,#f0eaff 55%,#e4d8ff 100%);}
+.login-card{box-shadow:0 24px 60px rgba(53,28,120,.18);border:1px solid #eee7ff;}
+.sb{background:linear-gradient(180deg,#fff,#fcfaff);border-right:1px solid #ece5fb;}
+.sb-logo{border-bottom:1px solid #f0eaff;}
+.lt2{color:#17151d;}
+.ns{color:#a39cc0;}
+.ni{color:#4b4568;}
+.ni:hover{background:#f5f1ff;color:#5327c9;}
+.ni.active{background:linear-gradient(135deg,#7c4dff,#6C3FE8);color:#fff;box-shadow:0 8px 20px rgba(108,63,232,.30);}
+.ni.danger{color:#e11d48;}
+.ni.danger:hover{background:#fff1f2;color:#be123c;}
+.sb-foot{border-top:1px solid #f0eaff;}
+.un{color:#17151d;}
+.topbar{background:rgba(251,250,255,.92);border-bottom:1px solid #ece5fb;}
+.nb-item{background:#1d1830;}
+.user-header-card{background:linear-gradient(135deg,#f5f1ff,#e9e0ff);}
+.uhc-name{color:#17151d;}
+.uhc-email{color:#7c7594;}
+.wallet-card-mini{background:linear-gradient(135deg,#7c4dff,#5327c9);}
+.card,.sc,.tbl-wrap{border-color:#ece5fb;box-shadow:0 6px 20px rgba(108,63,232,.05);}
+.bp{background:linear-gradient(135deg,#7c4dff,#6C3FE8 55%,#5327c9);}
+/* Designed confirm dialog (replaces native confirm) */
+.ggc-backdrop{position:fixed;inset:0;z-index:4000;background:rgba(24,16,48,.52);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
+.ggc{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:26px 24px 22px;box-shadow:0 28px 70px rgba(53,28,120,.30);text-align:center;font-family:'DM Sans',sans-serif}
+.ggc-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f0eaff,#e4d8ff);color:#6C3FE8;font-size:24px;font-weight:800}
+.ggc h3{margin:0 0 8px;font-size:19px;color:#1d1830}
+.ggc p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#7c7594}
+.ggc-actions{display:flex;gap:12px}
+.ggc-actions button{flex:1;min-height:48px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.ggc-cancel{background:#fff;border:1.5px solid #e6def7;color:#3d3658}
+.ggc-cancel:hover{background:#f6f2ff}
+.ggc-ok{background:linear-gradient(135deg,#7c4dff,#6C3FE8 55%,#5327c9);border:none;color:#fff;box-shadow:0 10px 24px rgba(108,63,232,.34)}
 </style>
 </head>
 <body>
@@ -1051,8 +1086,35 @@ async function openSquadDetail(id) {
   }
 }
 
-function archiveSquad(id) {
-  if (!confirm('Archive this circle? Members will be notified and the squad will be hidden from the public directory.')) return;
+
+// Designed confirm dialog — Promise-based replacement for native confirm().
+function ggConfirm(message, okText) {
+  return new Promise(function (resolve) {
+    var bd = document.createElement('div');
+    bd.className = 'ggc-backdrop';
+    bd.innerHTML = '<div class="ggc" role="alertdialog" aria-modal="true"><div class="ggc-ic">!</div>' +
+      '<h3>Are you sure?</h3><p></p><div class="ggc-actions">' +
+      '<button type="button" class="ggc-cancel">Cancel</button>' +
+      '<button type="button" class="ggc-ok"></button></div></div>';
+    bd.querySelector('p').textContent = message || '';
+    bd.querySelector('.ggc-ok').textContent = okText || 'Confirm';
+    document.body.appendChild(bd);
+    function done(val) {
+      document.removeEventListener('keydown', onKey, true);
+      bd.remove();
+      resolve(val);
+    }
+    function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); done(false); } }
+    document.addEventListener('keydown', onKey, true);
+    bd.addEventListener('click', function (e) { if (e.target === bd) done(false); });
+    bd.querySelector('.ggc-cancel').addEventListener('click', function () { done(false); });
+    bd.querySelector('.ggc-ok').addEventListener('click', function () { done(true); });
+    bd.querySelector('.ggc-cancel').focus();
+  });
+}
+
+async function archiveSquad(id) {
+  if (!(await ggConfirm('Archive this circle? Members will be notified and the squad will be hidden from the public directory.'))) return;
   api('/admin/squads/' + id, { method:'DELETE' }).then(() => { notify('Circle archived','ok'); closeModal('squadModal'); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
 }
 
@@ -1060,8 +1122,8 @@ function restoreSquad(id) {
   api('/admin/squads/' + id, { method:'PUT', body:JSON.stringify({ isActive: true }) }).then(() => { notify('Circle restored','ok'); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
 }
 
-function removeSquadMember(squadId, memberId) {
-  if (!confirm('Remove this member from the circle? They will be notified.')) return;
+async function removeSquadMember(squadId, memberId) {
+  if (!(await ggConfirm('Remove this member from the circle? They will be notified.'))) return;
   api(`/admin/squads/${squadId}/members/${memberId}`, { method:'DELETE' }).then(() => { notify('Member removed','ok'); openSquadDetail(squadId); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
 }
 
@@ -1073,8 +1135,8 @@ function setSquadServiceStatus(serviceId, status) {
   }).catch(e => notify(e.message||'Failed','err'));
 }
 
-function deleteSquadService(serviceId) {
-  if (!confirm('Delete this squad service? It will be removed from the public feed.')) return;
+async function deleteSquadService(serviceId) {
+  if (!(await ggConfirm('Delete this squad service? It will be removed from the public feed.'))) return;
   api('/admin/squads/services/' + serviceId, { method:'PUT', body:JSON.stringify({ status: 'DELETED' }) }).then(() => { notify('Service deleted','ok'); refreshActiveSquadModal(); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
 }
 
@@ -1082,7 +1144,8 @@ let _activeSquadModalId = null;
 function refreshActiveSquadModal() {
   if (_activeSquadModalId && document.getElementById('squadModal').classList.contains('open')) openSquadDetail(_activeSquadModalId);
 }
-
+
+
 async function sendAdminEmail() {
   const to = document.getElementById('emailTo').value.trim();
   const subject = document.getElementById('emailSubject').value.trim();
@@ -1112,7 +1175,7 @@ async function sendEmailToAll() {
   const status = document.getElementById('emailStatus');
   if (!subject || !message) { status.innerHTML = '<span style="color:var(--err)">Subject and message are required</span>'; return; }
   var filterLabel = document.getElementById('emailFilter').options[document.getElementById('emailFilter').selectedIndex].text;
-  if (!confirm('Send this email to ' + filterLabel + '? This cannot be undone.')) return;
+  if (!(await ggConfirm('Send this email to ' + filterLabel + '? This cannot be undone.'))) return;
   const key = localStorage.getItem('admin_api_key');
   if (!key) { showLogin(); return; }
   const filter = document.getElementById('emailFilter').value;
@@ -1935,7 +1998,7 @@ function openAnnouncementModal() {
 async function sendAnnouncement() {
   const text = document.getElementById('announcementText').value.trim();
   if (!text) { notify('Please enter a message', 'err'); return; }
-  if (!confirm('Send this announcement to ALL users? This cannot be undone.')) return;
+  if (!(await ggConfirm('Send this announcement to ALL users? This cannot be undone.'))) return;
   const btn = document.getElementById('sendAnnouncementBtn');
   btn.disabled = true; btn.textContent = 'Sending...';
   try {
@@ -2093,7 +2156,7 @@ async function loadWithdrawalHistory() {
 }
 
 async function confirmWithdrawal(id) {
-  if (!confirm('Have you sent the money to this user? This will deduct from their wallet and mark as completed.')) return;
+  if (!(await ggConfirm('Have you sent the money to this user? This will deduct from their wallet and mark as completed.'))) return;
   const btn = document.querySelector(`button[onclick*="confirmWithdrawal('${id}')"]`);
   if (btn) { btn.disabled = true; btn.textContent = 'Confirming...'; }
   try {
@@ -2157,7 +2220,7 @@ async function loadReferrals() {
 }
 
 async function payReferral(id) {
-  if (!confirm('Approve this referral and credit ₹500 bonus to the referrer? Bonus can only be used on the platform (not withdrawable).')) return;
+  if (!(await ggConfirm('Approve this referral and credit ₹500 bonus to the referrer? Bonus can only be used on the platform (not withdrawable).'))) return;
   const btn = document.querySelector(`button[onclick*="payReferral('${id}')"]`);
   if (btn) { btn.disabled = true; btn.textContent = 'Paying...'; }
   try {
@@ -2171,7 +2234,7 @@ async function payReferral(id) {
 }
 
 async function voidReferral(id) {
-  if (!confirm('Void this referral? If already paid, the ₹500 bonus will be reversed from the referrer wallet.')) return;
+  if (!(await ggConfirm('Void this referral? If already paid, the ₹500 bonus will be reversed from the referrer wallet.'))) return;
   const btn = document.querySelector(`button[onclick*="voidReferral('${id}')"]`);
   if (btn) { btn.disabled = true; btn.textContent = 'Voiding...'; }
   try {

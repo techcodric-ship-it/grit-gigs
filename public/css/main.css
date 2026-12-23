@@ -662,3 +662,11 @@ html body .nav-logo-mark:has(img) img {
   max-width: none !important; max-height: none !important;
   border-radius: 8px !important; object-fit: contain !important;
 }
+
+/* Blog tables: scroll sideways on mobile instead of squeezing */
+.page-content table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-collapse:collapse}
+.page-content table th,.page-content table td{white-space:normal}
+@media (max-width:640px){
+  .page-content table{font-size:.85rem}
+  .page-content table th,.page-content table td{min-width:110px;padding:8px 10px}
+}

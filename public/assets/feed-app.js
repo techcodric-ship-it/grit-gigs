@@ -13,12 +13,68 @@
 
   var toastEl = document.getElementById('toast');
   function toast(msg, isErr) {
-    if (!toastEl) { alert(msg); return; }
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.id = 'toast';
+      document.body.appendChild(toastEl);
+    }
     toastEl.textContent = msg;
     toastEl.className = 'toast show' + (isErr ? ' err' : '');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { toastEl.className = 'toast'; }, 2600);
   }
+
+
+  // Designed confirm/prompt dialog — Promise-based replacement for native
+  // confirm()/prompt(). opts: {title, message, okText, cancelText, danger, input, placeholder}
+  function ggDialog(opts) {
+    opts = typeof opts === 'string' ? { message: opts } : (opts || {});
+    return new Promise(function (resolve) {
+      var bd = document.createElement('div');
+      bd.className = 'gg-confirm-backdrop';
+      var icon = opts.danger
+        ? '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>'
+        : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11v5"/></svg>';
+      bd.innerHTML = '<div class="gg-confirm' + (opts.danger ? ' danger' : '') + '" role="alertdialog" aria-modal="true">' +
+        '<div class="gg-confirm-ic">' + icon + '</div>' +
+        '<h3></h3><p></p>' +
+        (opts.input ? '<input type="text" autocomplete="off"/>' : '') +
+        '<div class="gg-confirm-actions"><button type="button" class="gg-confirm-cancel"></button>' +
+        '<button type="button" class="gg-confirm-ok"></button></div></div>';
+      bd.querySelector('h3').textContent = opts.title || 'Are you sure?';
+      var msgEl = bd.querySelector('p');
+      msgEl.textContent = opts.message || '';
+      if (!opts.message) msgEl.style.display = 'none';
+      bd.querySelector('.gg-confirm-cancel').textContent = opts.cancelText || 'Cancel';
+      bd.querySelector('.gg-confirm-ok').textContent = opts.okText || 'Confirm';
+      var input = bd.querySelector('input');
+      if (input) input.placeholder = opts.placeholder || '';
+      var prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.body.appendChild(bd);
+      function done(val) {
+        document.removeEventListener('keydown', onKey, true);
+        document.body.style.overflow = prevOverflow;
+        bd.remove();
+        resolve(val);
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); done(opts.input ? null : false); }
+        if (e.key === 'Enter' && opts.input) { e.preventDefault(); done(input.value); }
+      }
+      document.addEventListener('keydown', onKey, true);
+      bd.addEventListener('click', function (e) { if (e.target === bd) done(opts.input ? null : false); });
+      bd.querySelector('.gg-confirm-cancel').addEventListener('click', function () { done(opts.input ? null : false); });
+      bd.querySelector('.gg-confirm-ok').addEventListener('click', function () { done(opts.input ? input.value : true); });
+      (input || bd.querySelector('.gg-confirm-cancel')).focus();
+    });
+  }
+  function ggConfirm(opts) { return ggDialog(opts); }
+  function ggPrompt(title, placeholder) {
+    return ggDialog({ title: title, input: true, placeholder: placeholder || '', okText: 'Save' });
+  }
+  window.ggConfirm = ggConfirm;
+  window.ggPrompt = ggPrompt;
 
   var _refreshing = null;
   function refreshTokens() {
@@ -1459,8 +1515,8 @@
 
     // delete
     var del = el.querySelector('[data-del]');
-    if (del) del.addEventListener('click', function () {
-      if (!confirm('Delete this post?')) return;
+    if (del) del.addEventListener('click', async function () {
+      if (!(await ggConfirm({ title: 'Delete this post?', message: 'This cannot be undone.', okText: 'Delete', danger: true }))) return;
       api('/community/posts/' + p.id + '/delete', { method: 'POST' }).then(function (r) {
         if (!r.ok) { toast(r.d.message || 'Failed', true); return; }
         el.remove();
@@ -1475,8 +1531,8 @@
     // Let the author fill in what they want back on an older barter post
     // without deleting it and losing its likes, comments and views.
     var addNeed = el.querySelector('[data-addneed]');
-    if (addNeed) addNeed.addEventListener('click', function () {
-      var v = prompt('What do you need in return?');
+    if (addNeed) addNeed.addEventListener('click', async function () {
+      var v = await ggPrompt('What do you need in return?', 'e.g. A logo for my startup');
       if (!v || !v.trim()) return;
       addNeed.disabled = true;
       api('/community/posts/' + p.id, { method: 'PUT', body: { wantText: v.trim() } }).then(function (r) {
@@ -2022,6 +2078,8 @@
     setSession: setSession,
     clearSession: clearSession,
     toast: toast,
+    confirmDialog: ggConfirm,
+    promptDialog: ggPrompt,
     esc: esc,
     timeAgo: timeAgo,
     avatarFor: avatarFor,

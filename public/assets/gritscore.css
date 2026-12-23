@@ -2515,3 +2515,17 @@ html.gs-public #gsPreviewModal { display: none !important; }
 
 /* Verified tick shown only for GritScore Pro (paid) card owners. */
 .gs-pro-tick{display:inline-block;width:.88em;height:.88em;margin-left:.22em;vertical-align:-.14em;flex:none;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85))}
+
+/* Designed confirm dialog (replaces native confirm) */
+.gs-confirm-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(24,16,48,.52);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
+.gs-confirm{background:#fff;border-radius:22px;max-width:400px;width:100%;padding:26px 24px 22px;box-shadow:0 28px 70px rgba(53,28,120,.30),0 0 0 1px #eee7ff;text-align:center}
+.gs-confirm-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe4e6,#fecdd3);color:#e11d48}
+.gs-confirm-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gs-confirm h3{margin:0 0 8px;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#1d1830}
+.gs-confirm p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#7c7594}
+.gs-confirm-actions{display:flex;gap:12px}
+.gs-confirm-actions button{flex:1;min-height:48px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer}
+.gs-confirm-cancel{background:#fff;border:1.5px solid #e6def7;color:#3d3658}
+.gs-confirm-cancel:hover{background:#f6f2ff}
+.gs-confirm-ok{background:linear-gradient(135deg,#fb7185,#e11d48);border:none;color:#fff;box-shadow:0 10px 24px rgba(225,29,72,.30)}
+@media (max-width:640px){.gs-confirm-backdrop{align-items:flex-end;padding:0}.gs-confirm{max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
