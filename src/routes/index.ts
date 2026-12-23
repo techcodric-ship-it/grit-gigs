@@ -33,6 +33,7 @@ import waitlistRouter from "./waitlist";
 import communityRouter from "./community";
 import activationRouter from "./activation";
 import focusRouter from "./focus";
+import chainRouter from "./chain";
 
 const router: IRouter = Router();
 
@@ -70,6 +71,7 @@ router.use(waitlistRouter);
 router.use(communityRouter);
 router.use(activationRouter);
 router.use(focusRouter);
+router.use(chainRouter);
 router.use(adminRouter);
 
 router.use((_req: any, res: any) => {
