@@ -60,7 +60,7 @@ describe("clip rendering and post views", () => {
     expect(FEED_APP).toContain("rootMargin: '0px 0px -10% 0px', threshold: 0.3");
     expect(FEED_PAGE).toContain("c.renderPost(row, { countImpression: true })");
     expect(FEED_PAGE).toContain("c.renderPost(r.d.data, { countImpression: true })");
-    expect(FEED_APP).toContain("containerEl.appendChild(renderPost(r.d.data));");
+    expect(FEED_APP).toContain("containerEl.appendChild(renderPost(r.d.data, { full: true }));");
   });
 
   it("stores and returns view counts", () => {
@@ -116,8 +116,8 @@ describe("clip rendering and post views", () => {
 
   it.each(CACHE_PAGES)("%s busts the feed asset cache", (page) => {
     const s = file(`public/${page}`);
-    expect(s).toMatch(/feed\.css\?v=87/);
-    expect(s).toMatch(/feed-app\.js\?v=69/);
+    expect(s).toMatch(/feed\.css\?v=88/);
+    expect(s).toMatch(/feed-app\.js\?v=70/);
     expect(s).not.toMatch(/feed\.css\?v=54/);
     expect(s).not.toMatch(/feed-app\.js\?v=52/);
   });

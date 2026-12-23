@@ -715,7 +715,7 @@
   // the offer, but it is written as a sentence ("I offer web development"),
   // so trim the lead-in and the trailing hashtags to leave a short label
   // value. Falls back to the first line when the body does not match.
-  function offerSummary(p) {
+  function offerSummary(p, full) {
     var raw = String((p && p.content) || '');
     var first = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean)[0] || raw.trim();
     var s = first
@@ -725,7 +725,7 @@
       .replace(/\s{2,}/g, ' ')
       .trim();
     if (!s) s = first;
-    if (s.length > 120) s = s.slice(0, 117).replace(/\s+\S*$/, '') + '...';
+    if (!full && s.length > 120) s = s.slice(0, 117).replace(/\s+\S*$/, '') + '...';
     return s;
   }
   function mediaOf(p) { return (p && p.media && p.media.length) ? p.media : []; }
@@ -1327,6 +1327,8 @@
 
   // ── render a post card ──
   function renderPost(row, opts) {
+    opts = opts || {};
+    var full = !!opts.full;
     var p = row.post || row;
     var author = row.author || {};
     var isMine = me && me.id === (p.userId || author.id);
@@ -1336,7 +1338,7 @@
     var mArr = mediaOf(p);
 
     var el = document.createElement('div');
-    el.className = 'card post-card' + (isClip ? ' reel-card' : '');
+    el.className = 'card post-card' + (isClip ? ' reel-card' : '') + (full ? ' post-detail' : '');
     el.dataset.id = p.id;
     el.dataset.kind = kind;
     postRowsById[p.id] = row;
@@ -1391,7 +1393,7 @@
       }
       needLine = '<div class="barter-need' + (p.wantText ? '' : ' barter-need-empty') + '">' +
         '<div class="barter-trade-head">The trade</div>' +
-        '<div class="barter-trade-row offers"><span class="barter-need-label">Offers</span><span class="barter-need-text">' + esc(offerSummary(p)) + '</span></div>' +
+        '<div class="barter-trade-row offers"><span class="barter-need-label">Offers</span><span class="barter-need-text">' + esc(offerSummary(p, full)) + '</span></div>' +
         '<div class="barter-swap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 10V3m0 0L8.5 6.5M12 3l3.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14v7m0 0-3.5-3.5M12 21l3.5-3.5" stroke="#6C3FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
         '<div class="barter-trade-row needs' + (p.wantText ? '' : ' empty') + '"><span class="barter-need-label">Needs</span>' + needRow + '</div>' +
         '</div>';
@@ -1409,7 +1411,7 @@
 
     var capText = p.content || '';
     var cutAt = capText.length;
-    if (capText.length > 120) {
+    if (!full && capText.length > 120) {
       cutAt = 120;
       if (capText.charCodeAt(cutAt - 1) >= 0xD800 && capText.charCodeAt(cutAt - 1) <= 0xDBFF) cutAt = 119;
     }
@@ -1423,7 +1425,7 @@
       (tagsHtml ? '<div class="tags">' + tagsHtml + '</div>' : '') + '</div>';
 
     var commentsHtml = commentPreviewHtml(p.id, (row.comments || [])[0]);
-    var moreCmts = Number(p.commentCount || 0) > 1
+    var moreCmts = Number(p.commentCount || 0) > (full ? 0 : 1)
       ? '<button type="button" class="view-all-comments" data-comments="' + esc(p.id) + '">View all ' + fmtCount(p.commentCount) + ' comments</button>'
       : '';
 
@@ -1564,10 +1566,18 @@
 
     // expand long caption
     var more = el.querySelector('[data-more]');
-    if (more) more.addEventListener('click', function () {
-      var rest = el.querySelector('.cap-rest');
-      if (rest) { rest.style.display = 'inline'; more.remove(); }
-    });
+    if (more) more.addEventListener('click', function (e) { e.stopPropagation(); openPost(p.id); });
+    // Tap anywhere on the card body (caption, trade box, media) opens the
+    // full post; interactive controls keep their own actions.
+    if (!full) {
+      el.classList.add('post-tappable');
+      el.addEventListener('click', function (e) {
+        if (e.target.closest('button,a,input,textarea,select,video,.card-actions,.card-comment-form,.card-likes,[data-comments],[data-share]')) return;
+        var sel = window.getSelection && window.getSelection();
+        if (sel && String(sel).length > 0) return;
+        openPost(p.id);
+      });
+    }
 
     return el;
   }
@@ -1583,20 +1593,33 @@
   }
 
   // ── detail view (IG post/reel view) ──
+  function closePostDetail() {
+    var m = document.getElementById('postModal');
+    if (m) m.classList.remove('open');
+    document.body.style.overflow = '';
+  }
   function openPost(postId) {
     var m = document.getElementById('postModal');
     if (!m) return;
     var viewCountPromise = notePostView(postId);
     var body = m.querySelector('.modal');
-    if (body) body.innerHTML = '<div class="loading">Loading…</div>';
+    m.classList.add('post-detail-backdrop');
+    if (body) body.innerHTML = '<div class="post-detail-head"><b>Post</b><button type="button" class="post-detail-close" aria-label="Close">&times;</button></div><div class="post-detail-skel"><span></span><span></span><span></span></div>';
     m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    var closeBtn = body && body.querySelector('.post-detail-close');
+    if (closeBtn) closeBtn.addEventListener('click', closePostDetail);
     api('/community/posts/' + postId).then(function (r) {
       if (!r.ok) { if (body) body.innerHTML = '<div class="empty"><h3>Could not load</h3><p>' + esc(r.d.message || '') + '</p></div>'; return; }
       var containerEl = document.createElement('div');
-      containerEl.appendChild(renderPost(r.d.data));
+      containerEl.className = 'post-detail-wrap';
+      containerEl.innerHTML = '<div class="post-detail-head"><b>Post</b><button type="button" class="post-detail-close" aria-label="Close">&times;</button></div>';
+      containerEl.appendChild(renderPost(r.d.data, { full: true }));
       if (body) {
         body.innerHTML = '';
         body.appendChild(containerEl);
+        var cb = body.querySelector('.post-detail-close');
+        if (cb) cb.addEventListener('click', closePostDetail);
       }
       viewCountPromise.then(function (n) { if (n !== null) patchViewCount(postId, n); });
     });
@@ -2038,7 +2061,7 @@
         clearSession(); toast('Logged out'); refreshAuthedUI(); if (location.pathname === '/feed' || location.pathname === '/feed.html') location.reload();
       });
     } else {
-      menu.innerHTML = '<button class="dd-item" id="ddSignIn">Sign in</button>';
+      menu.innerHTML = '<button class="dd-item dd-signin" id="ddSignIn">Sign in</button>';
       var si2 = menu.querySelector('#ddSignIn');
       if (si2) si2.addEventListener('click', function () { openLogin(); });
     }
@@ -2126,11 +2149,7 @@
 
   document.addEventListener('click', function (e) {
     var m = e.target.closest('[data-more]');
-    if (m && m.isConnected) {
-      var box = m.parentElement;
-      var rest = box && box.querySelector('.cap-rest');
-      if (rest) { rest.style.display = 'inline'; m.remove(); return; }
-    }
+    if (m && m.isConnected) { openPost(m.getAttribute('data-more')); return; }
     var cm = e.target.closest('[data-comments]');
     if (cm && !e.target.closest('.cmt-name')) {
       e.preventDefault();
@@ -2157,7 +2176,7 @@
       location.href = '/messages.html?to=' + encodeURIComponent(msgBtn.getAttribute('data-msg'));
     }
     var bd = e.target.closest('.modal-backdrop');
-    if (bd && bd.id !== 'phoneModal' && bd.id !== 'commentsModal' && e.target === bd) bd.classList.remove('open');
+    if (bd && bd.id !== 'phoneModal' && bd.id !== 'commentsModal' && e.target === bd) { bd.classList.remove('open'); if (bd.id === 'postModal') document.body.style.overflow = ''; }
   });
 
   document.addEventListener('keydown', function (e) {
@@ -2179,6 +2198,8 @@
   if (rail) refreshAuthedUI();
   else if (typeof window.onInit === 'function') window.onInit();
   refreshAuthedUI();
+  document.documentElement.classList.remove('gg-booting');
+  document.documentElement.classList.add('gg-ready');
   syncMe();
   buildTopnavDropdown();
   loadUnreadBadge();

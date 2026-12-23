@@ -63,10 +63,24 @@ describe("old-design spots stay fixed", () => {
     expect(pub("feed.html")).toMatch(/onboarding\.js\?v=3/);
   });
 
+  it("post detail, violet sign-in, no boot flash", () => {
+    const app = pub("assets/feed-app.js");
+    expect(app).toContain("renderPost(r.d.data, { full: true })");
+    expect(app).toContain("post-tappable");
+    expect(app).toContain("dd-signin");
+    expect(app).toContain("classList.remove('gg-booting')");
+    for (const f of ["feed.html","explore.html","profile.html","messages.html","notifications.html","orders.html","settings.html","wallet.html","buy-more.html"]) {
+      expect(pub(f), f).toContain("gg-booting");
+    }
+    for (const f of ["assets/feed.css","orders.html"]) {
+      expect(pub(f), f).not.toMatch(/#0069c0|#0072B8|rgba\(0,149,246/i);
+    }
+  });
+
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=87/);
-    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=69/);
-    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=32/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=88/);
+    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=70/);
+    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=33/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=5/);
   });
 });

@@ -413,7 +413,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   background: var(--gs-surface-2);
 }
 .gs-tier-Starter { color: #4B5563; background: #F3F4F6; border-color: #E2E4E9; }
-.gs-tier-Rising { color: #1D4ED8; background: #EEF4FF; border-color: #D3E2FF; }
+.gs-tier-Rising { color: #6C3FE8; background: #F1EBFF; border-color: #DDD0FF; }
 .gs-tier-Solid { color: #0F7A5A; background: #EAF9F2; border-color: #C9EEDD; }
 .gs-tier-Elite { color: #5B21B6; background: #F3EEFF; border-color: #DED0FF; }
 .gs-tier-Legend { color: #8A5A00; background: #FFF6E0; border-color: #F3E2B8; }

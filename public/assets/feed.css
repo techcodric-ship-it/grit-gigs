@@ -274,7 +274,7 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .work-state .ws-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .work-state .ws-note { margin-left: auto; font-weight: 500; font-size: 11.5px; opacity: .8; text-transform: lowercase; }
 .work-state.open { background: rgba(14,138,95,.1); color: #0B6B4A; }
-.work-state.pending { background: rgba(0,149,246,.1); color: #0072B8; }
+.work-state.pending { background: rgba(108,63,232,.10); color: #5327c9; }
 .work-state.busy { background: rgba(217,119,6,.12); color: #9A5B04; }
 .work-state.done { background: rgba(108,63,232,.1); color: #5A32C9; }
 .big-cta.closed-cta { background: #F1F0F4; color: #6B6B76; border: 1px dashed var(--line); cursor: default; box-shadow: none; text-align: center; }
@@ -1463,3 +1463,21 @@ html body .nav-logo-mark:has(img) img {
 .toast.show .toast-bar{animation:toastBar 3.2s linear forwards}
 @keyframes toastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.toast{transition:opacity .15s}.toast.show .toast-bar{animation:none}}
+
+/* Full post detail + tappable cards + violet sign-in (2026-12-23) */
+.post-tappable{cursor:pointer}
+.post-tappable .card-caption .more{color:#6C3FE8;font-weight:700;cursor:pointer;white-space:nowrap}
+#postModal.post-detail-backdrop{align-items:flex-start;overflow-y:auto;padding:24px 16px}
+#postModal .modal{width:min(640px,100%);max-width:640px;padding:0;overflow:hidden;background:#fff}
+.post-detail-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid #eee7ff;font-size:15px;color:#17142b}
+.post-detail-close{width:40px;height:40px;border:none;border-radius:50%;background:#f3efff;color:#6C3FE8;font-size:24px;line-height:1;cursor:pointer}
+.post-detail-close:hover{background:#e9e0ff}
+.post-detail .card-caption,.post-detail .barter-need-text{white-space:pre-wrap;word-break:break-word}
+.post-detail-skel{padding:18px;display:grid;gap:12px}
+.post-detail-skel span{display:block;height:18px;border-radius:9px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggSkel 1.2s infinite}
+.post-detail-skel span:nth-child(2){width:82%}.post-detail-skel span:nth-child(3){width:64%}
+@keyframes ggSkel{to{background-position:-200% 0}}
+.ddmenu button.dd-item.dd-signin{display:flex;align-items:center;justify-content:center;min-height:42px;margin:4px;border-radius:999px;background:linear-gradient(135deg,#6C3FE8,#8b5cf6);color:#fff;font-weight:800;box-shadow:0 8px 20px rgba(108,63,232,.28);cursor:pointer}
+.ddmenu button.dd-item.dd-signin:hover{filter:brightness(1.06)}
+@media(max-width:640px){#postModal.post-detail-backdrop{padding:0;align-items:flex-end}#postModal .modal{width:100%;max-width:none;max-height:94dvh;overflow-y:auto}}
+@media(prefers-reduced-motion:reduce){.post-detail-skel span{animation:none}}
