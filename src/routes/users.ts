@@ -11,6 +11,7 @@ import {
   freelanceWalletsTable,
   transactionsTable,
   withdrawalRequestsTable,
+  communityFollowsTable,
 } from "../db";
 import { eq, ilike, or, desc, asc, sql, and, gt, gte, lte, inArray } from "drizzle-orm";
 import { authenticate, optionalAuth } from "../middlewares/authenticate";
@@ -23,6 +24,7 @@ import { PROJECT_ROOT } from "../lib/root";
 import { logger } from "../lib/logger";
 import { calcWithdrawFee, WITHDRAW_FEE_PCT } from "../lib/withdrawals";
 import { generateWalletStatementPdf, generateTransactionReceiptPdf, isDebitType } from "../lib/wallet-statement";
+import { gritscoreEntitlementsTable } from "../gritscore/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -101,26 +103,36 @@ const resumeUpload = multer({
 });
 
 router.get("/users/search", optionalAuth, async (req, res): Promise<void> => {
-  const { q, skill, city, page = "1", limit = "20" } = req.query as Record<string, string>;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const { q: rawQ, city, page: rawPage = "1", limit: rawLimit = "20" } = req.query as Record<string, string>;
+  const page = Math.max(1, parseInt(rawPage) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(rawLimit) || 20));
+  const skip = (page - 1) * limit;
+  // Instagram-style people search: name, @handle (first_last) or GG ID
+  // (G&G-XXXXXXXX, GG-XXXXXXXX, or just the hex part).
+  const q = String(rawQ || "").trim().replace(/^@+/, "").slice(0, 80);
+  const escLike = (v: string) => v.replace(/[\\%_]/g, "\\$&");
+  const like = `%${escLike(q)}%`;
+  const handleQ = q.toLowerCase().replace(/\s+/g, "_");
+  const ggQ = q.toUpperCase().replace(/^(G&G|GG)[-\s]?/, "").replace(/[^A-F0-9]/g, "");
 
   const conditions = [eq(usersTable.isActive, true)];
   if (q) {
-    conditions.push(
-      or(
-        ilike(usersTable.firstName, `%${q}%`),
-        ilike(usersTable.lastName, `%${q}%`),
-        ilike(usersTable.bio, `%${q}%`),
-      )!,
-    );
+    const matches = [
+      ilike(usersTable.firstName, like),
+      ilike(usersTable.lastName, like),
+      ilike(sql<string>`(${usersTable.firstName} || ' ' || ${usersTable.lastName})`, like),
+      ilike(sql<string>`lower(regexp_replace(${usersTable.firstName}, '[^a-zA-Z0-9]', '', 'g') || '_' || regexp_replace(${usersTable.lastName}, '[^a-zA-Z0-9]', '', 'g'))`, `%${escLike(handleQ)}%`),
+      ilike(usersTable.bio, like),
+      ilike(usersTable.tagline, like),
+    ];
+    if (ggQ.length >= 3) {
+      matches.push(ilike(sql<string>`replace(${usersTable.id}::text, '-', '')`, `${escLike(ggQ)}%`));
+    }
+    conditions.push(or(...matches)!);
   }
-  if (city) conditions.push(ilike(usersTable.city, `%${city}%`));
+  if (city) conditions.push(ilike(usersTable.city, `%${escLike(String(city))}%`));
 
-  const allConditions = conditions.length > 1
-    ? sql`${conditions.reduce((a, b) => sql`${a} AND ${b}`)}`
-    : conditions[0];
-
-  const users = await db
+  const rows = await db
     .select({
       id: usersTable.id,
       firstName: usersTable.firstName,
@@ -128,17 +140,54 @@ router.get("/users/search", optionalAuth, async (req, res): Promise<void> => {
       profilePhoto: usersTable.profilePhoto,
       bannerPhoto: usersTable.bannerPhoto,
       city: usersTable.city,
+      tagline: usersTable.tagline,
+      kycVerified: usersTable.kycVerified,
       skillsOffered: usersTable.skillsOffered,
       skillsNeeded: usersTable.skillsNeeded,
       reputationScore: usersTable.reputationScore,
     })
     .from(usersTable)
-    .where(allConditions)
+    .where(and(...conditions))
     .orderBy(desc(usersTable.reputationScore))
-    .limit(parseInt(limit))
+    .limit(limit)
     .offset(skip);
 
-  res.json({ success: true, data: { users, page: parseInt(page) } });
+  const ids = rows.map((u) => u.id);
+  const proIds = new Set<string>();
+  const followingIds = new Set<string>();
+  if (ids.length) {
+    try {
+      const pros = await db
+        .select({ userId: gritscoreEntitlementsTable.userId })
+        .from(gritscoreEntitlementsTable)
+        .where(and(
+          inArray(gritscoreEntitlementsTable.userId, ids),
+          eq(gritscoreEntitlementsTable.kind, "GRITSCORE_PRO"),
+          eq(gritscoreEntitlementsTable.status, "ACTIVE"),
+          gt(gritscoreEntitlementsTable.expiresAt, new Date()),
+        ));
+      for (const r of pros) proIds.add(r.userId);
+    } catch { /* Pro badge is decorative; never fail people search for it */ }
+    if (req.user?.id) {
+      const follows = await db
+        .select({ followingId: communityFollowsTable.followingId })
+        .from(communityFollowsTable)
+        .where(and(eq(communityFollowsTable.followerId, req.user.id), inArray(communityFollowsTable.followingId, ids)));
+      for (const f of follows) followingIds.add(f.followingId);
+    }
+  }
+
+  const users = rows.map((u) => ({
+    ...u,
+    handle: "@" + String(u.firstName || "hustler").toLowerCase().replace(/[^a-z0-9]/g, "") +
+      (u.lastName ? "_" + String(u.lastName).toLowerCase().replace(/[^a-z0-9]/g, "") : ""),
+    ggId: "G&G-" + u.id.replace(/-/g, "").slice(0, 8).toUpperCase(),
+    isPro: proIds.has(u.id),
+    following: followingIds.has(u.id),
+    isSelf: !!req.user?.id && req.user.id === u.id,
+  }));
+
+  res.json({ success: true, data: { users, page } });
 });
 
 router.get("/users/me/notifications", authenticate, async (req, res): Promise<void> => {

@@ -198,3 +198,27 @@ function src_hasLikeHelper(): boolean {
   const lib = readFileSync(resolve(ROOT, "src", "lib", "search-suggest.ts"), "utf8");
   return /export function likeTerm/.test(lib) && /\\\\%/.test(lib);
 }
+describe("explore people search", () => {
+  it("shows a People section above the post grid with follow buttons", () => {
+    const s = html("explore.html");
+    expect(s).toContain('id="peopleSection"');
+    expect(s.indexOf('id="peopleSection"')).toBeLessThan(s.indexOf('id="grid"'));
+    expect(s).toContain("/users/search?limit=8&q=");
+    expect(s).toContain("data-follow-person");
+    expect(s).toContain("No people found for");
+    // Debounced live search keeps post search working alongside people.
+    expect(s).toMatch(/setTimeout\(function \(\) \{\s*q = exInput\.value\.trim\(\);\s*loadPeople\(\);\s*loadGrid\(\);/);
+  });
+
+  it("searches users by name, handle and GG ID with badges and follow state", () => {
+    const src = readFileSync(resolve(ROOT, "src", "routes", "users.ts"), "utf8");
+    const start = src.indexOf('"/users/search"');
+    const block = src.slice(start, src.indexOf('router.get("/users/me/notifications"', start));
+    expect(block).toContain("regexp_replace");
+    expect(block).toContain("replace(${usersTable.id}::text, '-', '')");
+    expect(block).toContain("kycVerified: usersTable.kycVerified");
+    expect(block).toContain("isPro: proIds.has(u.id)");
+    expect(block).toContain("following: followingIds.has(u.id)");
+    expect(block).toContain("ggId:");
+  });
+});

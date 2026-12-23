@@ -64,6 +64,32 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
  .ex-head h1{font-size:21px}.ex-head .ic{width:32px;height:32px}.ex-head .ic svg{width:30px;height:30px}.ex-sort label{display:none}
  .ex-bar{flex-wrap:wrap}.ex-tabs{flex:1 1 100%}.ex-sort{margin-left:auto}
 }
+
+.ex-people{margin:0 0 14px;background:#fff;border:1px solid #e6e1f7;border-radius:20px;box-shadow:0 10px 28px rgba(60,40,140,.08);padding:14px 14px 8px}
+.ex-people[hidden]{display:none}
+.ex-people h2{margin:0 2px 8px;font-size:15px;letter-spacing:-.01em;color:#17142b;display:flex;align-items:center;gap:8px}
+.ex-people h2 .cnt{font-size:11px;font-weight:800;color:#6C3FE8;background:#f1ebff;border-radius:999px;padding:2px 8px}
+.ex-person{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:14px;text-decoration:none;color:inherit;transition:background .15s}
+.ex-person:hover{background:#faf8ff}
+.ex-person .pav{width:48px;height:48px;flex:none;border-radius:50%;padding:2px;background:linear-gradient(135deg,#8B6CFF,#6C3FE8)}
+.ex-person .pav img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:2px solid #fff;box-sizing:border-box}
+.ex-person .pmain{flex:1;min-width:0}
+.ex-person .pname{display:flex;align-items:center;gap:5px;font-size:14.5px;font-weight:800;color:#17142b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-person .pname .ptick{width:16px;height:16px;flex:none}
+.ex-person .psub{margin-top:1px;font-size:12.5px;color:#6b6880;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-person .psub .ggid{font-weight:700;color:#6C3FE8}
+.ex-follow{flex:none;min-height:38px;padding:0 18px;border:none;border-radius:999px;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(108,63,232,.30);transition:transform .15s,opacity .15s}
+.ex-follow:hover{transform:translateY(-1px)}
+.ex-follow.on{background:#f1eefc;color:#17142b;box-shadow:none}
+.ex-follow:disabled{opacity:.55;cursor:default;transform:none}
+.ex-people .pempty{padding:14px 6px 18px;text-align:center;color:#6b6880;font-size:13.5px}
+.ex-people .pempty b{color:#17142b}
+.ex-pskel{display:flex;align-items:center;gap:12px;padding:9px 6px}
+.ex-pskel .c{width:48px;height:48px;border-radius:50%;flex:none}
+.ex-pskel .l{height:12px;border-radius:6px;margin:5px 0}
+.ex-pskel .c,.ex-pskel .l{background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:exShim 1.2s infinite}
+@media(max-width:640px){.ex-person .pav{width:44px;height:44px}.ex-follow{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){.ex-pskel .c,.ex-pskel .l{animation:none}.ex-follow{transition:none}}
 @media(prefers-reduced-motion:reduce){.grid .tile,.ex-skel{animation:none}.grid .tile,.grid .tile img{transition:none}}
 </style>
 </head>
@@ -93,7 +119,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
     <div class="ex-head"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></span><div><h1>Explore</h1><p>Barter, clips and wins from the community</p></div></div>
     <div class="exploresearch">
       <div class="searchwrap">
-        <div class="searchbox"><input id="exploreSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="exploreSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barter."/></div>
+        <div class="searchbox"><input id="exploreSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="exploreSearchDrop" aria-autocomplete="list" placeholder="Search people, @handle, GG ID, gigs, barter…"/></div>
         <div class="searchdrop" id="exploreSearchDrop" role="listbox" aria-label="Search suggestions"></div>
       </div>
     </div>
@@ -105,6 +131,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
       <button data-k="POST">Posts</button>
       <button data-k="REEL">Clips</button>
     </div><div class="ex-sort"><label for="exSort">Sort</label><select id="exSort" aria-label="Sort explore results"><option value="new">Newest</option><option value="likes">Most liked</option><option value="views">Most viewed</option><option value="comments">Most discussed</option></select></div></div>
+    <section class="ex-people" id="peopleSection" hidden aria-label="People results"></section>
     <div class="grid" id="grid"></div>
   </main>
 </div>
@@ -319,6 +346,90 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
     return div;
   }
 
+
+  // ── People search (Instagram-style, above posts) ─────────────────────
+  var peopleEl = $('peopleSection');
+  var peopleSeq = 0, peopleTimer = 0;
+  var PRO_TICK = '<svg class="ptick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" stroke="#fff" stroke-width="1.1" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>';
+  var KYC_BADGE = ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
+  function personRow(u) {
+    var name = ((u.firstName || '') + ' ' + (u.lastName || '')).trim() || 'Member';
+    var sub = [c.esc(u.handle || c.handleFor(u))];
+    if (u.ggId) sub.push('<span class="ggid">' + c.esc(u.ggId) + '</span>');
+    if (u.tagline) sub.push(c.esc(u.tagline));
+    else if (u.city) sub.push(c.esc(u.city));
+    var btn = u.isSelf ? '' :
+      '<button type="button" class="ex-follow' + (u.following ? ' on' : '') + '" data-follow-person="' + c.esc(u.id) + '" aria-pressed="' + (u.following ? 'true' : 'false') + '">' + (u.following ? 'Following' : 'Follow') + '</button>';
+    return '<a class="ex-person" href="/profile.html?id=' + encodeURIComponent(u.id) + '">' +
+      '<span class="pav"><img src="' + c.esc(c.avatarFor(u)) + '" alt=""/></span>' +
+      '<span class="pmain"><span class="pname">' + c.esc(name) + (u.isPro ? PRO_TICK : '') + (u.kycVerified ? KYC_BADGE : '') + '</span>' +
+      '<span class="psub">' + sub.join(' · ') + '</span></span>' + btn + '</a>';
+  }
+  function loadPeople() {
+    var query = q.trim();
+    if (query.length < 2) { peopleSeq++; peopleEl.hidden = true; peopleEl.innerHTML = ''; return; }
+    var seq = ++peopleSeq;
+    peopleEl.hidden = false;
+    peopleEl.innerHTML = '<h2>People</h2>' +
+      '<div class="ex-pskel"><span class="c"></span><span style="flex:1"><span class="l" style="display:block;width:42%"></span><span class="l" style="display:block;width:64%"></span></span></div>'.repeat(3);
+    c.api('/users/search?limit=8&q=' + encodeURIComponent(query)).then(function (r) {
+      if (seq !== peopleSeq) return;
+      var users = (r.ok && r.d.data && r.d.data.users) || [];
+      if (!users.length) {
+        peopleEl.innerHTML = '<h2>People</h2><div class="pempty">No people found for <b>&ldquo;' + c.esc(query) + '&rdquo;</b>.<br/>Try a name, @handle or GG ID.</div>';
+        return;
+      }
+      peopleEl.innerHTML = '<h2>People <span class="cnt">' + users.length + '</span></h2>' + users.map(personRow).join('');
+    }).catch(function () {
+      if (seq !== peopleSeq) return;
+      peopleEl.innerHTML = '<h2>People</h2><div class="pempty">Could not load people. Try again.</div>';
+    });
+  }
+  peopleEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-follow-person]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.disabled) return;
+    var was = b.classList.contains('on');
+    b.disabled = true;
+    b.classList.toggle('on', !was);
+    b.textContent = was ? 'Follow' : 'Following';
+    c.api('/community/users/' + encodeURIComponent(b.getAttribute('data-follow-person')) + '/follow', { method: 'POST' }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok || !r.d.data) throw new Error('follow failed');
+      b.classList.toggle('on', !!r.d.data.following);
+      b.setAttribute('aria-pressed', r.d.data.following ? 'true' : 'false');
+      b.textContent = r.d.data.following ? 'Following' : 'Follow';
+      c.toast(r.d.data.following ? 'Following' : 'Unfollowed');
+    }).catch(function () {
+      b.disabled = false;
+      b.classList.toggle('on', was);
+      b.textContent = was ? 'Following' : 'Follow';
+      c.toast('Could not update follow. Try again.', true);
+    });
+  });
+  // Live search on this page (posts + people), debounced. Capture-phase
+  // Enter keeps the shared typeahead from reloading the page.
+  var exInput = $('exploreSearch');
+  if (q0) exInput.value = q0;
+  exInput.addEventListener('input', function () {
+    clearTimeout(peopleTimer);
+    peopleTimer = setTimeout(function () {
+      q = exInput.value.trim();
+      loadPeople();
+      loadGrid();
+    }, 300);
+  });
+  exInput.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); e.stopPropagation();
+    clearTimeout(peopleTimer);
+    q = exInput.value.trim();
+    loadPeople();
+    loadGrid();
+  }, true);
+
+  loadPeople();
   loadGrid();
 
   var openPostId = new URLSearchParams(location.search).get('post');
