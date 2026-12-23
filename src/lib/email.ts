@@ -156,7 +156,10 @@ export function adminEmailHtml(subject: string, message: string): string {
     .filter(Boolean)
     .map((block) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#4b4657;">${htmlEscape(block).replace(/\n/g, "<br/>")}</p>`)
     .join("");
-  return `<p style="margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#6C3FE8;">A message from ${BRAND_LOCKUP}</p>
+  // Eyebrow: only "A message from" is uppercase/tracked violet. The
+  // Grit&Gigs part is the exact Syne header lockup (Grit #17151d,
+  // &Gigs #6C3FE8, mixed case, -0.04em) — never uppercased or recoloured.
+  return `<p style="margin:0 0 10px;font-size:11px;font-weight:800;color:#6C3FE8;"><span style="letter-spacing:0.14em;text-transform:uppercase;">A message from</span> <span style="font-size:15px;text-transform:none;letter-spacing:-0.04em;">${BRAND_LOCKUP}</span></p>
     <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#17151d;">${htmlEscape(subject.trim())}</h1>
     ${paragraphs}
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px auto 6px;">

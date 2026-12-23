@@ -42,6 +42,20 @@ describe("adminEmailHtml", () => {
     expect(html).toContain('bgcolor="#6C3FE8"');
   });
 
+  it("eyebrow Grit&Gigs is the Syne header lockup, not uppercase", () => {
+    // Only the prefix is uppercase/tracked; the lockup keeps exact colours,
+    // Syne, mixed case and header letter-spacing.
+    expect(html).toContain(
+      '<span style="letter-spacing:0.14em;text-transform:uppercase;">A message from</span> ' +
+        '<span style="font-size:15px;text-transform:none;letter-spacing:-0.04em;">' +
+        '<span style="white-space:nowrap;text-transform:none;' +
+        "font-family:'Syne',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;" +
+        'font-weight:800;letter-spacing:-0.04em;color:#17151d;">Grit' +
+        '<span style="color:#6C3FE8;">&amp;Gigs</span></span></span>',
+    );
+    expect(html).not.toContain("GRIT&amp;GIGS");
+  });
+
   it("escapes everything the admin typed", () => {
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
