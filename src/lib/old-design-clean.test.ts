@@ -105,6 +105,10 @@ describe("post author badges", () => {
     expect(pub("profile.html")).toContain('id="pVerified"');
     // Card surfaces keep the tick: owner card, public card, sample/preview, share/PDF.
     expect(pub("gritscore/index.html")).toContain("gs-pro-tick");
+    // Emma C. sample card: violet Pro tick on BOTH front and back.
+    expect(pub("gritscore/index.html").match(/Emma C\. <svg class="gs-s-verified"/g)).toHaveLength(2);
+    // Index Preview User sample: tick on both front and back.
+    expect(pub("index.html").match(/Preview User <svg class="pcard-pro-tick"/g)).toHaveLength(2);
     expect(pub("gritscore/score.html")).toContain("gs-pro-tick");
     expect(pub("index.html")).toContain("pcard-pro-tick");
     const card = readFileSync(join(process.cwd(), "src/gritscore/card.ts"), "utf8");
