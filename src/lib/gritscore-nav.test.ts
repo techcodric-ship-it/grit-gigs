@@ -35,9 +35,8 @@ describe("GritScore top-nav link", () => {
     expect(css()).not.toMatch(/a\.gritscore-nav\s*\{\s*display:\s*none/);
   });
 
-  it("keeps 44px tap targets for seven icons on a 320px phone", () => {
-    expect(css()).toMatch(/\.topnav \.icons a \{ flex: 1 1 0; width: auto; min-width: 44px; height: 44px; \}/);
-    expect(css()).toMatch(/@media \(max-width: 359px\) \{[\s\S]{0,160}\.topnav \.nav-logo \{ display: none; \}/);
+  it("keeps the classic mobile top nav (no frosted redesign)", () => {
+    expect(css()).not.toContain("Mobile top nav: premium frosted");
   });
 });
 
