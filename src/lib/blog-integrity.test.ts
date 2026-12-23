@@ -179,3 +179,19 @@ describe("GritScore proof-shortage post", () => {
     expect(sitemap).toContain(`<loc>https://www.gritandgigs.in${slug}</loc>`);
   });
 });
+describe("blog premium design", () => {
+  it("every blog page loads the shared blog stylesheet and progress script", () => {
+    const all = readdirSync(PUBLIC).filter((f) => /^blog.*\.html$/.test(f));
+    expect(all.length).toBeGreaterThan(50);
+    for (const f of all) {
+      const html = readFileSync(resolve(PUBLIC, f), "utf8");
+      expect(html, f).toContain("/css/blog.css?v=1");
+      expect(html, f).toContain("gg-progress");
+    }
+    const css = readFileSync(resolve(PUBLIC, "css/blog.css"), "utf8");
+    expect(css).toContain("Syne");
+    expect(css).toContain("#6C3FE8");
+    expect(css).toContain(".blog-card");
+    expect(css).toContain("prefers-reduced-motion");
+  });
+});
