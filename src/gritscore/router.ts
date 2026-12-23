@@ -35,7 +35,7 @@ import {
 } from "./config";
 import { buildTips, computeScore, type ScoreComponents, type ScoreInput, type ScoreItemInput } from "./score";
 import { canShowExactScore, resolveVerificationTier, verificationLabel } from "./verify";
-import { findDuplicateReferee, isOwnRefereeContact, isRefereeLinkExpired, normaliseRefereeRelation, refereeExpiresAt } from "./referee";
+import { findDuplicateReferee, isBarterVerifiedItem, isOwnRefereeContact, isRefereeLinkExpired, normaliseRefereeRelation, refereeExpiresAt } from "./referee";
 import { imageExtension, looksLikeImage, safePhotoUrl } from "./photo";
 import {
   alignExtraction,
@@ -1542,6 +1542,10 @@ router.post("/scans/:id/referee", authenticate, gritDbGate, writeLimiter, async 
       .limit(1);
     if (!item) {
       res.status(404).json({ success: false, message: "Work item not found" });
+      return;
+    }
+    if (isBarterVerifiedItem(item)) {
+      res.status(400).json({ success: false, message: "Barter verified on Grit&Gigs — no referee needed" });
       return;
     }
     const email = String(req.body?.email ?? "").trim().toLowerCase().slice(0, 255);

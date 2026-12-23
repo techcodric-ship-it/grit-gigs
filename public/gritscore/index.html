@@ -1656,15 +1656,17 @@ document.addEventListener('DOMContentLoaded', function () {
             (GS.safeUrl(item.proofUrl) ? '<a class="gs-item-link" href="' + GS.esc(GS.safeUrl(item.proofUrl)) + '" target="_blank" rel="noopener nofollow">Open proof</a>' : '') +
           '</div>' +
           (item.evidenceNote ? '<p class="gs-hint" style="margin-top:8px;">' + GS.esc(item.evidenceNote) + '</p>' : '') +
-          '<div class="gs-inline-form" style="margin-top:10px;flex-wrap:wrap;">' +
-            '<input class="gs-input" data-ref-name="' + GS.esc(item.id) + '" type="text" placeholder="Referee name" autocomplete="off" style="flex:1;min-width:140px;"/>' +
-            '<select class="gs-select" data-ref-relation="' + GS.esc(item.id) + '" aria-label="Referee relation" style="flex:0 1 140px;">' +
-              '<option value="">Relation</option><option>Client</option><option>Manager</option><option>Teammate</option><option>Other</option>' +
-            '</select>' +
-            '<input class="gs-input" data-ref-email="' + GS.esc(item.id) + '" type="email" placeholder="Referee email" style="flex:1;min-width:180px;"/>' +
-            '<button class="gs-btn subtle sm" type="button" data-action="invite" data-item="' + GS.esc(item.id) + '">Ask for confirmation</button>' +
-          '</div>' +
-          '<p class="gs-hint" style="margin-top:6px;">Invite link expires in 14 days. You cannot invite yourself, and each person can be invited once per card. A confirmed referee\u2019s name and relation show on the card.</p>' +
+          (item.evidenceType === 'barter_completion'
+            ? '<p class="gs-hint" style="margin-top:10px;">Barter verified on Grit&Gigs \u2014 no referee needed</p>'
+            : '<div class="gs-inline-form" style="margin-top:10px;flex-wrap:wrap;">' +
+              '<input class="gs-input" data-ref-name="' + GS.esc(item.id) + '" type="text" placeholder="Referee name" autocomplete="off" style="flex:1;min-width:140px;"/>' +
+              '<select class="gs-select" data-ref-relation="' + GS.esc(item.id) + '" aria-label="Referee relation" style="flex:0 1 140px;">' +
+                '<option value="">Relation</option><option>Client</option><option>Manager</option><option>Teammate</option><option>Other</option>' +
+              '</select>' +
+              '<input class="gs-input" data-ref-email="' + GS.esc(item.id) + '" type="email" placeholder="Referee email" style="flex:1;min-width:180px;"/>' +
+              '<button class="gs-btn subtle sm" type="button" data-action="invite" data-item="' + GS.esc(item.id) + '">Ask for confirmation</button>' +
+            '</div>' +
+            '<p class="gs-hint" style="margin-top:6px;">Invite link expires in 14 days. You cannot invite yourself, and each person can be invited once per card. A confirmed referee\u2019s name and relation show on the card.</p>') +
         '</div>';
       }).join('') +
       (data.abuseFlags && data.abuseFlags.length ? '<div class="gs-alert warn" style="margin-top:14px;">' +

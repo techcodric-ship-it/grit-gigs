@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findDuplicateReferee,
+  isBarterVerifiedItem,
   isOwnRefereeContact,
   isRefereeLinkExpired,
   normaliseRefereeEmail,
@@ -12,6 +13,13 @@ import {
 const now = new Date("2026-12-23T00:00:00Z");
 
 describe("referee anti-abuse", () => {
+  it("treats barter completions as platform-verified (no referee needed)", () => {
+    expect(isBarterVerifiedItem({ evidenceType: "barter_completion" })).toBe(true);
+    expect(isBarterVerifiedItem({ evidenceType: "link" })).toBe(false);
+    expect(isBarterVerifiedItem({ evidenceType: null })).toBe(false);
+    expect(isBarterVerifiedItem({})).toBe(false);
+  });
+
   it("normalises relation to the allowed set only", () => {
     expect(normaliseRefereeRelation("client")).toBe("Client");
     expect(normaliseRefereeRelation(" Manager ")).toBe("Manager");

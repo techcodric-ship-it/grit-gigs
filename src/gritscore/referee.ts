@@ -5,6 +5,12 @@ export type RefereeRelation = (typeof REFEREE_RELATIONS)[number];
 
 export const REFEREE_LINK_TTL_DAYS = 14;
 
+/** Completed barters are already verified by the platform itself, so asking
+ *  a referee to confirm them again is redundant. */
+export function isBarterVerifiedItem(item: { evidenceType?: string | null }): boolean {
+  return item.evidenceType === "barter_completion";
+}
+
 export function normaliseRefereeRelation(value: unknown): RefereeRelation | null {
   const raw = String(value ?? "").trim().toLowerCase();
   return REFEREE_RELATIONS.find((r) => r.toLowerCase() === raw) ?? null;
