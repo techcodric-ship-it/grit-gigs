@@ -900,6 +900,41 @@ main .flip-back-mini svg{width:17px;height:17px;stroke-width:2.1;}
 @keyframes flipIconFloat{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-5px) rotate(-3deg);}}
 @media (prefers-reduced-motion:reduce){main .flip-back-icon{animation:none;}}
 </style>
+
+<style id="flip-alignment-fix">
+/* Flip cards — strict equal-height alignment (front = back, every row) */
+main .ig-feed .feed-wrap{width:100%;margin-inline:auto;}
+main .fbox-grid{align-items:stretch;grid-auto-rows:348px;}
+main .fbox-grid .fbox{height:100% !important;min-height:0;align-self:stretch;}
+/* Reveal must never offset/scale a card out of its row */
+html.idx-anim main .fbox-grid .fbox,html.feat-anim main .fbox-grid .fbox{translate:none;scale:none;}
+main .flip-inner{height:100%;}
+main .flip-front,main .flip-back{height:100%;min-height:0;}
+main .flip-front .flip-title{flex:1;display:flex;align-items:flex-start;min-height:0;}
+main .flip-hint{flex:none;}
+main .flip-back .fb-body{min-height:0;width:100%;}
+main .flip-back-head{flex:none;min-height:54px;width:100%;}
+main .flip-back .fb-body p{width:100%;}
+main .flip-back-mini,main .flip-back-dots{flex:none;}
+main .flip-back .fb-link{flex:none;width:100%;margin-top:auto;}
+/* Number badge belongs to the front; don't overlap the back icon when flipped */
+main .fbox-grid .fbox::before{transition:opacity .25s ease;}
+main .fbox-grid .fbox.flipped::before{opacity:0;}
+@media (hover:hover){main .fbox-grid .fbox:hover::before{opacity:0;}}
+@media (max-width:860px){
+  main .fbox-grid{grid-auto-rows:332px;}
+}
+@media (max-width:600px){
+  main .fbox-grid{grid-auto-rows:322px;}
+  main .flip-back-head{min-height:46px;}
+  main .flip-back-icon{width:46px;height:46px;border-radius:14px;}
+  main .flip-back .fb-body p{font-size:14.5px;line-height:1.58;}
+  main .flip-back-line{margin:8px 0 12px;}
+  main .flip-back-mini{margin-top:12px;}
+  main .flip-back-dots{margin-top:12px;}
+  main .flip-back .fb-link{padding:13px 16px;}
+}
+</style>
 </head>
 <body>
 
