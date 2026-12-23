@@ -204,7 +204,9 @@ function frontInner(data: CardData, photoDataUri?: string | null): string {
   const t = tokens(data);
   const name = truncate(data.displayName || "Grit&Gigs member", 40);
   const len = name.length;
-  const nameSize = len > 26 ? 31 : len > 17 ? 39 : len > 11 ? 48 : 58; // 4.6/5.8/7/8.6 cqw
+  let nameSize = len > 26 ? 31 : len > 17 ? 39 : len > 11 ? 48 : 58; // 4.6/5.8/7/8.6 cqw
+  // Keep name + tick clear of the score stamp: shrink until they fit left of it.
+  while (nameSize > 26 && 48 + textW(name, nameSize, 800) * 1.09 + 12 + nameSize * 0.9 > 452) nameSize -= 2;
   const score = Math.max(300, Math.min(900, data.score || 300));
   const frac = (score - 300) / 600;
   const total = data.itemCount ?? 0;
@@ -230,18 +232,18 @@ function frontInner(data: CardData, photoDataUri?: string | null): string {
   const linkLabel = link ? `${truncate(link.label || "portfolio", 18)} ↗` : "";
   const linkW = link ? textW(linkLabel, 16, 600) + 28 : 0;
 
-  // Score stamp: 28cqw disc, right 4.5cqw, top calc(63% - 14cqw)
-  const stampR = 95;
-  const stampCx = CARD_W - 31 - stampR;
-  const stampCy = Math.round(CARD_H * 0.63);
-  const arcR = 80;
+  // Score stamp: smaller disc lifted up/right so its bottom clears name + tick.
+  const stampR = 82;
+  const stampCx = CARD_W - 24 - stampR;
+  const stampCy = Math.round(CARD_H * 0.605);
+  const arcR = 69;
   const circ = 2 * Math.PI * arcR;
 
   // Info block (padding 9cqw 7cqw 6cqw, min-height 36%)
   const x = 48;
   let y = 952; // name baseline
   const nameSvg = `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${nameSize}" font-weight="800" letter-spacing="-1" fill="${t.frontInk}">${esc(name)}</text>` +
-    (data.watermark ? "" : proTick(x + textW(name, nameSize, 800) * 1.09 + 10, y - nameSize * 0.88, nameSize * 0.9));
+    (data.watermark ? "" : proTick(x + textW(name, nameSize, 800) * 1.09 + 12, y - nameSize * 0.88, nameSize * 0.9));
   y += 14;
   let headSvg = "";
   if (subline) {
@@ -300,9 +302,9 @@ function frontInner(data: CardData, photoDataUri?: string | null): string {
       <circle cx="${stampCx}" cy="${stampCy}" r="${arcR}" fill="none" stroke="${t.accent}" stroke-width="13" stroke-linecap="round"
         stroke-dasharray="${(frac * circ).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${stampCx} ${stampCy})"/>
       ${data.showScore
-        ? `<text x="${stampCx}" y="${stampCy + 24}" text-anchor="middle" font-family="${FONT}" font-size="71" font-weight="800" letter-spacing="-2" fill="#11182B">${score}</text>
-           <text x="${stampCx}" y="${stampCy + 56}" text-anchor="middle" font-family="${FONT}" font-size="18" font-weight="600" fill="#5B6479">of 900</text>`
-        : `<text x="${stampCx}" y="${stampCy + 16}" text-anchor="middle" font-family="${FONT}" font-size="47" font-weight="800" fill="#11182B">${esc(truncate(String(data.tier), 10))}</text>
+        ? `<text x="${stampCx}" y="${stampCy + 21}" text-anchor="middle" font-family="${FONT}" font-size="62" font-weight="800" letter-spacing="-2" fill="#11182B">${score}</text>
+           <text x="${stampCx}" y="${stampCy + 50}" text-anchor="middle" font-family="${FONT}" font-size="18" font-weight="600" fill="#5B6479">of 900</text>`
+        : `<text x="${stampCx}" y="${stampCy + 16}" text-anchor="middle" font-family="${FONT}" font-size="41" font-weight="800" fill="#11182B">${esc(truncate(String(data.tier), 10))}</text>
            <text x="${stampCx}" y="${stampCy + 50}" text-anchor="middle" font-family="${FONT}" font-size="18" font-weight="600" fill="#5B6479">tier</text>`}
     </g>
     ${nameSvg}

@@ -1784,10 +1784,10 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 
 .gs-flip-stamp {
   position: absolute;
-  right: 4.5cqw;
-  top: calc(63% - 14cqw);
-  width: 28cqw;
-  height: 28cqw;
+  right: 3.5cqw;
+  top: calc(60.5% - 12cqw);
+  width: 24cqw;
+  height: 24cqw;
   z-index: 5;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
 }
@@ -1811,7 +1811,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   text-align: center;
   color: #11182B;
   font-family: var(--gs-font-display);
-  font-size: 10.5cqw;
+  font-size: 9.2cqw;
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -1820,12 +1820,12 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   display: block;
   margin-top: 0.8cqw;
   font-family: var(--gs-font);
-  font-size: 2.7cqw;
+  font-size: 2.4cqw;
   font-weight: 600;
   letter-spacing: 0;
   color: #5B6479;
 }
-.gs-flip-stamp b.gs-flip-stamp-tier { font-size: 7cqw; }
+.gs-flip-stamp b.gs-flip-stamp-tier { font-size: 6.2cqw; }
 
 .gs-flip-info {
   position: absolute;
@@ -1846,7 +1846,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   line-height: 1.05;
   font-weight: 800;
   letter-spacing: -0.02em;
-  max-width: 60cqw;
+  max-width: 54cqw;
   white-space: nowrap;
   color: var(--gs-flip-front-ink);
 }
@@ -2064,7 +2064,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 .gs-flip-stats span {
   display: block;
   margin-top: 0.8cqw;
-  font-size: 2.7cqw;
+  font-size: 2.4cqw;
   color: var(--gs-flip-muted);
 }
 .gs-flip-sec {
