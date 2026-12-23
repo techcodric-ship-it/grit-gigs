@@ -234,6 +234,69 @@ a{text-decoration:none;color:inherit;}
 .nb-icon svg{display:block}
 .empty-icon svg{display:block;margin:0 auto}
 @media(max-width:768px){.mo{padding:0;align-items:flex-end}.md{max-width:none;max-height:94dvh;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}}
+
+/* ── Premium White+Violet admin (all tabs) ── */
+body{background:radial-gradient(900px 420px at 85% -10%,#ece2ff 0,transparent 60%),#fbfaff}
+.sb{width:258px;box-shadow:8px 0 30px rgba(83,39,201,.06)}
+.main{margin-left:258px}
+.sb-logo{padding:20px 18px 16px}
+.lt2{font-size:1rem;letter-spacing:-.03em}
+.sb-nav{padding:12px 12px 18px}
+.ns{padding:16px 12px 6px;color:#b3aad0}
+.ni{gap:11px;padding:11px 12px;border-radius:13px;font-size:.86rem;font-weight:600;margin-bottom:3px;min-height:44px}
+.ni svg{width:17px;height:17px;opacity:.75}
+.ni:hover{transform:translateX(2px)}
+.topbar{height:60px;padding:0 30px}
+.topbar-title{font-size:1.05rem}
+.pb{padding:28px 30px 44px;max-width:1280px;width:100%;margin:0 auto}
+.ps.active{animation:psIn .35s ease both}
+@keyframes psIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ps h1{font-size:1.45rem!important;color:#17151d}
+.ps h2{color:#17151d}
+.btn{border-radius:12px;min-height:40px}
+.btn-sm{min-height:38px;padding:8px 16px}
+.btn-xs{min-height:32px;border-radius:9px}
+.bs{border-color:#e3d9fb;color:#4b4568}
+.bs:hover{background:#f5f1ff}
+.fi{border-radius:12px;padding:11px 13px;background:#fff;border-color:#e3d9fb;min-height:42px}
+select.fi{width:auto}
+.card,.sc,.tbl-wrap{border-radius:20px;border:1px solid #ece5fb;box-shadow:0 10px 30px rgba(83,39,201,.06)}
+.sc{padding:20px;transition:transform .2s,box-shadow .2s}
+.sc:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(83,39,201,.12)}
+.sv{font-size:2rem}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl th{padding:13px 14px;background:#faf8ff;color:#8b84a8}
+.tbl td{padding:12px 14px;font-size:.82rem}
+.tbl tr:hover td{background:#faf8ff}
+.empty{background:#fff;border:1px dashed #ddd0ff;border-radius:20px;padding:48px 18px}
+.pagination{gap:10px;margin-top:18px}
+.search-wrap{flex:1;min-width:min(320px,100%)}
+.search-wrap input{width:100%;max-width:none!important;padding-left:38px}
+#ps-overview>div:first-child{background:linear-gradient(135deg,#fff 0%,#f3edff 55%,#e6daff 100%)!important;color:#17151d!important;border:1px solid #e6defc;box-shadow:0 18px 44px rgba(83,39,201,.12);border-radius:24px!important;padding:30px!important}
+#ps-overview>div:first-child h1{color:#17151d!important}
+#ps-overview>div:first-child p{color:#6f6890!important}
+#ps-overview>div:first-child [data-pulse]{color:#6C3FE8}
+#ps-overview>div:first-child div[style*="rgba(255,255,255,.65)"]{color:#8b84a8!important}
+#ps-email>div:last-child{max-width:620px!important;background:#fff;border:1px solid #ece5fb;border-radius:22px;padding:26px;box-shadow:0 14px 38px rgba(83,39,201,.08)}
+#adminMessagesApp{border-radius:20px!important;border-color:#ece5fb!important;box-shadow:0 14px 38px rgba(83,39,201,.07)}
+#loginChart{border-radius:0}
+.tabs{gap:6px;border-bottom:none;background:#f3efff;padding:5px;border-radius:14px}
+.tab{border:none!important;border-radius:10px;margin:0;min-height:38px}
+.tab.active{background:#fff;box-shadow:0 4px 14px rgba(83,39,201,.12)}
+@media(max-width:900px){.sg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+ .main{margin-left:0}.pb{padding:18px 14px 36px}.topbar{padding:0 14px 0 58px}
+ .ps h1{font-size:1.25rem!important}
+ .sg{grid-template-columns:repeat(2,1fr);gap:10px}.sc{padding:16px}.sv{font-size:1.55rem}
+ .tbl{min-width:600px}
+ #adminMessagesApp{flex-direction:column;min-height:0}
+ #adminConvList{width:100%!important;max-height:240px;border-right:none!important;border-bottom:1px solid #ece5fb}
+ #ps-email>div:last-child{padding:20px 16px}
+ .btn{flex:0 1 auto}
+ #ps-overview>div:first-child{padding:22px!important}
+}
+@media(max-width:420px){.sg{grid-template-columns:1fr 1fr}.sv{font-size:1.35rem}.sl{font-size:.58rem}}
+@media(prefers-reduced-motion:reduce){.ps.active{animation:none}.ni:hover,.sc:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -305,11 +368,6 @@ a{text-decoration:none;color:inherit;}
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       Content Reports
     </button>
-    <button class="ni" data-p="squads">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><circle cx="17" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
-      Grit Circles
-      <span class="stg" style="display:none" id="squadNavBadge">0</span>
-    </button>
     <button class="ni" data-p="kyc">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
       KYC Reviews
@@ -321,18 +379,6 @@ a{text-decoration:none;color:inherit;}
     <button class="ni" data-p="email">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
       Send Email
-    </button>
-    <button class="ni" data-p="withdrawals">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-      Withdrawals
-    </button>
-    <button class="ni" data-p="referrals">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>
-      Referrals
-    </button>
-    <button class="ni" data-p="tool-leads">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
-      Calculator Leads
     </button>
     <button class="ni" data-p="activity">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
@@ -375,7 +421,6 @@ a{text-decoration:none;color:inherit;}
       <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="users">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">Members</div></div>
       <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="gsProActive">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">GritScore Pro live</div></div>
       <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="gsScans">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">Scorecards</div></div>
-      <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="pendingWithdrawals">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">Withdrawals due</div></div>
       <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="kycPending">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">KYC waiting</div></div>
     </div>
   </div>
@@ -407,8 +452,6 @@ a{text-decoration:none;color:inherit;}
     <div class="sc"><div class="sl">Commissions Earned</div><div class="sv" data-k="commissionsPaid" data-inr="1">—</div></div>
     <div class="sc"><div class="sl">Boost Earnings</div><div class="sv" data-k="spotlightEarnings" data-inr="1">—</div></div>
     <div class="sc"><div class="sl">User Wallet Balance</div><div class="sv" data-k="walletBalance" data-inr="1">—</div></div>
-    <div class="sc"><div class="sl">Total Withdrawn</div><div class="sv" data-k="totalWithdrawn" data-inr="1">—</div></div>
-    <div class="sc"><div class="sl">Pending Withdrawals</div><div class="sv" data-k="pendingWithdrawals">—</div></div>
     <div class="sc"><div class="sl">Active Subscriptions</div><div class="sv" data-k="activeSubs">—</div></div>
     <div class="sc"><div class="sl">Community Posts</div><div class="sv" data-k="communityPosts">—</div></div>
     <div class="sc"><div class="sl">Disputes</div><div class="sv" data-k="disputes">—</div></div>
@@ -533,25 +576,6 @@ a{text-decoration:none;color:inherit;}
   </div>
 </div>
 
-<!-- ═══ GRIT CIRCLES / SQUADS ═══ -->
-<div class="ps" id="ps-squads">
-  <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-    <div>
-      <h1 style="font-size:1.2rem;">Grit Circles</h1>
-      <p style="font-size:.82rem;color:var(--muted);margin-top:3px;">Every squad on the platform — leaders, members, invites, and squad services.</p>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <select class="fi" id="squadStatusFilter" onchange="loadAdminSquads()" style="width:auto;padding:6px 10px;font-size:.76rem;">
-        <option value="">All Circles</option>
-        <option value="active">Active</option>
-        <option value="archived">Archived</option>
-      </select>
-      <button class="btn bs btn-sm" onclick="loadAdminSquads()">⟳ Refresh</button>
-    </div>
-  </div>
-  <div id="adminSquadsList"><div class="empty"><div class="empty-sub">Loading circles...</div></div></div>
-</div>
-
 <!-- ═══ KYC ═══ -->
 <div class="ps" id="ps-kyc">
   <div style="margin-bottom:16px;">
@@ -627,35 +651,6 @@ a{text-decoration:none;color:inherit;}
   </div>
 </div>
 
-<!-- ═══ WITHDRAWALS ═══ -->
-<div class="ps" id="ps-withdrawals">
-  <div style="margin-bottom:16px;">
-    <h1 style="font-size:1.2rem;">Pending Withdrawals</h1>
-    <p style="font-size:.82rem;color:var(--muted);margin-top:3px;">Users requesting withdrawal — you send money manually, then confirm here.</p>
-  </div>
-  <div style="display:flex;gap:8px;margin-bottom:14px;">
-    <button class="btn bs btn-sm" onclick="loadPendingWithdrawals()">⟳ Refresh</button>
-  </div>
-  <div id="withdrawalsContent"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
-  <div style="margin-top:26px;margin-bottom:10px;">
-    <h2 style="font-size:1.05rem;">Withdrawal History</h2>
-    <p style="font-size:.8rem;color:var(--muted);margin-top:3px;">All withdrawal requests — pending, processed and failed (last 50), with 5% commission breakdown.</p>
-  </div>
-  <div id="withdrawalsHistory"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
-</div>
-
-<!-- ══════════ REFERRALS ══════════ -->
-<div class="ps" id="ps-referrals">
-  <div style="margin-bottom:16px;">
-    <h1 style="font-size:1.2rem;">Referrals</h1>
-    <p style="font-size:.82rem;color:var(--muted);margin-top:3px;">Review referral signups — approve (pay ₹500) or void fake ones.</p>
-  </div>
-  <div style="display:flex;gap:8px;margin-bottom:14px;">
-    <button class="btn bs btn-sm" onclick="loadReferrals()">⟳ Refresh</button>
-  </div>
-  <div id="referralsContent"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
-</div>
-
 <!-- ══════════ LIVE ACTIVITY ══════════ -->
 <div class="ps" id="ps-activity">
   <div style="margin-bottom:16px;">
@@ -669,20 +664,6 @@ a{text-decoration:none;color:inherit;}
     <button class="btn bs btn-sm" onclick="toggleActivityAuto()" id="activityAutoBtn">▶ Auto-refresh</button>
   </div>
   <div id="activityContent"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
-</div>
-
-<!-- ══════════ TOOL LEADS ══════════ -->
-<div class="ps" id="ps-tool-leads">
-  <div style="margin-bottom:16px;">
-    <h1 style="font-size:1.2rem;">Calculator Leads</h1>
-    <p style="font-size:.82rem;color:var(--muted);margin-top:3px;">Emails captured from the free Rate &amp; Budget Calculator — see who is looking for freelance work or hiring, and what service they care about.</p>
-  </div>
-  <div id="toolLeadsSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;"></div>
-  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-    <button class="btn bs btn-sm" onclick="loadToolLeads()">⟳ Refresh</button>
-    <button class="btn bs btn-sm" onclick="exportToolLeads()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Export CSV</button>
-  </div>
-  <div id="toolLeadsContent"><p style="font-size:.82rem;color:var(--muted);">Loading...</p></div>
 </div>
 
   </div>
@@ -753,18 +734,6 @@ a{text-decoration:none;color:inherit;}
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
       <button class="btn bs" onclick="closeModal('announcementModal')">Cancel</button>
       <button class="btn bp" id="sendAnnouncementBtn" onclick="sendAnnouncement()">Send to All Users</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ SQUAD DETAIL MODAL ═══ -->
-<div class="mo" id="squadModal">
-  <div class="md" style="max-width:760px;">
-    <button class="mc" onclick="closeModal('squadModal')" aria-label="Close"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div id="squadModalHeader"></div>
-    <div id="squadModalBody"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-      <button class="btn bs" onclick="closeModal('squadModal')">Close</button>
     </div>
   </div>
 </div>
@@ -958,143 +927,19 @@ function loadPage(n) {
   else if (n==='logins') loadLogins();
   else if (n==='orders') loadAdminOrders(1);
   else if (n==='reports') loadReports(1);
-  else if (n==='squads') loadAdminSquads();
   else if (n==='kyc') loadKyc();
   else if (n==='messages') { loadAdminConversations(); }
   else if (n==='email') {}
-  else if (n==='withdrawals') loadPendingWithdrawals();
-  else if (n==='referrals') loadReferrals();
-  else if (n==='tool-leads') loadToolLeads();
   else if (n==='activity') loadActivity();
 }
 
-const ADMIN_PAGES = ['overview','users','orders','reports','squads','kyc','messages','email','withdrawals','referrals','tool-leads','activity'];
+const ADMIN_PAGES = ['overview','users','logins','orders','reports','kyc','messages','email','activity'];
 function gotoPage(n) {
   if (!ADMIN_PAGES.includes(n)) n = 'overview';
   document.querySelectorAll('.ni').forEach(b => { if (b.dataset.p) b.classList.toggle('active', b.dataset.p === n); });
   document.querySelectorAll('.ps').forEach(p => p.classList.toggle('active', p.id === 'ps-'+n));
   loadPage(n);
 }
-
-// ─── GRIT CIRCLES / SQUADS MANAGEMENT ───
-function sqDate(v) { if (!v) return '—'; try { return new Date(v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); } catch(e) { return '—'; } }
-function sqInr(n) { return '₹' + Number(n||0).toLocaleString('en-IN'); }
-function sqTime(v) { if (!v) return '—'; try { return new Date(v).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); } catch(e) { return '—'; } }
-
-async function loadAdminSquads() {
-  const list = document.getElementById('adminSquadsList');
-  const filter = document.getElementById('squadStatusFilter').value;
-  list.innerHTML = `<div class="empty"><div class="empty-sub">Loading circles...</div></div>`;
-  try {
-    const r = await api('/admin/squads');
-    let rows = Array.isArray(r.data) ? r.data : [];
-    const badgeEl = document.getElementById('squadNavBadge');
-    if (badgeEl) { const n = rows.filter(s => s.isActive).length; badgeEl.style.display = n ? '' : 'none'; badgeEl.textContent = n; }
-    if (filter === 'active') rows = rows.filter(s => s.isActive);
-    else if (filter === 'archived') rows = rows.filter(s => !s.isActive);
-    if (!rows.length) {
-      const emptyLabel = filter === 'active' ? 'active ' : filter === 'archived' ? 'archived ' : '';
-      list.innerHTML = `<div class="empty"><div class="empty-title">No ${emptyLabel}circles yet</div><div class="empty-sub">${filter === 'archived' ? 'No archived circles right now.' : 'Members form Grit Circles from the dashboard.'}</div></div>`;
-      return;
-    }
-    list.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Circle</th><th>Leader</th><th>Members</th><th>Services</th><th>Invites</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(s => {
-      const l = s.leader || {};
-      return `<tr>
-        <td class="tdt"><strong>${esc(s.name)}</strong><div style="font-size:.68rem;color:var(--muted);">${esc(s.tagline||'')}${s.category ? ' · '+esc(s.category) : ''}</div></td>
-        <td class="tdt">${esc((l.firstName||'') + ' ' + (l.lastName||''))}<div style="font-size:.68rem;color:var(--muted);">${esc(l.email||'')}</div></td>
-        <td>${s.memberCount||0}</td>
-        <td>${s.activeServiceCount||0} active / ${s.serviceCount||0} total</td>
-        <td>${s.inviteCount||0}</td>
-        <td>${sqDate(s.createdAt)}</td>
-        <td>${s.isActive ? '<span style="color:var(--ok);font-weight:600;">Active</span>' : '<span style="color:var(--err);font-weight:600;">Archived</span>'}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn bs btn-xs" onclick="openSquadDetail('${s.id}')">Manage</button>
-          ${s.isActive
-            ? `<button class="btn bs btn-xs" style="color:var(--err);" onclick="archiveSquad('${s.id}')">Archive</button>`
-            : `<button class="btn bs btn-xs" onclick="restoreSquad('${s.id}')">Restore</button>`}
-        </td>
-      </tr>`;
-    }).join('')}</tbody></table></div>`;
-  } catch(e) {
-    list.innerHTML = `<div class="empty"><div class="empty-sub">${esc(e.message||'Failed to load circles')}</div></div>`;
-  }
-}
-
-async function openSquadDetail(id) {
-  _activeSquadModalId = id;
-  const h = document.getElementById('squadModalHeader');
-  const b = document.getElementById('squadModalBody');
-  h.innerHTML = `<h2 class="mh" style="margin-bottom:4px;">Loading circle…</h2>`;
-  b.innerHTML = `<div class="empty"><div class="empty-sub">Loading…</div></div>`;
-  openModal('squadModal');
-  try {
-    const r = await api('/admin/squads/' + id);
-    const d = r.data;
-    const l = d.leader || {};
-    const members = Array.isArray(d.members) ? d.members : [];
-    const invites = Array.isArray(d.invites) ? d.invites : [];
-    const services = Array.isArray(d.services) ? d.services : [];
-    const activeSvc = services.filter(s => s.status === 'ACTIVE').length;
-    const pendingInv = invites.filter(i => i.status === 'PENDING').length;
-
-    h.innerHTML = `<h2 class="mh" style="margin-bottom:4px;">${esc(d.name)} ${d.isActive ? '<span class="bdg bdg-ok">Active</span>' : '<span class="bdg bdg-err">Archived</span>'}</h2>
-      <div style="font-size:.78rem;color:var(--muted);">${esc(d.tagline||'')}${d.category ? ' · '+esc(d.category) : ''} · created ${sqDate(d.createdAt)}</div>`;
-
-    const servicesHtml = services.length
-      ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Service</th><th>Price</th><th>Delivery</th><th>Status</th><th></th></tr></thead><tbody>${services.map(s => `<tr>
-          <td class="tdt"><strong>${esc(s.title)}</strong><div style="font-size:.68rem;color:var(--muted);">${esc((s.skills||[]).join(', '))}</div></td>
-          <td>${sqInr(s.priceInr)}</td>
-          <td>${s.deliveryDays||7}d</td>
-          <td>${badge(s.status)}</td>
-          <td style="white-space:nowrap;">
-            <button class="btn bs btn-xs" onclick="setSquadServiceStatus('${s.id}','${s.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}')">${s.status === 'ACTIVE' ? 'Pause' : 'Resume'}</button>
-            ${s.status !== 'DELETED' ? `<button class="btn bs btn-xs" style="color:var(--err);" onclick="deleteSquadService('${s.id}')">Delete</button>` : ''}
-          </td>
-        </tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty"><div class="empty-sub">No services yet.</div></div>';
-
-    const invitesHtml = invites.length
-      ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Invited</th><th>Message</th><th>Status</th><th>Sent</th></tr></thead><tbody>${invites.map(i => `<tr>
-          <td class="tdt">${esc(i.invitedEmail)}${i.user ? '<div style="font-size:.68rem;color:var(--muted);">'+esc((i.user.firstName||'')+' '+(i.user.lastName||''))+'</div>' : '<div style="font-size:.68rem;color:var(--muted);">Not a member yet</div>'}</td>
-          <td style="font-size:.72rem;color:var(--sec);max-width:200px;">${esc(i.message || '—')}</td>
-          <td>${badge(i.status)}</td>
-          <td>${sqTime(i.createdAt)}</td>
-        </tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty"><div class="empty-sub">No invites.</div></div>';
-
-    b.innerHTML = `
-      <div class="stat-mini-grid" style="grid-template-columns:repeat(4,1fr);">
-        <div class="smc"><div class="n">${members.length||0}</div><div class="l">Members</div></div>
-        <div class="smc"><div class="n">${activeSvc||0}</div><div class="l">Active services</div></div>
-        <div class="smc"><div class="n">${pendingInv||0}</div><div class="l">Pending invites</div></div>
-        <div class="smc"><div class="n">${services.filter(s => s.status !== 'DELETED').length||0}</div><div class="l">Total services</div></div>
-      </div>
-      ${d.description ? `<div style="font-size:.8rem;color:var(--sec);background:var(--bg);border-radius:var(--rm);padding:12px 14px;margin:12px 0;">${esc(d.description)}</div>` : ''}
-      <h3 class="mh" style="font-size:.85rem;margin:14px 0 6px;">Leader</h3>
-      <div class="tbl-wrap"><table class="tbl"><tbody><tr>
-        <td class="tdt" style="white-space:nowrap;">${esc((l.firstName||'') + ' ' + (l.lastName||''))}<div style="font-size:.68rem;color:var(--muted);">${esc(l.email||'')}</div></td>
-        <td style="text-align:right;">${badge('LEADER')}</td>
-      </tr></tbody></table></div>
-      <h3 class="mh" style="font-size:.85rem;margin:16px 0 6px;">Members (${members.length||0})</h3>
-      <div class="tbl-wrap" style="margin-bottom:16px;"><table class="tbl"><thead><tr><th>Member</th><th>Role</th><th>Joined</th><th></th></tr></thead><tbody>${members.map(m => {
-        const u = m.user || {};
-        return `<tr>
-          <td class="tdt">${esc((u.firstName||'') + ' ' + (u.lastName||''))}<div style="font-size:.68rem;color:var(--muted);">${esc(u.email||'')}</div></td>
-          <td>${badge(m.role)}</td>
-          <td>${sqDate(m.joinedAt)}</td>
-          <td style="text-align:right;">${m.role !== 'LEADER' ? `<button class="btn bs btn-xs" style="color:var(--err);" onclick="removeSquadMember('${d.id}','${u.id}')">Remove</button>` : ''}</td>
-        </tr>`;
-      }).join('')}</tbody></table></div>
-      <h3 class="mh" style="font-size:.85rem;margin:0 0 6px;">Squad services (${services.length||0})</h3>
-      ${servicesHtml}
-      <h3 class="mh" style="font-size:.85rem;margin:16px 0 6px;">Invites (${invites.length||0})</h3>
-      ${invitesHtml}`;
-  } catch(e) {
-    h.innerHTML = `<h2 class="mh">Circle</h2>`;
-    b.innerHTML = `<div class="empty"><div class="empty-sub">${esc(e.message||'Failed to load')}</div></div>`;
-  }
-}
-
 
 // Designed confirm dialog — Promise-based replacement for native confirm().
 function ggConfirm(message, okText) {
@@ -1121,39 +966,6 @@ function ggConfirm(message, okText) {
     bd.querySelector('.ggc-cancel').focus();
   });
 }
-
-async function archiveSquad(id) {
-  if (!(await ggConfirm('Archive this circle? Members will be notified and the squad will be hidden from the public directory.'))) return;
-  api('/admin/squads/' + id, { method:'DELETE' }).then(() => { notify('Circle archived','ok'); closeModal('squadModal'); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
-}
-
-function restoreSquad(id) {
-  api('/admin/squads/' + id, { method:'PUT', body:JSON.stringify({ isActive: true }) }).then(() => { notify('Circle restored','ok'); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
-}
-
-async function removeSquadMember(squadId, memberId) {
-  if (!(await ggConfirm('Remove this member from the circle? They will be notified.'))) return;
-  api(`/admin/squads/${squadId}/members/${memberId}`, { method:'DELETE' }).then(() => { notify('Member removed','ok'); openSquadDetail(squadId); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
-}
-
-function setSquadServiceStatus(serviceId, status) {
-  api('/admin/squads/services/' + serviceId, { method:'PUT', body:JSON.stringify({ status }) }).then(() => {
-    notify(status === 'ACTIVE' ? 'Service resumed' : 'Service paused','ok');
-    refreshActiveSquadModal();
-    loadAdminSquads();
-  }).catch(e => notify(e.message||'Failed','err'));
-}
-
-async function deleteSquadService(serviceId) {
-  if (!(await ggConfirm('Delete this squad service? It will be removed from the public feed.'))) return;
-  api('/admin/squads/services/' + serviceId, { method:'PUT', body:JSON.stringify({ status: 'DELETED' }) }).then(() => { notify('Service deleted','ok'); refreshActiveSquadModal(); loadAdminSquads(); }).catch(e => notify(e.message||'Failed','err'));
-}
-
-let _activeSquadModalId = null;
-function refreshActiveSquadModal() {
-  if (_activeSquadModalId && document.getElementById('squadModal').classList.contains('open')) openSquadDetail(_activeSquadModalId);
-}
-
 
 async function sendAdminEmail() {
   const to = document.getElementById('emailTo').value.trim();
@@ -2100,164 +1912,12 @@ async function sendAdminMessage() {
   finally { btn.disabled = false; btn.textContent = 'Send'; }
 }
 
-// ─── WITHDRAWALS ───
-async function loadPendingWithdrawals() {
-  loadWithdrawalHistory();
-  try {
-    const r = await api('/admin/withdrawals/pending');
-    const wds = Array.isArray(r.data) ? r.data : [];
-    const el = document.getElementById('withdrawalsContent');
-    if (!wds.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No pending withdrawals</div><div class="empty-sub">Users haven't requested any withdrawals yet.</div></div>`;
-      return;
-    }
-    el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>
-      <th>User</th><th>Requested</th><th>Send to User</th><th>Commission (You)</th><th>Destination</th><th>Details</th><th>Requested</th><th></th>
-    </tr></thead><tbody>${wds.map(w => {
-      const dest = w.upiId ? `<span style="color:var(--violet);">UPI</span>` : `<span style="color:var(--ok);">Bank</span>`;
-      const details = w.upiId ? esc(w.upiId) : `${esc(w.accountName||'')} — ${esc(w.bankName||'')} (${esc(w.accountNumber||'')})`;
-      const extra = w.upiId ? '' : `<div style="font-size:.65rem;color:var(--muted);">IFSC: ${esc(w.ifscCode||'—')}</div>`;
-      return `<tr>
-        <td class="tdt">${esc(w.userFirstName+' '+w.userLastName)}<div style="font-size:.65rem;color:var(--muted);">${esc(w.userEmail)}</div></td>
-        <td><strong>₹${Number(w.amount).toLocaleString('en-IN')}</strong></td>
-        <td style="background:var(--okl);border-radius:4px;font-weight:700;color:var(--ok);">₹${Number(w.netAmount||w.amount).toLocaleString('en-IN')}</td>
-        <td>₹${Number(w.commission||0).toLocaleString('en-IN')} <span style="font-size:.65rem;color:var(--muted);">(${w.commissionPct||5}%)</span></td>
-        <td>${dest}</td>
-        <td style="max-width:180px;font-size:.78rem;">${esc(details)}${extra}</td>
-        <td style="font-size:.7rem;color:var(--muted);">${new Date(w.createdAt).toLocaleDateString()}</td>
-        <td><button class="btn bp btn-xs" onclick="confirmWithdrawal('${w.id}')">✓ Done</button></td>
-      </tr>`;
-    }).join('')}</tbody></table></div>
-    <div style="margin-top:8px;font-size:.72rem;color:var(--muted);text-align:right;">Pending: ${wds.length} | Total to send: ₹${wds.reduce((s,w)=>s+Number(w.netAmount||w.amount),0).toLocaleString('en-IN')} | Your commission: ₹${wds.reduce((s,w)=>s+Number(w.commission||0),0).toLocaleString('en-IN')}</div>`;
-  } catch(e) {
-    document.getElementById('withdrawalsContent').innerHTML = `<div class="empty"><div class="empty-sub">Failed to load withdrawals</div></div>`;
-  }
-}
-
-async function loadWithdrawalHistory() {
-  const el = document.getElementById('withdrawalsHistory');
-  if (!el) return;
-  try {
-    const r = await api('/admin/withdrawals/history');
-    const rows = Array.isArray(r.data) ? r.data : [];
-    if (!rows.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No withdrawals yet</div></div>`;
-      return;
-    }
-    el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>
-      <th>User</th><th>Amount</th><th>You Send</th><th>Commission (5%)</th><th>Destination</th><th>Status</th><th>Requested</th><th>Processed</th>
-    </tr></thead><tbody>${rows.map(w => {
-      const dest = w.upiId ? `<span style="color:var(--violet);">UPI · ${esc(w.upiId)}</span>` : `${esc(w.bankName||'Bank')} ****${esc(String(w.accountNumber||'').slice(-4))}`;
-      return `<tr>
-        <td class="tdt">${esc((w.userFirstName||'')+' '+(w.userLastName||''))}<div style="font-size:.65rem;color:var(--muted);">${esc(w.userEmail||'')}</div></td>
-        <td><strong>₹${Number(w.amount).toLocaleString('en-IN')}</strong></td>
-        <td style="font-weight:700;">₹${Number(w.netAmount||w.amount).toLocaleString('en-IN')}</td>
-        <td style="color:var(--violet);font-weight:700;">₹${Number(w.commission||0).toLocaleString('en-IN')} <span style="font-size:.65rem;color:var(--muted);">(${w.commissionPct||5}%)</span></td>
-        <td style="font-size:.75rem;">${dest}</td>
-        <td>${badge(w.status)}</td>
-        <td style="font-size:.7rem;color:var(--muted);">${w.createdAt?new Date(w.createdAt).toLocaleString('en-IN'):'—'}</td>
-        <td style="font-size:.7rem;color:var(--muted);">${w.processedAt?new Date(w.processedAt).toLocaleString('en-IN'):'—'}</td>
-      </tr>`;
-    }).join('')}</tbody></table></div>`;
-  } catch(e) {
-    el.innerHTML = `<div class="empty"><div class="empty-sub">Failed to load withdrawal history</div></div>`;
-  }
-}
-
-async function confirmWithdrawal(id) {
-  if (!(await ggConfirm('Have you sent the money to this user? This will deduct from their wallet and mark as completed.'))) return;
-  const btn = document.querySelector(`button[onclick*="confirmWithdrawal('${id}')"]`);
-  if (btn) { btn.disabled = true; btn.textContent = 'Confirming...'; }
-  try {
-    const r = await api('/admin/withdrawals/confirm/'+id, { method: 'POST' });
-    notify(r.message || 'Withdrawal confirmed', 'ok');
-    loadPendingWithdrawals();
-  } catch(e) {
-    notify(e.message || 'Failed to confirm', 'err');
-    if (btn) { btn.disabled = false; btn.textContent = 'Confirm Sent'; }
-  }
-}
-
 // ─── CONFIRM ───
 function confirmAction(msg, fn) {
   document.getElementById('confirmMsg').textContent = msg;
   document.getElementById('confirmBtn').onclick = async () => { closeModal('confirmModal'); try { await fn(); } catch(e) { notify(e.message,'err'); } };
   openModal('confirmModal');
 }
-
-// ─── REFERRALS ───
-async function loadReferrals() {
-  try {
-    const r = await api('/admin/referrals');
-    const rows = Array.isArray(r.data) ? r.data : [];
-    const el = document.getElementById('referralsContent');
-    if (!rows.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No referrals yet</div><div class="empty-sub">Users haven't invited anyone yet.</div></div>`;
-      return;
-    }
-    const statusPill = {
-      PENDING: '<span style="background:var(--gl);color:var(--gold);padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;">Waiting</span>',
-      PAID: '<span style="background:var(--okl);color:var(--ok);padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;">✓ Paid</span>',
-      VOIDED: '<span style="background:var(--errl);color:var(--err);padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;">✕ Voided</span>',
-    };
-    el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>
-      <th>Referrer</th><th>Referred User</th><th>Signed Up</th><th>Project Posted</th><th>Reward</th><th>Status</th><th></th>
-    </tr></thead><tbody>${rows.map(w => {
-      const ref = w.referrer || {};
-      const ru = w.referredUser || {};
-      const proj = w.projectTitle ? esc(w.projectTitle) : (w.status === 'PAID' ? '—' : '<span style="color:var(--muted);">Not yet</span>');
-      const act = w.status === 'PENDING'
-        ? `<button class="btn bp btn-xs" onclick="payReferral('${w.id}')">✓ Pay ₹${Number(w.rewardAmount||500).toLocaleString('en-IN')}</button>
-           <button class="btn bs btn-xs" style="margin-left:4px;" onclick="voidReferral('${w.id}')">Void</button>`
-        : (w.status === 'PAID'
-            ? `<button class="btn bs btn-xs" onclick="voidReferral('${w.id}')">Void</button>`
-            : '<span style="font-size:.7rem;color:var(--muted);">—</span>');
-      return `<tr>
-        <td class="tdt">${esc(ref.firstName+' '+ref.lastName)}<div style="font-size:.65rem;color:var(--muted);">${esc(ref.email||'')}</div></td>
-        <td class="tdt">${esc(ru.firstName+' '+ru.lastName)}<div style="font-size:.65rem;color:var(--muted);">${esc(ru.email||'')}</div></td>
-        <td style="font-size:.7rem;color:var(--muted);">${new Date(w.createdAt).toLocaleDateString()}</td>
-        <td style="font-size:.78rem;">${proj}</td>
-        <td><strong>₹${Number(w.rewardAmount||500).toLocaleString('en-IN')}</strong></td>
-        <td>${statusPill[w.status]||statusPill.PENDING}</td>
-        <td style="white-space:nowrap;">${act}</td>
-      </tr>`;
-    }).join('')}</tbody></table></div>
-    <div style="margin-top:8px;font-size:.72rem;color:var(--muted);text-align:right;">Total: ${rows.length} | Paid: ${rows.filter(x=>x.status==='PAID').length} | Pending: ${rows.filter(x=>x.status==='PENDING').length} | Voided: ${rows.filter(x=>x.status==='VOIDED').length}</div>`;
-  } catch(e) {
-    document.getElementById('referralsContent').innerHTML = `<div class="empty"><div class="empty-sub">Failed to load referrals</div></div>`;
-  }
-}
-
-async function payReferral(id) {
-  if (!(await ggConfirm('Approve this referral and credit ₹500 bonus to the referrer? Bonus can only be used on the platform (not withdrawable).'))) return;
-  const btn = document.querySelector(`button[onclick*="payReferral('${id}')"]`);
-  if (btn) { btn.disabled = true; btn.textContent = 'Paying...'; }
-  try {
-    const r = await api('/admin/referrals/'+id+'/pay', { method: 'POST' });
-    notify(r.message || 'Referral paid', 'ok');
-    loadReferrals();
-  } catch(e) {
-    notify(e.message || 'Failed to pay', 'err');
-    loadReferrals();
-  }
-}
-
-async function voidReferral(id) {
-  if (!(await ggConfirm('Void this referral? If already paid, the ₹500 bonus will be reversed from the referrer wallet.'))) return;
-  const btn = document.querySelector(`button[onclick*="voidReferral('${id}')"]`);
-  if (btn) { btn.disabled = true; btn.textContent = 'Voiding...'; }
-  try {
-    const r = await api('/admin/referrals/'+id+'/void', { method: 'POST' });
-    notify(r.message || 'Referral voided', 'ok');
-    loadReferrals();
-  } catch(e) {
-    notify(e.message || 'Failed to void', 'err');
-    loadReferrals();
-  }
-}
-
-// ─── TOOL LEADS ───
-let _toolLeads = [];
 
 // ─── LIVE ACTIVITY FEED ───
 let _activity = [];
@@ -2372,91 +2032,6 @@ function toggleActivityAuto() {
     if (btn) btn.textContent = '⏸ Stop auto-refresh';
     loadActivity();
   }
-}
-
-async function loadToolLeads() {
-  try {
-    const r = await api('/tool/leads');
-    _toolLeads = Array.isArray(r.data) ? r.data : [];
-    renderToolLeads();
-  } catch(e) {
-    document.getElementById('toolLeadsContent').innerHTML = `<div class="empty"><div class="empty-sub">Failed to load calculator leads</div></div>`;
-  }
-}
-
-function toolRate(r) {
-  const res = r.result || {};
-  if (r.role === 'freelancer' && res.hourlyLow) {
-    return '₹' + Number(res.hourlyLow).toLocaleString('en-IN') + ' – ₹' + Number(res.hourlyHigh).toLocaleString('en-IN') + '/hr';
-  }
-  if (r.role === 'client' && res.budgetLow) {
-    return '₹' + Number(res.budgetLow).toLocaleString('en-IN') + ' – ₹' + Number(res.budgetHigh).toLocaleString('en-IN');
-  }
-  return '—';
-}
-
-function renderToolLeads() {
-  const el = document.getElementById('toolLeadsContent');
-  const sum = document.getElementById('toolLeadsSummary');
-  const total = _toolLeads.length;
-  const freelancers = _toolLeads.filter(x => x.role === 'freelancer').length;
-  const clients = _toolLeads.filter(x => x.role === 'client').length;
-  const unsub = _toolLeads.filter(x => x.unsubscribed).length;
-  const services = {};
-  _toolLeads.forEach(x => { services[x.service] = (services[x.service] || 0) + 1; });
-  const top = Object.entries(services).sort((a,b) => b[1] - a[1]).slice(0, 3).map(([k,v]) => `${esc(k)} ×${v}`).join(' · ') || '—';
-
-  sum.innerHTML =
-    `<div style="background:var(--white);border:1px solid var(--bd);border-radius:var(--rm);padding:14px;"><div style="font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">Total emails</div><div style="font-size:1.5rem;font-weight:800;margin-top:2px;">${total}</div></div>` +
-    `<div style="background:var(--white);border:1px solid var(--bd);border-radius:var(--rm);padding:14px;"><div style="font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">Freelancers</div><div style="font-size:1.5rem;font-weight:800;margin-top:2px;color:var(--violet);">${freelancers}</div></div>` +
-    `<div style="background:var(--white);border:1px solid var(--bd);border-radius:var(--rm);padding:14px;"><div style="font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">Clients</div><div style="font-size:1.5rem;font-weight:800;margin-top:2px;color:var(--ok);">${clients}</div></div>` +
-    `<div style="background:var(--white);border:1px solid var(--bd);border-radius:var(--rm);padding:14px;"><div style="font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">Unsubscribed</div><div style="font-size:1.5rem;font-weight:800;margin-top:2px;color:var(--muted);">${unsub}</div></div>` +
-    `<div style="background:var(--white);border:1px solid var(--bd);border-radius:var(--rm);padding:14px;grid-column:span 2;"><div style="font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);">Top services wanted</div><div style="font-size:.9rem;font-weight:700;margin-top:4px;">${top}</div></div>`;
-
-  if (!_toolLeads.length) {
-    el.innerHTML = `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></div><div class="empty-title">No calculator leads yet</div><div class="empty-sub">People who use the free Rate &amp; Budget Calculator appear here.</div></div>`;
-    return;
-  }
-
-  const rolePill = r => r.role === 'freelancer'
-    ? '<span style="background:var(--vl);color:var(--violet);padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;">Freelancer</span>'
-    : '<span style="background:var(--okl);color:var(--ok);padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;">Client</span>';
-
-  el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr>
-    <th>Name</th><th>Email</th><th>Role</th><th>Service</th><th>Hours</th><th>Exp.</th><th>Rate/Budget</th><th>Captured</th><th>Status</th>
-  </tr></thead><tbody>${_toolLeads.map(l => {
-    const st = l.unsubscribed
-      ? '<span style="background:var(--errl);color:var(--err);padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;">Unsubscribed</span>'
-      : '<span style="background:var(--okl);color:var(--ok);padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;">Active</span>';
-    return `<tr>
-      <td class="tdt">${esc(l.firstName || '—')}</td>
-      <td class="tdt"><a href="mailto:${esc(l.email)}" style="color:var(--violet);">${esc(l.email)}</a></td>
-      <td>${rolePill(l)}</td>
-      <td>${esc(l.service)}</td>
-      <td style="font-size:.78rem;">${l.hours != null ? l.hours : '—'}</td>
-      <td style="font-size:.78rem;">${esc(l.experience || '—')}</td>
-      <td style="font-size:.78rem;font-weight:600;">${toolRate(l)}</td>
-      <td style="font-size:.7rem;color:var(--muted);">${new Date(l.createdAt).toLocaleString()}</td>
-      <td>${st}</td>
-    </tr>`;
-  }).join('')}</tbody></table></div>
-  <div style="margin-top:8px;font-size:.72rem;color:var(--muted);text-align:right;">Showing ${_toolLeads.length} most recent</div>`;
-}
-
-function exportToolLeads() {
-  if (!_toolLeads.length) { notify('No leads to export', 'err'); return; }
-  const head = ['Name','Email','Role','Service','Hours','Experience','Rate/Budget','Captured','Status'];
-  const rows = _toolLeads.map(l => [
-    l.firstName || '', l.email, l.role, l.service, l.hours != null ? l.hours : '',
-    l.experience || '', toolRate(l), new Date(l.createdAt).toISOString(), l.unsubscribed ? 'Unsubscribed' : 'Active'
-  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-  const csv = head.join(',') + '\n' + rows.join('\n');
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'calculator-leads.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(a.href);
 }
 
 // ─── START ───

@@ -30,6 +30,16 @@ describe("old-design spots stay fixed", () => {
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
 
+  it("admin removed tabs stay removed, premium design present", () => {
+    const s = pub("admin.html");
+    expect(s).not.toMatch(/Grit Circles|Calculator Leads|data-p="(squads|withdrawals|referrals|tool-leads)"|id="ps-(squads|withdrawals|referrals|tool-leads)"/);
+    expect(s).toContain("Premium White+Violet admin (all tabs)");
+    for (const tab of ["overview", "users", "logins", "orders", "reports", "kyc", "messages", "email", "activity"]) {
+      expect(s).toContain(`data-p="${tab}"`);
+      expect(s).toContain(`id="ps-${tab}"`);
+    }
+  });
+
   it("blog tables scroll on mobile and mockups are noindex", () => {
     expect(pub("css/main.css")).toMatch(/\.page-content table\{display:block;[^}]*overflow-x:auto/);
     for (const f of ["design-preview.html", "design-system.html"]) {
