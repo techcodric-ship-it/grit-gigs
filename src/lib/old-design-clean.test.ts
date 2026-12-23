@@ -133,4 +133,18 @@ describe("post author badges", () => {
     const card = readFileSync(join(process.cwd(), "src/gritscore/card.ts"), "utf8");
     expect(card).toContain("proTick(");
   });
+
+  it("profile loading is a White+Violet skeleton, not plain text", () => {
+    const profile = pub("profile.html");
+    expect(profile).not.toContain('id="loading">Loading profile');
+    for (const cls of ["psk-banner", "psk-avatar", "psk-name", "psk-actions", "psk-stats"]) {
+      expect(profile, cls).toContain(cls);
+    }
+    expect(profile).toContain("@keyframes pskShimmer");
+    expect(profile).toContain("@media(prefers-reduced-motion:reduce){.psk-banner::after,.psk-bar,.psk-btn.solid{animation:none}}");
+    expect(profile).toContain('aria-label="Loading profile"');
+    // Error state shows the message instead of a stuck skeleton.
+    expect(profile).toContain("loadError('No profile selected.')");
+    expect(profile).toContain("classList.add('is-error')");
+  });
 });
