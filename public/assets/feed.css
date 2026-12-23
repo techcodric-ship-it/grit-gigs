@@ -1246,7 +1246,56 @@ html body .nav-logo-mark:has(img) img {
 .comments-line{font-size:14px;line-height:1.5;color:#26213A;overflow-wrap:anywhere;}
 .comments-name{margin-right:6px;color:#1D1830;font-weight:800;text-decoration:none;}
 .comments-name:hover{color:#6C3FE8;text-decoration:underline;text-underline-offset:2px;}
-.comments-meta{margin-top:2px;color:#A39BBD;font-size:11.5px;font-weight:600;}
+.comments-meta{margin-top:2px;color:#A39BBD;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:14px;}
+.comments-mention{color:#6C3FE8;font-weight:700;}
+.comments-reply-btn{
+  border:none;background:none;padding:2px 0;font:inherit;color:#8A84A3;
+  font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.comments-reply-btn:hover{color:#6C3FE8;}
+.comments-reply-btn:focus-visible,.comments-like-btn:focus-visible,
+.comments-replies-toggle:focus-visible,.comments-reply-chip-x:focus-visible{
+  outline:2px solid #6C3FE8;outline-offset:2px;border-radius:6px;
+}
+/* Heart + count on the right, Instagram style. */
+.comments-like{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding-top:4px;}
+.comments-like-btn{
+  border:none;background:none;padding:4px;cursor:pointer;color:#B7B0CC;line-height:0;
+  transition:color .15s,transform .15s;
+}
+.comments-like-btn .i svg{width:17px;height:17px;display:block;}
+.comments-like-btn:hover{color:#E1306C;transform:scale(1.12);}
+.comments-like-btn:active{transform:scale(.92);}
+.comments-like-btn.is-liked{color:#E1306C;}
+.comments-like-btn.is-liked .i svg{fill:currentColor;animation:commentsHeartPop .32s cubic-bezier(.3,1.6,.4,1) both;}
+@keyframes commentsHeartPop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+.comments-like-count{min-height:13px;color:#A39BBD;font-size:11px;font-weight:700;line-height:1;}
+/* One-level reply threads, collapsed behind "View N replies". */
+.comments-replies{margin-left:49px;}
+.comments-replies[hidden]{display:none;}
+.comments-row.is-reply{padding:7px 0;}
+.comments-row.is-reply .comments-av{width:30px;height:30px;flex-basis:30px;}
+.comments-replies-toggle{
+  display:flex;align-items:center;gap:10px;margin:1px 0 5px 49px;padding:4px 0;
+  border:none;background:none;color:#8A84A3;font:inherit;font-size:12.5px;
+  font-weight:700;cursor:pointer;
+}
+.comments-replies-toggle::before{content:"";width:24px;height:1px;background:#D9CCFF;flex:none;}
+.comments-replies-toggle:hover{color:#6C3FE8;}
+/* "Replying to @name" chip above the composer. */
+.comments-reply-chip{
+  flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 18px;
+  background:#F5F1FF;border-top:1px solid #F0EBFA;color:#4A4660;
+  font-size:13px;font-weight:600;
+}
+.comments-reply-chip[hidden]{display:none;}
+.comments-reply-chip-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.comments-reply-chip-x{
+  flex:none;margin-left:auto;width:28px;height:28px;display:grid;place-items:center;
+  border:none;border-radius:50%;background:#EDE5FF;color:#3A3550;cursor:pointer;
+}
+.comments-reply-chip-x svg{width:14px;height:14px;}
+.comments-reply-chip-x:hover{background:#E0D2FF;color:#6C3FE8;}
 .comments-empty{
   display:flex;flex-direction:column;align-items:center;gap:5px;
   padding:52px 20px;text-align:center;color:#8A84A3;
@@ -1306,6 +1355,8 @@ html body .nav-logo-mark:has(img) img {
   }
   .comments-head{min-height:50px;padding-top:6px;touch-action:none;}
   .comments-post-head,.comments-list{padding-left:15px;padding-right:15px;}
+  .comments-replies,.comments-replies-toggle{margin-left:42px;}
+  .comments-reply-chip{padding-left:15px;}
   .comments-form input{font-size:16px;}
 }
 @keyframes commentsUp{from{transform:translateY(100%)}to{transform:none}}
@@ -1313,8 +1364,10 @@ html body .nav-logo-mark:has(img) img {
 @media (prefers-reduced-motion:reduce){
   .comments-backdrop.open,.comments-backdrop.closing,.comments-sheet,
   .comments-backdrop.closing .comments-sheet,.comments-row,
+  .comments-like-btn.is-liked .i svg,
   .comments-skel-av,.comments-skel-lines i{animation:none;}
-  .comments-sheet,.comments-close,.comments-form input,.comments-form button{transition:none;}
+  .comments-sheet,.comments-close,.comments-form input,.comments-form button,
+  .comments-like-btn{transition:none;}
 }
 
 /* ON THE GRIND leaderboard */
@@ -1337,3 +1390,39 @@ html body .nav-logo-mark:has(img) img {
 .grind-heart{width:12px;height:12px;color:#ec4899;flex:0 0 12px;}
 .grind-kind{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#6C3FE8;background:#efeaff;border-radius:999px;padding:4px 7px;}
 @media (prefers-reduced-motion:reduce){.grind-row{transition:none}.grind-row:hover{transform:none}}
+
+/* ── Barter workflow: White + Violet modals (propose/accept/deliver/revision/dispute/review) ── */
+.modal-backdrop{background:rgba(24,16,48,.52);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-backdrop.open{animation:ggModalFade .2s ease both}
+.modal{border-radius:22px;padding:24px;box-shadow:0 28px 70px rgba(53,28,120,.30),0 0 0 1px #eee7ff;animation:ggModalPop .26s cubic-bezier(.3,1.25,.4,1) both}
+@keyframes ggModalFade{from{opacity:0}to{opacity:1}}
+@keyframes ggModalPop{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.modal h3{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#1d1830}
+.modal .sub{font-size:14px;line-height:1.55;color:#7c7594;margin:6px 0 16px}
+.modal .fld label{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8a83a8;margin-bottom:7px}
+.modal .fld input,.modal .fld textarea,.modal .fld select{border:1.5px solid #e6def7;border-radius:13px;padding:12px 14px;font-size:15px;background:#fcfaff;transition:border-color .15s,box-shadow .15s,background .15s}
+.modal .fld input:focus,.modal .fld textarea:focus,.modal .fld select:focus{border-color:#6C3FE8;background:#fff;box-shadow:0 0 0 4px rgba(108,63,232,.14)}
+.modal .fld textarea{min-height:104px;line-height:1.5}
+.modal .actions{gap:12px;margin-top:6px}
+.modal .primary,.modal .ghost{min-height:48px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.modal .primary{background:linear-gradient(135deg,#7c4dff,#6C3FE8 55%,#5327c9);color:#fff;box-shadow:0 10px 24px rgba(108,63,232,.34)}
+.modal .primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(108,63,232,.42)}
+.modal .primary:active{transform:scale(.98)}
+.modal .primary:disabled{opacity:.55;transform:none;box-shadow:none;cursor:default}
+.modal .ghost{background:#fff;border:1.5px solid #e6def7;color:#3d3658}
+.modal .ghost:hover{background:#f6f2ff;border-color:#cfc0f5}
+.modal .note a{color:#6C3FE8}
+.modal .err{color:#e11d48;font-weight:600}
+.kind-row .kind.on{background:linear-gradient(135deg,#7c4dff,#6C3FE8);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(108,63,232,.30)}
+.qrow .primary{background:linear-gradient(135deg,#7c4dff,#6C3FE8);border-radius:11px;box-shadow:0 6px 16px rgba(108,63,232,.28)}
+/* trade box on post */
+.post-card .barter-need{border-radius:16px;border-color:#e7ddff;background:linear-gradient(135deg,#fff,#faf7ff);box-shadow:0 8px 22px rgba(108,63,232,.08)}
+.post-card .barter-swap{width:28px;height:28px;box-shadow:0 4px 12px rgba(108,63,232,.18)}
+.post-card .barter-need-label{border-radius:999px;padding:5px 0}
+@media (max-width:640px){
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal{max-width:none;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));max-height:94dvh;animation:ggSheetUp .28s cubic-bezier(.3,1.15,.4,1) both}
+  .modal .fld input,.modal .fld textarea,.modal .fld select{font-size:16px}
+  @keyframes ggSheetUp{from{transform:translateY(48px);opacity:.6}to{transform:none;opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){.modal,.modal-backdrop.open{animation:none}.modal .primary,.modal .ghost{transition:none}}

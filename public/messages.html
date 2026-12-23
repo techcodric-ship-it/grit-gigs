@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Messages — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=80"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=82"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
 <style>
   .wrap{display:block;padding:76px 0 0;}
   .msg-wrap{display:flex;height:calc(100vh - 76px);align-items:stretch;background:#fff;}
@@ -617,8 +617,57 @@
   .lb-nav[hidden]{display:none;}
   .lb-bottom{padding:10px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;color:rgba(255,255,255,.6);font-size:12px;min-height:18px;}
   @media (prefers-reduced-motion:reduce){#mediaLightbox.open{animation:none;}}
+
+  /* ── Swipe-to-reply (WhatsApp style) ── */
+  .msg-row{position:relative;touch-action:pan-y;-webkit-touch-callout:none;}
+  .thread img{-webkit-user-drag:none;}
+  .msg-row.swiping{transition:none;user-select:none;-webkit-user-select:none;z-index:4;}
+  .msg-row.swipe-return{transition:transform .2s ease;}
+  .swipe-reply-ico{position:absolute;left:-46px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:linear-gradient(130deg,#8B6CFF,#6C3FE8);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;box-shadow:0 6px 16px rgba(108,63,232,.35);z-index:2;}
+  .swipe-reply-ico svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .msg-reply-btn{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 8px);width:32px;height:32px;border-radius:50%;border:1px solid #ece9f7;background:#fff;color:#6C3FE8;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;box-shadow:0 4px 12px rgba(60,40,140,.10);z-index:3;}
+  .msg-row.mine .msg-reply-btn{left:auto;right:calc(100% + 8px);}
+  .msg-reply-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .msg-reply-btn:hover{background:#f0e9ff;}
+  .msg-reply-btn:focus-visible{opacity:1;pointer-events:auto;outline:3px solid rgba(108,63,232,.45);outline-offset:2px;}
+  @media (hover:hover) and (pointer:fine){
+    .msg-row:hover .msg-reply-btn{opacity:1;pointer-events:auto;}
+  }
+  body.reply-locked .msg-reply-btn{display:none;}
+  @media (pointer:coarse){
+    /* Long-press means reply here, not text selection. */
+    .msg-row{user-select:none;-webkit-user-select:none;}
+  }
+  .msg-quote{display:flex;flex-direction:column;gap:1px;width:fit-content;max-width:min(320px,100%);box-sizing:border-box;text-align:left;font:inherit;color:inherit;background:rgba(108,63,232,.08);border:0;border-left:3px solid #6C3FE8;border-radius:10px;padding:6px 10px;margin:0 0 6px;cursor:pointer;}
+  .msg-quote:hover{background:rgba(108,63,232,.14);}
+  .msg-row.mine .msg-quote{background:rgba(255,255,255,.18);border-left-color:#fff;}
+  .msg-row.mine .msg-quote:hover{background:rgba(255,255,255,.26);}
+  .msg-quote-sender{font-size:12px;font-weight:800;color:#6C3FE8;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .msg-row.mine .msg-quote-sender{color:#fff;}
+  .msg-quote-text{font-size:12.5px;line-height:1.35;color:#4b4f69;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .msg-row.mine .msg-quote-text{color:rgba(255,255,255,.88);}
+  .msg .bubble.has-quote{min-width:min(200px,100%);}
+  .msg .bubble.media-bubble.has-quote,.msg .bubble.file-bubble.has-quote{padding:6px;}
+  .msg-quote.standalone{background:#fff;border:1px solid #e7e0fb;border-left:3px solid #6C3FE8;box-shadow:0 4px 14px rgba(60,40,140,.08);width:min(360px,100%);}
+  .msg-row.mine .msg-quote.standalone{background:#f4f0ff;border-color:#e0d3fb;border-left-color:#6C3FE8;}
+  .msg-row.mine .msg-quote.standalone .msg-quote-sender{color:#6C3FE8;}
+  .msg-row.mine .msg-quote.standalone .msg-quote-text{color:#4b4f69;}
+  .msg-row.msg-highlight .bubble,.msg-row.msg-highlight .shared-card{animation:msgHighlight 1.6s ease;}
+  @keyframes msgHighlight{0%,55%{box-shadow:0 0 0 3px rgba(108,63,232,.55),0 8px 24px rgba(108,63,232,.25);}100%{box-shadow:0 4px 14px rgba(60,40,140,.06);}}
+  .reply-preview{display:none;flex:0 0 100%;box-sizing:border-box;max-width:100%;align-items:center;gap:10px;background:#f4f0ff;border:1px solid #e7e0fb;border-left:4px solid #6C3FE8;border-radius:12px;padding:8px 8px 8px 12px;margin-bottom:2px;animation:msgPop .22s ease;}
+  .reply-preview.on{display:flex;}
+  .reply-preview-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .reply-preview-sender{font-size:12.5px;font-weight:800;color:#6C3FE8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .reply-preview-text{font-size:13px;color:#4b4f69;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .reply-preview-x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:none;background:#fff;color:#8a8ea3;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .reply-preview-x:hover{color:#e5484d;background:#fdeced;}
+  @media (prefers-reduced-motion:reduce){.msg-row.swipe-return{transition:none;}.msg-row.msg-highlight .bubble,.msg-row.msg-highlight .shared-card,.reply-preview{animation:none;}}
 </style>
-</head>
+<style id="barter-banner-design">
+.barter-banner{background:linear-gradient(120deg,#f0eaff,#faf8ff);border-bottom:1px solid #e2d5ff;color:#4c2bb3;font-weight:600;box-shadow:inset 3px 0 0 #6C3FE8}
+.barter-banner a{background:linear-gradient(135deg,#7c4dff,#6C3FE8);color:#fff!important;padding:7px 13px;border-radius:999px;text-decoration:none;box-shadow:0 6px 16px rgba(108,63,232,.30)}
+.barter-banner button{background:#fff;border:1.5px solid #d9ccff;color:#5b32c8;border-radius:999px;padding:7px 13px;font-weight:800;cursor:pointer}
+</style></head>
 <body>
 <div class="toast" id="toast"></div>
 
@@ -666,6 +715,7 @@
       <div class="thread" id="thread" style="display:none;"></div>
       <div class="request-banner" id="requestBanner"></div>
       <div class="composer" id="composer" style="display:none;">
+        <div class="reply-preview" id="replyPreview"></div>
         <div class="pend-atts" id="pendAtts" style="display:none;"></div>
         <label class="att" for="attFile" title="Attach a file">+</label>
         <input type="file" id="attFile" style="display:none;" multiple accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,.rar,.7z,.fig,.psd,.ai,.svg,.heic,.heif"/>
@@ -837,8 +887,8 @@
   <div class="lb-bottom" id="lbHint"></div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=64"></script>
-  <script src="/assets/messages.js?v=24"></script>
+<script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=65"></script>
+  <script src="/assets/messages.js?v=25"></script>
 
 </body>
 </html>

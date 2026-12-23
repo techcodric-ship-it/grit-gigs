@@ -31,7 +31,7 @@ describe("clean premium feed UI", () => {
     expect(FEED).toContain('<span>What you need back</span>');
     expect(FEED).toContain('<span>Get offers in feed</span>');
     expect(CSS).toContain(".start-barter-hero");
-    expect(FEED).toMatch(/feed\.css\?v=80/);
+    expect(FEED).toMatch(/feed\.css\?v=82/);
     expect(CSS).not.toContain(".story.active .lbl{color:#4c2ab8");
   });
 
@@ -51,7 +51,7 @@ describe("clean premium feed UI", () => {
     expect(FEED_APP).toContain("data-comments=\"' + esc(p.id) + '\" aria-label=\"View comments\"");
     expect(FEED_APP).toContain("function openComments(postId, row)");
     expect(FEED_APP).toContain("'/comments?limit=50&offset='");
-    expect(FEED_APP).toContain("function submitComment(postId, text)");
+    expect(FEED_APP).toContain("function submitComment(postId, text, replyTo)");
     expect(CSS).toContain(".comments-sheet");
     expect(CSS).toContain("@keyframes commentsUp");
     expect(CSS).toContain("@media (prefers-reduced-motion:reduce)");
