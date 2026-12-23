@@ -14,6 +14,7 @@ import { PLATFORM_COMMISSION_PCT } from "../lib/subscriptions";
 import { applyBarterCompletionToGritScore } from "../gritscore/router";
 import { gritscoreEntitlementsTable } from "../gritscore/schema";
 import { attachIsPro } from "../lib/verified-badges";
+import { cleanNotificationText, cleanNotificationRow } from "../lib/notification-text";
 import { postOrderSystemMessage, deliverSystemText, revisionSystemText, completeSystemText, cancelSystemText } from "../lib/order-system-message";
 import { notifyAllUsersNewListing } from "../lib/email";
 import multer from "multer";
@@ -312,7 +313,7 @@ function avatarUrl(user: { profilePhoto?: string | null; email?: string | null }
 async function notify(userId: string, type: string, title: string, message: string, linkUrl: string | null = null) {
   if (!userId) return;
   try {
-    await db.insert(notificationsTable).values({ userId, type, title, message, linkUrl });
+    await db.insert(notificationsTable).values({ userId, type, title: cleanNotificationText(title), message: cleanNotificationText(message), linkUrl });
   } catch (err) {
     logger.warn({ err }, "Failed to insert community notification");
   }
@@ -1671,7 +1672,7 @@ router.get("/community/notifications", authenticate, async (req: Request, res: R
       .where(eq(notificationsTable.userId, req.user!.id))
       .orderBy(desc(notificationsTable.createdAt))
       .limit(limit);
-    res.status(200).json({ success: true, data: { unread: Number(unreadCount?.[0]?.c ?? 0), notifications: rows } });
+    res.status(200).json({ success: true, data: { unread: Number(unreadCount?.[0]?.c ?? 0), notifications: rows.map(cleanNotificationRow) } });
   } catch (err) {
     logger.error({ err }, "Failed to load community notifications");
     res.status(500).json({ success: false, message: "Something went wrong. Please try again." });

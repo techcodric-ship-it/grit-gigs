@@ -5,6 +5,7 @@ import { db, usersTable, conversationsTable, conversationParticipantsTable, mess
 import { eq, and, ne, isNull } from "drizzle-orm";
 import { logger } from "./logger";
 import { buildReplySnapshot, isReplyTargetInConversation, parseReplyToId } from "./message-reply";
+import { cleanNotificationText } from "./notification-text";
 
 export function setupSocket(httpServer: HttpServer): SocketServer {
   const io = new SocketServer(httpServer, {
@@ -207,7 +208,7 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
               userId: p.userId,
               type: "NEW_MESSAGE",
               title: `${sockWithUser.user.firstName} in ${conv.groupName ?? "Circle"}`,
-              message: messageTextClean.slice(0, 80),
+              message: cleanNotificationText(messageTextClean).slice(0, 80),
               linkUrl: "/dashboard#inbox",
             })));
           }
@@ -216,7 +217,7 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
             userId: recipientId,
             type: "NEW_MESSAGE",
             title: `New message from ${sockWithUser.user.firstName}`,
-            message: messageTextClean.slice(0, 80),
+            message: cleanNotificationText(messageTextClean).slice(0, 80),
             linkUrl: "/dashboard#inbox",
           });
         }
@@ -229,14 +230,14 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
             otherParts.forEach(p => io.to(`user:${p.userId}`).emit("notification:new", {
               type: "NEW_MESSAGE",
               title: `${sockWithUser.user.firstName} in ${conv.groupName ?? "Circle"}`,
-              message: messageTextClean.slice(0, 60),
+              message: cleanNotificationText(messageTextClean).slice(0, 60),
               conversationId,
             }));
           } else if (recipientId) {
             io.to(`user:${recipientId}`).emit("notification:new", {
               type: "NEW_MESSAGE",
               title: sockWithUser.user.firstName,
-              message: messageTextClean.slice(0, 60),
+              message: cleanNotificationText(messageTextClean).slice(0, 60),
               conversationId,
             });
           }

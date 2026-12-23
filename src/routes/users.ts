@@ -18,6 +18,7 @@ import { authenticate, optionalAuth } from "../middlewares/authenticate";
 import { getActivePlanForUser, getOrCreateSubscription, getPlan } from "../lib/subscriptions";
 import bcrypt from "bcryptjs";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
+import { cleanNotificationRow } from "../lib/notification-text";
 import { uploadToSupabase, deleteFromSupabase } from "../lib/storage";
 import { createUpiPayout, createBankPayout } from "../lib/razorpay";
 import { PROJECT_ROOT } from "../lib/root";
@@ -199,7 +200,7 @@ router.get("/users/me/notifications", authenticate, async (req, res): Promise<vo
     .limit(50);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
-  res.json({ success: true, data: { notifications, unreadCount } });
+  res.json({ success: true, data: { notifications: notifications.map(cleanNotificationRow), unreadCount } });
 });
 
 router.put("/users/me/notifications/all/read", authenticate, async (req, res): Promise<void> => {

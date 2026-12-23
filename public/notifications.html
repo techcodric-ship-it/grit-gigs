@@ -189,6 +189,21 @@
     mail: ['ico-violet', '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>'],
     bell: ['ico-grey', '<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>']
   };
+  // Never show raw links in Activity: legacy share text becomes a label.
+  function cleanNotifText(s) {
+    var text = String(s || '').replace(/\s+/g, ' ').trim();
+    var label = null;
+    var kinds = { barter:'Shared a Barter post', gig:'Shared a Gig post', win:'Shared a Win post', tips:'Shared a Tips post', tip:'Shared a Tips post', clip:'Shared a clip', reel:'Shared a clip', project:'Shared a Project post', post:'Shared a post', profile:'Shared a profile' };
+    text = text.replace(/\b(Barter|Gig|Win|Tips?|Clip|Reel|Project|Post|Profile)\s+by\s+.+?\s+on\s+Grit&Gigs\b/gi, function (m, k) { label = kinds[k.toLowerCase()] || 'Shared a post'; return ''; });
+    text = text.replace(/\bCheck this(?:\s+out)?\s+on\s+Grit&Gigs\b/gi, function () { label = label || 'Shared a post'; return ''; });
+    text = text.replace(/\b(?:https?:\/\/|www\.)[^\s<>"')\]]+/gi, function (u) {
+      if (!label && /gritandgigs/i.test(u)) label = /profile/i.test(u) ? 'Shared a profile' : (/score/i.test(u) ? 'Shared a GritScore card' : 'Shared a post');
+      return '';
+    });
+    text = text.replace(/\b(?:[a-z0-9-]+\.)*gritandgigs\.in(?:\/[^\s<>"')\]]*)?/gi, function () { label = label || 'Shared a post'; return ''; });
+    text = text.replace(/\s+/g, ' ').replace(/^[\s:\u2013\u2014-]+|[\s:\u2013\u2014-]+$/g, '').trim();
+    return label ? (text ? label + ': ' + text : label) : text;
+  }
   function iconFor(n) {
     var t = ((n.type || '') + ' ' + (n.title || '') + ' ' + (n.message || '')).toLowerCase();
     if (/like/.test(t)) return ICONS.heart;
@@ -238,7 +253,7 @@
         var convMatch = /[?&]conversation=([0-9a-fA-F-]{36})/.exec(n.linkUrl || '');
         var isRequest = n.type === 'MESSAGE_REQUEST' && convMatch;
         el.innerHTML = '<span class="ico ' + icon[0] + '">' + icon[1] + '</span>' +
-          '<div class="tx"><b>' + c.esc(n.title) + '</b><span class="msg">' + c.esc(n.message) + '</span>' +
+          '<div class="tx"><b>' + c.esc(cleanNotifText(n.title)) + '</b><span class="msg">' + c.esc(cleanNotifText(n.message)) + '</span>' +
           (isRequest ? '<div class="ntf-actions"><button type="button" class="ntf-btn accept">Accept</button><button type="button" class="ntf-btn decline">Decline</button></div>' : '') +
           '<div class="ago">' + c.timeAgo(n.createdAt) + '</div></div>' +
           (n.isRead ? '' : '<span class="dot" aria-label="Unread"></span>');

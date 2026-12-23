@@ -40,6 +40,7 @@ import { sendAdminEmail, sendNotificationEmail, layout } from "../lib/email";
 import { adminAuth } from "../middlewares/adminAuth";
 import { waitlistTable } from "./equity";
 import { creditReferrerReward, reverseReferrerReward } from "../lib/referrals";
+import { cleanNotificationText } from "../lib/notification-text";
 
 const uploadsDir = path.join(PROJECT_ROOT, "uploads", "messages");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
@@ -922,7 +923,7 @@ async function _adminSendMessage(adminId: string, userId: string, text: string, 
       io.to(`conv:${conv.id}`).emit("message:new", { ...message, sender: adminSender });
       io.to(`user:${userId}`).emit("notification:new", {
         type: "NEW_MESSAGE", title: "Grit&Gigs Admin",
-        message: text.slice(0, 60), conversationId: conv.id,
+        message: cleanNotificationText(text).slice(0, 60), conversationId: conv.id,
       });
     }
   } catch {}

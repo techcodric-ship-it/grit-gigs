@@ -27,6 +27,7 @@ import {
 import { eq, or, and, desc, ne, inArray, sql } from "drizzle-orm";
 import { authenticate } from "../middlewares/authenticate";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
+import { cleanNotificationText } from "../lib/notification-text";
 import {
   buildReplySnapshot,
   isReplyTargetInConversation,
@@ -1073,11 +1074,9 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
 
   // Attachment-only messages store an <svg> placeholder and system messages use
   // simple markdown; scrub both so the notification shows real text, not code.
-  const noteText = (finalText || "")
+  const noteText = cleanNotificationText((finalText || "")
     .replace(/<svg[^>]*>[\s\S]*?<\/svg>\s*Attachment/gi, "[Attachment]")
-    .replace(/<[^>]*>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/<[^>]*>/g, ""));
   // A rich share reads as "Shared a Barter post" (+ the sender's note), never
   // as a raw link or markup.
   const notifText = sharedLabel
