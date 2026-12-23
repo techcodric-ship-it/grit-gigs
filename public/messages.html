@@ -408,8 +408,12 @@
   .gd-section{margin:18px 24px 0;background:#fcfaff;border:1px solid #f1edfb;border-radius:18px;padding:14px;}
   .gd-section h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a8ea3;}
   .member-rows{gap:2px;scrollbar-width:thin;scrollbar-color:#d9ccfb transparent;}
-  .member-row{padding:8px;border-radius:14px;transition:background .14s,transform .14s;}
+  .member-row{padding:8px;border-radius:14px;transition:background .14s,transform .14s;width:100%;background:none;border:none;font:inherit;text-align:left;cursor:pointer;min-height:56px;}
   .member-row:hover{background:#fff;transform:translateX(2px);box-shadow:0 4px 14px rgba(60,40,140,.07);}
+  .member-row:focus-visible{outline:2px solid #6C3FE8;outline-offset:2px;}
+  .member-chev{color:#b7a8e8;font-size:20px;font-weight:700;flex:0 0 auto;}
+  button.msg-sender{background:none;border:none;font:inherit;cursor:pointer;text-align:left;}
+  img.msg-av[data-profile-id]{cursor:pointer;}
   .member-row img{border:2px solid #f0ebff;}
   .people-search{position:relative;}
   .people-search::before{content:'';position:absolute;left:14px;top:50%;width:16px;height:16px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8ea3' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16.3 16.3 4.2 4.2'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;z-index:1;}
@@ -1022,7 +1026,7 @@
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
-  <script src="/assets/messages.js?v=36"></script>
+  <script src="/assets/messages.js?v=37"></script>
 
 </body>
 </html>

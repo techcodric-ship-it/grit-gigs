@@ -1278,7 +1278,7 @@
     }
     var senderName = personName(sender, '');
     var nameHtml = (inGroup && !mine && !grouped && senderName)
-      ? '<div class="msg-sender">' + c.esc(senderName) + c.badgesHtml(sender) + '</div>' : '';
+      ? '<button type="button" class="msg-sender" data-profile-id="' + c.esc(m.senderId || '') + '" title="View profile">' + c.esc(senderName) + c.badgesHtml(sender) + '</button>' : '';
     var cardsHtml = sharedAtts.map(sharedCardHtml).join('');
     if (legacy) {
       cardsHtml += '<div class="shared-card shared-loading" data-legacy="1"><div class="shared-media"><div class="shared-shimmer"></div></div>'
@@ -1307,7 +1307,7 @@
     // Share-card-only messages carry the quote above the card instead.
     var standaloneQuoteHtml = (!hasBubble && quoteHtml)
       ? quoteHtml.replace('class="msg-quote"', 'class="msg-quote standalone"') : '';
-    var av = mine ? '' : '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
+    var av = mine ? '' : '<img class="av msg-av" data-profile-id="' + c.esc(m.senderId || '') + '" title="View profile" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
     var replyBtnHtml = m.id
       ? '<span class="swipe-reply-ico" aria-hidden="true">' + REPLY_SVG + '</span>'
         + '<button type="button" class="msg-reply-btn" data-reply-id="' + c.esc(m.id) + '" aria-label="Reply to this message" title="Reply">' + REPLY_SVG + '</button>'
@@ -1488,7 +1488,7 @@
       if (!canReply()) return;
       var target = e.target;
       if (!target.closest) return;
-      if (target.closest('.msg-reply-btn') || target.closest('.msg-react-btn') || target.closest('.rxn-chip') || target.closest('video') || target.closest('.sys-row')) return;
+      if (target.closest('.msg-reply-btn') || target.closest('.msg-react-btn') || target.closest('.rxn-chip') || target.closest('[data-profile-id]') || target.closest('video') || target.closest('.sys-row')) return;
       var row = target.closest('.msg-row[data-msg-id]');
       if (!row) return;
       clearTimeout(row._swipeTimer);
@@ -1568,6 +1568,15 @@
     }, true);
     thread.addEventListener('click', function (e) {
       if (!e.target.closest) return;
+      var prof = e.target.closest('[data-profile-id]');
+      if (prof && prof.getAttribute('data-profile-id')) {
+        e.preventDefault();
+        var pid = prof.getAttribute('data-profile-id');
+        var known = null;
+        ((activeConv && activeConv.members) || []).forEach(function (mm) { if (mm.id === pid) known = mm; });
+        openProfileInfo(pid, known);
+        return;
+      }
       var replyBtn = e.target.closest('[data-reply-id]');
       if (replyBtn) {
         e.preventDefault();
@@ -2125,14 +2134,20 @@
       box.innerHTML = '<div class="people-empty">No members yet.</div>';
     }
     groupDetail.members.forEach(function (m) {
-      var row = document.createElement('div');
+      var row = document.createElement('button');
+      row.type = 'button';
       row.className = 'member-row';
+      row.setAttribute('aria-label', 'View profile of ' + personName(m));
       var chips = '';
       if (m.id === g.ownerId) chips += '<span class="role-chip owner">Owner</span>';
       if (m.id === meId) chips += '<span class="role-chip you">You</span>';
       row.innerHTML = '<img src="' + c.esc(c.avatarFor(m)) + '" alt=""/>'
         + '<div class="member-meta"><div class="member-name">' + c.esc(personName(m)) + c.badgesHtml(m) + '</div>'
-        + ((m.tagline || m.city) ? '<div class="member-sub">' + c.esc(m.tagline || m.city) + '</div>' : '') + '</div>' + chips;
+        + ((m.tagline || m.city) ? '<div class="member-sub">' + c.esc(m.tagline || m.city) + '</div>' : '') + '</div>' + chips
+        + '<span class="member-chev" aria-hidden="true">&rsaquo;</span>';
+      // Member tap opens their profile info (View profile / Follow) on top
+      // of group info; closing it returns here.
+      row.addEventListener('click', function () { openProfileInfo(m.id, m); });
       box.appendChild(row);
     });
   }

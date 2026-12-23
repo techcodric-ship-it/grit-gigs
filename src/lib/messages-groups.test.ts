@@ -185,4 +185,10 @@ describe("group photo + banner all group types", () => {
     expect(html).toContain('id="gdBannerChange"');
     expect(js).toContain("changeGroupBanner");
   });
+  it("member rows and group sender open the profile", () => {
+    expect(js).toContain("row.addEventListener('click', function () { openProfileInfo(m.id, m); });");
+    expect(js).toContain("data-profile-id");
+    expect(js).toContain("openProfileInfo(pid, known)");
+    expect(html).toContain(".member-chev");
+  });
 });
