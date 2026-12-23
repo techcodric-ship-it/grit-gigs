@@ -1315,3 +1315,24 @@ html body .nav-logo-mark:has(img) img {
   .comments-skel-av,.comments-skel-lines i{animation:none;}
   .comments-sheet,.comments-close,.comments-form input,.comments-form button{transition:none;}
 }
+
+/* ON THE GRIND leaderboard */
+.grind-card{background:linear-gradient(180deg,#fff,#fcfaff);border:1px solid #ece5fb;border-radius:18px;padding:16px;box-shadow:0 10px 28px rgba(108,63,232,.10);}
+.grind-card h4{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#6C3FE8;}
+.grind-flame{display:inline-flex;width:18px;height:18px;color:#f97316;}
+.grind-flame svg{width:100%;height:100%;}
+.grind-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s;}
+.grind-row:hover,.grind-row:focus-visible{background:#f5f1ff;transform:translateX(2px);box-shadow:inset 0 0 0 1px #e7ddff;outline:none;}
+.grind-medal{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#8a8ea3;background:#f1efff;}
+.grind-rank-1 .grind-medal{background:linear-gradient(145deg,#fde68a,#f59e0b);color:#fff;box-shadow:0 4px 10px rgba(245,158,11,.35);}
+.grind-rank-2 .grind-medal{background:linear-gradient(145deg,#e5e7eb,#9ca3af);color:#fff;box-shadow:0 4px 10px rgba(156,163,175,.35);}
+.grind-rank-3 .grind-medal{background:linear-gradient(145deg,#fdba74,#c2703d);color:#fff;box-shadow:0 4px 10px rgba(194,112,61,.35);}
+.grind-av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;padding:2px;background:linear-gradient(145deg,#6C3FE8,#c4b5fd);}
+.grind-rank-1 .grind-av{background:linear-gradient(145deg,#f59e0b,#fde68a);}
+.grind-av img.av{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#fff;}
+.grind-main{flex:1;min-width:0;}
+.grind-row .nm{font-size:14px;font-weight:700;color:#1D1830;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.grind-row .ct{display:flex;align-items:center;gap:4px;font-size:12px;color:#8a8ea3;margin-top:1px;}
+.grind-heart{width:12px;height:12px;color:#ec4899;flex:0 0 12px;}
+.grind-kind{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#6C3FE8;background:#efeaff;border-radius:999px;padding:4px 7px;}
+@media (prefers-reduced-motion:reduce){.grind-row{transition:none}.grind-row:hover{transform:none}}
