@@ -675,9 +675,11 @@
 .barter-banner button{background:#fff;border:1.5px solid #d9ccff;color:#5b32c8;border-radius:999px;padding:7px 13px;font-weight:800;cursor:pointer}
 </style>
 <style id="barter-system-messages">
-  /* Barter system events in chat: centered card, icon per event. */
-  .msg-row.sys-row{width:100%;max-width:100%;align-self:stretch;justify-content:center;margin:10px auto;cursor:default;box-sizing:border-box}
-  .sys-card{display:flex;gap:11px;align-items:flex-start;width:min(480px,100%);margin-inline:auto;box-sizing:border-box;background:linear-gradient(135deg,#fff,#faf8ff);border:1px solid #e7e0fb;border-radius:16px;padding:11px 13px;box-shadow:0 8px 24px rgba(60,40,140,.09);text-align:left}
+  /* Barter system events in chat: actor-side card (mine right, theirs left + avatar), icon per event. */
+  .msg-row.sys-row{width:fit-content;max-width:min(78%,520px);align-self:flex-start;justify-content:flex-start;margin:6px 0;cursor:default;box-sizing:border-box}
+  .msg-row.sys-row.mine{align-self:flex-end;margin-left:auto;margin-right:0}
+  .msg-row.sys-row .msg-av{align-self:flex-end;margin-bottom:2px}
+  .sys-card{display:flex;gap:11px;align-items:flex-start;width:min(440px,100%);box-sizing:border-box;background:linear-gradient(135deg,#fff,#faf8ff);border:1px solid #e7e0fb;border-radius:16px;padding:11px 13px;box-shadow:0 8px 24px rgba(60,40,140,.09);text-align:left}
   .sys-ico{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8B6CFF,#6C3FE8);color:#fff;box-shadow:0 6px 16px rgba(108,63,232,.32)}
   .sys-ico svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .sys-deliver .sys-ico{background:linear-gradient(135deg,#5b8cff,#6C3FE8);box-shadow:0 6px 16px rgba(91,140,255,.32)}
@@ -693,14 +695,16 @@
   .sys-chip{font-size:11px;font-weight:800;color:#6C3FE8;background:#f0eaff;border:1px solid #e0d3fb;border-radius:999px;padding:2px 8px}
   .sys-sub{font-size:13px;line-height:1.45;color:#5b5f7a;margin-top:3px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
   .sys-foot{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px}
-  .sys-time{font-size:11px;color:#a3a7bc;font-weight:600;margin-right:auto}
+  .sys-time{font-size:11px;color:#a3a7bc;font-weight:600;margin-right:auto;display:inline-flex;align-items:center;gap:4px}
+  .sys-time .tick{font-size:11px;color:#b9bdd1;letter-spacing:-2px}
+  .sys-time .tick.read{color:#6C3FE8}
   .sys-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex:0 1 auto;min-height:32px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#7c4dff,#6C3FE8);color:#fff!important;font-size:12.5px;font-weight:800;text-decoration:none;box-shadow:0 5px 14px rgba(108,63,232,.28)}
   .sys-btn:hover{filter:brightness(1.07)}
   .sys-btn.ghost{background:#fff;color:#6C3FE8!important;border:1.5px solid #d9ccff;box-shadow:none}
   .sys-btn:focus-visible{outline:3px solid rgba(108,63,232,.45);outline-offset:2px}
   .thread .date-sep{margin-bottom:14px}
   .msg-row.sys-row.msg-highlight .sys-card{animation:msgHighlight 1.6s ease}
-  @media (max-width:600px){.msg-row.sys-row{width:100%}.sys-card{width:100%;padding:10px 11px;border-radius:14px;gap:9px}.sys-ico{flex-basis:32px;width:32px;height:32px}.sys-foot{flex-wrap:wrap}.sys-btn{flex:1 1 auto}}
+  @media (max-width:600px){.msg-row.sys-row{max-width:90%}.sys-card{width:100%;padding:10px 11px;border-radius:14px;gap:9px}.sys-ico{flex-basis:32px;width:32px;height:32px}.sys-foot{flex-wrap:wrap}.sys-btn{flex:1 1 auto}}
   @media (prefers-reduced-motion:reduce){.msg-row.sys-row.msg-highlight .sys-card{animation:none}}
 </style>
 </head>
@@ -924,7 +928,7 @@
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=67"></script>
-  <script src="/assets/messages.js?v=28"></script>
+  <script src="/assets/messages.js?v=29"></script>
 
 </body>
 </html>

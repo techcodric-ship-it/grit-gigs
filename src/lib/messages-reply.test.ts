@@ -177,6 +177,6 @@ describe("messages client", () => {
   it("send carries replyToId and respects the request gate", () => {
     expect(client).toContain("payload.replyToId = reply.id");
     expect(client).toContain("reqStatus(activeConv) === 'accepted'");
-    expect(page).toContain("/assets/messages.js?v=28");
+    expect(page).toContain("/assets/messages.js?v=29");
   });
 });

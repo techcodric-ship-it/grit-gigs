@@ -958,7 +958,7 @@
   // chat as plain text from the server — some prefixed with three word
   // joiners (classic exchanges), others as fixed emoji templates (community
   // orders, gig orders, squads). Parse ONLY those exact anchored templates
-  // into a structured event so they render as a centered system card; any
+  // into a structured event so they render as an actor-side system card; any
   // other text (including a user typing similar words mid-sentence) stays a
   // normal bubble. All captured note/link text is escaped at render time.
   function parseBarterSystemMessage(raw) {
@@ -1030,7 +1030,7 @@
       + '<div class="sys-body"><div class="sys-title">' + c.esc(sys.title)
       + (sys.chip ? ' <span class="sys-chip">' + c.esc(sys.chip) + '</span>' : '') + '</div>'
       + (sys.subtitle ? '<div class="sys-sub">' + c.esc(sys.subtitle) + '</div>' : '')
-      + '<div class="sys-foot"><span class="sys-time">' + c.esc(time) + '</span>'
+      + '<div class="sys-foot"><span class="sys-time">' + c.esc(time) + tickHtml(m) + '</span>'
       + (sys.link ? '<a class="sys-btn ghost" href="' + c.esc(sys.link) + '" target="_blank" rel="noopener noreferrer">Open deliverable</a>' : '')
       + '<a class="sys-btn" href="' + systemOrderHref() + '">View order</a>'
       + '</div></div></div>';
@@ -1090,14 +1090,18 @@
       sep.className = 'date-sep'; sep.textContent = dateLabel(when);
       $('thread').appendChild(sep);
     }
-    // Barter system event: centered card, no avatar/reply/ticks, and it
-    // breaks any same-sender grouping run around it.
+    // Barter system event: card on the actor's side like a message bubble
+    // (mine right, theirs left with avatar), no swipe-reply, and it breaks
+    // any same-sender grouping run around it. The system message's senderId
+    // is whoever performed the event (accepted/delivered/revised/...).
     var sysEvent = (!allAtts.length && !m.replyToId) ? parseBarterSystemMessage(rawText) : null;
     if (sysEvent) {
       var sysEl = document.createElement('div');
-      sysEl.className = 'msg-row sys-row' + (animate ? ' pop' : '');
+      sysEl.className = 'msg-row sys-row' + (mine ? ' mine' : ' theirs') + (animate ? ' pop' : '');
       if (m.id) sysEl.setAttribute('data-msg-id', m.id);
-      sysEl.innerHTML = systemCardHtml(sysEvent, m);
+      if (mine && m.readAt) sysEl.setAttribute('data-read', '1');
+      var sysAv = mine ? '' : '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
+      sysEl.innerHTML = sysAv + systemCardHtml(sysEvent, m);
       $('thread').appendChild(sysEl);
       lastMsgMeta = { senderId: null, when: when, el: null };
       return sysEl;

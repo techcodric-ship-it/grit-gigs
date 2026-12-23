@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-// Barter system messages in chat render as centered event cards. The parser
+// Barter system messages in chat render as actor-side event cards. The parser
 // lives in the browser bundle, so extract and exercise it directly.
 const ROOT = resolve(__dirname, "..", "..");
 const client = readFileSync(resolve(ROOT, "public", "assets", "messages.js"), "utf8");
@@ -69,12 +69,15 @@ describe("barter system message parser", () => {
 });
 
 describe("system card wiring", () => {
-  it("centered card, per-event icons, View order, no swipe-reply", () => {
+  it("actor-side card (mine right, theirs left + avatar), per-event icons, View order, no swipe-reply", () => {
     expect(page).toContain('id="barter-system-messages"');
     expect(page).toContain(".sys-complete .sys-ico");
     expect(page).toContain(".sys-revision .sys-ico");
-    expect(page).toContain("/assets/messages.js?v=28");
+    expect(page).toContain("/assets/messages.js?v=29");
     expect(client).toContain("sys-row");
+    expect(client).toContain("(mine ? ' mine' : ' theirs')");
+    expect(page).toContain(".msg-row.sys-row.mine{align-self:flex-end");
+    expect(page).not.toContain(".msg-row.sys-row{width:100%");
     expect(client).toContain("View order");
     expect(client).toContain("target.closest('.sys-row')");
     expect(client).toContain("systemOrderHref()");
