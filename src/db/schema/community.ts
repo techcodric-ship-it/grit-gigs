@@ -8,6 +8,7 @@ import {
   timestamp,
   uuid,
   jsonb,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
@@ -73,9 +74,30 @@ export const communityCommentsTable = pgTable("community_comments", {
   userId: uuid("user_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
+  // Instagram-style threading is one level deep: a reply points at the
+  // top-level comment it belongs under, never at another reply. The route
+  // re-points a reply-to-a-reply at that reply's parent before inserting.
+  parentId: uuid("parent_id").references((): AnyPgColumn => communityCommentsTable.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const communityCommentLikesTable = pgTable(
+  "community_comment_likes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    commentId: uuid("comment_id")
+      .notNull()
+      .references(() => communityCommentsTable.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => ({
+    commentUserUnique: { name: "community_comment_likes_comment_user_unique", columns: [t.commentId, t.userId], type: "unique" as const },
+  }),
+);
 
 export const communityFollowsTable = pgTable(
   "community_follows",
@@ -233,6 +255,7 @@ export const searchLogsTable = pgTable("search_logs", {
 export type CommunityPost = typeof communityPostsTable.$inferSelect;
 export type CommunityLike = typeof communityLikesTable.$inferSelect;
 export type CommunityComment = typeof communityCommentsTable.$inferSelect;
+export type CommunityCommentLike = typeof communityCommentLikesTable.$inferSelect;
 export type CommunityFollow = typeof communityFollowsTable.$inferSelect;
 export type CommunityOrder = typeof communityOrdersTable.$inferSelect;
 export type CommunityOrderDelivery = typeof communityOrderDeliveriesTable.$inferSelect;

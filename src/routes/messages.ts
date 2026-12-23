@@ -26,6 +26,13 @@ import {
 import { eq, or, and, desc, ne, inArray, sql } from "drizzle-orm";
 import { authenticate } from "../middlewares/authenticate";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
+import {
+  buildReplySnapshot,
+  isReplyTargetInConversation,
+  parseReplyToId,
+  type ReplySnapshot,
+  type ReplyTargetRow,
+} from "../lib/message-reply";
 
 const uploadsDir = path.join(PROJECT_ROOT, "uploads", "messages");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
@@ -99,6 +106,51 @@ const FOLLOW_ONLY_ERROR = "You can only add people who follow you or people you 
 
 function fullName(u: { firstName?: string | null; lastName?: string | null }): string {
   return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim();
+}
+
+// ── Swipe-to-reply snapshots ─────────────────────────────────────────────
+// Built server-side from the stored original; the conversation filter is a
+// second line of defence so a quote can never leak another chat's message.
+async function replySnapshotFor(target: ReplyTargetRow): Promise<ReplySnapshot> {
+  const [sender] = await db
+    .select({ firstName: usersTable.firstName, lastName: usersTable.lastName, role: usersTable.role })
+    .from(usersTable)
+    .where(eq(usersTable.id, target.senderId))
+    .limit(1);
+  const senderName = sender?.role === "ADMIN" ? "Grit&Gigs Admin" : sender ? fullName(sender) : "Member";
+  return buildReplySnapshot(target, senderName);
+}
+
+async function replySnapshotsFor(
+  messages: { replyToId: string | null }[],
+  conversationId: string,
+): Promise<Map<string, ReplySnapshot>> {
+  const ids = [...new Set(messages.map((m) => m.replyToId).filter((id): id is string => !!id))];
+  const snapshots = new Map<string, ReplySnapshot>();
+  if (!ids.length) return snapshots;
+  const targets = await db
+    .select({
+      id: messagesTable.id,
+      conversationId: messagesTable.conversationId,
+      senderId: messagesTable.senderId,
+      messageText: messagesTable.messageText,
+      attachments: messagesTable.attachments,
+    })
+    .from(messagesTable)
+    .where(and(inArray(messagesTable.id, ids), eq(messagesTable.conversationId, conversationId)));
+  if (!targets.length) return snapshots;
+  const senderIds = [...new Set(targets.map((t) => t.senderId))];
+  const senders = await db
+    .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, role: usersTable.role })
+    .from(usersTable)
+    .where(inArray(usersTable.id, senderIds));
+  const nameById = new Map(
+    senders.map((s) => [s.id, s.role === "ADMIN" ? "Grit&Gigs Admin" : fullName(s)]),
+  );
+  for (const target of targets) {
+    snapshots.set(target.id, buildReplySnapshot(target, nameById.get(target.senderId) ?? "Member"));
+  }
+  return snapshots;
 }
 
 /**
@@ -692,7 +744,12 @@ router.get("/messages/conversations/:conversationId/messages", authenticate, asy
     .where(inArray(usersTable.id, senderIds)) : [];
   const [admin] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.email, "amuthavananfl@gmail.com")).limit(1);
   const senderMap = new Map(senders.map(s => [s.id, admin && s.id === admin.id ? { ...s, firstName: "Grit&Gigs", lastName: "Admin", profilePhoto: "/logo.svg?v=4" } : s]));
-  const result = messages.map(m => ({ ...m, sender: senderMap.get(m.senderId) ?? null }));
+  const replySnapshots = await replySnapshotsFor(messages, convId);
+  const result = messages.map(m => ({
+    ...m,
+    sender: senderMap.get(m.senderId) ?? null,
+    replyTo: m.replyToId ? replySnapshots.get(m.replyToId) ?? null : null,
+  }));
 
   if (!conv.requestStatus || conv.requestStatus === "accepted") {
     db.update(messagesTable)
@@ -762,9 +819,12 @@ router.get("/messages/squad/:squadId/group", authenticate, async (req, res): Pro
 
 router.post("/messages/conversations/:conversationId/messages", authenticate, async (req, res): Promise<void> => {
   const convId = String(req.params.conversationId);
-  const body = (req.body ?? {}) as { messageText?: unknown; attachments?: unknown };
+  const body = (req.body ?? {}) as { messageText?: unknown; attachments?: unknown; replyToId?: unknown };
   const messageText = typeof body.messageText === "string" ? body.messageText.slice(0, 5000) : "";
   const attachments = Array.isArray(body.attachments) ? body.attachments.slice(0, 10) : [];
+  const parsedReply = parseReplyToId(body.replyToId);
+  if (!parsedReply.ok) { res.status(400).json({ success: false, code: "REPLY_TARGET_INVALID", message: "Invalid reply target" }); return; }
+  const replyToId = parsedReply.value;
   const sharedPostId = typeof req.body?.sharedPostId === "string" && req.body.sharedPostId.trim() ? req.body.sharedPostId.trim() : null;
   const sharedProfileId = typeof req.body?.sharedProfileId === "string" && req.body.sharedProfileId.trim() ? req.body.sharedProfileId.trim() : null;
   const hasAtts = Array.isArray(attachments) && attachments.length > 0;
@@ -807,6 +867,31 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
       return;
     }
     isFirstRequestMessage = true;
+  }
+
+  // Swipe-to-reply: the quoted message must exist in this same conversation
+  // (direct or group). Checked after membership + the message-request gate
+  // above, so a pending/declined chat rejects replies exactly like sends.
+  let replyTarget: ReplyTargetRow | null = null;
+  let replySnapshot: ReplySnapshot | null = null;
+  if (replyToId) {
+    const [target] = await db
+      .select({
+        id: messagesTable.id,
+        conversationId: messagesTable.conversationId,
+        senderId: messagesTable.senderId,
+        messageText: messagesTable.messageText,
+        attachments: messagesTable.attachments,
+      })
+      .from(messagesTable)
+      .where(eq(messagesTable.id, replyToId))
+      .limit(1);
+    if (!target || !isReplyTargetInConversation(target, convId)) {
+      res.status(400).json({ success: false, code: "REPLY_TARGET_NOT_FOUND", message: "You can only reply to a message in this conversation" });
+      return;
+    }
+    replyTarget = target;
+    replySnapshot = await replySnapshotFor(target);
   }
 
   // Rich share: the snapshot is built here from the live post/profile row —
@@ -923,8 +1008,10 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
     conversationId: convId,
     senderId: req.user!.id,
     messageText: finalText,
+    replyToId: replyTarget?.id ?? null,
     attachments: finalAttachments,
   }).returning();
+  const messagePayload = { ...message, replyTo: replySnapshot };
 
   await db.update(conversationsTable).set({ lastMessageAt: new Date() }).where(eq(conversationsTable.id, convId));
 
@@ -979,7 +1066,7 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
     const [sender] = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, req.user!.id));
     if (sender && (sender as any).role === "ADMIN") { sender.firstName = "Grit&Gigs"; sender.lastName = "Admin"; sender.profilePhoto = "/logo.svg?v=4"; }
     await attachPlanBadge(sender);
-    io.to(`conv:${convId}`).emit("message:new", { ...message, sender });
+    io.to(`conv:${convId}`).emit("message:new", { ...messagePayload, sender });
     if (isGroup) {
       groupParticipants.forEach(p => io.to(`user:${p.userId}`).emit("notification:new", {
         type: "NEW_MESSAGE",
@@ -997,7 +1084,7 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
     }
   }
 
-  res.status(201).json({ success: true, data: { message } });
+  res.status(201).json({ success: true, data: { message: messagePayload } });
 });
 
 router.put("/messages/conversations/:conversationId/read", authenticate, async (req, res): Promise<void> => {

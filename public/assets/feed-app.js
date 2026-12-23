@@ -679,7 +679,11 @@
   var latestCommentByPost = {};
   var commentsState = {
     postId: null, row: null, total: 0, offset: 0, hasMore: false,
-    loading: false, seq: 0, pendingOwn: 0, lastFocus: null, prevOverflow: ''
+    loading: false, seq: 0, pendingOwn: 0, lastFocus: null, prevOverflow: '',
+    // replyTo: { parentId (top-level), name, handle } while composing a reply.
+    // expanded: parentId -> true for threads whose replies are showing.
+    // byId: every loaded comment/reply, for reply + like lookups.
+    replyTo: null, expanded: {}, byId: {}
   };
 
   function kycBadgeHtml(u) {
@@ -732,15 +736,163 @@
     }
   }
 
+  function commentTextHtml(content) {
+    // Replies start with the "@name" prefill; tint it like Instagram does.
+    return esc(content).replace(/^(@[A-Za-z0-9_]+)/, '<span class="comments-mention">$1</span>');
+  }
+  function registerComment(c) {
+    if (c && c.id) commentsState.byId[c.id] = c;
+    (c && c.replies || []).forEach(registerComment);
+  }
+  function commentLikeHtml(c) {
+    var liked = !!c.likedByMe;
+    var count = Number(c.likeCount || 0);
+    return '<div class="comments-like">' +
+      '<button type="button" class="comments-like-btn' + (liked ? ' is-liked' : '') + '"' +
+      ' data-comment-like="' + esc(c.id || '') + '" aria-pressed="' + (liked ? 'true' : 'false') + '"' +
+      ' aria-label="' + (liked ? 'Unlike comment' : 'Like comment') + '">' + HEART_ICON + '</button>' +
+      '<span class="comments-like-count">' + (count ? fmtCount(count) : '') + '</span></div>';
+  }
   function commentRowHtml(c, pending) {
     var a = c.author || {};
     var name = esc(commentAuthorName(a));
     if (a.id) name = '<a class="comments-name" href="/profile.html?id=' + esc(a.id) + '">' + name + '</a>';
-    return '<div class="comments-row' + (pending ? ' is-pending' : '') + '" data-comment-id="' + esc(c.id || '') + '">' +
+    var meta = '<span>' + esc(pending ? 'Posting…' : timeAgo(c.createdAt)) + '</span>';
+    if (!pending) {
+      meta += '<button type="button" class="comments-reply-btn" data-comment-reply="' + esc(c.id || '') + '">Reply</button>';
+    }
+    return '<div class="comments-row' + (c.parentId ? ' is-reply' : '') + (pending ? ' is-pending' : '') +
+      '" data-comment-id="' + esc(c.id || '') + '" data-parent-id="' + esc(c.parentId || '') + '">' +
       '<img class="comments-av" src="' + esc(avatarFor(a)) + '" alt=""/>' +
       '<div class="comments-body"><div class="comments-line">' + name + kycBadgeHtml(a) +
-      '<span class="comments-text">' + esc(c.content) + '</span></div>' +
-      '<div class="comments-meta">' + esc(pending ? 'Posting…' : timeAgo(c.createdAt)) + '</div></div></div>';
+      '<span class="comments-text">' + commentTextHtml(c.content) + '</span></div>' +
+      '<div class="comments-meta">' + meta + '</div></div>' +
+      (pending ? '' : commentLikeHtml(c)) + '</div>';
+  }
+  function repliesToggleHtml(parentId, count, expanded) {
+    if (!count) return '';
+    var label = expanded ? 'Hide replies'
+      : 'View ' + fmtCount(count) + (count === 1 ? ' reply' : ' replies');
+    return '<button type="button" class="comments-replies-toggle" data-replies-toggle="' + esc(parentId) +
+      '" aria-expanded="' + (expanded ? 'true' : 'false') + '">' + label + '</button>';
+  }
+  // One top-level comment plus its (collapsed by default) replies.
+  function commentThreadHtml(c, pending) {
+    var replies = c.replies || [];
+    var count = Number(c.replyCount != null ? c.replyCount : replies.length);
+    var expanded = !!commentsState.expanded[c.id];
+    return '<div class="comments-thread" data-thread-id="' + esc(c.id || '') + '">' +
+      commentRowHtml(c, !!pending) +
+      repliesToggleHtml(c.id, count, expanded) +
+      '<div class="comments-replies" data-replies-for="' + esc(c.id || '') + '"' + (expanded ? '' : ' hidden') + '>' +
+      replies.map(function (r) { return commentRowHtml(r, false); }).join('') +
+      '</div></div>';
+  }
+  // Keep a thread's "View N replies" toggle in step with the replies
+  // actually in the DOM (optimistic adds/removes, live arrivals).
+  function paintRepliesToggle(thread) {
+    if (!thread) return;
+    var box = thread.querySelector('.comments-replies');
+    if (!box) return;
+    var count = box.querySelectorAll('.comments-row').length;
+    var expanded = !box.hidden;
+    var old = thread.querySelector('.comments-replies-toggle');
+    var html = repliesToggleHtml(thread.dataset.threadId, count, expanded);
+    if (!html) { if (old) old.remove(); return; }
+    if (old) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      old.replaceWith(tmp.firstChild);
+    } else {
+      box.insertAdjacentHTML('beforebegin', html);
+    }
+  }
+  function setThreadExpanded(thread, expanded) {
+    if (!thread) return;
+    var box = thread.querySelector('.comments-replies');
+    if (box) box.hidden = !expanded;
+    if (expanded) commentsState.expanded[thread.dataset.threadId] = true;
+    else delete commentsState.expanded[thread.dataset.threadId];
+    paintRepliesToggle(thread);
+  }
+  function paintCommentLike(row, liked, count) {
+    if (!row) return;
+    var btn = row.querySelector('[data-comment-like]');
+    var countEl = row.querySelector('.comments-like-count');
+    if (btn) {
+      btn.classList.toggle('is-liked', !!liked);
+      btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      btn.setAttribute('aria-label', liked ? 'Unlike comment' : 'Like comment');
+    }
+    if (countEl) countEl.textContent = count ? fmtCount(count) : '';
+    var known = commentsState.byId[row.dataset.commentId];
+    if (known) { known.likedByMe = !!liked; known.likeCount = count; }
+  }
+  function toggleCommentLike(btn) {
+    var id = btn.getAttribute('data-comment-like');
+    var row = btn.closest('.comments-row');
+    if (!id || !row || btn.dataset.busy) return;
+    if (!token) { openLogin(); return; }
+    var known = commentsState.byId[id] || {};
+    var prevLiked = btn.classList.contains('is-liked');
+    var prevCount = Number(known.likeCount || 0);
+    var nextLiked = !prevLiked;
+    var nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
+    btn.dataset.busy = '1';
+    paintCommentLike(row, nextLiked, nextCount);
+    api('/community/comments/' + encodeURIComponent(id) + '/like', { method: 'POST' }).then(function (r) {
+      delete btn.dataset.busy;
+      if (!r.ok) throw new Error((r.d && r.d.message) || 'Failed');
+      var d = r.d.data || {};
+      paintCommentLike(row, !!d.liked, Number(d.likeCount || 0));
+    }).catch(function (err) {
+      delete btn.dataset.busy;
+      paintCommentLike(row, prevLiked, prevCount);
+      toast(err && err.message ? err.message : 'Network error', true);
+    });
+  }
+  function setReplyTo(replyTo) {
+    commentsState.replyTo = replyTo || null;
+    var chip = document.getElementById('commentsReplyChip');
+    var input = document.getElementById('commentsInput');
+    if (chip) {
+      chip.hidden = !replyTo;
+      if (replyTo) {
+        chip.querySelector('.comments-reply-chip-name').textContent =
+          'Replying to ' + (replyTo.handle || replyTo.name || '');
+      }
+    }
+    if (input) input.placeholder = replyTo ? 'Add a reply...' : (token ? 'Add a comment...' : 'Sign in to comment');
+  }
+  function startReply(commentId) {
+    var c = commentsState.byId[commentId];
+    if (!c) return;
+    if (!token) { openLogin(); return; }
+    var a = c.author || {};
+    // Threads are one level: replying to a reply joins its parent thread,
+    // and the @name prefill shows who is being answered.
+    var handle = handleFor(a);
+    setReplyTo({ parentId: c.parentId || c.id, name: commentAuthorName(a), handle: handle });
+    var input = document.getElementById('commentsInput');
+    var submit = document.getElementById('commentsSubmit');
+    if (input) {
+      var rest = input.value.replace(/^@[A-Za-z0-9_]+\s*/, '');
+      input.value = handle + ' ' + rest;
+      if (submit) submit.disabled = !input.value.trim();
+      input.focus();
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+    }
+  }
+  function clearReplyTo() {
+    var prev = commentsState.replyTo;
+    setReplyTo(null);
+    var input = document.getElementById('commentsInput');
+    var submit = document.getElementById('commentsSubmit');
+    // Drop an untouched "@name " prefill along with the chip.
+    if (input && prev && input.value.trim() === prev.handle) {
+      input.value = '';
+      if (submit) submit.disabled = true;
+    }
   }
   function commentsSkeletonHtml() {
     var row = '<div class="comments-skel" aria-hidden="true"><span class="comments-skel-av"></span>' +
@@ -782,6 +934,11 @@
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
         '<div class="comments-post-head" id="commentsPostHead"></div>' +
         '<div class="comments-list" id="commentsList" aria-live="polite"></div>' +
+        '<div class="comments-reply-chip" id="commentsReplyChip" hidden>' +
+          '<span class="comments-reply-chip-name"></span>' +
+          '<button type="button" class="comments-reply-chip-x" id="commentsReplyChipX" aria-label="Cancel reply">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
+        '</div>' +
         '<form class="comments-form" id="commentsForm">' +
           '<img class="comments-av comments-form-av" id="commentsFormAv" alt=""/>' +
           '<input id="commentsInput" type="text" maxlength="500" placeholder="Add a comment..." autocomplete="off" aria-label="Add a comment"/>' +
@@ -797,15 +954,25 @@
     m.addEventListener('click', function (e) { if (e.target === m) closeComments(); });
     m.querySelector('#commentsClose').addEventListener('click', function () { closeComments(); });
     input.addEventListener('input', function () { submit.disabled = !input.value.trim(); });
+    m.querySelector('#commentsReplyChipX').addEventListener('click', function () {
+      clearReplyTo();
+      input.focus();
+    });
     m.querySelector('#commentsForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var text = input.value.trim();
       if (!text || !commentsState.postId) return;
       if (!token) { openLogin(); return; }
+      var replyTo = commentsState.replyTo;
       input.value = '';
       submit.disabled = true;
-      submitComment(commentsState.postId, text).then(function (ok) {
-        if (!ok && !input.value) { input.value = text; submit.disabled = false; }
+      setReplyTo(null);
+      submitComment(commentsState.postId, text, replyTo).then(function (ok) {
+        if (!ok && !input.value) {
+          input.value = text;
+          submit.disabled = false;
+          if (replyTo) setReplyTo(replyTo);
+        }
         input.focus();
       });
     });
@@ -816,6 +983,17 @@
       }
     });
     list.addEventListener('click', function (e) {
+      var likeBtn = e.target.closest('[data-comment-like]');
+      if (likeBtn) { toggleCommentLike(likeBtn); return; }
+      var replyBtn = e.target.closest('[data-comment-reply]');
+      if (replyBtn) { startReply(replyBtn.getAttribute('data-comment-reply')); return; }
+      var toggle = e.target.closest('[data-replies-toggle]');
+      if (toggle) {
+        var thread = toggle.closest('.comments-thread');
+        var box = thread && thread.querySelector('.comments-replies');
+        setThreadExpanded(thread, !!(box && box.hidden));
+        return;
+      }
       if (e.target.closest('#commentsLoadMore')) loadCommentsPage(false);
       if (e.target.closest('#commentsRetry')) loadCommentsPage(true);
     });
@@ -880,19 +1058,23 @@
       }
       var d = r.d.data || {};
       var rows = d.comments || [];
+      rows.forEach(registerComment);
+      if (d.latest) registerComment(d.latest);
       var known = {};
-      list.querySelectorAll('[data-comment-id]').forEach(function (n) { known[n.dataset.commentId] = true; });
+      list.querySelectorAll('[data-thread-id]').forEach(function (n) { known[n.dataset.threadId] = true; });
       var html = rows.filter(function (c) { return !known[c.id]; })
-        .map(function (c) { return commentRowHtml(c, false); }).join('');
+        .map(function (c) { return commentThreadHtml(c); }).join('');
       if (reset) list.innerHTML = html || commentsEmptyHtml();
       else {
         var oldMore = list.querySelector('#commentsLoadMore');
         if (oldMore) oldMore.remove();
         if (html) list.insertAdjacentHTML('beforeend', html);
       }
+      // Offset pages top-level threads; replies ride along nested.
       commentsState.offset = offset + rows.length;
       commentsState.hasMore = !!d.hasMore;
-      patchCommentCount(postId, Number(d.total || 0), rows[0] && offset === 0 ? rows[0] : undefined);
+      patchCommentCount(postId, Number(d.total || 0),
+        offset === 0 ? (d.latest || rows[0] || undefined) : undefined);
       if (commentsState.hasMore) {
         list.insertAdjacentHTML('beforeend',
           '<button type="button" class="comments-load-more" id="commentsLoadMore">Load more comments</button>');
@@ -920,6 +1102,9 @@
     commentsState.offset = 0;
     commentsState.hasMore = true;
     commentsState.loading = false;
+    commentsState.expanded = {};
+    commentsState.byId = {};
+    setReplyTo(null);
     if (!m.classList.contains('open')) {
       commentsState.lastFocus = document.activeElement;
       commentsState.prevOverflow = document.body.style.overflow || '';
@@ -963,6 +1148,7 @@
       document.body.style.overflow = otherOpen ? 'hidden' : commentsState.prevOverflow;
       commentsState.postId = null;
       commentsState.row = null;
+      setReplyTo(null);
       if (commentsState.lastFocus && commentsState.lastFocus.focus) commentsState.lastFocus.focus();
     };
     if (instant) { finish(); return; }
@@ -970,16 +1156,18 @@
     setTimeout(finish, 200);
   }
 
-  function submitComment(postId, text) {
+  function submitComment(postId, text, replyTo) {
     if (!token) { openLogin(); return Promise.resolve(false); }
     var user = me || getUser() || {};
     var author = {
       id: user.id, firstName: user.firstName || 'You',
       lastName: user.lastName || '', profilePhoto: user.profilePhoto || null
     };
+    var parentId = replyTo && replyTo.parentId ? replyTo.parentId : null;
     var temp = {
       id: 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2),
-      content: text, createdAt: new Date().toISOString(), author: author
+      parentId: parentId, content: text, createdAt: new Date().toISOString(),
+      author: author, likeCount: 0, likedByMe: false, replyCount: 0, replies: []
     };
     var prevCount = Number(commentCountByPost[postId] || 0);
     var prevLatest = latestCommentByPost[postId];
@@ -987,29 +1175,57 @@
     var list = popupOpen ? document.getElementById('commentsList') : null;
     if (popupOpen) commentsState.pendingOwn += 1;
     patchCommentCount(postId, prevCount + 1, temp);
+    var thread = null;
     if (list) {
       var empty = list.querySelector('.comments-empty');
       if (empty) empty.remove();
-      list.insertAdjacentHTML('afterbegin', commentRowHtml(temp, true));
-      list.scrollTop = 0;
+      if (parentId) {
+        thread = list.querySelector('[data-thread-id="' + parentId + '"]');
+      }
+      if (thread) {
+        // A reply lands under its parent, expanded so the poster sees it.
+        var box = thread.querySelector('.comments-replies');
+        box.insertAdjacentHTML('beforeend', commentRowHtml(temp, true));
+        setThreadExpanded(thread, true);
+        var pendingRow = box.querySelector('[data-comment-id="' + temp.id + '"]');
+        if (pendingRow && pendingRow.scrollIntoView) {
+          pendingRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      } else {
+        list.insertAdjacentHTML('afterbegin', commentThreadHtml(temp, true));
+        list.scrollTop = 0;
+      }
     }
+    var body = { content: text };
+    if (parentId) body.parentId = parentId;
     return api('/community/posts/' + encodeURIComponent(postId) + '/comment', {
-      method: 'POST', body: { content: text }
+      method: 'POST', body: body
     }).then(function (r) {
       if (popupOpen) commentsState.pendingOwn = Math.max(0, commentsState.pendingOwn - 1);
       if (!r.ok) throw new Error((r.d && r.d.message) || 'Failed');
       var saved = r.d.data || {};
       var savedComment = {
-        id: saved.id, content: saved.content || text,
-        createdAt: saved.createdAt || temp.createdAt, author: saved.author || author
+        id: saved.id, parentId: saved.parentId || null,
+        content: saved.content || text,
+        createdAt: saved.createdAt || temp.createdAt, author: saved.author || author,
+        likeCount: Number(saved.likeCount || 0), likedByMe: !!saved.likedByMe,
+        replyCount: Number(saved.replyCount || 0), replies: saved.replies || []
       };
+      registerComment(savedComment);
       if (list) {
         var pending = list.querySelector('[data-comment-id="' + temp.id + '"]');
         if (pending) {
           var tmp = document.createElement('div');
           tmp.innerHTML = commentRowHtml(savedComment, false);
           pending.replaceWith(tmp.firstChild);
+          if (!savedComment.parentId) {
+            var ownThread = list.querySelector('[data-thread-id="' + temp.id + '"]');
+            if (ownThread) ownThread.dataset.threadId = savedComment.id;
+            var ownBox = list.querySelector('[data-replies-for="' + temp.id + '"]');
+            if (ownBox) ownBox.dataset.repliesFor = savedComment.id;
+          }
         }
+        if (thread) paintRepliesToggle(thread);
       }
       patchCommentCount(postId, Number(saved.commentCount || prevCount + 1), savedComment);
       return true;
@@ -1017,7 +1233,13 @@
       if (popupOpen) commentsState.pendingOwn = Math.max(0, commentsState.pendingOwn - 1);
       if (list) {
         var pending = list.querySelector('[data-comment-id="' + temp.id + '"]');
-        if (pending) pending.remove();
+        if (pending) {
+          var pendingThread = pending.closest('.comments-thread');
+          if (parentId) pending.remove();
+          else if (pendingThread) pendingThread.remove();
+          else pending.remove();
+        }
+        if (thread) paintRepliesToggle(thread);
         if (!list.querySelector('.comments-row')) list.innerHTML = commentsEmptyHtml();
       }
       if (latestCommentByPost[postId] === temp) {
@@ -1912,23 +2134,55 @@
 
       if (typeof nn.viewCount === 'number') patchViewCount(postId, nn.viewCount);
     });
+    // Someone liked/unliked a comment: sync the count in the open sheet,
+    // keeping this viewer's own heart state as it is.
+    if (nn.commentLike && commentsState.postId === postId) {
+      var likeList = document.getElementById('commentsList');
+      var likeRow = likeList && likeList.querySelector(
+        '[data-comment-id="' + nn.commentLike.commentId + '"]');
+      if (likeRow) {
+        var likeBtn = likeRow.querySelector('[data-comment-like]');
+        paintCommentLike(likeRow, !!(likeBtn && likeBtn.classList.contains('is-liked')),
+          Number(nn.commentLike.likeCount || 0));
+      }
+    }
     if (typeof nn.commentCount === 'number') {
       var prevCommentCount = Number(commentCountByPost[postId] || 0);
-      patchCommentCount(postId, nn.commentCount);
-      // Someone else commented while the sheet is open: pull the newest one
-      // in live (own optimistic rows are already there, hence pendingOwn).
+      patchCommentCount(postId, nn.commentCount, nn.comment || undefined);
+      // Someone else commented while the sheet is open: slot it in live —
+      // a reply under its parent thread, a top-level comment at the top.
+      // Own optimistic rows are already there, hence pendingOwn + id check.
       if (commentsState.postId === postId && nn.commentCount > prevCommentCount && !commentsState.pendingOwn) {
-        api('/community/posts/' + encodeURIComponent(postId) + '/comments?limit=1&offset=0').then(function (r) {
-          if (!r.ok || commentsState.postId !== postId) return;
-          var latest = r.d.data && r.d.data.comments && r.d.data.comments[0];
+        var insertLive = function (latest, total) {
           var list = document.getElementById('commentsList');
           if (!latest || !list || list.querySelector('[data-comment-id="' + latest.id + '"]')) return;
+          registerComment(latest);
           var empty = list.querySelector('.comments-empty');
           if (empty) empty.remove();
-          list.insertAdjacentHTML('afterbegin', commentRowHtml(latest, false));
-          commentsState.offset += 1;
-          patchCommentCount(postId, Number(r.d.data.total || nn.commentCount), latest);
-        }).catch(function () {});
+          if (latest.parentId) {
+            var thread = list.querySelector('[data-thread-id="' + latest.parentId + '"]');
+            if (thread) {
+              thread.querySelector('.comments-replies')
+                .insertAdjacentHTML('beforeend', commentRowHtml(latest, false));
+              paintRepliesToggle(thread);
+            }
+            // Parent thread not loaded yet: the reply arrives with its
+            // thread on the next page load; the count above already moved.
+          } else {
+            list.insertAdjacentHTML('afterbegin', commentThreadHtml(latest));
+            commentsState.offset += 1;
+          }
+          patchCommentCount(postId, Number(total || nn.commentCount), latest);
+        };
+        if (nn.comment) {
+          insertLive(nn.comment, nn.commentCount);
+        } else {
+          api('/community/posts/' + encodeURIComponent(postId) + '/comments?limit=1&offset=0').then(function (r) {
+            if (!r.ok || commentsState.postId !== postId) return;
+            var d = r.d.data || {};
+            insertLive(d.latest || (d.comments && d.comments[0]), d.total);
+          }).catch(function () {});
+        }
       }
     }
     if (feedDelegates.onChanged) { try { feedDelegates.onChanged(postId, nn); } catch (e) {} }

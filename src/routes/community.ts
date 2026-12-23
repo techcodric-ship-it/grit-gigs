@@ -1,6 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { eq, and, desc, count, countDistinct, sql, inArray, or, ilike, gt, gte, ne, not, notInArray, type SQL } from "drizzle-orm";
-import { db, pool, usersTable, notificationsTable, communityPostsTable, communityLikesTable, communityCommentsTable, communityFollowsTable, conversationsTable, messagesTable, communityOrdersTable, communityOrderDeliveriesTable, communityOrderReviewsTable, transactionsTable, freelanceWalletsTable, searchLogsTable, projectsTable, projectBidsTable, barterMatchesTable, barterRequestsTable } from "../db";
+import { eq, and, asc, desc, count, countDistinct, sql, inArray, isNull, or, ilike, gt, gte, ne, not, notInArray, type SQL } from "drizzle-orm";
+import { db, pool, usersTable, notificationsTable, communityPostsTable, communityLikesTable, communityCommentsTable, communityCommentLikesTable, communityFollowsTable, conversationsTable, messagesTable, communityOrdersTable, communityOrderDeliveriesTable, communityOrderReviewsTable, transactionsTable, freelanceWalletsTable, searchLogsTable, projectsTable, projectBidsTable, barterMatchesTable, barterRequestsTable } from "../db";
+import { resolveCommentParent, nestCommentReplies } from "../lib/community-comments";
 import { authenticate, optionalAuth } from "../middlewares/authenticate";
 import { logger } from "../lib/logger";
 import { uploadToSupabase } from "../lib/storage";
@@ -351,6 +352,7 @@ interface PostRowShape {
   followingAuthor: boolean;
   comments: {
     id: string;
+    parentId: string | null;
     content: string;
     createdAt: Date;
     author: { id: string; firstName: string; lastName: string; profilePhoto: string | null; kycVerified?: boolean };
@@ -519,7 +521,7 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
     const authorsForPost = commentAuthorMap[post.id] ?? [];
     const comments = allComments.slice(0, limitComments).map((c, i) => {
       const a = authorsForPost[i] ?? { id: c.userId, firstName: "Hustler", lastName: "", profilePhoto: null };
-      return { id: c.id, content: c.content, createdAt: c.createdAt, author: a };
+      return { id: c.id, parentId: c.parentId ?? null, content: c.content, createdAt: c.createdAt, author: a };
     });
     return {
       post: { ...post, viewCount: visibleViewCount(post) },
@@ -884,8 +886,11 @@ router.get("/community/posts/:id", optionalAuth, async (req: Request, res: Respo
 });
 
 // Full comment list for the Instagram-style comments sheet. Feed cards only
-// carry the latest comment; this endpoint pages newest-first so opening the
+// carry the latest comment; this endpoint pages top-level comments
+// newest-first, each with its replies nested oldest-first, so opening the
 // sheet never has to grow the card or truncate at the detail view's 50.
+// `total` counts every comment (replies included) for the sheet title and
+// card count; limit/offset/hasMore page the top-level threads only.
 router.get("/community/posts/:id/comments", optionalAuth, async (req: Request, res: Response): Promise<void> => {
   const postId = String(req.params.id);
   const [post] = await db
@@ -899,33 +904,94 @@ router.get("/community/posts/:id/comments", optionalAuth, async (req: Request, r
   }
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
   const offset = Math.max(0, Number(req.query.offset) || 0);
+  const commentShape = {
+    id: communityCommentsTable.id,
+    parentId: communityCommentsTable.parentId,
+    content: communityCommentsTable.content,
+    createdAt: communityCommentsTable.createdAt,
+    author: {
+      id: usersTable.id,
+      firstName: usersTable.firstName,
+      lastName: usersTable.lastName,
+      profilePhoto: usersTable.profilePhoto,
+      kycVerified: usersTable.kycVerified,
+    },
+  };
   const [totalRow] = await db
     .select({ n: count() })
     .from(communityCommentsTable)
     .where(eq(communityCommentsTable.postId, postId));
   const total = Number(totalRow?.n ?? 0);
-  const rows = await db
-    .select({
-      id: communityCommentsTable.id,
-      content: communityCommentsTable.content,
-      createdAt: communityCommentsTable.createdAt,
-      author: {
-        id: usersTable.id,
-        firstName: usersTable.firstName,
-        lastName: usersTable.lastName,
-        profilePhoto: usersTable.profilePhoto,
-        kycVerified: usersTable.kycVerified,
-      },
-    })
+  const [topTotalRow] = await db
+    .select({ n: count() })
+    .from(communityCommentsTable)
+    .where(and(eq(communityCommentsTable.postId, postId), isNull(communityCommentsTable.parentId)));
+  const topLevelTotal = Number(topTotalRow?.n ?? 0);
+  const topRows = await db
+    .select(commentShape)
     .from(communityCommentsTable)
     .innerJoin(usersTable, eq(communityCommentsTable.userId, usersTable.id))
-    .where(eq(communityCommentsTable.postId, postId))
+    .where(and(eq(communityCommentsTable.postId, postId), isNull(communityCommentsTable.parentId)))
     .orderBy(desc(communityCommentsTable.createdAt), desc(communityCommentsTable.id))
     .limit(limit)
     .offset(offset);
+  const topIds = topRows.map((c) => c.id);
+  const replyRows = topIds.length
+    ? await db
+        .select(commentShape)
+        .from(communityCommentsTable)
+        .innerJoin(usersTable, eq(communityCommentsTable.userId, usersTable.id))
+        .where(and(eq(communityCommentsTable.postId, postId), inArray(communityCommentsTable.parentId, topIds)))
+        .orderBy(asc(communityCommentsTable.createdAt), asc(communityCommentsTable.id))
+    : [];
+  // Newest comment overall (a reply counts) for the card's 1-comment preview.
+  const [latestRow] = offset === 0
+    ? await db
+        .select(commentShape)
+        .from(communityCommentsTable)
+        .innerJoin(usersTable, eq(communityCommentsTable.userId, usersTable.id))
+        .where(eq(communityCommentsTable.postId, postId))
+        .orderBy(desc(communityCommentsTable.createdAt), desc(communityCommentsTable.id))
+        .limit(1)
+    : [];
+
+  const allIds = [...topRows, ...replyRows, ...(latestRow ? [latestRow] : [])].map((c) => c.id);
+  const likeCountById = new Map<string, number>();
+  const likedByMe = new Set<string>();
+  if (allIds.length) {
+    const likeRows = await db
+      .select({ commentId: communityCommentLikesTable.commentId, n: count() })
+      .from(communityCommentLikesTable)
+      .where(inArray(communityCommentLikesTable.commentId, allIds))
+      .groupBy(communityCommentLikesTable.commentId);
+    for (const l of likeRows) likeCountById.set(l.commentId, Number(l.n ?? 0));
+    if (req.user?.id) {
+      const mine = await db
+        .select({ commentId: communityCommentLikesTable.commentId })
+        .from(communityCommentLikesTable)
+        .where(and(eq(communityCommentLikesTable.userId, req.user.id), inArray(communityCommentLikesTable.commentId, allIds)));
+      for (const l of mine) likedByMe.add(l.commentId);
+    }
+  }
+  const shape = <T extends (typeof topRows)[number]>(c: T) => ({
+    ...c,
+    parentId: c.parentId ?? null,
+    likeCount: likeCountById.get(c.id) ?? 0,
+    likedByMe: likedByMe.has(c.id),
+    replyCount: 0,
+  });
+  const comments = nestCommentReplies(topRows.map(shape), replyRows.map(shape));
   res.status(200).json({
     success: true,
-    data: { comments: rows, total, limit, offset, hasMore: offset + rows.length < total },
+    data: {
+      comments,
+      latest: latestRow ? shape(latestRow) : null,
+      total,
+      topLevelTotal,
+      limit,
+      offset,
+      hasMore: offset + topRows.length < topLevelTotal,
+    },
   });
 });
 
@@ -1122,10 +1188,20 @@ router.get("/community/posts/:id/likers", optionalAuth, async (req: Request, res
 });
 
 // ── POST /community/posts/:id/comment ────────────────────────────────────
+// Accepts an optional parentId to reply. Threads stay one level deep:
+// replying to a reply attaches to that reply's top-level parent.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 router.post("/community/posts/:id/comment", authenticate, async (req: Request, res: Response): Promise<void> => {
   const content = String(req.body?.content || "").trim();
   if (!content) {
     res.status(400).json({ success: false, message: "Comment content is required" });
+    return;
+  }
+  const requestedParentId = req.body?.parentId == null || req.body.parentId === ""
+    ? null
+    : String(req.body.parentId);
+  if (requestedParentId && !UUID_RE.test(requestedParentId)) {
+    res.status(400).json({ success: false, message: "Invalid parent comment" });
     return;
   }
   const [post] = await db
@@ -1138,15 +1214,29 @@ router.post("/community/posts/:id/comment", authenticate, async (req: Request, r
     return;
   }
 
+  let parent: { id: string; postId: string; parentId: string | null; userId: string } | undefined;
+  if (requestedParentId) {
+    [parent] = await db
+      .select({ id: communityCommentsTable.id, postId: communityCommentsTable.postId, parentId: communityCommentsTable.parentId, userId: communityCommentsTable.userId })
+      .from(communityCommentsTable)
+      .where(eq(communityCommentsTable.id, requestedParentId))
+      .limit(1);
+  }
+  const resolved = resolveCommentParent(requestedParentId, parent ?? null, post.id);
+  if (!resolved.ok) {
+    res.status(resolved.status).json({ success: false, message: resolved.message });
+    return;
+  }
+
   try {
     const [comment] = await db
       .insert(communityCommentsTable)
-      .values({ postId: post.id, userId: req.user!.id, content: content.slice(0, 500) })
+      .values({ postId: post.id, userId: req.user!.id, parentId: resolved.parentId, content: content.slice(0, 500) })
       .returning();
     await db.update(communityPostsTable).set({ commentCount: sql`comment_count + 1`, updatedAt: new Date() }).where(eq(communityPostsTable.id, post.id));
 
     const [author] = await db
-      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto })
+      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified })
       .from(usersTable)
       .where(eq(usersTable.id, req.user!.id))
       .limit(1);
@@ -1154,23 +1244,88 @@ router.post("/community/posts/:id/comment", authenticate, async (req: Request, r
     if (post.userId !== req.user!.id) {
       notify(post.userId, "COMMUNITY_COMMENT", "New comment on your post", `${req.user!.firstName} commented on your post: ${content.slice(0, 80)}`, `/feed`);
     }
+    // The person being replied to hears about it too, unless they already
+    // got the post-owner notification above.
+    if (parent && parent.userId !== req.user!.id && parent.userId !== post.userId) {
+      notify(parent.userId, "COMMUNITY_COMMENT_REPLY", "New reply to your comment", `${req.user!.firstName} replied to your comment: ${content.slice(0, 80)}`, `/feed`);
+    }
 
     const newCommentCount = (post.commentCount ?? 0) + 1;
-    emitGlobal(req, "community:changed", { postId: post.id, commentCount: newCommentCount });
+    const saved = {
+      id: comment.id,
+      parentId: comment.parentId ?? null,
+      content: comment.content,
+      createdAt: comment.createdAt,
+      likeCount: 0,
+      likedByMe: false,
+      replyCount: 0,
+      replies: [] as unknown[],
+      author: author ?? { id: req.user!.id, firstName: req.user!.firstName, lastName: "", profilePhoto: null, kycVerified: false },
+    };
+    // Carry the comment itself so an open sheet can slot a reply under its
+    // parent live, instead of only ever prepending top-level comments.
+    emitGlobal(req, "community:changed", { postId: post.id, commentCount: newCommentCount, comment: saved });
     emitToRoom(req, `user:${post.userId}`, "community:stats", { userId: post.userId });
 
     res.status(201).json({
       success: true,
-      data: {
-        id: comment.id,
-        content: comment.content,
-        createdAt: comment.createdAt,
-        commentCount: newCommentCount,
-        author: author ?? { id: req.user!.id, firstName: req.user!.firstName, lastName: "", profilePhoto: null },
-      },
+      data: { ...saved, commentCount: newCommentCount },
     });
   } catch (err) {
     logger.error({ err }, "Failed to comment on community post");
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
+  }
+});
+
+// ── POST /community/comments/:id/like — toggle a comment like ────────────
+router.post("/community/comments/:id/like", authenticate, async (req: Request, res: Response): Promise<void> => {
+  const commentId = String(req.params.id);
+  const userId = req.user!.id;
+  if (!UUID_RE.test(commentId)) {
+    res.status(404).json({ success: false, message: "Comment not found" });
+    return;
+  }
+  try {
+    const [comment] = await db
+      .select({ id: communityCommentsTable.id, postId: communityCommentsTable.postId, userId: communityCommentsTable.userId })
+      .from(communityCommentsTable)
+      .where(eq(communityCommentsTable.id, commentId))
+      .limit(1);
+    if (!comment) {
+      res.status(404).json({ success: false, message: "Comment not found" });
+      return;
+    }
+    const [like] = await db
+      .select({ id: communityCommentLikesTable.id })
+      .from(communityCommentLikesTable)
+      .where(and(eq(communityCommentLikesTable.commentId, commentId), eq(communityCommentLikesTable.userId, userId)))
+      .limit(1);
+
+    let liked: boolean;
+    if (like) {
+      await db.delete(communityCommentLikesTable).where(eq(communityCommentLikesTable.id, like.id));
+      liked = false;
+    } else {
+      // The unique (comment, user) key makes a double-tap race a no-op
+      // instead of a 500.
+      await db.insert(communityCommentLikesTable).values({ commentId, userId }).onConflictDoNothing();
+      liked = true;
+    }
+
+    const [countRow] = await db
+      .select({ n: count() })
+      .from(communityCommentLikesTable)
+      .where(eq(communityCommentLikesTable.commentId, commentId));
+    const likeCount = Number(countRow?.n ?? 0);
+
+    if (liked && comment.userId !== userId) {
+      notify(comment.userId, "COMMUNITY_COMMENT_LIKE", "Someone liked your comment", `${req.user!.firstName} liked your comment on the Hustle Feed.`, `/feed`);
+    }
+    emitGlobal(req, "community:changed", { postId: comment.postId, commentLike: { commentId, likeCount } });
+
+    res.status(200).json({ success: true, data: { commentId, postId: comment.postId, liked, likeCount } });
+  } catch (err) {
+    logger.error({ err }, "Failed to like community comment");
     res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }
 });

@@ -30,6 +30,10 @@
   var seenMsgIds = {};
   var mediaItems = []; // attachments in open thread, for lightbox prev/next
   var lbIndex = -1;
+  // Swipe-to-reply: loaded messages by id (quote lookup + scroll target)
+  // and the message currently quoted in the composer, if any.
+  var messagesById = {};
+  var replyingTo = null; // { id, senderId, senderName, text, hasMedia, conversationId }
 
   var q = new URLSearchParams(location.search);
   var sharePostId = q.get('share');
@@ -515,6 +519,8 @@
     activeConv = null;
     activeGroupId = null;
     awaitingFirstMessage = false;
+    clearReplyTo();
+    messagesById = {};
     renderRequestBanner();
     document.body.classList.remove('msg-open');
     $('mhead').style.display = 'none';
@@ -540,7 +546,7 @@
     renderRequestBanner();
     if (isMobile()) document.body.classList.add('msg-open');
     $('thread').innerHTML = '<div class="loading">Loading messages…</div>';
-    seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null; mediaItems = []; closeLightbox();
+    seenMsgIds = {}; lastDateKey = ''; lastMsgMeta = null; mediaItems = []; messagesById = {}; clearReplyTo(); closeLightbox();
     window._pendingAtts = [];
     renderPendingAtts();
     $('msgBox').value = '';
@@ -611,6 +617,8 @@
     if (!banner || !composer) return;
     var box = $('msgBox'), btn = $('sendBtn'), att = $('attFile');
     var locked = composerLocked();
+    if (locked && replyingTo) clearReplyTo();
+    document.body.classList.toggle('reply-locked', !canReply());
     composer.classList.toggle('locked', locked);
     if (box) {
       box.disabled = locked;
@@ -831,10 +839,120 @@
       tick.setAttribute('aria-label', label);
     });
   }
+  // ── swipe-to-reply ──
+  var REPLY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 5-5"/><path d="M4 12h9a7 7 0 0 1 7 7v1"/></svg>';
+  function canReply() {
+    // Replies follow the same gates as sending: group chats always, direct
+    // chats only once the message request is accepted.
+    return !!activeConv && !composerLocked() && reqStatus(activeConv) === 'accepted';
+  }
+  function attachmentLabel(a) {
+    if (!a) return 'Attachment';
+    if (a.type === 'shared_post') return 'Shared a post' + (a.title ? ': ' + a.title : '');
+    if (a.type === 'shared_profile') return 'Shared a profile' + (a.name ? ': ' + a.name : '');
+    var u = a.url || '', t = a.type || '';
+    if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif|heic|heif|svg)(\?|$)/i.test(u)) return '\u{1F4F7} Photo';
+    if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) return '\u{1F3A5} Video';
+    if (/^audio\//.test(t) || /\.(mp3|wav|m4a|aac|flac)(\?|$)/i.test(u)) return '\u{1F3A7} Audio';
+    return '\u{1F4CE} ' + (a.name || 'Attachment');
+  }
+  function replySnippetForMessage(m) {
+    var atts = (m && m.attachments) || [];
+    var shared = null;
+    for (var i = 0; i < atts.length; i++) {
+      if (atts[i] && (atts[i].type === 'shared_post' || atts[i].type === 'shared_profile')) { shared = atts[i]; break; }
+    }
+    if (shared) return attachmentLabel(shared);
+    var text = String((m && m.messageText) || '').replace(/\s+/g, ' ').trim();
+    var legacy = text ? detectLegacyShare(text) : null;
+    if (legacy) {
+      var note = legacyNoteText(text, legacy.matched).replace(/\s+/g, ' ').trim();
+      return note || (legacy.type === 'shared_profile' ? 'Shared a profile' : 'Shared a post');
+    }
+    if (text && !/^Sent file(:.*)?$/i.test(text)) return text;
+    if (atts.length) return attachmentLabel(atts[0]);
+    return text || 'Message';
+  }
+  function snapshotFromMessage(m) {
+    if (!m || !m.id) return null;
+    var sender = m.sender || (m.senderId === meId ? me : null);
+    return {
+      id: m.id,
+      senderId: m.senderId,
+      senderName: personName(sender, m.senderId === meId ? 'You' : 'Member'),
+      text: replySnippetForMessage(m),
+      hasMedia: !!((m.attachments || []).length)
+    };
+  }
+  function quoteSenderName(snap) {
+    if (!snap) return 'Member';
+    if (snap.senderId && snap.senderId === meId) return 'You';
+    return snap.senderName || 'Member';
+  }
+  function quoteSnippet(snap) {
+    var text = String((snap && snap.text) || '').replace(/\s+/g, ' ').trim();
+    if (text) return text;
+    return snap && snap.hasMedia ? '\u{1F4CE} Media' : 'Message';
+  }
+  function renderReplyPreview() {
+    var box = $('replyPreview');
+    if (!box) return;
+    if (!replyingTo) { box.className = 'reply-preview'; box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="reply-preview-meta">'
+      + '<span class="reply-preview-sender">' + c.esc(quoteSenderName(replyingTo)) + '</span>'
+      + '<span class="reply-preview-text">' + c.esc(quoteSnippet(replyingTo)) + '</span></div>'
+      + '<button type="button" class="reply-preview-x" aria-label="Cancel reply" title="Cancel reply">&times;</button>';
+    box.className = 'reply-preview on';
+    box.querySelector('.reply-preview-x').addEventListener('click', function () {
+      clearReplyTo();
+      var input = $('msgBox');
+      if (input) input.focus();
+    });
+  }
+  function clearReplyTo() {
+    replyingTo = null;
+    renderReplyPreview();
+  }
+  function setReplyToSnapshot(snap) {
+    if (!snap || !snap.id || !canReply()) return false;
+    replyingTo = {
+      id: snap.id,
+      senderId: snap.senderId,
+      senderName: snap.senderName,
+      text: snap.text,
+      hasMedia: !!snap.hasMedia,
+      conversationId: activeConv.id
+    };
+    renderReplyPreview();
+    var input = $('msgBox');
+    if (input) { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
+    return true;
+  }
+  function setReplyToMessage(m) {
+    return setReplyToSnapshot(snapshotFromMessage(m));
+  }
+  function scrollToQuotedMessage(id) {
+    if (!id) return;
+    var rows = document.querySelectorAll('#thread .msg-row[data-msg-id]');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute('data-msg-id') !== id) continue;
+      var row = rows[i];
+      if (row.scrollIntoView) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.remove('msg-highlight');
+      void row.offsetWidth; // restart the highlight animation
+      row.classList.add('msg-highlight');
+      clearTimeout(row._highlightTimer);
+      row._highlightTimer = setTimeout(function () { row.classList.remove('msg-highlight'); }, 1700);
+      return;
+    }
+    // Original is outside the loaded page of the thread — ignore gracefully.
+    c.toast('Original message is not in the loaded thread');
+  }
   function renderMessage(m, animate) {
     if (m && m.id) {
       if (seenMsgIds[m.id]) return null;
       seenMsgIds[m.id] = 1;
+      messagesById[m.id] = m;
     }
     var mine = m.senderId === meId;
     var sender = m.sender || {};
@@ -905,17 +1023,37 @@
     }
     if (regularAtts.length && /^Sent file(:.*)?$/i.test(noteText)) noteText = '';
     var timeHtml = c.timeAgo(m.createdAt || new Date().toISOString()) + tickHtml(m);
+    // Quoted original (server snapshot; fall back to the loaded message).
+    var quoteSnap = m.replyTo || (m.replyToId && messagesById[m.replyToId]
+      ? snapshotFromMessage(messagesById[m.replyToId]) : null);
+    var quoteId = (quoteSnap && quoteSnap.id) || m.replyToId || '';
+    var quoteHtml = '';
+    if (quoteSnap || m.replyToId) {
+      quoteHtml = '<button type="button" class="msg-quote" data-quote-id="' + c.esc(quoteId) + '" title="Go to original message">'
+        + '<span class="msg-quote-sender">' + c.esc(quoteSnap ? quoteSenderName(quoteSnap) : 'Message') + '</span>'
+        + '<span class="msg-quote-text">' + c.esc(quoteSnap ? quoteSnippet(quoteSnap) : 'Original message') + '</span></button>';
+    }
     var bubbleCls = 'bubble';
     if (atts && !noteText) bubbleCls += lastAttKind === 'file' ? ' file-bubble' : ' media-bubble';
     else if (atts) bubbleCls += ' has-media';
-    var bubbleHtml = (noteText || atts || (!cardsHtml && !legacy))
-      ? '<div class="' + bubbleCls + '">' + c.esc(noteText) + atts + '<span class="mt in">' + timeHtml + '</span></div>' : '';
+    if (quoteHtml) bubbleCls += ' has-quote';
+    var hasBubble = !!(noteText || atts || (!cardsHtml && !legacy));
+    var bubbleHtml = hasBubble
+      ? '<div class="' + bubbleCls + '">' + quoteHtml + c.esc(noteText) + atts + '<span class="mt in">' + timeHtml + '</span></div>' : '';
+    // Share-card-only messages carry the quote above the card instead.
+    var standaloneQuoteHtml = (!hasBubble && quoteHtml)
+      ? quoteHtml.replace('class="msg-quote"', 'class="msg-quote standalone"') : '';
     var av = mine ? '' : '<img class="av msg-av" src="' + c.esc(c.avatarFor(sender)) + '" alt=""/>';
+    var replyBtnHtml = m.id
+      ? '<span class="swipe-reply-ico" aria-hidden="true">' + REPLY_SVG + '</span>'
+        + '<button type="button" class="msg-reply-btn" data-reply-id="' + c.esc(m.id) + '" aria-label="Reply to this message" title="Reply">' + REPLY_SVG + '</button>'
+      : '';
     var el = document.createElement('div');
     el.className = 'msg-row' + (mine ? ' mine' : '') + (grouped ? ' grp-follow' : '') + (animate ? ' pop' : '');
+    if (m.id) el.setAttribute('data-msg-id', m.id);
     if (mine && m.readAt) el.setAttribute('data-read', '1');
-    el.innerHTML = av
-      + '<div class="msg">' + nameHtml + bubbleHtml + cardsHtml
+    el.innerHTML = replyBtnHtml + av
+      + '<div class="msg">' + nameHtml + standaloneQuoteHtml + bubbleHtml + cardsHtml
       + (bubbleHtml ? '' : '<div class="mt">' + timeHtml + '</div>') + '</div>';
     $('thread').appendChild(el);
     wireSharedClips(el);
@@ -1044,6 +1182,142 @@
     lbIndex = next;
     renderLightbox();
   }
+  // Swipe right (touch + mouse drag) reveals the reply arrow; crossing the
+  // threshold enters reply mode. Hover button (desktop) and long-press
+  // (touch) are the fallbacks. Vertical movement stays a thread scroll.
+  function wireReplyGestures() {
+    var thread = $('thread');
+    if (!thread || thread._replyWired) return;
+    thread._replyWired = true;
+    var THRESHOLD = 56;
+    var swipe = null;
+    var suppressClickUntil = 0;
+
+    function resetRow(row) {
+      if (!row) return;
+      row.classList.remove('swiping');
+      row.classList.add('swipe-return');
+      row.style.transform = '';
+      var ico = row.querySelector('.swipe-reply-ico');
+      if (ico) { ico.style.opacity = '0'; ico.style.transform = ''; }
+      clearTimeout(row._swipeTimer);
+      row._swipeTimer = setTimeout(function () { row.classList.remove('swipe-return'); }, 220);
+    }
+    function finishSwipe(e, cancelled) {
+      if (!swipe || (e && e.pointerId !== undefined && e.pointerId !== swipe.pointerId)) return;
+      var done = swipe;
+      swipe = null;
+      clearTimeout(done.longPressTimer);
+      if (done.active || done.longPressed) suppressClickUntil = Date.now() + 700;
+      if (!cancelled && done.active && done.dx >= THRESHOLD) {
+        if (navigator.vibrate) { try { navigator.vibrate(10); } catch (err) {} }
+        setReplyToMessage(messagesById[done.msgId]);
+      }
+      resetRow(done.row);
+    }
+
+    thread.addEventListener('pointerdown', function (e) {
+      if (swipe || e.isPrimary === false) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!canReply()) return;
+      var target = e.target;
+      if (!target.closest) return;
+      if (target.closest('.msg-reply-btn') || target.closest('video')) return;
+      var row = target.closest('.msg-row[data-msg-id]');
+      if (!row) return;
+      clearTimeout(row._swipeTimer);
+      row.classList.remove('swipe-return');
+      swipe = {
+        pointerId: e.pointerId,
+        pointerType: e.pointerType,
+        row: row,
+        msgId: row.getAttribute('data-msg-id'),
+        startX: e.clientX,
+        startY: e.clientY,
+        dx: 0,
+        dy: 0,
+        active: false,
+        longPressed: false,
+        longPressTimer: null
+      };
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        var state = swipe;
+        state.longPressTimer = setTimeout(function () {
+          if (swipe !== state || state.active) return;
+          state.longPressed = true;
+          suppressClickUntil = Date.now() + 700;
+          if (window.getSelection) window.getSelection().removeAllRanges();
+          if (navigator.vibrate) { try { navigator.vibrate(10); } catch (err) {} }
+          setReplyToMessage(messagesById[state.msgId]);
+        }, 550);
+      }
+    });
+    thread.addEventListener('pointermove', function (e) {
+      if (!swipe || e.pointerId !== swipe.pointerId) return;
+      swipe.dx = e.clientX - swipe.startX;
+      swipe.dy = e.clientY - swipe.startY;
+      if (Math.abs(swipe.dx) > 10 || Math.abs(swipe.dy) > 10) clearTimeout(swipe.longPressTimer);
+      if (!swipe.active) {
+        if (swipe.dx > 8 && swipe.dx > Math.abs(swipe.dy) * 1.2) {
+          swipe.active = true;
+          swipe.row.classList.add('swiping');
+          if (window.getSelection) window.getSelection().removeAllRanges();
+          try { swipe.row.setPointerCapture(e.pointerId); } catch (err) {}
+        } else if (Math.abs(swipe.dy) > 12 && Math.abs(swipe.dy) > Math.abs(swipe.dx)) {
+          // Vertical intent: this is a scroll, not a swipe.
+          var row = swipe.row;
+          clearTimeout(swipe.longPressTimer);
+          swipe = null;
+          resetRow(row);
+          return;
+        } else {
+          return;
+        }
+      }
+      e.preventDefault();
+      var dx = Math.max(0, swipe.dx);
+      var shift = dx <= THRESHOLD ? dx : Math.min(72, THRESHOLD + (dx - THRESHOLD) * 0.25);
+      swipe.row.style.transform = 'translateX(' + shift + 'px)';
+      var ico = swipe.row.querySelector('.swipe-reply-ico');
+      if (ico) {
+        var progress = Math.min(1, dx / THRESHOLD);
+        ico.style.opacity = String(progress);
+        ico.style.transform = 'scale(' + (0.6 + progress * 0.4) + ')';
+      }
+    }, { passive: false });
+    thread.addEventListener('pointerup', function (e) { finishSwipe(e, false); });
+    thread.addEventListener('pointercancel', function (e) { finishSwipe(e, true); });
+    window.addEventListener('pointerup', function (e) { finishSwipe(e, false); });
+    window.addEventListener('pointercancel', function (e) { finishSwipe(e, true); });
+
+    // A drag must not also click through to the lightbox / shared card.
+    thread.addEventListener('click', function (e) {
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    thread.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      var replyBtn = e.target.closest('[data-reply-id]');
+      if (replyBtn) {
+        e.preventDefault();
+        setReplyToMessage(messagesById[replyBtn.getAttribute('data-reply-id')]);
+        return;
+      }
+      var quote = e.target.closest('[data-quote-id]');
+      if (quote) {
+        e.preventDefault();
+        scrollToQuotedMessage(quote.getAttribute('data-quote-id'));
+      }
+    });
+    thread.addEventListener('contextmenu', function (e) {
+      if (Date.now() < suppressClickUntil) e.preventDefault();
+    });
+    thread.addEventListener('dragstart', function (e) {
+      if (e.target.closest && e.target.closest('img, a')) e.preventDefault();
+    });
+  }
   function wireLightbox() {
     var box = lbEl();
     if (!box || box._wired) return;
@@ -1128,7 +1402,10 @@
     sending = true;
     var btn = $('sendBtn');
     btn.disabled = true;
-    c.api('/messages/conversations/' + activeConv.id + '/messages', { method: 'POST', body: { messageText: text, attachments: atts } }).then(function (r) {
+    var reply = (replyingTo && replyingTo.conversationId === activeConv.id) ? replyingTo : null;
+    var payload = { messageText: text, attachments: atts };
+    if (reply) payload.replyToId = reply.id;
+    c.api('/messages/conversations/' + activeConv.id + '/messages', { method: 'POST', body: payload }).then(function (r) {
       sending = false;
       if (!r.ok) {
         var code = r.d && (r.d.code || (r.d.data && r.d.data.code));
@@ -1142,6 +1419,9 @@
         } else if (code === 'MESSAGE_REQUEST_DECLINED') {
           setRequestStatus(activeConv.id, 'declined');
           c.toast('Request declined', true);
+        } else if (code === 'REPLY_TARGET_INVALID' || code === 'REPLY_TARGET_NOT_FOUND') {
+          clearReplyTo();
+          c.toast('That message can no longer be replied to', true);
         } else {
           c.toast((r.d && r.d.message) || 'Failed to send', true);
         }
@@ -1152,6 +1432,7 @@
       $('msgBox').value = '';
       window._pendingAtts = [];
       renderPendingAtts();
+      clearReplyTo();
       // Paint the server's copy so the socket echo for the same id is skipped.
       var saved = (r.d.data && r.d.data.message) || null;
       if (saved && saved.id) {
@@ -1160,10 +1441,11 @@
           saved.messageText = 'Sent file';
         }
         if (saved.attachments && saved.attachments.length) saved.attachments = atts;
+        if (reply && !saved.replyTo) { saved.replyToId = reply.id; saved.replyTo = reply; }
         renderMessage(saved, true);
       } else {
         if (!text && !atts.length) text = 'Sent file';
-        renderMessage({ senderId: meId, sender: me, messageText: text, attachments: atts, createdAt: new Date().toISOString() }, true);
+        renderMessage({ senderId: meId, sender: me, messageText: text, attachments: atts, replyToId: reply ? reply.id : null, replyTo: reply, createdAt: new Date().toISOString() }, true);
       }
       scrollBottom(true);
       if (wasFirstRequest) {
@@ -2007,6 +2289,7 @@
   $('#sendBtn').addEventListener('click', sendMessage);
   $('#msgBox').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    else if (e.key === 'Escape' && replyingTo) { e.preventDefault(); clearReplyTo(); }
   });
   $('#msgBox').addEventListener('input', function () {
     if (!activeConv || !socket || composerLocked()) return;
@@ -2262,6 +2545,7 @@
   }
   if (!isMobile()) document.body.classList.remove('msg-open');
   wireLightbox();
+  wireReplyGestures();
   refreshConversations();
   connectSocket();
   loadOnline();

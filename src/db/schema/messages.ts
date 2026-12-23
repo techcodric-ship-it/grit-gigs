@@ -5,6 +5,7 @@ import {
   uuid,
   jsonb,
   boolean,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 import { ordersTable } from "./orders";
@@ -59,6 +60,9 @@ export const messagesTable = pgTable("messages", {
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),
   messageText: text("message_text").notNull(),
+  // Swipe-to-reply: the quoted message in the same conversation (validated
+  // in the send routes). SET NULL so deleting the original keeps the reply.
+  replyToId: uuid("reply_to_id").references((): AnyPgColumn => messagesTable.id, { onDelete: "set null" }),
   attachments: jsonb("attachments").default([]).notNull(),
   readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

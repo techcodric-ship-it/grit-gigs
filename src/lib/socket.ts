@@ -4,6 +4,7 @@ import { verifyAccessToken } from "./auth";
 import { db, usersTable, conversationsTable, conversationParticipantsTable, messagesTable, notificationsTable, focusRoomsTable, focusRoomParticipantsTable, focusRoomMessagesTable } from "../db";
 import { eq, and, ne, isNull } from "drizzle-orm";
 import { logger } from "./logger";
+import { buildReplySnapshot, isReplyTargetInConversation, parseReplyToId } from "./message-reply";
 
 export function setupSocket(httpServer: HttpServer): SocketServer {
   const io = new SocketServer(httpServer, {
@@ -132,7 +133,7 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
       });
     });
 
-    socket.on("message:send", async ({ conversationId, messageText }: { conversationId: string; messageText: string }) => {
+    socket.on("message:send", async ({ conversationId, messageText, replyToId }: { conversationId: string; messageText: string; replyToId?: unknown }) => {
       if (typeof messageText !== "string" || !messageText.trim()) return;
       try {
         // Contact details are kept as written so members can share them.
@@ -153,9 +154,43 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
           return;
         }
 
+        // Swipe-to-reply over socket: same same-conversation validation as REST.
+        const parsedReply = parseReplyToId(replyToId);
+        if (!parsedReply.ok) {
+          socket.emit("error", { message: "Invalid reply target", code: "REPLY_TARGET_INVALID" });
+          return;
+        }
+        let replySnapshot: ReturnType<typeof buildReplySnapshot> | null = null;
+        if (parsedReply.value) {
+          const [target] = await db
+            .select({
+              id: messagesTable.id,
+              conversationId: messagesTable.conversationId,
+              senderId: messagesTable.senderId,
+              messageText: messagesTable.messageText,
+              attachments: messagesTable.attachments,
+            })
+            .from(messagesTable)
+            .where(eq(messagesTable.id, parsedReply.value))
+            .limit(1);
+          if (!target || !isReplyTargetInConversation(target, conversationId)) {
+            socket.emit("error", { message: "You can only reply to a message in this conversation", code: "REPLY_TARGET_NOT_FOUND" });
+            return;
+          }
+          const [targetSender] = await db
+            .select({ firstName: usersTable.firstName, lastName: usersTable.lastName, role: usersTable.role })
+            .from(usersTable)
+            .where(eq(usersTable.id, target.senderId))
+            .limit(1);
+          const targetSenderName = targetSender?.role === "ADMIN"
+            ? "Grit&Gigs Admin"
+            : `${targetSender?.firstName ?? ""} ${targetSender?.lastName ?? ""}`.trim() || "Member";
+          replySnapshot = buildReplySnapshot(target, targetSenderName);
+        }
+
         const [message] = await db
           .insert(messagesTable)
-          .values({ conversationId, senderId: userId, messageText: messageTextClean })
+          .values({ conversationId, senderId: userId, messageText: messageTextClean, replyToId: parsedReply.value })
           .returning();
 
         await db.update(conversationsTable).set({ lastMessageAt: new Date() }).where(eq(conversationsTable.id, conversationId));
@@ -189,7 +224,7 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
         const [sender] = await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
         if (sender && (sender as any).role === "ADMIN") { sender.firstName = "Grit&Gigs"; sender.lastName = "Admin"; sender.profilePhoto = "/logo.svg?v=4"; }
         if (sender) {
-          io.to(`conv:${conversationId}`).emit("message:new", { ...message, sender });
+          io.to(`conv:${conversationId}`).emit("message:new", { ...message, sender, replyTo: replySnapshot });
           if (conv.isGroup) {
             otherParts.forEach(p => io.to(`user:${p.userId}`).emit("notification:new", {
               type: "NEW_MESSAGE",

@@ -685,9 +685,25 @@ app.set("io", io);
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             post_id UUID NOT NULL REFERENCES community_posts(id) ON DELETE CASCADE,
             user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            parent_id UUID REFERENCES community_comments(id) ON DELETE CASCADE,
             content TEXT NOT NULL,
             created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
           );
+
+          -- Instagram-style comment replies (one level) + comment likes.
+          ALTER TABLE community_comments ADD COLUMN IF NOT EXISTS parent_id UUID REFERENCES community_comments(id) ON DELETE CASCADE;
+
+          CREATE TABLE IF NOT EXISTS community_comment_likes (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            comment_id UUID NOT NULL REFERENCES community_comments(id) ON DELETE CASCADE,
+            user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+            CONSTRAINT community_comment_likes_comment_user_unique UNIQUE (comment_id, user_id)
+          );
+
+          CREATE INDEX IF NOT EXISTS idx_community_comments_parent ON community_comments(parent_id);
+          CREATE INDEX IF NOT EXISTS idx_community_comment_likes_comment ON community_comment_likes(comment_id);
+          CREATE INDEX IF NOT EXISTS idx_community_comment_likes_user ON community_comment_likes(user_id);
 
           CREATE TABLE IF NOT EXISTS community_follows (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -888,6 +904,9 @@ app.set("io", io);
       await col(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS read BOOLEAN DEFAULT FALSE`);
       await col(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS read_at TIMESTAMPTZ`);
       await col(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachments JSONB DEFAULT '[]'::jsonb NOT NULL`);
+      // Swipe-to-reply: quoted message in the same conversation.
+      await col(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_id UUID REFERENCES messages(id) ON DELETE SET NULL`);
+      await col(`CREATE INDEX IF NOT EXISTS idx_messages_reply_to ON messages(reply_to_id)`);
       await col(`UPDATE messages SET attachments = COALESCE(attachments, '[]'::jsonb) || jsonb_build_array(jsonb_build_object('url', file_url, 'name', file_name)) WHERE file_url IS NOT NULL AND (attachments IS NULL OR attachments = '[]'::jsonb OR attachments = '[{}]'::jsonb)`);
       await col(`ALTER TABLE barter_requests ADD COLUMN IF NOT EXISTS skill_needed TEXT`);
       await col(`ALTER TABLE barter_requests ADD COLUMN IF NOT EXISTS offer_category TEXT`);
