@@ -1,7 +1,7 @@
 // GritScore card images replicating the REAL flip card users see on
 // /score/<slug> (public/gritscore/score.html + .gs-flip in gritscore.css):
 // same 340x660 ratio, same layout proportions (CSS cqw -> px at 2x), same
-// template tokens for all six designs, front AND back.
+// template tokens for all five designs, front AND back.
 //
 //  - Share / OG image  : front only (680x1320)
 //  - Download image    : front + back side by side on a soft backdrop
@@ -110,14 +110,6 @@ const TEMPLATES: Record<string, Partial<Tokens>> = {
     paper: "#0F1013", ink: "#FFFFFF", body: "#C9CDD8", muted: "#9A9FAD", line: "rgba(255,255,255,0.12)",
     cardBg: "rgba(255,255,255,0.05)", chipBg: "rgba(255,255,255,0.05)", chipInk: "#FFFFFF",
     starEmpty: "rgba(255,255,255,0.30)", starFrontEmpty: "rgba(255,255,255,0.30)",
-  },
-  space: {
-    accent: "#9B8CFF", frontBg: "#070816", frontInk: "#F3F1FF", frontMuted: "#ADA9D6", frontFaint: "#8783B3",
-    photoA: "#6C5BFF", photoB: "#2A1B72", photoC: "#070816", brandBg: "rgba(7,8,22,0.55)", brandInk: "#F3F1FF",
-    trustBg: "rgba(155,140,255,0.16)", trustInk: "#F3F1FF", monoInk: "rgba(243,241,255,0.18)",
-    paper: "#0A0B1E", ink: "#F3F1FF", body: "#CFCBF0", muted: "#9692C4", line: "rgba(155,140,255,0.22)",
-    cardBg: "rgba(155,140,255,0.08)", chipBg: "rgba(155,140,255,0.08)", chipInk: "#F3F1FF",
-    starEmpty: "rgba(243,241,255,0.30)", starFrontEmpty: "rgba(243,241,255,0.30)",
   },
   arctic: {
     accent: "#1E6BFF", accentInk: "#FFFFFF", frontBg: "#EAF2FA", frontInk: "#0F1D33", frontMuted: "#546885",

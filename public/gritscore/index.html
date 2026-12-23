@@ -23,7 +23,7 @@
 <meta property="og:locale" content="en_IN"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="GritScore — The work you can prove, in one number"/>
-<meta name="twitter:description" content="Build a free proof card from real work. Pro adds up to 20 scorecards, six designs, PDF export and no watermark for ₹99 once."/>
+<meta name="twitter:description" content="Build a free proof card from real work. Pro adds up to 20 scorecards, five designs, PDF export and no watermark for ₹99 once."/>
 <meta property="og:image" content="https://www.gritandgigs.in/logo-og.png?v=6"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
@@ -46,10 +46,10 @@
 </script>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
 <link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/>
-<link rel="stylesheet" href="/assets/gritscore.css?v=34"/>
+<link rel="stylesheet" href="/assets/gritscore.css?v=35"/>
 <script src="/js/se-auth.js?v=2" defer></script>
 <script src="/assets/app-left-sidebar.js?v=6" defer></script>
-<script src="/assets/gritscore.js?v=9" defer></script>
+<script src="/assets/gritscore.js?v=10" defer></script>
 <style id="gs-conversion">
 .gs-sample-wrap{margin:26px auto 2px;max-width:340px;text-align:center}
 .gs-sample-label{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5B34C7;background:linear-gradient(120deg,#EFE9FD,#E4F7F3);border:1px solid rgba(108,63,232,.16);border-radius:999px;padding:4px 12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(108,63,232,.10)}
@@ -369,7 +369,7 @@
     <section id="publicLanding" aria-label="About GritScore">
       <div class="gs-card">
         <h2 class="gs-h2" style="margin:0;">Proof beats adjectives.</h2>
-        <p class="gs-lede" style="margin:10px 0 0;">Your first card is free: add 1–2 real work items with a link or file, publish it and share the link. When you need up to 20 scorecards, all six designs, a verified Pro tick, PDF export, no watermark and the full breakdown, GritScore Pro is ₹99 once for 30 days — no auto-renewal.</p>
+        <p class="gs-lede" style="margin:10px 0 0;">Your first card is free: add 1–2 real work items with a link or file, publish it and share the link. When you need up to 20 scorecards, all five designs, a verified Pro tick, PDF export, no watermark and the full breakdown, GritScore Pro is ₹99 once for 30 days — no auto-renewal.</p>
         <div class="gs-hero-ctas" style="margin-top:18px;">
           <button class="gs-btn" type="button" data-public-signup>Create your free card</button>
           <a class="gs-btn ghost" href="/blog-india-proof-shortage-gritscore">Read the proof-shortage story</a>
@@ -990,14 +990,13 @@ document.addEventListener('DOMContentLoaded', function () {
       gold: 'radial-gradient(120% 130% at 80% 0%, #6B5326 0%, #1A1508 58%, #0A0A0B 100%)',
       spider: 'linear-gradient(150deg, #E3122D 0%, #7A0A1A 45%, #0B1A4A 100%)',
       carbon: 'linear-gradient(150deg, #3A2A1C 0%, #14100C 58%, #0C0D10 100%)',
-      space: 'radial-gradient(120% 130% at 25% 20%, #6C5BFF 0%, #2A1B72 52%, #070816 100%)',
       arctic: 'linear-gradient(150deg, #EAF2FA 0%, #BFE0FF 52%, #7FB2FF 100%)'
     };
     return map[id] || map.violet;
   }
 
   function designBar(id) {
-    return ['gold', 'spider', 'carbon', 'space'].indexOf(id) >= 0
+    return ['gold', 'spider', 'carbon'].indexOf(id) >= 0
       ? 'rgba(255,255,255,0.62)'
       : 'rgba(24,21,34,0.22)';
   }

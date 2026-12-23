@@ -157,7 +157,6 @@ export const CARD_TEMPLATES = [
   { id: "gold", name: "Gold", mood: "Obsidian black with 24k accents", pro: true },
   { id: "spider", name: "Web", mood: "Crimson and cobalt comic energy", pro: true },
   { id: "carbon", name: "Carbon", mood: "Carbon fibre and racing orange", pro: true },
-  { id: "space", name: "Space", mood: "Deep space and a ringed planet", pro: true },
   { id: "arctic", name: "Arctic", mood: "Glacier light and sharp ice", pro: true },
 ] as const;
 
@@ -175,7 +174,8 @@ export function isCardTemplate(value: unknown): value is CardTemplate {
 const RETIRED_TEMPLATES: Record<string, CardTemplate> = {
   ink: "gold",
   paper: "arctic",
-  ocean: "space",
+  ocean: "violet",
+  space: "violet",
   ember: "carbon",
   mono: "carbon",
 };

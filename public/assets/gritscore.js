@@ -335,9 +335,6 @@
         web(100, 118, 30, 128, 232, 4, 4)
       ) + '</div>';
     }
-    if (template === 'space') {
-      return '<div class="gs-flip-fx space"><b class="planet"></b><div class="orbit"><i></i><i></i></div></div>';
-    }
     if (template === 'arctic') {
       return '<div class="gs-flip-fx arctic"><b></b><b></b><b></b></div>';
     }

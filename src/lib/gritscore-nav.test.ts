@@ -118,7 +118,7 @@ describe("GritScore public landing indexability", () => {
   });
 
   it("keeps the app hidden from the public landing state", () => {
-    expect(page).toContain('/assets/gritscore.css?v=34');
+    expect(page).toContain('/assets/gritscore.css?v=35');
     expect(styles).toContain("html.gs-app #publicLanding { display: none; }");
     expect(styles).toContain("html.gs-public #listCards,");
     expect(styles).toContain("html.gs-public #createView,");

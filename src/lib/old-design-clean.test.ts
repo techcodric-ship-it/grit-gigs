@@ -80,7 +80,7 @@ describe("old-design spots stay fixed", () => {
   it("asset versions bumped", () => {
     expect(pub("feed.html")).toMatch(/feed\.css\?v=90/);
     expect(pub("feed.html")).toMatch(/feed-app\.js\?v=73/);
-    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=34/);
+    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=35/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=6/);
   });
 });
