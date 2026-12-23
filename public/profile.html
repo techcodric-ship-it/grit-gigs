@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Profile — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=90"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=91"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
 <style>
 .pcard{background:#fff;border:1px solid #ececf0;border-radius:16px;margin-bottom:14px;overflow:hidden}
 .pbanner{height:120px;background:linear-gradient(115deg,#111 0%,#2b2b33 55%,#eab308 175%)}
@@ -203,7 +203,6 @@ body{background:#f5f4fa}
 .pgsMain{flex:1;min-width:180px}
 .pgsMain b{color:var(--pink);font-size:15px}
 .pgsMain p{margin:4px 0 0;color:var(--pmut);font-size:13px;line-height:1.5}
-.pProTick{width:19px;height:19px;flex:0 0 auto;align-self:center}
 @media(max-width:640px){.pbanner{height:140px}.pavwrap{width:84px;height:84px;margin-top:-44px}.pavwrap .pavatar{width:76px;height:76px}.pavring{width:84px;height:84px}.pstats{gap:8px}.pstats>span{padding:8px 11px}.grid{gap:6px}.pgs{padding:14px}.prof-caption{gap:4px}}
 @media(prefers-reduced-motion:reduce){.pbanner,.pbanner::before,.pbanner::after,.skills span{animation:none}.pbanner-btn{transition:none}.pcard.pReveal{opacity:1;transform:none}.pavring .arc,.pgsRing .arc,.pTabInk,.grid .tile,.workcard,.pbtn{transition:none}}
 </style>
@@ -239,8 +238,7 @@ body{background:#f5f4fa}
           <span class="pavwrap"><svg class="pavring" viewBox="0 0 104 104" aria-hidden="true"><defs><linearGradient id="pRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b6bff"/><stop offset="1" stop-color="#6C3FE8"/></linearGradient></defs><circle class="trk" cx="52" cy="52" r="48"/><circle class="arc" id="pAvArc" cx="52" cy="52" r="48"/></svg><img id="pAv" class="pavatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt=""/></span>
           <div class="pheadmain">
             <div class="pnamerow">
-              <div class="pname" id="pName">Hustler</div><svg class="pProTick" id="pProTick" style="display:none;" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>
-<span class="ponline" id="pOnline" title="Online now"></span>
+              <div class="pname" id="pName">Hustler</div><span class="ponline" id="pOnline" title="Online now"></span>
               <span class="vbadge" id="pVerified" style="display:none;" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>
               <span class="rbadge" id="pSeek" style="display:none;"></span>
               <button class="ggid" id="pGgid" type="button" style="display:none;" title="Copy G&amp;G ID"><span id="pGgidTxt"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
@@ -375,7 +373,7 @@ body{background:#f5f4fa}
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=73"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=74"></script>
 <script>
 (function () {
   var c = window.community;
@@ -777,7 +775,6 @@ body{background:#f5f4fa}
       if (!r.ok) return;
       var d = r.d.data || {};
       var scans = d.scans || [];
-      if (d.isPro) { var tick = $('pProTick'); if (tick) tick.style.display = ''; }
       if (!scans.length) return;
       var scan = scans[0];
       var score = Math.max(300, Math.min(900, Number(scan.score) || 300));

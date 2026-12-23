@@ -759,15 +759,13 @@
     replyTo: null, expanded: {}, byId: {}
   };
 
-  function proTickHtml(u) {
-    if (!u || !u.isPro) return '';
-    return ' <svg class="ptick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" stroke="#fff" stroke-width="1.1" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>';
-  }
   function kycBadgeHtml(u) {
     if (!u || !u.kycVerified) return '';
     return ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
   }
-  function badgesHtml(u) { return proTickHtml(u) + kycBadgeHtml(u); }
+  // Name badges in the app: green KYC Verified only. The violet Pro
+  // tick lives only on GritScore card surfaces, not next to app names.
+  function badgesHtml(u) { return kycBadgeHtml(u); }
   function commentAuthorName(a) {
     a = a || {};
     return [a.firstName, a.lastName].filter(Boolean).join(' ') || 'Hustler';
@@ -2137,7 +2135,6 @@
     renderPost: renderPost,
     badgesHtml: badgesHtml,
     kycBadgeHtml: kycBadgeHtml,
-    proTickHtml: proTickHtml,
     workStatusInfo: workStatusInfo,
     domComment: domComment,
     openModal: openModal,

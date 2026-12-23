@@ -1874,7 +1874,6 @@
       city: p.city || '',
       isOnline: !!p.isOnline,
       kycVerified: !!p.kycVerified,
-      isPro: !!p.isPro,
       lastSeenAt: p.lastSeenAt || null
     };
     if (person.id && presence[person.id]) {

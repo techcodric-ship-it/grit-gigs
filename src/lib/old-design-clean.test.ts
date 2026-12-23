@@ -78,8 +78,8 @@ describe("old-design spots stay fixed", () => {
   });
 
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=90/);
-    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=73/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=91/);
+    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=74/);
     expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=35/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=6/);
   });
@@ -92,5 +92,22 @@ describe("post author badges", () => {
     expect(src).toContain("isPro: proIds.has(post.userId)");
     const app = pub("assets/feed-app.js");
     expect(app).toContain("badgesHtml(author)");
+  });
+
+  it("Pro tick only on GritScore cards, KYC badge stays in app", () => {
+    // App name spots: no violet Pro tick anywhere.
+    for (const f of ["assets/feed-app.js", "assets/feed.css", "assets/messages.js", "explore.html", "profile.html", "feed.html", "orders.html"]) {
+      expect(pub(f), f).not.toMatch(/proTickHtml|PRO_TICK|pProTick|\.ptick/);
+    }
+    const app = pub("assets/feed-app.js");
+    expect(app).toContain("function badgesHtml(u) { return kycBadgeHtml(u); }");
+    expect(pub("explore.html")).toContain("KYC_BADGE");
+    expect(pub("profile.html")).toContain('id="pVerified"');
+    // Card surfaces keep the tick: owner card, public card, sample/preview, share/PDF.
+    expect(pub("gritscore/index.html")).toContain("gs-pro-tick");
+    expect(pub("gritscore/score.html")).toContain("gs-pro-tick");
+    expect(pub("index.html")).toContain("pcard-pro-tick");
+    const card = readFileSync(join(process.cwd(), "src/gritscore/card.ts"), "utf8");
+    expect(card).toContain("proTick(");
   });
 });

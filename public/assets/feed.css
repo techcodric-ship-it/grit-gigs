@@ -1510,4 +1510,3 @@ html body .nav-logo-mark:has(img) img {
 .modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{position:sticky;bottom:-24px;z-index:3;margin-top:14px;padding:12px 0 2px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #F0EBFA}
 @media(max-width:640px){.modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{bottom:calc(-18px - env(safe-area-inset-bottom))}}
 
-.ptick{width:16px;height:16px;flex:none;vertical-align:-3px;margin-left:2px}

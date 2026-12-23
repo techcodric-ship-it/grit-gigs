@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Explore — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=90"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=91"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=6" defer></script>
 <style id="explore-design">
 body.explorepage{background:#f5f4fa}
 body.explorepage .wrap{padding-top:76px}
@@ -75,7 +75,6 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
 .ex-person .pav img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:2px solid #fff;box-sizing:border-box}
 .ex-person .pmain{flex:1;min-width:0}
 .ex-person .pname{display:flex;align-items:center;gap:5px;font-size:14.5px;font-weight:800;color:#17142b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ex-person .pname .ptick{width:16px;height:16px;flex:none}
 .ex-person .psub{margin-top:1px;font-size:12.5px;color:#6b6880;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex-person .psub .ggid{font-weight:700;color:#6C3FE8}
 .ex-follow{flex:none;min-height:38px;padding:0 18px;border:none;border-radius:999px;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(108,63,232,.30);transition:transform .15s,opacity .15s}
@@ -183,7 +182,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
   <div class="modal" style="max-width:900px;"></div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=73"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=74"></script>
 <script>
 (function () {
   var c = window.community;
@@ -350,7 +349,6 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
   // ── People search (Instagram-style, above posts) ─────────────────────
   var peopleEl = $('peopleSection');
   var peopleSeq = 0, peopleTimer = 0;
-  var PRO_TICK = '<svg class="ptick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" stroke="#fff" stroke-width="1.1" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>';
   var KYC_BADGE = ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
   function personRow(u) {
     var name = ((u.firstName || '') + ' ' + (u.lastName || '')).trim() || 'Member';
@@ -362,7 +360,7 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
       '<button type="button" class="ex-follow' + (u.following ? ' on' : '') + '" data-follow-person="' + c.esc(u.id) + '" aria-pressed="' + (u.following ? 'true' : 'false') + '">' + (u.following ? 'Following' : 'Follow') + '</button>';
     return '<a class="ex-person" href="/profile.html?id=' + encodeURIComponent(u.id) + '">' +
       '<span class="pav"><img src="' + c.esc(c.avatarFor(u)) + '" alt=""/></span>' +
-      '<span class="pmain"><span class="pname">' + c.esc(name) + (u.isPro ? PRO_TICK : '') + (u.kycVerified ? KYC_BADGE : '') + '</span>' +
+      '<span class="pmain"><span class="pname">' + c.esc(name) + (u.kycVerified ? KYC_BADGE : '') + '</span>' +
       '<span class="psub">' + sub.join(' · ') + '</span></span>' + btn + '</a>';
   }
   function loadPeople() {
