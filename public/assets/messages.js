@@ -1392,6 +1392,9 @@
 
     // A drag must not also click through to the lightbox / shared card.
     thread.addEventListener('click', function (e) {
+      // Never suppress the reply button itself: a short desktop drag that
+      // fell short of the threshold must not eat the follow-up click.
+      if (e.target.closest && e.target.closest('.msg-reply-btn')) return;
       if (Date.now() < suppressClickUntil) {
         e.preventDefault();
         e.stopPropagation();

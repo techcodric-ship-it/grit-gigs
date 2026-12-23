@@ -168,9 +168,15 @@ describe("messages client", () => {
     expect(client).toContain("msg-highlight");
   });
 
+  it("desktop hover button stays reachable across the gap", () => {
+    expect(page).toContain(".msg-reply-btn::after");
+    expect(page).toContain(".msg-row.mine .msg-reply-btn::after");
+    expect(client).toContain("closest('.msg-reply-btn')) return;");
+  });
+
   it("send carries replyToId and respects the request gate", () => {
     expect(client).toContain("payload.replyToId = reply.id");
     expect(client).toContain("reqStatus(activeConv) === 'accepted'");
-    expect(page).toContain("/assets/messages.js?v=27");
+    expect(page).toContain("/assets/messages.js?v=28");
   });
 });

@@ -628,7 +628,13 @@
   .msg-reply-btn{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 8px);width:32px;height:32px;border-radius:50%;border:1px solid #ece9f7;background:#fff;color:#6C3FE8;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;opacity:0;pointer-events:none;transition:opacity .15s,background .15s;box-shadow:0 4px 12px rgba(60,40,140,.10);z-index:3;}
   .msg-row.mine .msg-reply-btn{left:auto;right:calc(100% + 8px);}
   .msg-reply-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-  .msg-reply-btn:hover{background:#f0e9ff;}
+  .msg-reply-btn:hover{background:#f0e9ff;opacity:1;pointer-events:auto;}
+  /* Bridge the 8px gap to the bubble: without it, moving the mouse from
+     bubble to button leaves .msg-row:hover and the button vanishes
+     (pointer-events:none) before it can be clicked on desktop. */
+  .msg-reply-btn::after{content:'';position:absolute;top:-6px;bottom:-6px;right:100%;width:16px;}
+  .msg-row.mine .msg-reply-btn::after{right:auto;left:100%;}
+  .msg-row:hover{z-index:5;}
   .msg-reply-btn:focus-visible{opacity:1;pointer-events:auto;outline:3px solid rgba(108,63,232,.45);outline-offset:2px;}
   @media (hover:hover) and (pointer:fine){
     .msg-row:hover .msg-reply-btn{opacity:1;pointer-events:auto;}
@@ -918,7 +924,7 @@
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/onboarding.js?v=2"></script> <script src="/assets/feed-app.js?v=67"></script>
-  <script src="/assets/messages.js?v=27"></script>
+  <script src="/assets/messages.js?v=28"></script>
 
 </body>
 </html>
