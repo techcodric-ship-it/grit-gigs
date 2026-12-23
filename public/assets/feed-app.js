@@ -11,6 +11,9 @@
   var token = getToken();
   var me = getUser();
 
+  // Mark the current top-nav icon for assistive tech (visual .on is in HTML).
+  document.querySelectorAll('.topnav .icons a.on').forEach(function (a) { a.setAttribute('aria-current', 'page'); });
+
   var toastEl = document.getElementById('toast');
   function toast(msg, isErr) {
     if (!toastEl) { alert(msg); return; }
