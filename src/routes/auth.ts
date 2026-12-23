@@ -11,6 +11,7 @@ import {
   deleteAllRefreshTokens,
 } from "../lib/auth";
 import jwt from "jsonwebtoken";
+import crypto from "node:crypto";
 import { authenticate } from "../middlewares/authenticate";
 import { sendWelcomeEmail, sendPasswordResetEmail, sendEmailVerificationEmail, sendOtpEmail } from "../lib/email";
 import { verifySupabaseToken, getSupabase } from "../lib/supabase";
@@ -33,11 +34,24 @@ function isValidPhone(phone: string): boolean {
 const registerLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: { success: false, message: "Too many registration attempts. Try again in 15 minutes." } });
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: { success: false, message: "Too many login attempts. Try again in 15 minutes." } });
 const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: { success: false, message: "Too many OTP requests. Try again in 15 minutes." } });
+const verifyOtpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: { success: false, message: "Too many verification attempts. Try again in 15 minutes." } });
+const forgotLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, message: { success: false, message: "Too many password reset requests. Try again in 15 minutes." } });
+
+// Signup OTP sessions, password resets and email verification share the
+// password_resets table. Purpose-prefix every token and require the matching
+// prefix at redemption, so a token minted for one flow (e.g. the signupToken
+// returned by /auth/resend-otp) can never be replayed at another endpoint
+// (e.g. /auth/reset-password) to take over an unverified account.
+type TokenPurpose = "signup" | "reset" | "verify";
+const purposeToken = (purpose: TokenPurpose): string => `${purpose}:${uuidv4()}`;
+const hasPurpose = (token: unknown, purpose: TokenPurpose): token is string =>
+  typeof token === "string" && token.startsWith(`${purpose}:`);
+const newOtp = (): string => String(crypto.randomInt(100000, 1000000));
 
 router.post("/auth/register", registerLimiter, async (req, res): Promise<void> => {
   const { firstName, lastName, email, password, phone } = req.body;
 
-  if (!firstName || !lastName || !email || !password || !phone) {
+  if (!firstName || !lastName || typeof email !== "string" || typeof password !== "string" || !phone) {
     res.status(400).json({ success: false, message: "Required fields missing" });
     return;
   }
@@ -124,8 +138,8 @@ router.post("/auth/register", registerLimiter, async (req, res): Promise<void> =
   } catch (e) { /* non-critical */ }
 
   // Send OTP via Resend
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  const signupToken = uuidv4();
+  const otp = newOtp();
+  const signupToken = purposeToken("signup");
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 min
   await db.insert(passwordResetsTable).values({ userId: user.id, token: signupToken, expiresAt, otp });
 
@@ -141,9 +155,9 @@ router.post("/auth/register", registerLimiter, async (req, res): Promise<void> =
   });
 });
 
-router.post("/auth/verify-signup", async (req, res): Promise<void> => {
+router.post("/auth/verify-signup", verifyOtpLimiter, async (req, res): Promise<void> => {
   const { email, otp, signupToken } = req.body;
-  if (!email || !otp || !signupToken) {
+  if (!email || !otp || !hasPurpose(signupToken, "signup")) {
     res.status(400).json({ success: false, message: "Email, OTP, and signup token required" });
     return;
   }
@@ -158,7 +172,7 @@ router.post("/auth/verify-signup", async (req, res): Promise<void> => {
     return;
   }
 
-  if (reset.otp !== otp) {
+  if (!reset.otp || reset.otp !== String(otp)) {
     res.status(400).json({ success: false, message: "Invalid OTP. Please try again." });
     return;
   }
@@ -197,11 +211,11 @@ router.post("/auth/resend-otp", otpLimiter, async (req, res): Promise<void> => {
   const [user] = await db.select({ id: usersTable.id, emailVerified: usersTable.emailVerified }).from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
   if (!user) { res.status(404).json({ success: false, message: "No account found with this email" }); return; }
   if (user.emailVerified) { res.json({ success: true, message: "Email is already verified. You can log in." }); return; }
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
-  const signupToken = uuidv4();
+  const otp = newOtp();
+  const signupToken = purposeToken("signup");
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
   // Invalidate prior unused signup/verification codes so the latest code is the one that works.
-  await db.update(passwordResetsTable).set({ used: true }).where(and(eq(passwordResetsTable.userId, user.id), eq(passwordResetsTable.used, false)));
+  await db.update(passwordResetsTable).set({ used: true }).where(and(eq(passwordResetsTable.userId, user.id), eq(passwordResetsTable.used, false), sql`${passwordResetsTable.token} LIKE 'signup:%'`));
   await db.insert(passwordResetsTable).values({ userId: user.id, token: signupToken, expiresAt, otp });
   const sent = await sendOtpEmail(email.toLowerCase(), otp);
   if (!sent) { res.status(503).json({ success: false, message: "Email service unavailable. Please try again later." }); return; }
@@ -211,7 +225,7 @@ router.post("/auth/resend-otp", otpLimiter, async (req, res): Promise<void> => {
 router.post("/auth/login", loginLimiter, async (req, res): Promise<void> => {
   const { email, password } = req.body;
 
-  if (!email || !password) {
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
     res.status(400).json({ success: false, message: "Email and password required" });
     return;
   }
@@ -352,7 +366,7 @@ router.get("/auth/me", authenticate, async (req, res): Promise<void> => {
   });
 });
 
-router.post("/auth/forgot-password", async (req, res): Promise<void> => {
+router.post("/auth/forgot-password", forgotLimiter, async (req, res): Promise<void> => {
   const { email } = req.body;
   if (!email) {
     res.status(400).json({ success: false, message: "Email required" });
@@ -365,7 +379,8 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
     .where(eq(usersTable.email, email.toLowerCase()));
 
   if (user) {
-    const token = uuidv4();
+    const token = purposeToken("reset");
+    await db.update(passwordResetsTable).set({ used: true }).where(and(eq(passwordResetsTable.userId, user.id), eq(passwordResetsTable.used, false), sql`${passwordResetsTable.token} LIKE 'reset:%'`));
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
     await db.insert(passwordResetsTable).values({ userId: user.id, token, expiresAt });
     sendPasswordResetEmail(user.email, token);
@@ -376,7 +391,7 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
 
 router.post("/auth/reset-password", async (req, res): Promise<void> => {
   const { token, password } = req.body;
-  if (!token || !password || password.length < 8) {
+  if (!hasPurpose(token, "reset") || typeof password !== "string" || password.length < 8) {
     res.status(400).json({ success: false, message: "Token and password (min 8 chars) required" });
     return;
   }
@@ -399,7 +414,7 @@ router.post("/auth/reset-password", async (req, res): Promise<void> => {
 
   const passwordHash = await bcrypt.hash(password, 12);
   await db.update(usersTable).set({ passwordHash }).where(eq(usersTable.id, reset.userId));
-  await db.update(passwordResetsTable).set({ used: true }).where(eq(passwordResetsTable.id, reset.id));
+  await db.update(passwordResetsTable).set({ used: true }).where(eq(passwordResetsTable.userId, reset.userId));
   await deleteAllRefreshTokens(reset.userId);
 
   res.json({ success: true, message: "Password reset successfully" });
@@ -842,7 +857,7 @@ function googleCallbackHtml(data: { accessToken: string; refreshToken: string; u
 
 router.post("/auth/send-verification", authenticate, async (req, res): Promise<void> => {
   const user = req.user!;
-  const token = uuidv4();
+  const token = purposeToken("verify");
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   await db.insert(passwordResetsTable).values({ userId: user.id, token, expiresAt });
   sendEmailVerificationEmail(user.email, token);
@@ -852,7 +867,7 @@ router.post("/auth/send-verification", authenticate, async (req, res): Promise<v
 // Test email — returns exact Resend API response
 router.post("/auth/test-email", authenticate, async (req, res): Promise<void> => {
   const user = req.user!;
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const otp = newOtp();
   const result = await sendOtpEmail(user.email, otp);
   if (!result) {
     res.json({ success: false, message: "Resend API call failed — check Railway logs for details", data: { apiKeySet: !!process.env.RESEND_API_KEY, fromEmail: process.env.EMAIL_FROM || 'noreply@gritandgigs.in', appUrl: process.env.APP_URL || 'https://www.gritandgigs.in' } });
@@ -863,7 +878,7 @@ router.post("/auth/test-email", authenticate, async (req, res): Promise<void> =>
 
 router.post("/auth/verify-email", async (req, res): Promise<void> => {
   const { token } = req.body;
-  if (!token) {
+  if (!hasPurpose(token, "verify")) {
     res.status(400).json({ success: false, message: "Token required" });
     return;
   }
@@ -994,7 +1009,8 @@ router.post("/auth/skip-onboarding", authenticate, async (req: any, res): Promis
   const userId = req.user?.id || req.userId;
   await db.update(usersTable).set({ onboardingComplete: true, updatedAt: new Date() }).where(eq(usersTable.id, userId));
   const [updated] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
-  res.json({ success: true, data: { user: updated } });
+  const { passwordHash: _omit, ...safeUser } = updated ?? ({} as Record<string, unknown>);
+  res.json({ success: true, data: { user: safeUser } });
 });
 
 router.post("/auth/onboarding", authenticate, async (req: any, res): Promise<void> => {

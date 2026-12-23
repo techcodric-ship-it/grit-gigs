@@ -530,13 +530,13 @@ async function photoDataUri(url?: string | null): Promise<string | null> {
 /** Share / OG image: front face only. */
 export async function renderCardPng(data: CardData): Promise<Buffer> {
   const photo = await photoDataUri(data.photoUrl);
-  return sharp(Buffer.from(cardFrontSvg(data, photo))).png({ compressionLevel: 9 }).toBuffer();
+  return sharp(Buffer.from(cardFrontSvg(data, photo))).png({ compressionLevel: 6 }).toBuffer();
 }
 
 /** Download image: front + back of the real card in one PNG. */
 export async function renderCardDownloadPng(data: CardData): Promise<Buffer> {
   const photo = await photoDataUri(data.photoUrl);
-  return sharp(Buffer.from(cardDownloadSvg(data, photo))).png({ compressionLevel: 9 }).toBuffer();
+  return sharp(Buffer.from(cardDownloadSvg(data, photo))).png({ compressionLevel: 6 }).toBuffer();
 }
 
 /** PDF export: page 1 front, page 2 back — the real card both sides. */

@@ -26,7 +26,11 @@ export async function generateRefreshToken(userId: string): Promise<string> {
 }
 
 export function verifyAccessToken(token: string): { userId: string } {
-  return jwt.verify(token, JWT_SECRET) as { userId: string };
+  const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as { userId?: string; type?: string };
+  // Admin tokens share the signing secret but carry role:"admin" and no
+  // type:"access" — they must never double as a user session token.
+  if (decoded.type !== "access" || !decoded.userId) throw new Error("Invalid token type");
+  return { userId: decoded.userId };
 }
 
 export async function rotateRefreshToken(

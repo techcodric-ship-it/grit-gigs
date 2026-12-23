@@ -621,6 +621,19 @@ router.delete('/projects/:id', authenticate, async (req: Request, res: Response)
   const refundAmount = escrowRefundAmount(project);
   try {
     await db.transaction(async (tx) => {
+      // Claim the cancel transition first. Without this, two concurrent
+      // deletes both refund escrow, and deleting a COMPLETED project (whose
+      // escrow was already paid out) refunds the buyer a second time.
+      const [claimed] = await tx
+        .update(projectsTable)
+        .set({ status: 'CANCELLED', escrowAmount: 0, escrowHeldAt: null })
+        .where(and(
+          eq(projectsTable.id, project.id),
+          eq(projectsTable.userId, userId),
+          sql`${projectsTable.status} NOT IN ('CANCELLED', 'COMPLETED')`,
+        ))
+        .returning({ id: projectsTable.id });
+      if (!claimed) throw new Error('ALREADY_CLOSED');
       if (refundAmount > 0) {
         const refundResult = await tx.execute(
           sql`UPDATE ${freelanceWalletsTable} SET balance = balance + ${refundAmount}, updated_at = NOW() WHERE ${freelanceWalletsTable.userId} = ${userId}`
@@ -640,12 +653,11 @@ router.delete('/projects/:id', authenticate, async (req: Request, res: Response)
           status: 'COMPLETED',
         });
       }
-      await tx
-        .update(projectsTable)
-        .set({ status: 'CANCELLED', escrowAmount: 0, escrowHeldAt: null })
-        .where(eq(projectsTable.id, req.params.id as string));
     });
   } catch (e) {
+    if (e instanceof Error && e.message === 'ALREADY_CLOSED') {
+      return res.status(409).json({ success: false, message: 'Project is already completed or cancelled' });
+    }
     console.error('project cancel refund failed', e);
     return res.status(500).json({ success: false, message: 'Could not cancel this project. Please try again.' });
   }
@@ -893,7 +905,7 @@ router.post('/projects/:id/release-payment', authenticate, async (req: Request, 
   try {
     await db.transaction(async (tx) => {
       const claimResult = await tx.execute(
-        sql`UPDATE ${sql.identifier("projects")} SET status = 'COMPLETED', updated_at = NOW() WHERE id = ${project.id} AND status = 'DELIVERED'`
+        sql`UPDATE ${sql.identifier("projects")} SET status = 'COMPLETED', escrow_amount = 0, escrow_held_at = NULL, updated_at = NOW() WHERE id = ${project.id} AND status = 'DELIVERED'`
       );
       if (claimResult.rowCount === 0) {
         throw new Error('ALREADY_COMPLETED');

@@ -56,7 +56,7 @@ router.put("/barter/matches/:id/complete", authenticate, async (req: Request, re
   // Atomically claim this user's confirmation — only succeeds if not already confirmed
   const colName = isUser1 ? 'confirmed_by_user1' : 'confirmed_by_user2';
   const claimResult = await db.execute(
-    sql`UPDATE ${sql.identifier("barter_matches")} SET ${sql.identifier(colName)} = TRUE, updated_at = NOW() WHERE id = ${matchId} AND ${sql.identifier(colName)} = FALSE`
+    sql`UPDATE ${sql.identifier("barter_matches")} SET ${sql.identifier(colName)} = TRUE, updated_at = NOW() WHERE id = ${matchId} AND ${sql.identifier(colName)} = FALSE AND status IN ('ACCEPTED', 'IN_PROGRESS')`
   );
   if (claimResult.rowCount === 0) {
     res.status(409).json({ success: false, message: "Already confirmed completion" });
@@ -238,9 +238,10 @@ router.post("/barter/matches/:id/deliver", authenticate, async (req: Request, re
   const bothDelivered = updatedMatch.deliveredByUser1 && updatedMatch.deliveredByUser2;
 
   if (bothDelivered) {
+    // Status-guarded: a concurrent cancel must not be resurrected.
     await db.update(barterMatchesTable)
       .set({ status: "DELIVERED", updatedAt: new Date() })
-      .where(eq(barterMatchesTable.id, matchId));
+      .where(and(eq(barterMatchesTable.id, matchId), inArray(barterMatchesTable.status, ["IN_PROGRESS", "DELIVERED"])));
   }
 
   // Clear revision flags against this user if applicable
@@ -373,9 +374,16 @@ router.put("/barter/matches/:id/accept-delivery", authenticate, async (req: Requ
   const partnerId = isUser1 ? match.user2Id : match.user1Id;
 
   if (bothAccepted) {
-    await db.update(barterMatchesTable)
+    // Claim the completion transition: if a cancel landed first, do not
+    // resurrect the match, credit GritScore, or notify as completed.
+    const [completed] = await db.update(barterMatchesTable)
       .set({ status: "COMPLETED", completedAt: new Date(), updatedAt: new Date() })
-      .where(eq(barterMatchesTable.id, matchId));
+      .where(and(eq(barterMatchesTable.id, matchId), inArray(barterMatchesTable.status, ["IN_PROGRESS", "DELIVERED"])))
+      .returning({ id: barterMatchesTable.id });
+    if (!completed) {
+      res.status(409).json({ success: false, message: "Exchange state changed — it can no longer be completed" });
+      return;
+    }
     await setRequestStatuses(match, "COMPLETED");
     void applyBarterCompletionToGritScore([match.user1Id, match.user2Id]);
     emailUser(match.user1Id, "Exchange completed!", "Both parties have accepted. Please leave a review for your exchange partner.");
@@ -549,11 +557,17 @@ router.put("/barter/matches/:id/request-revision", authenticate, async (req: Req
 
   // No REVISION value in match_status: revision maps back to IN_PROGRESS
   // with revisedByUser1/2 flags telling the frontend who must re-deliver.
+  // Status-guarded: a revision racing the partner's accept/cancel must not
+  // resurrect a COMPLETED/CANCELLED match back to IN_PROGRESS.
   const [updated] = await db
     .update(barterMatchesTable)
     .set({ status: "IN_PROGRESS", ...resetFlags, updatedAt: new Date() })
-    .where(eq(barterMatchesTable.id, matchId))
+    .where(and(eq(barterMatchesTable.id, matchId), inArray(barterMatchesTable.status, ["IN_PROGRESS", "DELIVERED"])))
     .returning();
+  if (!updated) {
+    res.status(409).json({ success: false, message: "Exchange state changed — revision can no longer be requested" });
+    return;
+  }
 
   // Send a revision request message
   const [conv] = await db

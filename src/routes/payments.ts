@@ -19,7 +19,9 @@ router.post("/payments/webhook", async (req: Request, res: Response): Promise<vo
     return;
   }
   const signature = req.headers["x-razorpay-signature"] as string;
-  const body = JSON.stringify(req.body);
+  // Verify against the exact bytes Razorpay signed, not a re-serialisation
+  // (key order/unicode escaping differences would reject real webhooks).
+  const body = (req as { rawBody?: Buffer }).rawBody ?? JSON.stringify(req.body);
 
   if (!verifyWebhookSignature(body, signature, RAZORPAY_WEBHOOK_SECRET)) {
     res.status(400).json({ success: false, message: "Invalid signature" });

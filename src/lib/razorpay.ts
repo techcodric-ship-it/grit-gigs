@@ -136,9 +136,11 @@ export async function createBankPayout(
 /**
  * Verify Razorpay webhook signature.
  */
-export function verifyWebhookSignature(body: string, signature: string, secret: string): boolean {
+export function verifyWebhookSignature(body: string | Buffer, signature: string, secret: string): boolean {
+  if (!signature) return false;
   const expected = crypto.createHmac("sha256", secret).update(body).digest("hex");
-  return expected === signature;
+  return expected.length === signature.length &&
+    crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature));
 }
 
 export { razorpayConfigured, RAZORPAY_KEY_ID };

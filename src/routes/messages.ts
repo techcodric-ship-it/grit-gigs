@@ -37,7 +37,20 @@ const storage = multer.diskStorage({
     cb(null, Date.now() + "-" + Math.random().toString(36).slice(2) + ext);
   },
 });
-const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 } });
+const upload = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  // Files are served from this origin; scriptable types would be stored XSS
+  // against localStorage session tokens.
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(String(file.originalname || "")).toLowerCase();
+    if ([".html", ".htm", ".svg", ".js", ".mjs", ".php", ".xml", ".xhtml"].includes(ext)) {
+      cb(new Error("That file type cannot be shared here"));
+      return;
+    }
+    cb(null, true);
+  },
+});
 
 // Group photo: same image-only 5 MB pattern as the profile banner in users.ts.
 // Local fallback lands in uploads/messages (this router's upload dir);
@@ -425,16 +438,24 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
   let { orderId: reqOrderId, matchId: reqMatchId, projectBidId: reqBidId } = (req.body || {}) as { orderId?: string; matchId?: string; projectBidId?: string };
 
   if (reqOrderId) {
+    // Caller AND the other user must be the two parties — otherwise anyone
+    // with an order of their own could auto-accept a chat with a stranger,
+    // bypassing the message-request gate.
+    const pair = (buyer: unknown, seller: unknown) =>
+      or(
+        and(eq(buyer as never, req.user!.id), eq(seller as never, otherId)),
+        and(eq(buyer as never, otherId), eq(seller as never, req.user!.id)),
+      );
     const [ord] = await db
       .select({ id: ordersTable.id })
       .from(ordersTable)
-      .where(and(eq(ordersTable.id, reqOrderId), or(eq(ordersTable.buyerId, req.user!.id), eq(ordersTable.sellerId, req.user!.id))))
+      .where(and(eq(ordersTable.id, reqOrderId), pair(ordersTable.buyerId, ordersTable.sellerId)))
       .limit(1);
     if (!ord) {
       const [cOrd] = await db
         .select({ id: communityOrdersTable.id })
         .from(communityOrdersTable)
-        .where(and(eq(communityOrdersTable.id, reqOrderId), or(eq(communityOrdersTable.buyerId, req.user!.id), eq(communityOrdersTable.sellerId, req.user!.id))))
+        .where(and(eq(communityOrdersTable.id, reqOrderId), pair(communityOrdersTable.buyerId, communityOrdersTable.sellerId)))
         .limit(1);
       if (!cOrd) { res.status(403).json({ success: false, message: "You are not involved in this order" }); return; }
       reqOrderId = undefined;
@@ -444,7 +465,10 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
     const [mt] = await db
       .select({ id: barterMatchesTable.id })
       .from(barterMatchesTable)
-      .where(and(eq(barterMatchesTable.id, reqMatchId), or(eq(barterMatchesTable.user1Id, req.user!.id), eq(barterMatchesTable.user2Id, req.user!.id))))
+      .where(and(eq(barterMatchesTable.id, reqMatchId), or(
+        and(eq(barterMatchesTable.user1Id, req.user!.id), eq(barterMatchesTable.user2Id, otherId)),
+        and(eq(barterMatchesTable.user1Id, otherId), eq(barterMatchesTable.user2Id, req.user!.id)),
+      )))
       .limit(1);
     if (!mt) { res.status(403).json({ success: false, message: "You are not part of this barter match" }); return; }
   }
@@ -517,9 +541,6 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
 
   // When a specific context is provided, look up or verify the relationship
   if (reqBidId) {
-    const [byBid] = await db.select().from(conversationsTable).where(eq(conversationsTable.projectBidId, reqBidId)).limit(1);
-    if (byBid) { res.json({ success: true, data: { conversation: byBid } }); return; }
-
     const [bid] = await db
       .select()
       .from(projectBidsTable)
@@ -535,6 +556,8 @@ router.post("/messages/conversations/with/:userId", authenticate, async (req, re
     if (!((bid.userId === req.user!.id && proj.userId === otherId) || (bid.userId === otherId && proj.userId === req.user!.id))) {
       res.status(403).json({ success: false, message: "You are not involved in this bid" }); return;
     }
+    const [byBid] = await db.select().from(conversationsTable).where(eq(conversationsTable.projectBidId, reqBidId)).limit(1);
+    if (byBid) { res.json({ success: true, data: { conversation: byBid } }); return; }
   }
 
   // Message requests: a brand-new direct chat from a sender the recipient
@@ -636,8 +659,11 @@ router.post("/messages/admin-conversation", authenticate, async (req, res): Prom
 
 router.get("/messages/conversations/:conversationId/messages", authenticate, async (req, res): Promise<void> => {
   const convId = String(req.params.conversationId);
-  const { page = "1", limit = "50" } = req.query as Record<string, string>;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const rawPage = parseInt(String(req.query.page ?? "1"), 10);
+  const rawLimit = parseInt(String(req.query.limit ?? "50"), 10);
+  const pageNum = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
+  const limitNum = Number.isFinite(rawLimit) ? Math.min(200, Math.max(1, rawLimit)) : 50;
+  const skip = (pageNum - 1) * limitNum;
 
   const [conv] = await db.select().from(conversationsTable).where(eq(conversationsTable.id, convId));
   if (!conv) { res.status(404).json({ success: false, message: "Conversation not found" }); return; }
@@ -656,7 +682,7 @@ router.get("/messages/conversations/:conversationId/messages", authenticate, asy
     .from(messagesTable)
     .where(eq(messagesTable.conversationId, convId))
     .orderBy(messagesTable.createdAt)
-    .limit(parseInt(limit))
+    .limit(limitNum)
     .offset(skip);
 
   const senderIds = [...new Set(messages.map(m => m.senderId))];
@@ -680,7 +706,7 @@ router.get("/messages/conversations/:conversationId/messages", authenticate, asy
   }
 
   const otherUserId = !conv.isGroup ? (conv.user1Id === req.user!.id ? conv.user2Id : conv.user1Id) : null;
-  res.json({ success: true, data: { messages: result, page: parseInt(page), otherUserId, conversation: { id: conv.id, isGroup: conv.isGroup ?? false, groupName: conv.groupName ?? null, requestStatus: conv.requestStatus, requesterId: conv.requesterId, requestState: requestState(conv, req.user!.id) } } });
+  res.json({ success: true, data: { messages: result, page: pageNum, otherUserId, conversation: { id: conv.id, isGroup: conv.isGroup ?? false, groupName: conv.groupName ?? null, requestStatus: conv.requestStatus, requesterId: conv.requesterId, requestState: requestState(conv, req.user!.id) } } });
 });
 
 // ── Get or create the group chat for a Grit Circle ─────────────────────────
@@ -736,14 +762,16 @@ router.get("/messages/squad/:squadId/group", authenticate, async (req, res): Pro
 
 router.post("/messages/conversations/:conversationId/messages", authenticate, async (req, res): Promise<void> => {
   const convId = String(req.params.conversationId);
-  const { messageText, attachments } = req.body || {};
+  const body = (req.body ?? {}) as { messageText?: unknown; attachments?: unknown };
+  const messageText = typeof body.messageText === "string" ? body.messageText.slice(0, 5000) : "";
+  const attachments = Array.isArray(body.attachments) ? body.attachments.slice(0, 10) : [];
   const sharedPostId = typeof req.body?.sharedPostId === "string" && req.body.sharedPostId.trim() ? req.body.sharedPostId.trim() : null;
   const sharedProfileId = typeof req.body?.sharedProfileId === "string" && req.body.sharedProfileId.trim() ? req.body.sharedProfileId.trim() : null;
   const hasAtts = Array.isArray(attachments) && attachments.length > 0;
 
   if (sharedPostId && sharedProfileId) { res.status(400).json({ success: false, message: "Share only one post or profile at a time" }); return; }
   // A shared post/profile is the message; the note (messageText) is optional.
-  if (!messageText?.trim() && !hasAtts && !sharedPostId && !sharedProfileId) { res.status(400).json({ success: false, message: "Message cannot be empty" }); return; }
+  if (!messageText.trim() && !hasAtts && !sharedPostId && !sharedProfileId) { res.status(400).json({ success: false, message: "Message cannot be empty" }); return; }
 
   const [conv] = await db.select().from(conversationsTable).where(eq(conversationsTable.id, convId));
   if (!conv) { res.status(404).json({ success: false, message: "Conversation not found" }); return; }
@@ -974,6 +1002,18 @@ router.post("/messages/conversations/:conversationId/messages", authenticate, as
 
 router.put("/messages/conversations/:conversationId/read", authenticate, async (req, res): Promise<void> => {
   const convId = String(req.params.conversationId);
+  const [conv] = UUID_RE.test(convId)
+    ? await db.select().from(conversationsTable).where(eq(conversationsTable.id, convId)).limit(1)
+    : [];
+  if (!conv) { res.status(404).json({ success: false, message: "Conversation not found" }); return; }
+  if (conv.isGroup) {
+    const [part] = await db.select({ id: conversationParticipantsTable.id }).from(conversationParticipantsTable)
+      .where(and(eq(conversationParticipantsTable.conversationId, convId), eq(conversationParticipantsTable.userId, req.user!.id)))
+      .limit(1);
+    if (!part) { res.status(403).json({ success: false, message: "Forbidden" }); return; }
+  } else if (conv.user1Id !== req.user!.id && conv.user2Id !== req.user!.id) {
+    res.status(403).json({ success: false, message: "Forbidden" }); return;
+  }
   const readAt = new Date();
   await db.update(messagesTable)
     .set({ readAt })

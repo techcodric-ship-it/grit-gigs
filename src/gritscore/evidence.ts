@@ -163,6 +163,16 @@ function isPrivateIpv6(host: string): boolean {
   if (/^fe[89ab]/.test(value)) return true; // link-local
   const mapped = value.match(/::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
   if (mapped) return isPrivateIpv4(mapped[1]);
+  // URL parsing normalises IPv4-mapped IPv6 to hex form, e.g.
+  // http://[::ffff:127.0.0.1]/ has hostname [::ffff:7f00:1] — decode the
+  // last 32 bits and apply the IPv4 private-range check to them.
+  const mappedHex = value.match(/::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (mappedHex) {
+    const hi = parseInt(mappedHex[1], 16);
+    const lo = parseInt(mappedHex[2], 16);
+    return isPrivateIpv4(`${hi >> 8}.${hi & 0xff}.${lo >> 8}.${lo & 0xff}`);
+  }
+  if (/^ff/.test(value)) return true; // multicast
   return false;
 }
 

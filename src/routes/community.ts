@@ -6,7 +6,7 @@ import { logger } from "../lib/logger";
 import { uploadToSupabase } from "../lib/storage";
 import { likeTerm, rankTerms } from "../lib/search-suggest";
 import { PROJECT_ROOT } from "../lib/root";
-import { getCommunityQuota, consumeProposal, refundProposal, grantQuotaBundle, QUOTA_PLANS, FREE_GIG_POSTS, FREE_PROPOSALS, type QuotaPlanId } from "../lib/community-quota";
+import { getCommunityQuota, consumeProposal, refundProposal, grantQuotaBundle, planForAmount, QUOTA_PLANS, FREE_GIG_POSTS, FREE_PROPOSALS, type QuotaPlanId } from "../lib/community-quota";
 import { resolveGigAmount, canAfford } from "../lib/wallet-guards";
 import { areConnected } from "../lib/connections";
 import { PLATFORM_COMMISSION_PCT } from "../lib/subscriptions";
@@ -202,7 +202,7 @@ router.post("/community/quota/verify", authenticate, async (req, res): Promise<v
       res.status(502).json({ success: false, message: "Unable to verify payment with Razorpay" });
       return;
     }
-    const payment = (await pmtResp.json()) as { order_id?: string; status?: string };
+    const payment = (await pmtResp.json()) as { order_id?: string; status?: string; amount?: number };
     if (payment.order_id !== razorpayOrderId || (payment.status !== "captured" && payment.status !== "authorized")) {
       res.status(400).json({ success: false, message: "Payment verification failed" });
       return;
@@ -228,7 +228,13 @@ router.post("/community/quota/verify", authenticate, async (req, res): Promise<v
       res.json({ success: true, data: { already: true } });
       return;
     }
-    const plan = QUOTA_PLANS[bundleId as QuotaPlanId];
+    // Derive the bundle from the amount actually stored/paid — never trust
+    // the client-supplied bundleId (buy the ₹60 bundle, claim the ₹80 one).
+    const plan = planForAmount(Number(txn.amount));
+    if (!plan || plan.id !== bundleId || payment.amount !== Math.round(Number(txn.amount) * 100)) {
+      res.status(400).json({ success: false, message: "Payment amount does not match this bundle" });
+      return;
+    }
     // Claim the order first so a concurrent/replayed callback cannot grant twice.
     const claim = await db
       .update(transactionsTable)

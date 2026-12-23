@@ -32,6 +32,15 @@ const barterUpload = multer({
     },
   }),
   limits: { fileSize: 8 * 1024 * 1024 },
+  // Cover image only: a scriptable extension served from this origin is
+  // stored XSS against localStorage tokens.
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(String(file.originalname || "")).toLowerCase();
+    const ok = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"].includes(ext) &&
+      String(file.mimetype || "").startsWith("image/");
+    if (!ok) { cb(new Error("Only image files are allowed")); return; }
+    cb(null, true);
+  },
 });
 
 const router: IRouter = Router();
@@ -59,8 +68,12 @@ async function activeMatchForRequest(requestId: string, exceptMatchId?: string) 
 }
 
 router.get("/barter/requests", optionalAuth, async (req, res): Promise<void> => {
-  const { page = "1", limit = "12", category, city, q, sort = "newest" } = req.query as Record<string, string>;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const { category, city, q, sort = "newest" } = req.query as Record<string, string>;
+  const rawPage = parseInt(String(req.query.page ?? "1"), 10);
+  const rawLimit = parseInt(String(req.query.limit ?? "12"), 10);
+  const pageNum = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
+  const limitNum = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 12;
+  const skip = (pageNum - 1) * limitNum;
 
   const conditions: unknown[] = [and(eq(barterRequestsTable.status, "ACTIVE"), eq(barterRequestsTable.isPaused, false))];
   if (category && category !== "All categories") {
@@ -95,7 +108,7 @@ router.get("/barter/requests", optionalAuth, async (req, res): Promise<void> => 
       .from(barterRequestsTable)
       .where(where)
       .orderBy(orderBy)
-      .limit(parseInt(limit))
+      .limit(limitNum)
       .offset(skip),
     db.select({ count: sql<number>`count(*)::int` }).from(barterRequestsTable).where(and(eq(barterRequestsTable.status, "ACTIVE"), eq(barterRequestsTable.isRemote, true))),
     db.select({ count: sql<number>`count(DISTINCT user_id)::int` }).from(barterRequestsTable).where(eq(barterRequestsTable.status, "ACTIVE")),
@@ -112,10 +125,9 @@ router.get("/barter/requests", optionalAuth, async (req, res): Promise<void> => 
   const total = countResult[0]?.count ?? 0;
   const remoteCount = remoteCountResult[0]?.count ?? 0;
   const activeUsers = activeUsersResult[0]?.count ?? 0;
-  const limitNum = parseInt(limit);
   const totalPages = Math.ceil(total / limitNum) || 1;
   if (users.length) await attachPlanBadges(users);
-  res.json({ success: true, data: { requests: result, page: parseInt(page), total, totalPages, remoteCount, activeUsers } });
+  res.json({ success: true, data: { requests: result, page: pageNum, total, totalPages, remoteCount, activeUsers } });
 });
 
 router.get("/barter/requests/mine", authenticate, async (req, res): Promise<void> => {
@@ -152,7 +164,7 @@ router.get("/barter/requests/:id", optionalAuth, async (req, res): Promise<void>
 router.post("/barter/requests", authenticate, barterUpload.single("image"), async (req, res): Promise<void> => {
   const { skillOffered, skillNeeded, offerCategory, needCategory, description, timeline, city, isRemote } = req.body;
 
-  if (!skillOffered || !skillNeeded) {
+  if (typeof skillOffered !== "string" || typeof skillNeeded !== "string" || !skillOffered.trim() || !skillNeeded.trim()) {
     res.status(400).json({ success: false, message: "Skill offered and skill needed are required" });
     return;
   }
@@ -167,8 +179,8 @@ router.post("/barter/requests", authenticate, barterUpload.single("image"), asyn
     .insert(barterRequestsTable)
     .values({
       userId: req.user!.id,
-      skillOffered: skillOffered.trim(),
-      skillNeeded: skillNeeded.trim(),
+      skillOffered: skillOffered.trim().slice(0, 500),
+      skillNeeded: skillNeeded.trim().slice(0, 500),
       offerCategory: offerCategory ?? null,
       needCategory: needCategory ?? null,
       description: description ?? null,

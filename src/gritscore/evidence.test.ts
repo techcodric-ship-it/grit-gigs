@@ -38,6 +38,11 @@ describe("isFetchableUrl", () => {
     expect(isFetchableUrl("http://[::1]/")).toBe(false);
     expect(isFetchableUrl("http://[fd00::1]/")).toBe(false);
     expect(isFetchableUrl("http://[fe80::1]/")).toBe(false);
+    // IPv4-mapped IPv6 (URL parser normalises to hex: ::ffff:7f00:1)
+    expect(isFetchableUrl("http://[::ffff:127.0.0.1]/")).toBe(false);
+    expect(isFetchableUrl("http://[::ffff:7f00:1]/")).toBe(false);
+    expect(isFetchableUrl("http://[::ffff:a9fe:a9fe]/")).toBe(false); // 169.254.169.254
+    expect(isFetchableUrl("http://[::ffff:808:808]/")).toBe(true); // 8.8.8.8
     expect(isFetchableUrl("http://metadata.google.internal/")).toBe(false);
     expect(isFetchableUrl("http://printer.local/")).toBe(false);
   });

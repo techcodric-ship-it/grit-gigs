@@ -5,6 +5,7 @@ import { PROJECT_ROOT } from "../lib/root";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import crypto from "node:crypto";
 import { db, kycDocumentsTable, usersTable, notificationsTable } from "../db";
 import { authenticate } from "../middlewares/authenticate";
 import { sendNotificationEmail } from "../lib/email";
@@ -19,7 +20,7 @@ const kycUpload = multer({
     destination: (_req, _file, cb) => cb(null, kycDir),
     filename: (_req, file, cb) => {
       const ext = path.extname(file.originalname);
-      cb(null, `kyc-${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`);
+      cb(null, `kyc-${crypto.randomBytes(16).toString("hex")}${ext.toLowerCase()}`);
     },
   }),
   limits: { fileSize: 10 * 1024 * 1024 },
@@ -71,8 +72,7 @@ router.post("/kyc/submit", authenticate, (req: Request, res: Response, next: Nex
 
     res.status(201).json({ success: true, message: "KYC document submitted for review", data: { doc } });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Something went wrong. Please try again.";
-    res.status(500).json({ success: false, message: msg });
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }
 });
 
@@ -85,7 +85,7 @@ router.get("/kyc/status", authenticate, async (req: Request, res: Response): Pro
 // GET /kyc/pending — admin: list all pending docs
 router.get("/kyc/pending", authenticate, async (req: Request, res: Response): Promise<void> => {
   if (req.user!.role !== "ADMIN" && req.user!.role !== "MODERATOR") { res.status(403).json({ success: false, message: "Admin only" }); return; }
-  const docs = await db.select({ doc: kycDocumentsTable, user: usersTable })
+  const docs = await db.select({ doc: kycDocumentsTable, user: { id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, email: usersTable.email, phone: usersTable.phone, profilePhoto: usersTable.profilePhoto } })
     .from(kycDocumentsTable)
     .innerJoin(usersTable, eq(usersTable.id, kycDocumentsTable.userId))
     .where(eq(kycDocumentsTable.status, "PENDING"));

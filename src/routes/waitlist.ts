@@ -1,13 +1,16 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import rateLimit from "express-rate-limit";
 import { eq, sql } from "drizzle-orm";
 import { db, waitlistLeadsTable } from "../db";
 import { sendWaitlistConfirmationEmail } from "../lib/email";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
+// Public endpoints that send email: cap per-IP to stop mail-bombing.
+const publicMailLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { success: false, message: "Too many requests. Try again later." } });
 
 // POST /waitlist — public: someone joins the launch waitlist
-router.post("/waitlist", async (req: Request, res: Response): Promise<void> => {
+router.post("/waitlist", publicMailLimiter, async (req: Request, res: Response): Promise<void> => {
   const { email, firstName } = req.body;
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

@@ -66,7 +66,11 @@ app.use(
   }),
 );
 app.use(compression());
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({
+  limit: "10mb",
+  // Razorpay signs the exact raw bytes; keep them for webhook verification.
+  verify: (req, _res, buf) => { (req as { rawBody?: Buffer }).rawBody = buf; },
+}));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Rate limiting — 500 requests/min for API, 200 for everything else
@@ -79,7 +83,16 @@ app.use("/api", (_req, _res, next) => { _req.setTimeout(30000); next(); });
 
 // Serve uploaded files — with noindex to block Google Images
 const rootDir = path.resolve(__dirname, "..");
-app.use("/uploads", (_req, res, next) => { res.set("X-Robots-Tag", "noindex"); next(); });
+app.use("/uploads", (_req, res, next) => {
+  res.set("X-Robots-Tag", "noindex");
+  // User uploads are served from the app origin, where session tokens live in
+  // localStorage. Sandbox + nosniff stop an uploaded .html/.svg from running
+  // script in this origin when opened directly (embedded <img> use is
+  // unaffected).
+  res.set("Content-Security-Policy", "default-src 'none'; sandbox");
+  res.set("X-Content-Type-Options", "nosniff");
+  next();
+});
 app.use("/uploads", express.static(path.join(rootDir, "uploads")));
 
 // GritScore — MUST mount before `app.use("/api", router)`: routes/index.ts

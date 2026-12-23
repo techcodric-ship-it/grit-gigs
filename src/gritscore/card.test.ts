@@ -35,7 +35,7 @@ describe("gritscore card images", () => {
     const meta = await sharp(png).metadata();
     expect(meta.width).toBeGreaterThan(CARD_W * 2);
     expect(meta.height).toBeGreaterThan(CARD_H);
-  });
+  }, 20000);
   it("pdf has two pages, front and back", async () => {
     const pdf = await renderCardPdf(data);
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");

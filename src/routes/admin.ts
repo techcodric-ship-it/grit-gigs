@@ -27,6 +27,7 @@ import {
   loginEventsTable,
 } from "../db";
 import jwt from "jsonwebtoken";
+import rateLimit from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import multer from "multer";
 import path from "path";
@@ -54,10 +55,18 @@ const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 } });
 
 const router: IRouter = Router();
 
+const adminLoginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false, message: { success: false, message: "Too many admin login attempts. Try again in 15 minutes." } });
+
+// Never serialise a password hash, even to an admin-key holder.
+function stripHash<T extends Record<string, unknown>>(u: T): Omit<T, "passwordHash"> {
+  const { passwordHash: _omit, ...rest } = u;
+  return rest;
+}
+
 // ── Admin login (standalone — no JWT, no main site auth) ──
-router.post("/admin/login", async (req: Request, res: Response) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
+router.post("/admin/login", adminLoginLimiter, async (req: Request, res: Response) => {
+  const { email, password } = req.body ?? {};
+  if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
     return res.status(400).json({ success: false, message: "Email and password required" });
   }
   if (email.toLowerCase() !== "amuthavananfl@gmail.com") {
@@ -75,14 +84,14 @@ router.post("/admin/login", async (req: Request, res: Response) => {
   if (!rawSecret) {
     return res.status(500).json({ success: false, message: "JWT_SECRET not configured" });
   }
-  const adminToken = jwt.sign({ userId: user.id, role: "admin" }, rawSecret, { expiresIn: "2h" });
+  const adminToken = jwt.sign({ userId: user.id, role: "admin", type: "admin" }, rawSecret, { expiresIn: "2h" });
   res.json({ success: true, data: { adminToken } });
 });
 
 // ── Admin password reset (uses ADMIN_API_KEY env var) ──
-router.post("/admin/reset-password", async (req: Request, res: Response) => {
-  const { adminKey, newPassword } = req.body;
-  if (!adminKey || !newPassword) {
+router.post("/admin/reset-password", adminLoginLimiter, async (req: Request, res: Response) => {
+  const { adminKey, newPassword } = req.body ?? {};
+  if (typeof adminKey !== "string" || typeof newPassword !== "string" || !adminKey || !newPassword) {
     return res.status(400).json({ success: false, message: "Admin key and new password required" });
   }
   if (adminKey !== process.env.ADMIN_API_KEY) {
@@ -179,7 +188,7 @@ router.get("/admin/users/search", async (req: Request, res: Response) => {
       cleanPhone.length >= 3 ? like(sql`LOWER(${usersTable.phone})`, `%${cleanPhone}%`) : undefined,
     )
   ).limit(20);
-  const data = users.map(u => ({ ...u, ggId: _ggId(u.id) }));
+  const data = users.map(u => ({ ...stripHash(u), ggId: _ggId(u.id) }));
   res.json({ success: true, data });
 });
 
@@ -192,7 +201,7 @@ router.get("/admin/users", async (req: Request, res: Response) => {
     db.select().from(usersTable).orderBy(desc(usersTable.createdAt)).limit(limit).offset(offset),
     db.select({ count: sql<number>`count(*)` }).from(usersTable),
   ]);
-  const data = users.map(u => ({ ...u, ggId: _ggId(u.id) }));
+  const data = users.map(u => ({ ...stripHash(u), ggId: _ggId(u.id) }));
   res.json({ success: true, data, total: Number(count) });
 });
 
@@ -216,7 +225,7 @@ router.get("/admin/users/:id", async (req: Request, res: Response) => {
   res.json({
     success: true,
     data: {
-      ...user,
+      ...stripHash(user),
       ggId: _ggId(user.id),
       wallet: wallet || null,
       subscription: subscription || null,

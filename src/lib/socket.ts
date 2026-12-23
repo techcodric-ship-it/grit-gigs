@@ -121,7 +121,9 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
     });
 
     socket.on("typing", ({ conversationId, isTyping }: { conversationId: string; isTyping?: boolean }) => {
-      if (!conversationId) return;
+      // Only sockets that passed the party check in conversation:join are in
+      // the room; anyone else must not inject typing events into it.
+      if (!conversationId || !socket.rooms.has(`conv:${conversationId}`)) return;
       socket.to(`conv:${conversationId}`).emit("typing", {
         conversationId,
         userId,
@@ -131,10 +133,10 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
     });
 
     socket.on("message:send", async ({ conversationId, messageText }: { conversationId: string; messageText: string }) => {
-      if (!messageText?.trim()) return;
+      if (typeof messageText !== "string" || !messageText.trim()) return;
       try {
         // Contact details are kept as written so members can share them.
-        const messageTextClean = messageText.trim();
+        const messageTextClean = messageText.trim().slice(0, 5000);
 
         const [conv] = await db.select().from(conversationsTable).where(eq(conversationsTable.id, conversationId));
         if (!conv) return;
@@ -280,7 +282,7 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
     });
 
     socket.on("focus:camera", async ({ roomId, cameraOn }: { roomId: string; cameraOn: boolean }) => {
-      if (!roomId) return;
+      if (!roomId || !socket.rooms.has(`focus:${roomId}`)) return;
       const map = focusRooms.get(roomId);
       const entry = map?.get(socket.id);
       if (entry) entry.cameraOn = cameraOn !== false;
@@ -294,7 +296,9 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
     });
 
     socket.on("focus:chat", async ({ roomId, content }: { roomId: string; content: string }) => {
-      if (!roomId || !content?.trim()) return;
+      // Membership is established by focus:join (which checks the room is
+      // LIVE); without it any signed-in user could post into any room.
+      if (!roomId || typeof content !== "string" || !content.trim() || !socket.rooms.has(`focus:${roomId}`)) return;
       try {
         const [message] = await db
           .insert(focusRoomMessagesTable)
@@ -312,7 +316,11 @@ export function setupSocket(httpServer: HttpServer): SocketServer {
 
     // Generic WebRTC signaling relay (offer / answer / ice candidate).
     socket.on("focus:signal", ({ roomId, to, data }: { roomId: string; to: string; data: unknown }) => {
-      if (!roomId || !to || !data) return;
+      if (!roomId || !to || !data || !socket.rooms.has(`focus:${roomId}`)) return;
+      // Only relay to someone actually in the same focus room.
+      const room = focusRooms.get(roomId);
+      const peerPresent = room ? [...room.values()].some((e) => e.userId === to) : false;
+      if (!peerPresent) return;
       io.to(`user:${to}`).emit("focus:signal", { roomId, from: userId, data });
     });
 

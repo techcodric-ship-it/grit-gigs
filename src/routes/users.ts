@@ -686,7 +686,7 @@ router.get('/users/me/notifications/stream', async (req, res): Promise<void> => 
   try {
     const { verifyAccessToken } = await import('../lib/auth');
     const payload = verifyAccessToken(token);
-    userId = (payload as any).id || (payload as any).sub || null;
+    userId = payload.userId || null;
   } catch (e) { res.status(401).end(); return; }
   if (!userId) { res.status(401).end(); return; }
 

@@ -277,10 +277,13 @@
   function openLogin() {
     closeModals();
     var m = document.getElementById('loginModal');
-    if (m) m.classList.add('open');
+    // Pages without the auth modals (messages/settings/wallet/buy-more):
+    // send the user to the feed, which has them, instead of a dead click.
+    if (!m) { location.href = '/feed?auth=login'; return; }
+    m.classList.add('open');
     setTimeout(function () { var e = document.getElementById('loginEmail'); if (e) e.focus(); }, 60);
   }
-  function openRegister() { closeModals(); var m = document.getElementById('registerModal'); if (m) m.classList.add('open'); }
+  function openRegister() { closeModals(); var m = document.getElementById('registerModal'); if (!m) { location.href = '/feed?auth=register'; return; } m.classList.add('open'); }
 
   // ── Google Sign-In (popup OAuth) ──
   var googleWin = null, googlePending = false, googlePoll = null;
