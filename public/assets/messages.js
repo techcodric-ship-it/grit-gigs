@@ -418,7 +418,7 @@
       var item = document.createElement('div');
       item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '') + (unread ? ' unread' : '');
       item.innerHTML = av +
-        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (!cv.isGroup && cv.otherUser && cv.otherUser.kycVerified ? ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>' : '') + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
+        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (!cv.isGroup && cv.otherUser ? c.badgesHtml(cv.otherUser) : '') + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
         '<div class="clast">' + c.esc(last) + '</div></div>' +
         '<div class="cmeta">' + (lastAt ? '<div>' + c.esc(lastAt) + '</div>' : '') + (unread ? '<div class="badge">' + unread + '</div>' : '') + '</div>';
       item.addEventListener('click', function () { openConv(cv.id); });
@@ -599,7 +599,7 @@
     headerSubBase = sub;
     $('mhead').innerHTML = '<button data-back="1" class="back">‹ Back</button>'
       + '<button type="button" class="mhead-id" data-head-id="1" title="' + (cv.isGroup ? 'Group info' : 'View profile info') + '">'
-      + av + '<span class="t"><span class="nm" style="display:block;">' + c.esc(name) + '</span>'
+      + av + '<span class="t"><span class="nm" style="display:block;">' + c.esc(name) + (!cv.isGroup && cv.otherUser ? c.badgesHtml(cv.otherUser) : '') + '</span>'
       + '<span class="sub' + (isOnlineConv(cv) ? ' online' : '') + '" style="display:block;">' + c.esc(sub) + '</span></span></button>';
     var hid = $('mhead').querySelector('[data-head-id]');
     if (hid) hid.addEventListener('click', function () {
@@ -1278,7 +1278,7 @@
     }
     var senderName = personName(sender, '');
     var nameHtml = (inGroup && !mine && !grouped && senderName)
-      ? '<div class="msg-sender">' + c.esc(senderName) + '</div>' : '';
+      ? '<div class="msg-sender">' + c.esc(senderName) + c.badgesHtml(sender) + '</div>' : '';
     var cardsHtml = sharedAtts.map(sharedCardHtml).join('');
     if (legacy) {
       cardsHtml += '<div class="shared-card shared-loading" data-legacy="1"><div class="shared-media"><div class="shared-shimmer"></div></div>'
@@ -1873,6 +1873,8 @@
       tagline: p.tagline || '',
       city: p.city || '',
       isOnline: !!p.isOnline,
+      kycVerified: !!p.kycVerified,
+      isPro: !!p.isPro,
       lastSeenAt: p.lastSeenAt || null
     };
     if (person.id && presence[person.id]) {
@@ -1902,7 +1904,7 @@
     var on = !!(p.id && onlineIds[p.id]);
     return '<span class="pav-wrap"><img class="pav" src="' + c.esc(p.avatar) + '" alt=""/>'
       + '<i class="ondot' + (on ? ' live' : '') + '" data-presence-id="' + c.esc(p.id || '') + '"></i></span>'
-      + '<div class="person-meta"><div class="person-name">' + c.esc(p.name) + '</div>'
+      + '<div class="person-meta"><div class="person-name">' + c.esc(p.name) + c.badgesHtml(p) + '</div>'
       + (p.sub ? '<div class="person-sub">' + c.esc(p.sub) + '</div>' : '') + '</div>'
       + (p.relation ? '<span class="rel-chip">' + c.esc(p.relation) + '</span>' : '');
   }
@@ -2125,7 +2127,7 @@
       if (m.id === g.ownerId) chips += '<span class="role-chip owner">Owner</span>';
       if (m.id === meId) chips += '<span class="role-chip you">You</span>';
       row.innerHTML = '<img src="' + c.esc(c.avatarFor(m)) + '" alt=""/>'
-        + '<div class="member-meta"><div class="member-name">' + c.esc(personName(m)) + '</div>'
+        + '<div class="member-meta"><div class="member-name">' + c.esc(personName(m)) + c.badgesHtml(m) + '</div>'
         + ((m.tagline || m.city) ? '<div class="member-sub">' + c.esc(m.tagline || m.city) + '</div>' : '') + '</div>' + chips;
       box.appendChild(row);
     });
@@ -2271,7 +2273,7 @@
     data = data || {};
     profileInfo.user = user;
     $('piAv').src = c.avatarFor(user);
-    $('piName').textContent = personName(user);
+    $('piName').innerHTML = c.esc(personName(user)) + c.badgesHtml(user);
     var handle = user.handle || user.username || (c.handleFor ? c.handleFor(user) : '');
     $('piHandle').textContent = [handle ? (String(handle).charAt(0) === '@' ? handle : '@' + handle) : '', user.city || '']
       .filter(Boolean).join(' · ');
@@ -2683,7 +2685,7 @@
     var on = !!onlineIds[person.id];
     $('newChatWho').innerHTML = '<span class="pav-wrap"><img class="pav" src="' + c.esc(person.avatar) + '" alt=""/>'
       + '<i class="ondot' + (on ? ' live' : '') + '" data-presence-id="' + c.esc(person.id) + '"></i></span>'
-      + '<div class="person-meta"><div class="person-name">' + c.esc(person.name) + '</div>'
+      + '<div class="person-meta"><div class="person-name">' + c.esc(person.name) + c.badgesHtml(person) + '</div>'
       + '<div class="person-sub">' + c.esc(presenceLabel(person, person.sub || 'Grit&Gigs member')) + '</div></div>'
       + (person.relation ? '<span class="rel-chip">' + c.esc(person.relation) + '</span>' : '');
     var mutual = person.relation === 'Mutual';

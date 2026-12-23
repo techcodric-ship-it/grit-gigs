@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 import { db, userSubscriptionsTable } from "../db";
 import { getPlan } from "./subscriptions";
+import { attachIsPro } from "./verified-badges";
 
 export async function attachPlanBadges(users: any[]): Promise<void> {
   const userIds = users.map((u: any) => u?.id).filter(Boolean);
@@ -16,6 +17,7 @@ export async function attachPlanBadges(users: any[]): Promise<void> {
   for (const user of users) {
     if (user?.id) user.planBadge = badgeMap[user.id] || null;
   }
+  await attachIsPro(users);
 }
 
 export async function attachPlanBadge(user: any): Promise<void> {

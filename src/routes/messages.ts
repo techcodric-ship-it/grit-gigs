@@ -469,10 +469,11 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
 
   const projectedParticipants = participantsByConv.size
     ? await db
-        .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto })
+        .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified })
         .from(usersTable)
         .where(inArray(usersTable.id, [...new Set(participantRows.map(p => p.userId))]))
     : [];
+  await attachPlanBadges(projectedParticipants);
   const participantUserMap = new Map(projectedParticipants.map(u => [u.id, u]));
 
   // Community groups carry their own photo; squad/project group chats have no
@@ -855,14 +856,14 @@ router.get("/messages/squad/:squadId/group", authenticate, async (req, res): Pro
   ]);
   const memberIds = participants.map(p => p.userId);
   const memberUsers = memberIds.length
-    ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto })
+    ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified })
         .from(usersTable).where(inArray(usersTable.id, memberIds))
     : [];
 
   res.json({
     success: true,
     data: {
-      conversation: { ...conv, members: memberUsers },
+      conversation: { ...conv, members: await (async () => { await attachPlanBadges(memberUsers); return memberUsers; })() },
       squad: squad,
     },
   });
@@ -1264,11 +1265,13 @@ router.get("/messages/follow-connections", authenticate, async (req, res): Promi
           profilePhoto: usersTable.profilePhoto,
           tagline: usersTable.tagline,
           city: usersTable.city,
+          kycVerified: usersTable.kycVerified,
         })
         .from(usersTable)
         .where(inArray(usersTable.id, ids))
     : [];
 
+  await attachPlanBadges(people);
   const relationRank = { Mutual: 0, Follower: 1, Following: 2 } as const;
   const connections = people
     .map((p) => {
@@ -1392,10 +1395,14 @@ router.get("/messages/groups/:groupId", authenticate, async (req, res): Promise<
       firstName: usersTable.firstName,
       lastName: usersTable.lastName,
       profilePhoto: usersTable.profilePhoto,
+      tagline: usersTable.tagline,
+      city: usersTable.city,
+      kycVerified: usersTable.kycVerified,
     })
     .from(conversationParticipantsTable)
     .innerJoin(usersTable, eq(usersTable.id, conversationParticipantsTable.userId))
     .where(eq(conversationParticipantsTable.conversationId, group.conversationId));
+  await attachPlanBadges(members);
   res.json({ success: true, data: { group: { ...group, photoUrl: group.photoUrl ?? null }, members } });
 });
 

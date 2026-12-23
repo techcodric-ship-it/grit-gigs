@@ -759,10 +759,15 @@
     replyTo: null, expanded: {}, byId: {}
   };
 
+  function proTickHtml(u) {
+    if (!u || !u.isPro) return '';
+    return ' <svg class="ptick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" stroke="#fff" stroke-width="1.1" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></svg>';
+  }
   function kycBadgeHtml(u) {
     if (!u || !u.kycVerified) return '';
     return ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
   }
+  function badgesHtml(u) { return proTickHtml(u) + kycBadgeHtml(u); }
   function commentAuthorName(a) {
     a = a || {};
     return [a.firstName, a.lastName].filter(Boolean).join(' ') || 'Hustler';
@@ -773,7 +778,7 @@
     var cname = '<b>' + esc(ca.firstName || 'hustler') + '</b>';
     if (ca.id) cname = '<a class="cmt-name" href="/profile.html?id=' + esc(ca.id) + '">' + cname + '</a>';
     return '<div class="cmt cmt-preview" data-comments="' + esc(postId) + '" role="button" tabindex="0" aria-label="Open comments">' +
-      cname + kycBadgeHtml(ca) + ' <span>' + esc(c.content) + '</span></div>';
+      cname + badgesHtml(ca) + ' <span>' + esc(c.content) + '</span></div>';
   }
   function paintCommentPreview(card, postId, count) {
     var box = card && card.querySelector('.card-comments');
@@ -837,7 +842,7 @@
     return '<div class="comments-row' + (c.parentId ? ' is-reply' : '') + (pending ? ' is-pending' : '') +
       '" data-comment-id="' + esc(c.id || '') + '" data-parent-id="' + esc(c.parentId || '') + '">' +
       '<img class="comments-av" src="' + esc(avatarFor(a)) + '" alt=""/>' +
-      '<div class="comments-body"><div class="comments-line">' + name + kycBadgeHtml(a) +
+      '<div class="comments-body"><div class="comments-line">' + name + badgesHtml(a) +
       '<span class="comments-text">' + commentTextHtml(c.content) + '</span></div>' +
       '<div class="comments-meta">' + meta + '</div></div>' +
       (pending ? '' : commentLikeHtml(c)) + '</div>';
@@ -988,7 +993,7 @@
       '<div class="comments-post-meta"><div class="comments-post-author">' +
       (author.id
         ? '<a href="/profile.html?id=' + esc(author.id) + '">' + esc(commentAuthorName(author)) + '</a>'
-        : esc(commentAuthorName(author))) + kycBadgeHtml(author) +
+        : esc(commentAuthorName(author))) + badgesHtml(author) +
       '<span>' + esc(handleFor(author)) + (p.createdAt ? ' · ' + esc(timeAgo(p.createdAt)) : '') + '</span></div>' +
       (caption ? '<div class="comments-post-caption">' + esc(caption) + '</div>' : '') + '</div>';
   }
@@ -1432,7 +1437,7 @@
     el.innerHTML =
       '<div class="card-head">' +
         '<img class="av" src="' + esc(avatarFor(author)) + '" alt=""/>' +
-        '<div class="who"><a href="/profile.html?id=' + esc(author.id) + '"><div class="nm">' + esc(author.firstName || 'Hustler') + kycBadgeHtml(author) + '</div>' +
+        '<div class="who"><a href="/profile.html?id=' + esc(author.id) + '"><div class="nm">' + esc(author.firstName || 'Hustler') + badgesHtml(author) + '</div>' +
         '<div class="meta">' + esc(handleFor(author)) + (author.city ? ' · ' + esc(author.city) : '') + '</div></a></div>' +
         followBtn +
       '</div>' +
@@ -1836,7 +1841,7 @@
       users.forEach(function (u) {
         html += '<a data-liker href="/profile.html?id=' + esc(u.id) + '" style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;text-decoration:none;color:inherit;">' +
           '<img src="' + esc(avatarFor(u)) + '" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;"/>' +
-          '<span style="min-width:0;"><b>' + esc((u.firstName || 'Hustler') + ' ' + (u.lastName || '')) + '</b>' +
+          '<span style="min-width:0;"><b>' + esc((u.firstName || 'Hustler') + ' ' + (u.lastName || '')) + '</b>' + badgesHtml(u) +
           '<div style="font-size:12.5px;color:var(--ink-2,#6B6780);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.city ? u.city : handleFor(u)) + '</div></span></a>';
       });
       body.innerHTML = html;
@@ -2130,6 +2135,9 @@
     mediaOf: mediaOf,
     primeMedia: primeMedia,
     renderPost: renderPost,
+    badgesHtml: badgesHtml,
+    kycBadgeHtml: kycBadgeHtml,
+    proTickHtml: proTickHtml,
     workStatusInfo: workStatusInfo,
     domComment: domComment,
     openModal: openModal,

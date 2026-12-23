@@ -78,9 +78,19 @@ describe("old-design spots stay fixed", () => {
   });
 
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=89/);
-    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=71/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=90/);
+    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=73/);
     expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=34/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=6/);
+  });
+});
+
+describe("post author badges", () => {
+  it("feed author payload carries kycVerified and isPro", () => {
+    const src = readFileSync(join(process.cwd(), "src/routes/community.ts"), "utf8");
+    expect(src).toContain("kycVerified: usersTable.kycVerified");
+    expect(src).toContain("isPro: proIds.has(post.userId)");
+    const app = pub("assets/feed-app.js");
+    expect(app).toContain("badgesHtml(author)");
   });
 });

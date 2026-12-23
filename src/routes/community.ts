@@ -12,6 +12,8 @@ import { resolveGigAmount, canAfford } from "../lib/wallet-guards";
 import { areConnected } from "../lib/connections";
 import { PLATFORM_COMMISSION_PCT } from "../lib/subscriptions";
 import { applyBarterCompletionToGritScore } from "../gritscore/router";
+import { gritscoreEntitlementsTable } from "../gritscore/schema";
+import { attachIsPro } from "../lib/verified-badges";
 import { postOrderSystemMessage, deliverSystemText, revisionSystemText, completeSystemText, cancelSystemText } from "../lib/order-system-message";
 import { notifyAllUsersNewListing } from "../lib/email";
 import multer from "multer";
@@ -348,6 +350,8 @@ interface PostRowShape {
     email: string | null;
     city: string | null;
     reputationScore: number;
+    kycVerified: boolean;
+    isPro: boolean;
   };
   likedByMe: boolean;
   followingAuthor: boolean;
@@ -414,6 +418,7 @@ async function loadCommentAuthors(commentRows: (typeof communityCommentsTable.$i
       .from(usersTable)
       .where(inArray(usersTable.id, userIds));
   }
+  await attachIsPro(authors);
   const byId = new Map(authors.map((a) => [a.id, a]));
   for (const c of commentRows) {
     const a = byId.get(c.userId);
@@ -491,14 +496,29 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
 
   const workStatusByPost = await loadWorkStatus(rawPosts);
 
-  let authors: { id: string; firstName: string; lastName: string; profilePhoto: string | null; email: string | null; city: string | null; reputationScore: number }[] = [];
+  let authors: { id: string; firstName: string; lastName: string; profilePhoto: string | null; email: string | null; city: string | null; reputationScore: number; kycVerified: boolean }[] = [];
   if (authorIds.length) {
     authors = await db
-      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, email: usersTable.email, city: usersTable.city, reputationScore: usersTable.reputationScore })
+      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, email: usersTable.email, city: usersTable.city, reputationScore: usersTable.reputationScore, kycVerified: usersTable.kycVerified })
       .from(usersTable)
       .where(inArray(usersTable.id, authorIds));
   }
   const authorById = new Map(authors.map((a) => [a.id, a]));
+  const proIds = new Set<string>();
+  if (authorIds.length) {
+    try {
+      const pros = await db
+        .select({ userId: gritscoreEntitlementsTable.userId })
+        .from(gritscoreEntitlementsTable)
+        .where(and(
+          inArray(gritscoreEntitlementsTable.userId, authorIds),
+          eq(gritscoreEntitlementsTable.kind, "GRITSCORE_PRO"),
+          eq(gritscoreEntitlementsTable.status, "ACTIVE"),
+          gt(gritscoreEntitlementsTable.expiresAt, new Date()),
+        ));
+      for (const r of pros) proIds.add(r.userId);
+    } catch { /* Pro tick is decorative; never fail the feed for it */ }
+  }
 
   const commentData = await loadCommentCounts(postIds);
   const commentAuthorMap = await loadCommentAuthors(
@@ -517,6 +537,7 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
       email: null,
       city: null,
       reputationScore: 0,
+      kycVerified: false,
     };
     const allComments = commentData[post.id]?.rows ?? [];
     const authorsForPost = commentAuthorMap[post.id] ?? [];
@@ -526,7 +547,7 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
     });
     return {
       post: { ...post, viewCount: visibleViewCount(post) },
-      author,
+      author: { ...author, isPro: proIds.has(post.userId) },
       likedByMe: likedSet.has(post.id),
       followingAuthor: followingSet.has(post.userId),
       comments,
@@ -956,6 +977,7 @@ router.get("/community/posts/:id/comments", optionalAuth, async (req: Request, r
         .limit(1)
     : [];
 
+  await attachIsPro([...topRows, ...replyRows, ...(latestRow ? [latestRow] : [])].map((c) => c.author));
   const allIds = [...topRows, ...replyRows, ...(latestRow ? [latestRow] : [])].map((c) => c.id);
   const likeCountById = new Map<string, number>();
   const likedByMe = new Set<string>();
@@ -1179,12 +1201,14 @@ router.get("/community/posts/:id/likers", optionalAuth, async (req: Request, res
       lastName: usersTable.lastName,
       profilePhoto: usersTable.profilePhoto,
       city: usersTable.city,
+      kycVerified: usersTable.kycVerified,
     })
     .from(communityLikesTable)
     .innerJoin(usersTable, eq(communityLikesTable.userId, usersTable.id))
     .where(eq(communityLikesTable.postId, postId))
     .orderBy(desc(communityLikesTable.createdAt))
     .limit(limit);
+  await attachIsPro(users);
   res.status(200).json({ success: true, data: { users, total: totalRow?.n ?? 0 } });
 });
 
@@ -1428,7 +1452,7 @@ router.get("/community/users/:id", optionalAuth, async (req: Request, res: Respo
   res.status(200).json({
     success: true,
     data: {
-      user: { ...user, gritScore },
+      user: { ...user, gritScore, isPro: await (async () => { const holder: any[] = [{ id: user.id }]; await attachIsPro(holder); return !!holder[0].isPro; })() },
       posts: Number(postStats?.posts ?? 0),
       likes: Number(postStats?.likes ?? 0) + Number(likesGiven?.c ?? 0),
       comments: Number(postStats?.comments ?? 0) + Number(commentsMade?.c ?? 0),
@@ -1577,6 +1601,7 @@ async function loadFollowRows(
     for (const m of theirs) followsMe.add(m.followerId);
   }
 
+  await attachIsPro(rows);
   return {
     users: rows.map((r) => ({
       id: r.id,
@@ -1586,6 +1611,7 @@ async function loadFollowRows(
       city: r.city,
       tagline: r.tagline,
       kycVerified: r.kycVerified,
+      isPro: (r as any).isPro ?? false,
       followedAt: r.followedAt,
       isFollowing: isFollowing.has(r.id),
       followsMe: followsMe.has(r.id),
@@ -1830,10 +1856,11 @@ router.get("/community/orders", authenticate, async (req: Request, res: Response
   const posts: { id: string; kind: typeof communityPostsTable.$inferSelect.kind; content: string; coverUrl: string | null; priceInr: number | null }[] = postIds.length
     ? await db.select({ id: communityPostsTable.id, kind: communityPostsTable.kind, content: communityPostsTable.content, coverUrl: communityPostsTable.coverUrl, priceInr: communityPostsTable.priceInr }).from(communityPostsTable).where(inArray(communityPostsTable.id, postIds))
     : [];
-  const users: { id: string; firstName: string; lastName: string; profilePhoto: string | null }[] = userIds.length
-    ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto }).from(usersTable).where(inArray(usersTable.id, userIds))
+  const users: { id: string; firstName: string; lastName: string; profilePhoto: string | null; kycVerified: boolean }[] = userIds.length
+    ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified }).from(usersTable).where(inArray(usersTable.id, userIds))
     : [];
 
+  await attachIsPro(users);
   const postById = new Map(posts.map(p => [p.id, p] as const));
   const userById = new Map(users.map(u => [u.id, u] as const));
 
@@ -1893,8 +1920,8 @@ router.get("/community/orders/:id", authenticate, async (req: Request, res: Resp
     .where(eq(communityPostsTable.id, order.postId))
     .limit(1);
   const [buyer, seller] = await Promise.all([
-    db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto }).from(usersTable).where(eq(usersTable.id, order.buyerId)).limit(1),
-    db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto }).from(usersTable).where(eq(usersTable.id, order.sellerId)).limit(1),
+    db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified }).from(usersTable).where(eq(usersTable.id, order.buyerId)).limit(1),
+    db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified }).from(usersTable).where(eq(usersTable.id, order.sellerId)).limit(1),
   ]);
   const deliveries = await db
     .select()
@@ -1904,8 +1931,9 @@ router.get("/community/orders/:id", authenticate, async (req: Request, res: Resp
 
   const deliveryUserIds = [...new Set(deliveries.map(d => d.senderId))];
   const deliveryUsers = deliveryUserIds.length
-    ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto }).from(usersTable).where(inArray(usersTable.id, deliveryUserIds))
+    ? await db.select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, kycVerified: usersTable.kycVerified }).from(usersTable).where(inArray(usersTable.id, deliveryUserIds))
     : [];
+  await attachIsPro([...buyer, ...seller, ...deliveryUsers]);
   const userById = new Map(deliveryUsers.map(u => [u.id, u]));
 
   const [myReview] = await db
