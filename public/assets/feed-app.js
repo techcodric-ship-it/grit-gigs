@@ -704,7 +704,7 @@
   // closed:true means a bid would be wasted, so the bid button is suppressed.
   var WORK_STATES = {
     OPEN: { label: 'Open for offers', cls: 'open', closed: false, cta: '', note: '' },
-    PENDING: { label: 'Offers pending', cls: 'pending', closed: false, cta: '', note: 'waiting on the poster' },
+    PENDING: { label: 'Offers pending', cls: 'pending', closed: false, cta: '', note: 'Waiting for them to deliver' },
     IN_PROGRESS: { label: 'Work in progress', cls: 'busy', closed: true, cta: 'Work already in progress', note: 'do not bid' },
     REVISION: { label: 'Revisions in progress', cls: 'busy', closed: true, cta: 'Revisions in progress', note: 'do not bid' },
     DELIVERED: { label: 'Delivered', cls: 'busy', closed: true, cta: 'Already delivered', note: 'awaiting approval' },
