@@ -2514,4 +2514,4 @@ html.gs-public #gsPreviewModal { display: none !important; }
 }
 
 /* Verified tick shown only for GritScore Pro (paid) card owners. */
-.gs-pro-tick{display:inline-block;width:.72em;height:.72em;margin-left:.18em;vertical-align:-.06em;flex:none}
+.gs-pro-tick{display:inline-block;width:.88em;height:.88em;margin-left:.22em;vertical-align:-.14em;flex:none;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85))}

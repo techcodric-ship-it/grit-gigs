@@ -183,8 +183,10 @@ function initials(name: string): string {
 function plural(n: number, word: string): string { return n === 1 ? word : `${word}s`; }
 
 function proTick(x: number, y: number, size: number): string {
+  // Crisp seal: white halo separates it from dark/photo backgrounds, thick
+  // white check stays legible at download size (was a tiny purple blob).
   const s = size / 24;
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><path fill="#6C3FE8" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.6 12.2 2.3 2.3 4.5-4.7"/></g>`;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><path fill="#6C3FE8" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></g>`;
 }
 function stars(x: number, y: number, size: number, value: number, empty: string): string {
   // Five glyphs, filled portion clipped like the real .gs-flip-stars.
@@ -239,7 +241,7 @@ function frontInner(data: CardData, photoDataUri?: string | null): string {
   const x = 48;
   let y = 952; // name baseline
   const nameSvg = `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${nameSize}" font-weight="800" letter-spacing="-1" fill="${t.frontInk}">${esc(name)}</text>` +
-    (data.watermark ? "" : proTick(x + textW(name, nameSize, 800) + 16, y - nameSize * 0.78, nameSize * 0.72));
+    (data.watermark ? "" : proTick(x + textW(name, nameSize, 800) * 1.09 + 10, y - nameSize * 0.88, nameSize * 0.9));
   y += 14;
   let headSvg = "";
   if (subline) {
@@ -337,7 +339,7 @@ function backInner(data: CardData): string {
   parts.push(`<rect x="${CARD_W - x - tierW}" y="${y}" width="${tierW.toFixed(0)}" height="42" rx="21" fill="${t.accent}"/><text x="${CARD_W - x - tierW / 2}" y="${y + 29}" text-anchor="middle" font-family="${FONT}" font-size="22" font-weight="700" fill="${t.accentInk}">${esc(tierLabel)}</text>`);
   const nameSize = name.length > 22 ? 32 : 41; // 6cqw, stepped down for long names
   parts.push(`<text x="${x}" y="${y + 38}" font-family="${FONT}" font-size="${nameSize}" font-weight="800" letter-spacing="-1" fill="${t.ink}">${esc(name)}</text>` +
-    (data.watermark ? "" : proTick(x + textW(name, nameSize, 800) + 14, y + 38 - nameSize * 0.78, nameSize * 0.72)));
+    (data.watermark ? "" : proTick(x + textW(name, nameSize, 800) * 1.09 + 10, y + 38 - nameSize * 0.88, nameSize * 0.9)));
   const sub = data.roles?.length ? data.roles.join(" · ") : (data.verification || "Self-reported");
   parts.push(`<text x="${x}" y="${y + 72}" font-family="${FONT}" font-size="22" fill="${t.muted}">${esc(truncate(sub, 44))}</text>`);
   y += 96;
