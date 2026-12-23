@@ -25,6 +25,8 @@ export const conversationsTable = pgTable("conversations", {
     .references(() => usersTable.id),
   isGroup: boolean("is_group").default(false).notNull(),
   groupName: text("group_name"),
+  groupPhotoUrl: text("group_photo_url"),
+  groupBannerUrl: text("group_banner_url"),
   groupId: uuid("group_id").references(() => squadsTable.id, { onDelete: "cascade" }),
   orderId: uuid("order_id").unique().references(() => ordersTable.id),
   squadOrderId: uuid("squad_order_id").unique().references(() => squadOrdersTable.id, { onDelete: "cascade" }),
@@ -99,6 +101,7 @@ export const communityGroupsTable = pgTable("community_groups", {
   name: text("name").notNull(),
   description: text("description"),
   photoUrl: text("photo_url"),
+  bannerUrl: text("banner_url"),
   ownerId: uuid("owner_id")
     .notNull()
     .references(() => usersTable.id, { onDelete: "cascade" }),

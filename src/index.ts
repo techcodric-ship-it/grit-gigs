@@ -1099,6 +1099,9 @@ $mig$
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS banner_photo TEXT`);
       // ── Community group photo (table may predate the column in prod) ──
       await col(`ALTER TABLE community_groups ADD COLUMN IF NOT EXISTS photo_url TEXT`);
+      await col(`ALTER TABLE community_groups ADD COLUMN IF NOT EXISTS banner_url TEXT`);
+      await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS group_photo_url TEXT`);
+      await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS group_banner_url TEXT`);
       // ── Presence + message requests ──
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ`);
       await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS request_status TEXT DEFAULT 'accepted' NOT NULL`);

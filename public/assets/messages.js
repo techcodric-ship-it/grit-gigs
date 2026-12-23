@@ -2021,11 +2021,11 @@
   function applyGroupPhoto(groupId, photoUrl) {
     groups.forEach(function (g) { if (g.id === groupId) g.photoUrl = photoUrl || ''; });
     convs.forEach(function (cv) {
-      if (cv.isGroup && (cv.communityGroupId === groupId || cv.groupId === groupId)) cv.groupPhoto = photoUrl || '';
+      if (cv.isGroup && (cv.id === groupId || cv.communityGroupId === groupId || cv.groupId === groupId)) cv.groupPhoto = photoUrl || '';
     });
     renderGroups();
     renderConversations();
-    if (activeConv && activeConv.isGroup && (activeConv.communityGroupId === groupId || activeConv.groupId === groupId)) {
+    if (activeConv && activeConv.isGroup && (activeConv.id === groupId || activeConv.communityGroupId === groupId || activeConv.groupId === groupId)) {
       activeConv.groupPhoto = photoUrl || '';
       renderHeader(activeConv);
     }
@@ -2106,12 +2106,16 @@
     if (photo) { img.src = photo; img.style.display = 'block'; fb.style.display = 'none'; }
     else { img.removeAttribute('src'); img.style.display = 'none'; fb.style.display = 'flex'; fb.textContent = initialOf(g.name); }
     var circle = $('gdPhotoCircle');
-    var canPhoto = groupDetail.isOwner && g.isCommunityGroup !== false;
+    var canPhoto = groupDetail.isOwner;
     circle.classList.toggle('clickable', canPhoto);
     if (canPhoto) circle.setAttribute('for', 'gdPhotoFile'); else circle.removeAttribute('for');
     $('gdPhotoBadge').style.display = canPhoto ? 'flex' : 'none';
     $('gdPhotoActs').className = 'gd-photo-acts' + (canPhoto ? ' on' : '');
     $('gdPhotoRemove').style.display = photo ? '' : 'none';
+    var banner = g.bannerUrl || g.groupBanner || '';
+    var bimg = $('gdBannerImg');
+    if (banner) { bimg.src = banner; bimg.style.display = 'block'; } else { bimg.removeAttribute('src'); bimg.style.display = 'none'; }
+    $('gdBannerRemove').style.display = banner ? '' : 'none';
     // Invite stays owner-only (backend enforces it too).
     $('gdInviteWrap').style.display = groupDetail.isOwner ? '' : 'none';
     $('gdMembersHead').textContent = 'Members · ' + count;
@@ -2196,7 +2200,7 @@
       var cv = activeConv;
       if (!cv || !cv.isGroup) { c.toast('Could not load group details', true); return; }
       groupDetail.id = cv.communityGroupId || cv.id;
-      groupDetail.group = { id: groupDetail.id, name: convName(cv), description: '', photoUrl: groupPhotoOf(cv) || null, ownerId: null };
+      groupDetail.group = { id: groupDetail.id, name: convName(cv), description: '', photoUrl: groupPhotoOf(cv) || null, bannerUrl: cv.groupBanner || null, ownerId: null };
       groupDetail.members = cv.members || [];
       groupDetail.isOwner = false;
       $('gdErr').textContent = '';
@@ -2269,6 +2273,46 @@
     }).catch(function (e) {
       setGroupPhotoBusy(false);
       $('gdErr').textContent = (e && e.message) || 'Could not remove photo';
+    });
+  }
+
+  function changeGroupBanner(file) {
+    if (!file || !groupDetail.id || groupDetail.photoBusy) return;
+    setGroupPhotoBusy(true, 'Uploading…');
+    $('gdErr').textContent = '';
+    var fd = new FormData(); fd.append('banner', file);
+    fetch(API + '/messages/groups/' + encodeURIComponent(groupDetail.id) + '/banner', {
+      method: 'POST', headers: { 'Authorization': 'Bearer ' + c.token() }, body: fd
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || d.success === false) throw new Error(d.message || 'Could not upload banner');
+        setGroupPhotoBusy(false);
+        groupDetail.group.bannerUrl = (d.data && d.data.bannerUrl) || d.bannerUrl || '';
+        convs.forEach(function (cv) { if (cv.isGroup && (cv.id === groupDetail.id || cv.communityGroupId === groupDetail.id)) cv.groupBanner = groupDetail.group.bannerUrl; });
+        renderGroupDetail();
+        c.toast('Group banner updated');
+      });
+    }).catch(function (e) {
+      setGroupPhotoBusy(false);
+      $('gdErr').textContent = (e && e.message) || 'Could not upload banner';
+    });
+  }
+  function removeGroupBanner() {
+    if (!groupDetail.id || groupDetail.photoBusy) return;
+    setGroupPhotoBusy(true, 'Removing…');
+    fetch(API + '/messages/groups/' + encodeURIComponent(groupDetail.id) + '/banner', {
+      method: 'DELETE', headers: { 'Authorization': 'Bearer ' + c.token() }
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || d.success === false) throw new Error(d.message || 'Could not remove banner');
+        setGroupPhotoBusy(false);
+        groupDetail.group.bannerUrl = '';
+        renderGroupDetail();
+        c.toast('Group banner removed');
+      });
+    }).catch(function (e) {
+      setGroupPhotoBusy(false);
+      $('gdErr').textContent = (e && e.message) || 'Could not remove banner';
     });
   }
 
@@ -2834,6 +2878,14 @@
     changeGroupPhoto(f);
   });
   $('#gdPhotoRemove').addEventListener('click', removeGroupPhoto);
+  $('#gdBannerFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (f && !/^image\//.test(f.type || '')) { $('gdErr').textContent = 'Choose an image for the group banner'; return; }
+    if (f && f.size > 10 * 1024 * 1024) { $('gdErr').textContent = 'Group banner must be under 10 MB'; return; }
+    changeGroupBanner(f);
+  });
+  $('#gdBannerRemove').addEventListener('click', removeGroupBanner);
   $('#gdClose').addEventListener('click', function () { $('groupDetailModal').classList.remove('open'); });
   $('#groupDetailModal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
 

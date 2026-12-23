@@ -65,10 +65,10 @@ describe("group photo", () => {
   });
 
   it("upload is owner-only, image-only, 5 MB, field 'photo'", () => {
-    expect(routes).toContain('groupPhotoUpload.single("photo")');
+    expect(routes).toContain('req.path.endsWith("/banner") ? "banner" : "photo"');
     expect(routes).toMatch(/groupPhotoUpload = multer\(\{\s*\n\s*storage,\s*\n\s*limits: \{ fileSize: 5 \* 1024 \* 1024 \}/);
     expect(routes).toContain('"Only the group owner can change the group photo"');
-    const post = routeBlock('"/messages/groups/:groupId/photo"');
+    const post = routes.slice(routes.indexOf("function groupImageRoutes"), routes.indexOf('router.post("/messages/groups/:groupId/join"'));
     expect(post).toContain("authenticate");
     expect(post).toContain("requireGroupOwner");
     expect(post).toContain('"groups"'); // Supabase folder
@@ -76,9 +76,9 @@ describe("group photo", () => {
   });
 
   it("DELETE clears the photo, owner-only", () => {
-    const del = routeBlock('router.delete("/messages/groups/:groupId/photo"');
+    const del = routes.slice(routes.indexOf("function groupImageRoutes"), routes.indexOf('router.post("/messages/groups/:groupId/join"'));
     expect(del).toContain("requireGroupOwner");
-    expect(del).toContain("photoUrl: null");
+    expect(del).toContain("setGroupImage(group, kind, null)");
   });
 
   it("conversations list exposes groupPhoto + communityGroupId", () => {
@@ -160,5 +160,29 @@ describe("group details resolution (Pixel Forge regression)", () => {
     expect(js).not.toContain("openGroupDetail(activeGroupId");
     expect(js).toContain("localFallback");
     expect(js).toContain("groupDetail.members = cv.members || []");
+  });
+});
+
+describe("group photo + banner all group types", () => {
+  const js = readFileSync(resolve(ROOT, "public", "assets", "messages.js"), "utf8");
+  const html = readFileSync(resolve(ROOT, "public", "messages.html"), "utf8");
+  it("schema + migrations carry banner/photo columns", () => {
+    expect(schema).toContain('bannerUrl: text("banner_url")');
+    expect(schema).toContain('groupPhotoUrl: text("group_photo_url")');
+    expect(schema).toContain('groupBannerUrl: text("group_banner_url")');
+    expect(index).toContain("ALTER TABLE conversations ADD COLUMN IF NOT EXISTS group_banner_url TEXT");
+  });
+  it("owner check resolves any group type; routes cover photo and banner", () => {
+    expect(routes).toContain("const group = await resolveGroup(String(req.params.groupId");
+    expect(routes).toContain('groupImageRoutes("photo")');
+    expect(routes).toContain('groupImageRoutes("banner")');
+    expect(routes).toContain("groupBannerUrl: url");
+  });
+  it("client shows controls to owner for every group, banner displayed", () => {
+    expect(js).toContain("var canPhoto = groupDetail.isOwner;");
+    expect(js).not.toContain("isCommunityGroup !== false");
+    expect(html).toContain('id="gdBannerImg"');
+    expect(html).toContain('id="gdBannerChange"');
+    expect(js).toContain("changeGroupBanner");
   });
 });

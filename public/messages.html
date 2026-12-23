@@ -925,18 +925,22 @@
 <div class="modal-backdrop" id="groupDetailModal">
   <div class="modal">
     <div class="gd-head">
+      <img id="gdBannerImg" alt="" style="display:none;position:absolute;left:0;right:0;top:0;height:104px;width:100%;object-fit:cover;border-radius:0 0 28px 28px;"/>
       <label class="grp-photo-circle" id="gdPhotoCircle" title="Group photo">
         <span class="grp-tile" id="gdPhotoFallback">G</span>
         <img id="gdPhotoImg" alt="" style="display:none;"/>
         <span class="grp-photo-badge" id="gdPhotoBadge" style="display:none;"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.2"/></svg></span>
       </label>
       <input type="file" id="gdPhotoFile" accept="image/*" style="display:none;"/>
+      <input type="file" id="gdBannerFile" accept="image/*" style="display:none;"/>
       <h3 id="gdName"></h3>
       <div class="sub" id="gdDesc" style="margin:0;"></div>
       <div class="gd-meta" id="gdMeta"></div>
       <div class="gd-photo-acts" id="gdPhotoActs">
         <label for="gdPhotoFile" id="gdPhotoChange">Change photo</label>
         <button type="button" class="danger" id="gdPhotoRemove" style="display:none;">Remove photo</button>
+        <label for="gdBannerFile" id="gdBannerChange">Change banner</label>
+        <button type="button" class="danger" id="gdBannerRemove" style="display:none;">Remove banner</button>
       </div>
     </div>
     <div class="gd-section">
@@ -1018,7 +1022,7 @@
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
-  <script src="/assets/messages.js?v=35"></script>
+  <script src="/assets/messages.js?v=36"></script>
 
 </body>
 </html>

@@ -86,7 +86,7 @@ const groupPhotoUpload = multer({
 });
 
 function runGroupPhotoUpload(req: Request, res: Response, next: NextFunction): void {
-  groupPhotoUpload.single("photo")(req, res, (err: unknown) => {
+  groupPhotoUpload.single(req.path.endsWith("/banner") ? "banner" : "photo")(req, res, (err: unknown) => {
     if (err) {
       const msg = err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE"
         ? "Group photo is larger than 5 MB"
@@ -269,14 +269,10 @@ async function notifyMessageRequest(req: Request, recipientId: string, convId: s
   if (io) io.to(`user:${recipientId}`).emit("message:request", { conversationId: convId, requestStatus: "pending", fromUserId: req.user!.id });
 }
 
-type CommunityGroupRow = typeof communityGroupsTable.$inferSelect;
 
 /** Loads the group and rejects non-owners before any upload is accepted. */
 async function requireGroupOwner(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const groupId = String(req.params.groupId || "");
-  const [group] = UUID_RE.test(groupId)
-    ? await db.select().from(communityGroupsTable).where(eq(communityGroupsTable.id, groupId)).limit(1)
-    : [];
+  const group = await resolveGroup(String(req.params.groupId || ""), req.user!.id);
   if (!group) {
     res.status(404).json({ success: false, message: "Group not found" });
     return;
@@ -285,7 +281,7 @@ async function requireGroupOwner(req: Request, res: Response, next: NextFunction
     res.status(403).json({ success: false, message: "Only the group owner can change the group photo" });
     return;
   }
-  (req as Request & { communityGroup?: CommunityGroupRow }).communityGroup = group;
+  (req as Request & { resolvedGroup?: ResolvedGroup }).resolvedGroup = group;
   next();
 }
 
@@ -482,7 +478,7 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
   const groupConvIds = conversations.filter(c => c.isGroup).map(c => c.id);
   const communityGroupRows = groupConvIds.length
     ? await db
-        .select({ id: communityGroupsTable.id, conversationId: communityGroupsTable.conversationId, photoUrl: communityGroupsTable.photoUrl })
+        .select({ id: communityGroupsTable.id, conversationId: communityGroupsTable.conversationId, photoUrl: communityGroupsTable.photoUrl, bannerUrl: communityGroupsTable.bannerUrl })
         .from(communityGroupsTable)
         .where(inArray(communityGroupsTable.conversationId, groupConvIds))
     : [];
@@ -497,7 +493,8 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
         otherUser: null,
         isGroup: true,
         groupName: c.groupName ?? "Circle Chat",
-        groupPhoto: communityGroupByConv.get(c.id)?.photoUrl ?? null,
+        groupPhoto: communityGroupByConv.get(c.id)?.photoUrl ?? c.groupPhotoUrl ?? null,
+        groupBanner: communityGroupByConv.get(c.id)?.bannerUrl ?? c.groupBannerUrl ?? null,
         communityGroupId: communityGroupByConv.get(c.id)?.id ?? null,
         members,
         clientId: teamProj ? teamProj.userId : null,
@@ -1371,6 +1368,7 @@ router.get("/messages/groups", authenticate, async (req, res): Promise<void> => 
       groups: groups.map((g) => ({
         ...g,
         photoUrl: g.photoUrl ?? null,
+        bannerUrl: g.bannerUrl ?? null,
         memberCount: memberCounts.get(g.conversationId) ?? 0,
         joined: myGroups.has(g.conversationId),
       })),
@@ -1388,7 +1386,7 @@ router.get("/messages/groups", authenticate, async (req, res): Promise<void> => 
 // conversation. Never throws on a non-UUID id (Postgres would 500 on the
 // uuid comparison).
 type ResolvedGroup = {
-  id: string; name: string; description: string | null; photoUrl: string | null;
+  id: string; name: string; description: string | null; photoUrl: string | null; bannerUrl: string | null;
   ownerId: string; conversationId: string; createdAt: Date;
   conv: typeof conversationsTable.$inferSelect | null;
   isCommunityGroup: boolean;
@@ -1403,7 +1401,7 @@ async function resolveGroup(gid: string, meId: string): Promise<ResolvedGroup | 
   if (group) {
     const [conv] = await db.select().from(conversationsTable)
       .where(eq(conversationsTable.id, group.conversationId)).limit(1);
-    return { ...group, conv: conv ?? null, isCommunityGroup: true };
+    return { ...group, photoUrl: group.photoUrl ?? conv?.groupPhotoUrl ?? null, bannerUrl: group.bannerUrl ?? conv?.groupBannerUrl ?? null, conv: conv ?? null, isCommunityGroup: true };
   }
   const convs = await db.select().from(conversationsTable).where(and(
     eq(conversationsTable.isGroup, true),
@@ -1435,7 +1433,7 @@ async function resolveGroup(gid: string, meId: string): Promise<ResolvedGroup | 
     if (squad) { ownerId = squad.leaderId ?? ownerId; description = squad.description ?? null; }
   }
   return {
-    id: conv.id, name: conv.groupName ?? "Group", description, photoUrl: null,
+    id: conv.id, name: conv.groupName ?? "Group", description, photoUrl: conv.groupPhotoUrl ?? null, bannerUrl: conv.groupBannerUrl ?? null,
     ownerId, conversationId: conv.id, createdAt: conv.createdAt, conv, isCommunityGroup: false,
   };
 }
@@ -1480,62 +1478,66 @@ router.get("/messages/groups/:groupId", authenticate, async (req, res): Promise<
       : [];
     await attachPlanBadges(members);
     const { conv: _conv, ...groupOut } = group;
-    res.json({ success: true, data: { group: { ...groupOut, photoUrl: group.photoUrl ?? null }, members } });
+    res.json({ success: true, data: { group: { ...groupOut, photoUrl: group.photoUrl ?? null, bannerUrl: group.bannerUrl ?? null }, members } });
   } catch (err) {
     console.error("[messages] group details failed", err);
     res.status(500).json({ success: false, message: "Could not load group details" });
   }
 });
 
-router.post(
-  "/messages/groups/:groupId/photo",
-  authenticate,
-  requireGroupOwner,
-  runGroupPhotoUpload,
-  async (req, res): Promise<void> => {
-    const group = (req as Request & { communityGroup?: CommunityGroupRow }).communityGroup!;
-    if (!req.file) {
-      res.status(400).json({ success: false, message: "No group photo uploaded" });
-      return;
-    }
-    try {
-      const supabaseUrl = await uploadToSupabase(
-        fs.readFileSync(req.file.path),
-        req.file.originalname,
-        "groups",
-        false,
-        req.file.mimetype,
-      );
-      const photoUrl = supabaseUrl || `/uploads/messages/${req.file.filename}`;
-      await db
-        .update(communityGroupsTable)
-        .set({ photoUrl })
-        .where(eq(communityGroupsTable.id, group.id));
-      if (supabaseUrl) {
-        // The local copy was only a staging file for the Supabase upload.
+// Group photo + banner: owner-only, works for community, squad and project
+// group chats. Community groups store on community_groups; other group chats
+// store on the conversation row.
+async function setGroupImage(group: ResolvedGroup, kind: "photo" | "banner", url: string | null): Promise<void> {
+  if (group.isCommunityGroup) {
+    await db.update(communityGroupsTable)
+      .set(kind === "photo" ? { photoUrl: url } : { bannerUrl: url })
+      .where(eq(communityGroupsTable.id, group.id));
+  } else {
+    await db.update(conversationsTable)
+      .set(kind === "photo" ? { groupPhotoUrl: url } : { groupBannerUrl: url })
+      .where(eq(conversationsTable.id, group.conversationId));
+  }
+}
+function groupImageRoutes(kind: "photo" | "banner"): void {
+  router.post(
+    `/messages/groups/:groupId/${kind}`,
+    authenticate,
+    requireGroupOwner,
+    runGroupPhotoUpload,
+    async (req, res): Promise<void> => {
+      const group = (req as Request & { resolvedGroup?: ResolvedGroup }).resolvedGroup!;
+      if (!req.file) {
+        res.status(400).json({ success: false, message: `No group ${kind} uploaded` });
+        return;
+      }
+      try {
+        const supabaseUrl = await uploadToSupabase(
+          fs.readFileSync(req.file.path), req.file.originalname, "groups", false, req.file.mimetype,
+        );
+        const url = supabaseUrl || `/uploads/messages/${req.file.filename}`;
+        await setGroupImage(group, kind, url);
+        if (supabaseUrl) fs.promises.unlink(req.file.path).catch(() => {});
+        const old = kind === "photo" ? group.photoUrl : group.bannerUrl;
+        if (old && old !== url) void removeStoredGroupPhoto(old);
+        const key = kind === "photo" ? "photoUrl" : "bannerUrl";
+        res.json({ success: true, data: { [key]: url }, [key]: url });
+      } catch (err: unknown) {
         fs.promises.unlink(req.file.path).catch(() => {});
+        res.status(500).json({ success: false, message: err instanceof Error ? err.message : String(err) });
       }
-      if (group.photoUrl && group.photoUrl !== photoUrl) {
-        void removeStoredGroupPhoto(group.photoUrl);
-      }
-      res.json({ success: true, data: { photoUrl }, photoUrl });
-    } catch (err: unknown) {
-      fs.promises.unlink(req.file.path).catch(() => {});
-      const msg = err instanceof Error ? err.message : String(err);
-      res.status(500).json({ success: false, message: msg });
-    }
-  },
-);
-
-router.delete("/messages/groups/:groupId/photo", authenticate, requireGroupOwner, async (req, res): Promise<void> => {
-  const group = (req as Request & { communityGroup?: CommunityGroupRow }).communityGroup!;
-  await db
-    .update(communityGroupsTable)
-    .set({ photoUrl: null })
-    .where(eq(communityGroupsTable.id, group.id));
-  void removeStoredGroupPhoto(group.photoUrl);
-  res.json({ success: true, data: { photoUrl: null }, photoUrl: null });
-});
+    },
+  );
+  router.delete(`/messages/groups/:groupId/${kind}`, authenticate, requireGroupOwner, async (req, res): Promise<void> => {
+    const group = (req as Request & { resolvedGroup?: ResolvedGroup }).resolvedGroup!;
+    await setGroupImage(group, kind, null);
+    void removeStoredGroupPhoto(kind === "photo" ? group.photoUrl : group.bannerUrl);
+    const key = kind === "photo" ? "photoUrl" : "bannerUrl";
+    res.json({ success: true, data: { [key]: null }, [key]: null });
+  });
+}
+groupImageRoutes("photo");
+groupImageRoutes("banner");
 
 router.post("/messages/groups/:groupId/join", authenticate, async (req, res): Promise<void> => {
   const group = await resolveGroup(String(req.params.groupId), req.user!.id);
