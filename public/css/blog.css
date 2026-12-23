@@ -112,3 +112,10 @@ body article:not(.page-content) table{display:block;overflow-x:auto;border-colla
 body article:not(.page-content) th{background:linear-gradient(135deg,#6C3FE8,#8b5cf6);color:#fff;font-family:Syne,sans-serif;padding:15px 18px;text-align:left;white-space:nowrap}
 body article:not(.page-content) td{padding:14px 18px;border-top:1px solid #f0ebfb;color:#35313f}
 @media(max-width:640px){body .article-hero{padding:104px 18px 40px!important}body article:not(.page-content){padding:104px 18px 64px!important}}
+
+/* Mobile tap targets + button alignment (alignment audit) */
+@media(max-width:760px){
+  body .btn-sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  body .nav-logo{min-height:44px}
+  body .foot-col a{display:block;padding:8px 0;margin-bottom:2px}
+}

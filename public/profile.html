@@ -3,11 +3,11 @@
 <head>
 <script>try{if(!localStorage.getItem('se_token')){location.replace('/');}}catch(e){}</script>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex, follow"/>
 <title>Profile — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=94"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=95"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
 <style>
 .pcard{background:#fff;border:1px solid #ececf0;border-radius:16px;margin-bottom:14px;overflow:hidden}
 .pbanner{height:120px;background:linear-gradient(115deg,#111 0%,#2b2b33 55%,#eab308 175%)}
@@ -61,7 +61,7 @@
 .plabel.mt{padding-top:16px}
 .pempty{font-size:13px;color:#9ca3af;font-style:italic;padding:6px 22px 16px}
 .pempty.n{padding-bottom:6px}
-.workgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;padding:14px 22px 20px}
+.workgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:12px;padding:14px 22px 20px}
 .workcard{border:1px solid #ececf0;border-radius:12px;overflow:hidden;background:#fafafa;display:flex;flex-direction:column}
 .workcard img{width:100%;height:120px;object-fit:cover;background:#F0EAFF;display:block}
 .workcard .wb{padding:10px 12px 12px}
@@ -93,7 +93,7 @@
 .kycsub.bad{color:#b91c1c}
 .kycform{margin-top:14px}
 .kycfields{display:flex;gap:12px;flex-wrap:wrap}
-.kycfield{flex:1;min-width:190px}
+.kycfield{flex:1;min-width:min(190px,100%)}
 .kycfield label{display:block;font-size:11.5px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
 .kycfield select,.kycfield input[type=file]{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:9px 11px;background:#fff;font-size:14px;color:#17171a;box-sizing:border-box}
 .kycfield input[type=file]{padding:7px 10px;font-size:13px}
@@ -146,7 +146,7 @@ body{background:#f5f4fa}
 .pbtn-share:hover{background:#F7F6FC;border-color:rgba(108,63,232,.45);color:#5B32C8}
 @media(max-width:640px){.pactions .pbtn{flex:1 1 auto;padding:0 14px}}
 @media(prefers-reduced-motion:reduce){.pactions .pbtn{transition:none}}
-.ggid{min-height:32px}
+.ggid{min-height:40px}
 .pstats{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:16px 22px 0;padding:0;background:#f7f6fc;border:1px solid var(--pline);border-radius:16px;overflow:hidden}
 .pstats>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 6px;color:var(--pmut);border-right:1px solid var(--pline);min-width:0}
 .pstats>span:last-child{border-right:0}
@@ -267,6 +267,23 @@ body{background:#f5f4fa}
 .psk-bio{padding:14px 16px 18px}
 }
 @media(prefers-reduced-motion:reduce){.psk-banner::after,.psk-bar,.psk-btn.solid{animation:none}}
+/* Mobile alignment audit (profile) */
+.pname,.pmeta{overflow-wrap:anywhere}
+.skills span{max-width:100%;overflow-wrap:anywhere}
+#pSkills{padding:8px 22px 0}
+#pSkillsWant{padding:8px 22px 18px}
+.pgsMain{min-width:min(180px,100%)}
+.pbanner-actions{max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){
+ #pSkills{padding:8px 14px 0}
+ #pSkillsWant{padding:8px 14px 18px}
+ .kycfield select{font-size:16px;min-height:44px}
+ .prof-caption div{min-width:0;padding:0 4px;font-size:11px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:380px){
+ .pstat-label{font-size:9.5px;letter-spacing:.04em}
+ .pactions .pbtn{padding:0 8px;font-size:13px}
+}
 </style>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
 <body>
@@ -354,10 +371,10 @@ body{background:#f5f4fa}
       <div class="pcard" id="pSkillsCard">
         <div class="pctitle">Skills</div>
         <div class="plabel n">Offers</div>
-        <div class="skills" id="pSkills" style="padding:8px 22px 0;"></div>
+        <div class="skills" id="pSkills"></div>
         <div class="pempty n" id="pSkillsEmpty" style="display:none;">No skills listed yet.</div>
         <div class="plabel mt" id="pWantLabel" style="display:none;">Looking for</div>
-        <div class="skills" id="pSkillsWant" style="padding:8px 22px 18px;"></div>
+        <div class="skills" id="pSkillsWant"></div>
       </div>
 
       <div class="pcard" id="pGsCard" style="display:none;">
@@ -459,7 +476,7 @@ body{background:#f5f4fa}
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=77"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
 <script>
 (function () {
   var c = window.community;

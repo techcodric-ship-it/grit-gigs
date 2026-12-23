@@ -2091,8 +2091,8 @@
       if (r.ok) groups = gs;
       var hit = null;
       gs.forEach(function (g) { if (!hit && (g.id === id || g.conversationId === id)) hit = g.id; });
-      return hit;
-    });
+      return hit || id;
+    }).catch(function () { return id; });
   }
   function renderGroupDetail() {
     var g = groupDetail.group || {};

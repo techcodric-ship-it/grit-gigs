@@ -3,11 +3,11 @@
 <head>
 <script>try{if(!localStorage.getItem('se_token')){location.replace('/');}else if(localStorage.getItem('gg_has_barter')==='1'){document.documentElement.classList.add('gg-has-barter');}}catch(e){}</script><style>html.gg-has-barter #startBarterHero{display:none}</style>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex, follow"/>
 <title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=94"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=8"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=95"/><link rel="stylesheet" href="/assets/feed-sidebar.css?v=8"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
 <body class="feed-sidebar-page">
@@ -64,7 +64,7 @@
 #gsFeedBanner .gsb-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(108,63,232,.55),inset 0 1px 0 rgba(255,255,255,.35)}
 #gsFeedBanner .gsb-x{position:relative;flex:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:50%;color:#EDE9FE;font-size:1.1rem;line-height:1;cursor:pointer;width:40px;height:40px;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 #gsFeedBanner .gsb-x:hover{background:rgba(255,255,255,.16)}
-@media(max-width:560px){#gsFeedBanner{flex-wrap:wrap;gap:10px;padding:13px 14px}#gsFeedBanner .gsb-mini{width:66px;height:66px}#gsFeedBanner .gsb-txt{flex:1 1 calc(100% - 140px);font-size:.88rem}#gsFeedBanner .gsb-btn{flex:1 1 auto;justify-content:center}}
+@media(max-width:560px){#gsFeedBanner{flex-wrap:wrap;gap:10px;padding:13px 14px}#gsFeedBanner .gsb-mini{width:66px;height:66px}#gsFeedBanner .gsb-txt{flex:1 1 calc(100% - 150px);min-width:0;font-size:.88rem}#gsFeedBanner .gsb-x{order:2}#gsFeedBanner .gsb-btn{order:3;flex:1 1 100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){#gsFeedBanner::before{animation:none}#gsFeedBanner .gsb-btn{transition:none}}
 </style>
 <div id="gsFeedBanner" hidden>
@@ -289,7 +289,7 @@
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=77"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
 <script>
 (function () {
   var c = window.community;
@@ -751,12 +751,12 @@
       var wrap = document.createElement('div');
       wrap.id = opts.id;
       wrap.setAttribute('role', 'dialog');
-      wrap.style.cssText = 'position:fixed;z-index:1200;width:min(340px,calc(100vw - 24px));background:#fff;color:#181522;border:1px solid #ece8f3;border-radius:16px;padding:16px 38px 16px 16px;box-shadow:0 18px 48px rgba(24,21,34,.14),0 2px 8px rgba(24,21,34,.06);font-family:"Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease;';
-      wrap.innerHTML = '<button type="button" aria-label="Dismiss" data-x style="position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:#716C7E;font-size:18px;line-height:1;cursor:pointer;font-family:inherit;">&times;</button>'
+      wrap.style.cssText = 'position:fixed;z-index:1200;width:min(340px,calc(100vw - 24px));background:#fff;color:#181522;border:1px solid #ece8f3;border-radius:16px;padding:16px 52px 16px 16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 48px rgba(24,21,34,.14),0 2px 8px rgba(24,21,34,.06);font-family:"Syne",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease;';
+      wrap.innerHTML = '<button type="button" aria-label="Dismiss" data-x style="position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#716C7E;font-size:18px;line-height:1;cursor:pointer;font-family:inherit;">&times;</button>'
         + '<div style="font:700 10px/1 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6C3FE8;margin-bottom:8px;">' + opts.eyebrow + '</div>'
         + '<div style="font:700 16px/1.35 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#181522;margin-bottom:6px;padding-right:8px;">' + opts.title + '</div>'
         + '<div style="color:#5f596d;font:500 13px/1.55 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.body + '</div>'
-        + (opts.cta ? '<a href="' + opts.cta.href + '" data-cta style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:9px 12px;border-radius:10px;background:#6C3FE8;color:#fff;text-decoration:none;font:700 12px/1 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.cta.label + '</a>' : '')
+        + (opts.cta ? '<a href="' + opts.cta.href + '" data-cta style="display:inline-flex;align-items:center;gap:6px;min-height:40px;box-sizing:border-box;margin-top:12px;padding:9px 12px;border-radius:10px;background:#6C3FE8;color:#fff;text-decoration:none;font:700 12px/1 Syne,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.cta.label + '</a>' : '')
         + '<span data-arrow style="position:absolute;width:12px;height:12px;background:#fff;border-left:1px solid #ece8f3;border-top:1px solid #ece8f3;transform:rotate(45deg);"></span>';
       document.body.appendChild(wrap);
       requestAnimationFrame(function () { wrap.style.opacity = '1'; wrap.style.transform = 'translateY(0)'; });
@@ -765,7 +765,7 @@
 
     function place(tip, anchor, pref) {
       var r = anchor.getBoundingClientRect();
-      var tw = 340, th = tip.offsetHeight || 140, gap = 12, pad = 12;
+      var tw = tip.offsetWidth || 340, th = tip.offsetHeight || 140, gap = 12, pad = 12;
       var left = r.right + gap, top = r.top + (r.height / 2) - (th / 2), arrow = tip.querySelector('[data-arrow]');
       var side = 'right';
       if (pref === 'below' || left + tw > window.innerWidth - pad) {

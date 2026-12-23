@@ -185,7 +185,7 @@ describe("blog premium design", () => {
     expect(all.length).toBeGreaterThan(50);
     for (const f of all) {
       const html = readFileSync(resolve(PUBLIC, f), "utf8");
-      expect(html, f).toContain("/css/blog.css?v=1");
+      expect(html, f).toContain("/css/blog.css?v=2");
       expect(html, f).toContain("gg-progress");
     }
     const css = readFileSync(resolve(PUBLIC, "css/blog.css"), "utf8");

@@ -2454,3 +2454,17 @@ html.gs-public #gsPreviewModal { display: none !important; }
 .gs-toast.err .gs-toast-ic{background:linear-gradient(135deg,#fb7185,#e11d48)}
 .gs-toast-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.gs-toast{transition:opacity .15s}}
+
+/* Mobile tap targets + input zoom guard (alignment audit) */
+@media (max-width: 820px) {
+  .gs-brand, .gs-brand-product { display: inline-flex; align-items: center; min-height: 44px; }
+  .gs-topbar [hidden] { display: none !important; }
+  .gs-topbar-link { min-height: 44px; padding-top: 12px; padding-bottom: 12px; }
+  .gs-topbar-avatar { width: 40px; height: 40px; }
+  .gs-btn { min-height: 44px; }
+  .gs-btn.sm { min-height: 40px; padding: 9px 14px; }
+  .gs-tab { min-height: 40px; }
+  .gs-preview-close { width: 40px; height: 40px; }
+  .gs-design-eye { min-height: 36px; padding: 8px 11px; }
+  .gs-input, .gs-textarea, .gs-select { font-size: 16px; }
+}

@@ -111,9 +111,9 @@ describe("old-design spots stay fixed", () => {
   });
 
   it("asset versions bumped", () => {
-    expect(pub("feed.html")).toMatch(/feed\.css\?v=94/);
-    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=77/);
-    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=35/);
+    expect(pub("feed.html")).toMatch(/feed\.css\?v=95/);
+    expect(pub("feed.html")).toMatch(/feed-app\.js\?v=78/);
+    expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=36/);
     expect(pub("blog.html")).toMatch(/main\.css\?v=6/);
   });
 });

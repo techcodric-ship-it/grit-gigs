@@ -1379,14 +1379,22 @@ router.get("/messages/groups", authenticate, async (req, res): Promise<void> => 
 });
 
 router.get("/messages/groups/:groupId", authenticate, async (req, res): Promise<void> => {
-  const [group] = await db
+  const gid = String(req.params.groupId);
+  let [group] = await db
     .select()
     .from(communityGroupsTable)
-    .where(eq(communityGroupsTable.id, String(req.params.groupId)))
+    .where(or(eq(communityGroupsTable.id, gid), eq(communityGroupsTable.conversationId, gid)))
     .limit(1);
   if (!group) {
-    res.status(404).json({ success: false, message: "Group not found" });
-    return;
+    // Squad/project group chats have no community_groups row: build details
+    // from the conversation itself so group info still opens.
+    const [conv] = await db.select().from(conversationsTable)
+      .where(and(eq(conversationsTable.id, gid), eq(conversationsTable.isGroup, true))).limit(1);
+    if (!conv) {
+      res.status(404).json({ success: false, message: "Group not found" });
+      return;
+    }
+    group = { id: conv.id, name: conv.groupName ?? "Group", description: null, photoUrl: null, ownerId: conv.user1Id, conversationId: conv.id, createdAt: conv.createdAt } as typeof group;
   }
   const members = await db
     .select({
@@ -1456,14 +1464,22 @@ router.delete("/messages/groups/:groupId/photo", authenticate, requireGroupOwner
 });
 
 router.post("/messages/groups/:groupId/join", authenticate, async (req, res): Promise<void> => {
-  const [group] = await db
+  const gid = String(req.params.groupId);
+  let [group] = await db
     .select()
     .from(communityGroupsTable)
-    .where(eq(communityGroupsTable.id, String(req.params.groupId)))
+    .where(or(eq(communityGroupsTable.id, gid), eq(communityGroupsTable.conversationId, gid)))
     .limit(1);
   if (!group) {
-    res.status(404).json({ success: false, message: "Group not found" });
-    return;
+    // Squad/project group chats have no community_groups row: build details
+    // from the conversation itself so group info still opens.
+    const [conv] = await db.select().from(conversationsTable)
+      .where(and(eq(conversationsTable.id, gid), eq(conversationsTable.isGroup, true))).limit(1);
+    if (!conv) {
+      res.status(404).json({ success: false, message: "Group not found" });
+      return;
+    }
+    group = { id: conv.id, name: conv.groupName ?? "Group", description: null, photoUrl: null, ownerId: conv.user1Id, conversationId: conv.id, createdAt: conv.createdAt } as typeof group;
   }
   const me = req.user!.id;
   const [existing] = await db

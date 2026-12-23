@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Inbox — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=94"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=95"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
 <style>
 /* Inbox / Activity — professional White+Violet */
 .act-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #ece9f7;border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(60,40,140,.07);}
@@ -69,6 +69,20 @@
 .ntf-answered.ok{color:#1b8458;}.ntf-answered.no{color:#c62828;}
 @media(max-width:560px){.act-head{padding:14px}.act-title h4{font-size:17px}.ntf{padding:14px}.ntf .ico{width:38px;height:38px;flex-basis:38px}}
 @media(prefers-reduced-motion:reduce){.ntf,.sk{animation:none}.readall{transition:none}}
+</style>
+<style id="mobile-alignment-audit">
+/* Mobile alignment audit: header row overflowed at 320-390px
+   (title + unread chip + Mark all read), long words pushed rows out. */
+@media (max-width:640px){
+  html,body{overflow-x:clip;}
+  .wrap{padding-left:12px;padding-right:12px;padding-bottom:calc(48px + env(safe-area-inset-bottom));}
+  .act-head{flex-wrap:wrap;}
+  .act-title{flex:1 1 auto;flex-wrap:wrap;}
+  .readall{margin-left:auto;}
+  .ntf .tx b,.ntf .msg{overflow-wrap:anywhere;}
+  .ntf-actions .ntf-btn{flex:1 1 0;}
+  .ntf-empty .pbtn{padding:10px 22px;border-radius:999px;border:1px solid #e6def7;background:#fff;color:#6C3FE8;font-weight:700;font-size:14px;}
+}
 </style>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
 <body>
@@ -149,7 +163,7 @@
   <div class="modal" style="max-width:900px;"></div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=77"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
 <script>
 (function () {
   var c = window.community;

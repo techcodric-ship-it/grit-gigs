@@ -1445,7 +1445,7 @@
     el.innerHTML =
       '<div class="card-head">' +
         '<img class="av" src="' + esc(avatarFor(author)) + '" alt=""/>' +
-        '<div class="who"><a href="/profile.html?id=' + esc(author.id) + '"><div class="nm">' + esc(author.firstName || 'Hustler') + badgesHtml(author) + '</div>' +
+        '<div class="who"><a href="/profile.html?id=' + esc(author.id) + '"><div class="nm"><span class="nm-tx">' + esc(author.firstName || 'Hustler') + '</span>' + badgesHtml(author) + '</div>' +
         '<div class="meta">' + esc(handleFor(author)) + (author.city ? ' · ' + esc(author.city) : '') + '</div></a></div>' +
         followBtn +
       '</div>' +
@@ -1740,6 +1740,7 @@
       startY = null;
       if (dy > 90) closeShareSheet(m);
     };
+    body.ontouchcancel = function () { body.style.transform = ''; startY = null; };
     var copyBtn = document.getElementById('shareCopy');
     copyBtn.addEventListener('click', function () {
       copyText(url).catch(function () {});
@@ -1830,22 +1831,24 @@
       m.className = 'modal-backdrop';
       m.innerHTML = '<div class="modal" style="max-width:420px;"></div>';
       document.body.appendChild(m);
-      m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('open'); });
+      m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('#likersClose')) m.classList.remove('open'); });
     }
     var body = m.querySelector('.modal');
-    body.innerHTML = '<div class="loading">Loading…</div>';
+    var likersHead = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><b style="font-size:16px;">Likes</b>' +
+      '<button id="likersClose" aria-label="Close" style="flex:none;width:40px;height:40px;border:none;border-radius:50%;background:#F3EFFF;color:#6C3FE8;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    body.innerHTML = likersHead + '<div class="loading">Loading…</div>';
     m.classList.add('open');
     api('/community/posts/' + postId + '/likers').then(function (r) {
-      if (!r.ok) { body.innerHTML = '<div class="empty"><h3>Could not load</h3><p>' + esc(r.d.message || '') + '</p></div>'; return; }
+      if (!r.ok) { body.innerHTML = likersHead + '<div class="empty"><h3>Could not load</h3><p>' + esc(r.d.message || '') + '</p></div>'; return; }
       var d = r.d.data || {};
       var users = d.users || [];
       if (!users.length) {
-        body.innerHTML = '<div class="empty"><h3>No likes yet</h3><p>Be the first to like this post.</p></div>';
+        body.innerHTML = likersHead + '<div class="empty"><h3>No likes yet</h3><p>Be the first to like this post.</p></div>';
         return;
       }
       var html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
         '<b style="font-size:16px;">' + Number(d.total || users.length).toLocaleString('en-IN') + ' likes</b>' +
-        '<button id="likersClose" aria-label="Close" style="flex:none;width:36px;height:36px;border:none;border-radius:50%;background:#F3EFFF;color:#6C3FE8;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+        '<button id="likersClose" aria-label="Close" style="flex:none;width:40px;height:40px;border:none;border-radius:50%;background:#F3EFFF;color:#6C3FE8;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
       users.forEach(function (u) {
         html += '<a data-liker href="/profile.html?id=' + esc(u.id) + '" style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;text-decoration:none;color:inherit;">' +
           '<img src="' + esc(avatarFor(u)) + '" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;"/>' +

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Messages — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=94"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=95"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
 <style>
   .wrap{display:block;padding:76px 0 0;}
   .msg-wrap{display:flex;height:calc(100vh - 76px);align-items:stretch;background:#fff;}
@@ -756,6 +756,47 @@
   body.reply-locked .msg-react-btn{display:none}
   @media (prefers-reduced-motion:reduce){.rxn-bar,.rxn-who{animation:none}.rxn-ico{transition:none}}
 </style>
+<style id="mobile-alignment-audit">
+/* Mobile alignment audit: iOS input zoom, sub-40px tap targets,
+   reaction bar wider than the phone, sticky modal actions clipped. */
+@media (max-width:820px){
+  html,body{overflow-x:clip;}
+  .msg-list .search input,.composer textarea,.nc-search input,#newChatMsg,
+  #groupModal .fld input[type=text],#groupModal .fld textarea,
+  #groupDetailModal .fld input[type=text],#shareModal .fld input[type=text],
+  .people-search input{font-size:16px;}
+  .msg-list .tabs{gap:2px;}
+  .msg-list .tabs button{padding:9px 9px;flex:0 0 auto;}
+  .mhead .back{min-height:40px;padding:0 8px 0 2px;display:inline-flex;align-items:center;flex:0 0 auto;}
+  .mhead-id{flex:1 1 auto;}
+  .grp .gn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .grp button,#grpNew{min-height:40px;}
+  .composer label.att{width:44px;height:44px;flex-basis:44px;line-height:1;}
+  .pend-atts{padding:0 2px;}
+  .pend-chip{max-width:100%;padding:4px 6px 4px 6px;}
+  .pend-chip .pend-x{min-width:36px;min-height:36px;}
+  .reply-preview-x{width:40px;height:40px;flex-basis:40px;}
+  .modal-x{width:40px;height:40px;flex-basis:40px;}
+  .sel-chip button{min-width:36px;min-height:36px;}
+  .grp-photo-remove{min-height:40px;padding:8px 12px;}
+  .person-add{min-height:40px;}
+  .req-acts .btn-violet,.req-acts .btn-ghost{min-height:40px;padding:8px 14px;}
+  .sys-btn{min-height:40px;}
+  .barter-banner a,.barter-banner button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;}
+  .share-bar .x{min-width:40px;min-height:40px;}
+  .gd-photo-acts label,.gd-photo-acts button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;}
+  .rxn-bar{width:calc(100vw - 16px);gap:1px;padding:6px;}
+  .rxn-btn{flex:1 1 0;min-width:0;padding:4px 1px;}
+  .rxn-ico{width:30px;height:30px;}
+  .rxn-label{font-size:9px;}
+  .rxn-chip{min-height:36px;padding:6px 10px;}
+  .pi-stats{gap:16px;}
+  .pi-stat{min-width:0;}
+  #groupModal .modal,#newChatModal .modal,#shareModal .modal,#profileModal .modal{border-radius:24px 24px 0 0;}
+  #groupModal .modal{padding-bottom:calc(20px + env(safe-area-inset-bottom));}
+  #groupModal .modal>.actions{bottom:calc(-20px - env(safe-area-inset-bottom));}
+}
+</style>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
 <body>
 <div class="toast" id="toast"></div>
@@ -976,8 +1017,8 @@
   <div class="lb-bottom" id="lbHint"></div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=77"></script>
-  <script src="/assets/messages.js?v=33"></script>
+<script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
+  <script src="/assets/messages.js?v=34"></script>
 
 </body>
 </html>

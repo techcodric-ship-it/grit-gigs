@@ -3,11 +3,11 @@
 <head>
 <script>try{if(!localStorage.getItem('se_token')){location.replace('/');}}catch(e){}</script>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex, follow"/>
 <title>Explore — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=94"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=95"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=4"/><script src="/assets/app-left-sidebar.js?v=8" defer></script>
 <style id="explore-design">
 body.explorepage{background:#f5f4fa}
 body.explorepage .wrap{padding-top:76px}
@@ -21,7 +21,7 @@ body.explorepage .exploresearch{display:block;margin:0 0 12px}
 body.explorepage .exploresearch .searchwrap{width:100%;max-width:none;margin:0}
 body.explorepage .exploresearch .searchbox{position:relative}
 body.explorepage .exploresearch .searchbox::before{content:"";position:absolute;left:16px;top:50%;width:17px;height:17px;transform:translateY(-50%);background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236C3FE8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16.3 16.3 4.2 4.2'/%3E%3C/svg%3E")}
-body.explorepage .exploresearch .searchbox input{width:100%;height:48px;padding:0 18px 0 44px;font-size:15px;background:#fff;border:1px solid #e6e1f7;border-radius:999px;outline:none;box-shadow:0 8px 24px rgba(60,40,140,.07);transition:border-color .15s,box-shadow .15s}
+body.explorepage .exploresearch .searchbox input{width:100%;height:48px;padding:0 18px 0 44px;font-size:16px;background:#fff;border:1px solid #e6e1f7;border-radius:999px;outline:none;box-shadow:0 8px 24px rgba(60,40,140,.07);transition:border-color .15s,box-shadow .15s}
 body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-shadow:0 0 0 3px rgba(108,63,232,.16)}
 .ex-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .ex-tabs{flex:1;display:flex;gap:8px;justify-content:flex-start;padding:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -43,6 +43,11 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
 .grid .tile .reel-ic{top:8px;right:10px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(108,63,232,.9);font-size:11px;z-index:3}
 .tile-info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:34px 12px 38px;background:linear-gradient(transparent,rgba(15,10,35,.82));color:#fff;pointer-events:none}
 .tile-info .au{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.tile-info .au img{flex:none}
+.tile-info .au span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-head>div{min-width:0}
+.ex-head p{overflow-wrap:anywhere}
+.ex-person .pname-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile-info .au img{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.8)}
 .tile-info .tt{margin-top:4px;font-size:13px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile-info .tr{margin-top:5px;font-size:11px;line-height:1.45;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -62,7 +67,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
  .grid.clips .tile{aspect-ratio:3/4}
  .tile-info{padding:26px 9px 36px}.tile-info .tt{font-size:12px}.tile-info .tr{display:none}
  .ex-head h1{font-size:21px}.ex-head .ic{width:32px;height:32px}.ex-head .ic svg{width:30px;height:30px}.ex-sort label{display:none}
- .ex-bar{flex-wrap:wrap}.ex-tabs{flex:1 1 100%}.ex-sort{margin-left:auto}
+ .ex-bar{flex-wrap:wrap}.ex-tabs{flex:1 1 100%;min-width:0}.ex-sort{margin-left:auto;max-width:100%}.ex-sort select{font-size:16px;min-width:0}
 }
 
 .ex-people{margin:0 0 14px;background:#fff;border:1px solid #e6e1f7;border-radius:20px;box-shadow:0 10px 28px rgba(60,40,140,.08);padding:14px 14px 8px}
@@ -77,7 +82,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
 .ex-person .pname{display:flex;align-items:center;gap:5px;font-size:14.5px;font-weight:800;color:#17142b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex-person .psub{margin-top:1px;font-size:12.5px;color:#6b6880;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex-person .psub .ggid{font-weight:700;color:#6C3FE8}
-.ex-follow{flex:none;min-height:38px;padding:0 18px;border:none;border-radius:999px;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(108,63,232,.30);transition:transform .15s,opacity .15s}
+.ex-follow{flex:none;min-height:40px;padding:0 18px;border:none;border-radius:999px;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(108,63,232,.30);transition:transform .15s,opacity .15s}
 .ex-follow:hover{transform:translateY(-1px)}
 .ex-follow.on{background:#f1eefc;color:#17142b;box-shadow:none}
 .ex-follow:disabled{opacity:.55;cursor:default;transform:none}
@@ -182,7 +187,7 @@ body.explorepage .exploresearch .searchbox input:focus{border-color:#6C3FE8;box-
   <div class="modal" style="max-width:900px;"></div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=77"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
 <script>
 (function () {
   var c = window.community;
@@ -360,7 +365,7 @@ if (kind === 'GIG' || kind === 'PROJECT') kind = '';
       '<button type="button" class="ex-follow' + (u.following ? ' on' : '') + '" data-follow-person="' + c.esc(u.id) + '" aria-pressed="' + (u.following ? 'true' : 'false') + '">' + (u.following ? 'Following' : 'Follow') + '</button>';
     return '<a class="ex-person" href="/profile.html?id=' + encodeURIComponent(u.id) + '">' +
       '<span class="pav"><img src="' + c.esc(c.avatarFor(u)) + '" alt=""/></span>' +
-      '<span class="pmain"><span class="pname">' + c.esc(name) + (u.kycVerified ? KYC_BADGE : '') + '</span>' +
+      '<span class="pmain"><span class="pname"><span class="pname-tx">' + c.esc(name) + '</span>' + (u.kycVerified ? KYC_BADGE : '') + '</span>' +
       '<span class="psub">' + sub.join(' · ') + '</span></span>' + btn + '</a>';
   }
   function loadPeople() {

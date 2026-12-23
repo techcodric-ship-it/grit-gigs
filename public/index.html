@@ -331,6 +331,7 @@
   .foot-copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px;margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--ink-3);}
   @media(max-width:760px){.foot{grid-template-columns:1fr 1fr;}}
   @media(max-width:480px){.foot{grid-template-columns:1fr;}}
+  @media(max-width:760px){.foot-col a{padding:8px 0;margin-bottom:2px;}}
 
   /* ---------- focused homepage refresh ---------- */
   header{background:rgba(255,255,255,.96);border-color:var(--line);}
@@ -444,7 +445,7 @@ main a{color:inherit;}
 main .lucide{width:24px;height:24px;stroke-width:1.5;flex:none;}
 
 /* ---------- Hero: light split ---------- */
-main .ig-hero{display:grid;grid-template-columns:1.08fr 1fr;background:#FFFFFF;color:#111114;}
+main .ig-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);background:#FFFFFF;color:#111114;}
 main .ig-left{background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 32px;border-right:1px solid #E5E5EA;}
 main .ig-right{background:#F7F7F8;display:flex;align-items:center;justify-content:center;padding:48px 32px;}
 main .ig-h1{font-size:44px;line-height:1.08;font-weight:300;letter-spacing:-.02em;margin:0;}
@@ -475,9 +476,18 @@ main .ig-chip-2{right:8px;bottom:52px;font-weight:700;color:#6C3FE8;}
 }
 @media (max-width:640px){
   main .ig-h1{font-size:34px;}
-  main .ig-phones{height:230px;margin-top:24px;}
-  main .ig-phone{width:112px;height:200px;}
-  main .ig-phone.ig-main{width:150px;height:230px;}
+  main .ig-phones{height:230px;margin-top:24px;max-width:100%;}
+  main .ig-phone{width:104px;height:200px;}
+  main .ig-phone.ig-main{width:142px;height:230px;}
+}
+@media (max-width:400px){
+  main .ig-left{padding:36px 16px 24px;}
+  main .ig-phones{height:196px;}
+  main .ig-phone{width:88px;height:160px;border-radius:20px;}
+  main .ig-phone.ig-main{width:124px;height:196px;}
+  main .ig-phone.ig-l{margin-right:-14px;}
+  main .ig-phone.ig-r{margin-left:-14px;}
+  main .ig-chip-1{max-width:160px;}
   main .ig-chip-1{max-width:180px;left:0;top:24px;}
 }
 
@@ -489,17 +499,17 @@ main .ig-join .sub{font-size:14px;color:#6B6B76;margin:0 0 20px;}
 main .ig-join .g-btn{width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:10px;background:#FFFFFF;color:#111114;border:1px solid #E5E5EA;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
 main .ig-join .g-or{display:flex;align-items:center;gap:12px;color:#6B6B76;font-size:12px;margin:14px 0;text-transform:uppercase;letter-spacing:.08em;}
 main .ig-join .g-or::before,main .ig-join .g-or::after{content:"";flex:1;height:1px;background:#E5E5EA;}
-main .ig-join .fld-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+main .ig-join .fld-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
 main .ig-join .fld{margin-bottom:8px;}
 main .ig-join .fld label{position:absolute;left:-9999px;}
-main .ig-join .fld input{width:100%;height:48px;border-radius:999px;border:1px solid #E5E5EA;background:#FFFFFF;color:#111114;padding:0 18px;font-size:16px;font-family:inherit;}
+main .ig-join .fld input{width:100%;min-width:0;height:48px;border-radius:999px;border:1px solid #E5E5EA;background:#FFFFFF;color:#111114;padding:0 18px;font-size:16px;font-family:inherit;}
 main .ig-join .fld input::placeholder{color:#6B6B76;}
 main .ig-join .fld input:focus{outline:none;border-color:#6C3FE8;box-shadow:0 0 0 3px #F0ECFD;}
 main .ig-join .err{color:#C13A3A;font-size:13px;min-height:18px;margin:4px 0 8px;}
 main .ig-join .btn{width:100%;height:48px;background:#6C3FE8;color:#fff;border:0;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
 main .ig-join .btn:active{background:#5430C9;}
 main .ig-join .tab-login{width:100%;height:48px;margin-top:10px;background:transparent;color:#6C3FE8;border:1px solid #6C3FE8;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
-main .ig-join .tab-signup{width:100%;margin-top:10px;background:none;border:0;color:#6B6B76;font-size:13px;cursor:pointer;font-family:inherit;padding:6px;}
+main .ig-join .tab-signup{width:100%;min-height:44px;margin-top:6px;background:none;border:0;color:#6B6B76;font-size:13px;cursor:pointer;font-family:inherit;padding:12px 6px;}
 main .ig-join .hint{font-size:13px;color:#6B6B76;text-align:center;margin:12px 0 0;}
 main .ig-join .hint a{color:#6C3FE8;cursor:pointer;font-weight:600;}
 main .ig-trust{margin-top:20px;font-size:12px;color:#6B6B76;text-align:center;line-height:1.6;}

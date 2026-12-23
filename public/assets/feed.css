@@ -1529,9 +1529,90 @@ html body .nav-logo-mark:has(img) img {
   #postModal .post-detail>div:has(>.big-cta){bottom:calc(57px + env(safe-area-inset-bottom));padding:10px 14px!important}
 }
 /* Tall form modals: keep the action row reachable as a sticky footer. */
-.modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{position:sticky;bottom:-24px;z-index:3;margin-top:14px;padding:12px 0 2px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #F0EBFA}
-@media(max-width:640px){.modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{bottom:calc(-18px - env(safe-area-inset-bottom))}}
+.modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{position:sticky;bottom:0;z-index:3;margin-top:14px;padding:12px 0 2px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid #F0EBFA}
+@media(max-width:640px){.modal-backdrop:not(#groupDetailModal):not(#postModal) .modal>.actions{bottom:0;padding-bottom:calc(2px + env(safe-area-inset-bottom))}}
 
 
 .big-cta.offer-sent-cta { background: #E9F7EF; color: #157347; border: 1px solid #BFE8CF; box-shadow: none; cursor: default; }
 .big-cta.offer-sent-cta:hover { filter: none; transform: none; }
+
+/* ── Mobile alignment audit (feed/explore/profile) ─────────────────────
+   Overflow, half-hidden sheets, icon+label specificity, iOS zoom, taps. */
+/* Long URLs/words must wrap inside cards, never push the page sideways.
+   overflow-x:clip (not hidden) keeps position:sticky working. */
+html,body{overflow-x:clip}
+.wrap>main,.col-main{min-width:0}
+.card-caption,.card-comments .cmt{overflow-wrap:anywhere}
+.card-head .nm{min-width:0}
+.card-head .nm .nm-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-head .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Absolute stamps/ribbons: ellipsize instead of running off the tile/media. */
+.price-stamp,.kind-stamp,.tile .work-ribbon,.tile .spot-ribbon,.grid .tile .kindtag{max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Flex rows inside modals: fields/buttons may shrink instead of overflowing. */
+.modal .fld-row .fld{min-width:0}
+.modal .actions>*,.gg-confirm-actions button{min-width:0}
+/* Sheets/menus that could extend past a short (landscape/keyboard) viewport. */
+.ddmenu{max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+.searchdrop{max-height:min(70dvh,460px)}
+.sidebar{max-height:calc(100dvh - 92px)}
+.gg-confirm{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+.comments-sheet{max-height:calc(100dvh - 32px)}
+.toast{bottom:calc(26px + env(safe-area-inset-bottom))}
+/* Notch landscape: keep the fixed bar clear of the safe area. */
+.topnav{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+/* Label specificity: generic field-label rules (block/uppercase) must not
+   break icon+text picker labels. */
+.modal .fld label.choose-media{text-transform:none;letter-spacing:normal;min-height:40px}
+.modal .fld label.choose-media svg{flex:none}
+.kycfield label.kyc-drop{display:flex;text-transform:none;letter-spacing:normal;margin-bottom:0;font-size:inherit;font-weight:400}
+.kyc-drop{min-height:64px}
+.kyc-drop-btn{display:inline-flex;align-items:center;min-height:36px}
+/* Tap targets <40px (visual size kept where a hit-area pseudo does the job). */
+.topnav .icons a{position:relative}
+.topnav .icons a::before{content:"";position:absolute;inset:-3px -4px}
+.kind-row .kind,.bt-chip{min-height:40px;display:inline-flex;align-items:center}
+.media-pick .th .x{width:28px;height:28px;font-size:14px;display:grid;place-items:center}
+.media-pick .th .x::after{content:"";position:absolute;inset:-6px}
+.share-head button,.comments-close{width:40px;height:40px}
+.comments-like-btn{width:40px;height:40px;padding:0;display:grid;place-items:center}
+.comments-reply-btn{padding:8px 4px}
+.comments-replies-toggle{min-height:40px}
+.comments-reply-chip-x{width:36px;height:36px;position:relative}
+.comments-reply-chip-x::after{content:"";position:absolute;inset:-2px}
+.pn-x{width:40px;height:40px;padding:0;display:grid;place-items:center}
+.qrow .primary,#phoneSkip,.g-btn{min-height:44px}
+.barter-need-add{min-height:40px;padding:7px 12px}
+.big-cta,.boost button,.kycbtn{min-height:44px}
+.sd-row{min-height:44px}
+.sd-all{min-height:40px;display:flex;align-items:center}
+.grid .tile .tile-share::after{content:"";position:absolute;inset:-4px}
+.post-card .view-all-comments{min-height:40px;display:flex;align-items:center;padding:6px 0}
+@media (max-width:640px){
+  .topnav{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .topnav .nav-logo{flex:none}
+  /* iOS Safari zooms into any field under 16px. */
+  .topnav .searchbox input,.exploresearch .searchbox input,.card-comment-form input,#quickPost,.kycfield select,.comments-form input{font-size:16px}
+  .post-card .card-comment-form input,.card-comment-form input{min-height:40px}
+  .post-card .card-comment-form button,.card-comment-form button{min-height:40px}
+  #quickPost,#quickBtn{min-height:40px}
+  .post-card .card-actions button{min-height:40px;min-width:40px;justify-content:center}
+  .post-card .card-head .follow,.post-card .card-head .del{min-height:40px}
+  .modal .fld-row{flex-wrap:wrap}
+  .modal .fld-row .fld{flex:1 1 140px}
+  .gg-confirm{max-height:94dvh}
+  .share-grid{gap:12px 4px}
+  .share-lbl{overflow-wrap:anywhere}
+}
+@media (max-width:400px){
+  .work-state .ws-note{margin-left:0}
+}
+@media (max-width:380px){
+  .post-card .card-actions .views .lbl{display:none}
+  .start-barter-hero .sbh-primary,.start-barter-hero .sbh-secondary{font-size:12.5px;padding:0 8px;white-space:nowrap}
+}
+/* 8 nav icons (incl. injected wallet) + logo overflow a 320px phone at 34px. */
+@media (max-width:359px){
+  .topnav{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .topnav .icons{gap:0}
+  .topnav .icons a{width:32px}
+}
