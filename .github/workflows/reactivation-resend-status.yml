@@ -15,9 +15,9 @@ jobs:
       - name: Check Resend delivery events on server
         uses: appleboy/ssh-action@v1
         with:
-          host: 162.19.81.122
+          host: ${{ secrets.SSH_HOST }}
           port: 20141
-          username: root
+          username: ${{ secrets.SSH_USERNAME }}
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
             set -e
