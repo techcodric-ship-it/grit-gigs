@@ -64,7 +64,9 @@ function runBannerUpload(req: Request, res: Response, next: () => void): void {
     if (err) {
       const msg = err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE"
         ? "Banner image is larger than 5 MB"
-        : err instanceof Error ? err.message : "Banner upload rejected";
+        : err instanceof Error && err.message.startsWith("Only image files")
+          ? err.message
+          : "Banner upload rejected";
       res.status(400).json({ success: false, message: msg });
       return;
     }
@@ -463,7 +465,7 @@ router.post(
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       logger.error({ err, url: req.url, method: req.method }, "Profile photo upload error: " + msg);
-      res.status(500).json({ success: false, message: msg });
+      res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
     }
   },
 );
@@ -503,7 +505,7 @@ router.post(
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       logger.error({ err, url: req.url, method: req.method }, "Banner upload error: " + msg);
-      res.status(500).json({ success: false, message: msg });
+      res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
     }
   },
 );
@@ -525,7 +527,7 @@ router.delete("/users/me/banner", authenticate, async (req, res): Promise<void> 
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error({ err, url: req.url, method: req.method }, "Banner remove error: " + msg);
-    res.status(500).json({ success: false, message: msg });
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }
 });
 
@@ -551,7 +553,7 @@ router.post(
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       logger.error({ err, url: req.url, method: req.method }, "Resume upload error: " + msg);
-      res.status(500).json({ success: false, message: msg });
+      res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
     }
   },
 );
@@ -583,7 +585,7 @@ router.put("/users/me/resume", authenticate, async (req, res): Promise<void> => 
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error({ err, url: req.url, method: req.method }, "Resume link save error: " + msg);
-    res.status(500).json({ success: false, message: msg });
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }
 });
 
@@ -719,7 +721,7 @@ router.put("/users/me", authenticate, async (req, res): Promise<void> => {
       res.status(409).json({ success: false, message: "This phone number is already registered with another account. Please use a different number." });
       return;
     }
-    res.status(500).json({ success: false, message: msg });
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }
 });
 

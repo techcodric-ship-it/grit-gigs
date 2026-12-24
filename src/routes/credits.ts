@@ -407,7 +407,7 @@ router.get("/credits/diagnose", authenticate, async (req: Request, res: Response
     const recentOrders = acResp.ok ? await acResp.json() : null;
     res.json({ success: true, data: { failureReason, recentOrders } });
   } catch (e: any) {
-    res.json({ success: false, message: e.message });
+    res.json({ success: false, message: "Could not check payout status. Please try again." });
   }
 });
 

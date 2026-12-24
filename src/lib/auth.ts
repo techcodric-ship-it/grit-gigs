@@ -1,8 +1,9 @@
+import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../db";
 import { refreshTokensTable, usersTable } from "../db";
-import { eq, and, gt } from "drizzle-orm";
+import { eq, and, gt, inArray } from "drizzle-orm";
 import { logger } from "./logger";
 
 const rawSecret = process.env["JWT_SECRET"];
@@ -18,11 +19,25 @@ export function generateAccessToken(userId: string): string {
   });
 }
 
+/** Refresh tokens are stored only as SHA-256 hashes: a DB leak must not
+ *  hand out live sessions. The raw token exists only on the client. */
+export function hashRefreshToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
 export async function generateRefreshToken(userId: string): Promise<string> {
   const token = uuidv4();
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-  await db.insert(refreshTokensTable).values({ userId, token, expiresAt });
+  await db.insert(refreshTokensTable).values({ userId, token: hashRefreshToken(token), expiresAt });
   return token;
+}
+
+/** Delete a refresh token by its raw value (logout). Also matches legacy
+ *  plaintext rows so old sessions can still log out cleanly. */
+export async function deleteRefreshToken(rawToken: string): Promise<void> {
+  await db
+    .delete(refreshTokensTable)
+    .where(inArray(refreshTokensTable.token, [hashRefreshToken(rawToken), rawToken]));
 }
 
 export function verifyAccessToken(token: string): { userId: string } {
@@ -36,26 +51,27 @@ export function verifyAccessToken(token: string): { userId: string } {
 export async function rotateRefreshToken(
   oldToken: string,
 ): Promise<{ accessToken: string; refreshToken: string; userId: string }> {
+  // Match the stored hash; legacy plaintext rows (pre-hashing) are accepted
+  // once and upgraded, because rotation deletes the row and issues a new
+  // hashed token — no forced logout for existing sessions.
   const [stored] = await db
     .select()
     .from(refreshTokensTable)
     .where(
       and(
-        eq(refreshTokensTable.token, oldToken),
+        inArray(refreshTokensTable.token, [hashRefreshToken(oldToken), oldToken]),
         gt(refreshTokensTable.expiresAt, new Date()),
       ),
     );
 
   if (!stored) {
-    await db
-      .delete(refreshTokensTable)
-      .where(eq(refreshTokensTable.token, oldToken));
+    await deleteRefreshToken(oldToken);
     throw new Error("Invalid or expired refresh token");
   }
 
   await db
     .delete(refreshTokensTable)
-    .where(eq(refreshTokensTable.token, oldToken));
+    .where(eq(refreshTokensTable.id, stored.id));
 
   const newToken = await generateRefreshToken(stored.userId);
   const accessToken = generateAccessToken(stored.userId);

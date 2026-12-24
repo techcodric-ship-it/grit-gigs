@@ -279,6 +279,11 @@ describe("squad/project groups hidden from Messages + group invites", () => {
       block.indexOf("insert(conversationParticipantsTable)"),
     );
     expect(block).toContain('status: accept ? "ACCEPTED" : "DECLINED"');
+    // Admin is notified on both accept and decline.
+    expect(block).toContain('"Group invite accepted"');
+    expect(block).toContain('"Group invite declined"');
+    expect(block).toContain("declined your invite to");
+    expect(block).toContain("userId: invite.inviterId");
     expect(routes).toContain('"/messages/group-invites/:inviteId/accept"');
     expect(routes).toContain('"/messages/group-invites/:inviteId/decline"');
     expect(routes).toContain('router.get("/messages/group-invites"');

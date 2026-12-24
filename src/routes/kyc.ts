@@ -35,8 +35,8 @@ const kycUpload = multer({
 router.post("/kyc/submit", authenticate, (req: Request, res: Response, next: NextFunction) => {
   kycUpload.single("file")(req, res, (err) => {
     if (err) {
-      const msg = err instanceof multer.MulterError
-        ? `Upload error: ${err.message}`
+      const msg = err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE"
+        ? "File is larger than 10 MB"
         : "File upload failed. Please try again.";
       return res.status(400).json({ success: false, message: msg });
     }

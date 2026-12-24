@@ -70,7 +70,7 @@ export async function createUpiPayout(
       status: data.status,
     };
   } catch (err: any) {
-    return { success: false, error: err.message || "Payout request failed" };
+    return { success: false, error: "Payout request failed" };
   }
 }
 
@@ -129,7 +129,7 @@ export async function createBankPayout(
       status: data.status,
     };
   } catch (err: any) {
-    return { success: false, error: err.message || "Payout request failed" };
+    return { success: false, error: "Payout request failed" };
   }
 }
 

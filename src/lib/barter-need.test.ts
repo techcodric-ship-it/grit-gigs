@@ -47,7 +47,7 @@ describe("barter need on feed cards", () => {
 
   it("puts the offer next to the need so the trade reads both ways", () => {
     expect(APP).toContain("<span class=\"barter-need-label\">Offers</span>");
-    expect(APP).toMatch(/esc\(offerSummary\(p\)\)/);
+    expect(APP).toMatch(/esc\(offerSummary\(p, full\)\)/);
     expect(APP).toMatch(/function offerSummary/);
     // The body is written as a sentence ("I offer web development"), so the
     // lead-in and trailing tags are trimmed for the short label value.

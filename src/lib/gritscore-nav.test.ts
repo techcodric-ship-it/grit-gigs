@@ -100,8 +100,11 @@ describe("GritScore public landing indexability", () => {
 
   it("ships parseable SoftwareApplication structured data", () => {
     const blocks = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-    expect(blocks.length).toBe(1);
-    const data = JSON.parse(blocks[0][1]);
+    // SoftwareApplication + FAQPage (AEO) — both must parse.
+    expect(blocks.length).toBe(2);
+    const parsed = blocks.map((b) => JSON.parse(b[1]));
+    expect(parsed.map((d) => d["@type"])).toContain("FAQPage");
+    const data = parsed.find((d) => d["@type"] === "SoftwareApplication");
     expect(data["@type"]).toBe("SoftwareApplication");
     expect(data.name).toBe("GritScore");
     expect(data.url).toBe("https://www.gritandgigs.in/gritscore");

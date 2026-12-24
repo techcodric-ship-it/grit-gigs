@@ -18,7 +18,7 @@ import { sensitiveKindOf, verifySensitiveToken } from "./sensitive-files";
 //                   signed URL from the profile API instead)
 //      gritscore -> proof file: card owner, admin, or anyone when the card
 //                   is public; files not attached as proof (card photos)
-//                   stay public as before.
+//                   stay public; unknown/orphan files fail closed.
 
 const MIME: Record<string, string> = {
   ".pdf": "application/pdf",
@@ -175,7 +175,19 @@ export async function sensitiveUploadsGuard(
       .where(eq(gritscoreItemsTable.proofFileUrl, stored))
       .limit(1);
     if (!item) {
-      next(); // card photo or other public gritscore upload
+      // Not proof. Only a file the DB knows as a card photo stays public;
+      // anything else (orphaned proof after card deletion, unknown upload)
+      // fails closed instead of falling through to static serving.
+      const [photo] = await db
+        .select({ id: gritscoreScansTable.id })
+        .from(gritscoreScansTable)
+        .where(eq(gritscoreScansTable.photoUrl, stored))
+        .limit(1);
+      if (photo) {
+        next(); // card photo (DB-known, stays public)
+        return;
+      }
+      deny(res, viewer);
       return;
     }
     const [scan] = await db

@@ -11,6 +11,7 @@ import { gritscoreRouter } from "./gritscore/router";
 import { makeGritScorePages, makeScorePage } from "./gritscore/pages";
 import { metaPixelScript } from "./lib/meta-pixel-script";
 import { sensitiveUploadsGuard, signedFileHandler } from "./lib/sensitive-file-routes";
+import { corsOriginOption } from "./lib/cors-origins";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -61,7 +62,7 @@ app.use(
 
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : true,
+    origin: corsOriginOption(),
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   }),
@@ -216,7 +217,7 @@ app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
     ?? 500;
   const safe = (() => {
     if (status < 500) return err.message;
-    if (err.message?.toLowerCase().includes("insufficient balance")) return err.message;
+    if (err.message === "Insufficient balance") return err.message;
     return "Something went wrong. Please try again.";
   })();
   res.status(status).json({ success: false, message: safe });

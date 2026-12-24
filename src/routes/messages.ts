@@ -1640,7 +1640,8 @@ function groupImageRoutes(kind: "photo" | "banner"): void {
         res.json({ success: true, data: { [key]: url }, [key]: url });
       } catch (err: unknown) {
         fs.promises.unlink(req.file.path).catch(() => {});
-        res.status(500).json({ success: false, message: err instanceof Error ? err.message : String(err) });
+        console.error("group image upload failed", err);
+        res.status(500).json({ success: false, message: "Upload failed. Please try again." });
       }
     },
   );
@@ -1896,15 +1897,15 @@ async function respondToGroupInvite(req: Request, res: Response, accept: boolean
   await db.update(groupInvitesTable)
     .set({ status: accept ? "ACCEPTED" : "DECLINED", respondedAt: new Date() })
     .where(eq(groupInvitesTable.id, invite.id));
-  if (accept) {
-    await db.insert(notificationsTable).values({
-      userId: invite.inviterId,
-      type: "GROUP_INVITE",
-      title: "Group invite accepted",
-      message: `${req.user!.firstName} accepted your invite and joined ${invite.groupName || "the group"}.`,
-      linkUrl: "/messages",
-    }).catch(() => {});
-  }
+  await db.insert(notificationsTable).values({
+    userId: invite.inviterId,
+    type: "GROUP_INVITE",
+    title: accept ? "Group invite accepted" : "Group invite declined",
+    message: accept
+      ? `${req.user!.firstName} accepted your invite and joined ${invite.groupName || "the group"}.`
+      : `${req.user!.firstName} declined your invite to ${invite.groupName || "the group"}.`,
+    linkUrl: "/messages",
+  }).catch(() => {});
   res.json({
     success: true,
     message: accept ? "You joined the group" : "Invite declined",

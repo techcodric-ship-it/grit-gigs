@@ -6,10 +6,11 @@ import { eq, and, ne, isNull } from "drizzle-orm";
 import { logger } from "./logger";
 import { buildReplySnapshot, isReplyTargetInConversation, parseReplyToId } from "./message-reply";
 import { cleanNotificationText } from "./notification-text";
+import { corsOriginOption } from "./cors-origins";
 
 export function setupSocket(httpServer: HttpServer): SocketServer {
   const io = new SocketServer(httpServer, {
-    cors: { origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : true, methods: ["GET", "POST"], credentials: true },
+    cors: { origin: corsOriginOption(), methods: ["GET", "POST"], credentials: true },
   });
 
   io.use(async (socket, next) => {

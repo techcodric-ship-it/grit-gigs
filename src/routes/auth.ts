@@ -2,13 +2,14 @@ import { Router, type IRouter, type Request } from "express";
 import rateLimit from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import { v4 as uuidv4 } from "uuid";
-import { db, usersTable, notificationsTable, passwordResetsTable, refreshTokensTable, conversationsTable, messagesTable } from "../db";
+import { db, usersTable, notificationsTable, passwordResetsTable, conversationsTable, messagesTable } from "../db";
 import { eq, and, gt, sql } from "drizzle-orm";
 import {
   generateAccessToken,
   generateRefreshToken,
   rotateRefreshToken,
   deleteAllRefreshTokens,
+  deleteRefreshToken,
 } from "../lib/auth";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
@@ -306,15 +307,14 @@ router.post("/auth/refresh", async (req, res): Promise<void> => {
 
     res.json({ success: true, message: "Token refreshed", data: { ...tokens, user } });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Invalid refresh token";
-    res.status(401).json({ success: false, message: msg });
+    res.status(401).json({ success: false, message: "Invalid or expired refresh token" });
   }
 });
 
 router.post("/auth/logout", async (req, res): Promise<void> => {
   const { refreshToken } = req.body;
   if (refreshToken) {
-    await db.delete(refreshTokensTable).where(eq(refreshTokensTable.token, refreshToken));
+    await deleteRefreshToken(refreshToken);
   }
   res.json({ success: true, message: "Logged out successfully" });
 });
@@ -800,8 +800,7 @@ router.get("/auth/google/callback", async (req, res): Promise<void> => {
     // Send success back via postMessage HTML
     res.send(googleCallbackHtml(result, null));
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Google authentication failed";
-    res.status(500).send(googleCallbackHtml(null, msg));
+    res.status(500).send(googleCallbackHtml(null, "Google authentication failed. Please try again."));
   }
 });
 
@@ -923,7 +922,7 @@ router.post("/auth/phone/send-otp", async (req, res): Promise<void> => {
 
   const { error } = await sb.auth.signInWithOtp({ phone });
   if (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: "Could not send OTP. Check the number and try again." });
     return;
   }
 
