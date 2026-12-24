@@ -15,6 +15,7 @@ import { applyBarterCompletionToGritScore } from "../gritscore/router";
 import { gritscoreEntitlementsTable } from "../gritscore/schema";
 import { attachIsPro } from "../lib/verified-badges";
 import { cleanNotificationText, cleanNotificationRow } from "../lib/notification-text";
+import { signedSensitiveUrl } from "../lib/sensitive-files";
 import { postOrderSystemMessage, deliverSystemText, revisionSystemText, completeSystemText, cancelSystemText } from "../lib/order-system-message";
 import { notifyAllUsersNewListing } from "../lib/email";
 import multer from "multer";
@@ -1480,7 +1481,7 @@ router.get("/community/users/:id", optionalAuth, async (req: Request, res: Respo
   res.status(200).json({
     success: true,
     data: {
-      user: { ...user, gritScore, isPro: await (async () => { const holder: any[] = [{ id: user.id }]; await attachIsPro(holder); return !!holder[0].isPro; })() },
+      user: { ...user, resumeUrl: signedSensitiveUrl(user.resumeUrl), gritScore, isPro: await (async () => { const holder: any[] = [{ id: user.id }]; await attachIsPro(holder); return !!holder[0].isPro; })() },
       posts: Number(postStats?.posts ?? 0),
       likes: Number(postStats?.likes ?? 0) + Number(likesGiven?.c ?? 0),
       comments: Number(postStats?.comments ?? 0) + Number(commentsMade?.c ?? 0),

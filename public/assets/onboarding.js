@@ -222,7 +222,7 @@
 
   function step5Html() {
     var saved = state.resumeUrl
-      ? '<div class="filed"><div class="fn"><b>' + esc(state.resumeName || 'Resume') + '</b><small>' + esc(state.resumeUrl) + '</small></div>' +
+      ? '<div class="filed"><div class="fn"><b>' + esc(state.resumeName || 'Resume') + '</b><small>' + esc(/^\/api\/files\//.test(state.resumeUrl) ? 'Uploaded file · private link' : state.resumeUrl) + '</small></div>' +
         '<button type="button" id="gritObResumeRemove">Remove</button></div>'
       : '';
     var drop =

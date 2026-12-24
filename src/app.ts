@@ -10,6 +10,7 @@ import { logger } from "./lib/logger";
 import { gritscoreRouter } from "./gritscore/router";
 import { makeGritScorePages, makeScorePage } from "./gritscore/pages";
 import { metaPixelScript } from "./lib/meta-pixel-script";
+import { sensitiveUploadsGuard, signedFileHandler } from "./lib/sensitive-file-routes";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -93,7 +94,11 @@ app.use("/uploads", (_req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
   next();
 });
+// Sensitive folders (kyc/resumes/gritscore proof) are auth-checked before
+// static serving; signed short-lived URLs are the normal viewing route.
+app.use("/uploads", sensitiveUploadsGuard);
 app.use("/uploads", express.static(path.join(rootDir, "uploads")));
+app.get("/api/files/view", signedFileHandler);
 
 // GritScore — MUST mount before `app.use("/api", router)`: routes/index.ts
 // ends in a terminal 404 catch-all that never calls next(), so mounting it

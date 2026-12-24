@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
 <link rel="stylesheet" href="/assets/gritscore.css?v=36"/>
 <script src="/js/se-auth.js?v=2" defer></script>
-<script src="/assets/gritscore.js?v=10" defer></script>
+<script src="/assets/gritscore.js?v=11" defer></script>
 </head>
 <body class="gs-page">
 <div class="gs-toast" id="gsToast"></div>
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function proofLink(item) {
-    var url = GS.safeUrl(item.proofUrl);
+    var url = GS.safeUrl(item.proofUrl) || GS.safeFileUrl(item.proofFileUrl);
     if (!url) return '';
     return '<a href="' + GS.esc(url) + '" target="_blank" rel="noopener nofollow">' + proofIcon() +
       'Open ' + GS.esc(item.proofLabel || 'proof') + '</a>';

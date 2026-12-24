@@ -178,6 +178,12 @@
     return /^https?:\/\//i.test(raw) ? raw : '';
   }
 
+  // Signed sensitive-file URLs (proof files) are same-origin relative links.
+  function safeFileUrl(value) {
+    var raw = String(value === null || value === undefined ? '' : value).trim();
+    return /^\/api\/files\/view\?t=[A-Za-z0-9._-]+$/.test(raw) ? raw : safeUrl(raw);
+  }
+
   function latestReviews(list) {
     return (list || []).slice().sort(function (a, b) {
       return parsedTime(b.createdAt) - parsedTime(a.createdAt);
@@ -367,6 +373,7 @@
     latestItems: latestItems,
     latestReviews: latestReviews,
     safeUrl: safeUrl,
+    safeFileUrl: safeFileUrl,
     wireCardScroll: wireCardScroll,
     tierClass: tierClass,
     starsHtml: starsHtml,

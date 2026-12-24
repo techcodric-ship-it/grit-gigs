@@ -111,7 +111,6 @@ async function removeStoredGroupPhoto(url: string | null | undefined): Promise<v
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const FOLLOW_ONLY_ERROR = "You can only add people who follow you or people you follow.";
 
 function fullName(u: { firstName?: string | null; lastName?: string | null }): string {
   return `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim();
@@ -1287,6 +1286,74 @@ router.get("/messages/follow-connections", authenticate, async (req, res): Promi
 });
 
 // ── Community group chat ──
+
+// People the creator can pick at group creation: search covers ALL users;
+// each row is annotated Add (follower/following of creator = direct add, no
+// request) or Invite (not follow-connected = pending invite, joins only
+// after accepting). No search term: follow connections first.
+router.get("/messages/group-create-candidates", authenticate, async (req, res): Promise<void> => {
+  const me = req.user!.id;
+  const q = String(req.query.q || "").trim().slice(0, 80);
+  const personFields = {
+    id: usersTable.id,
+    firstName: usersTable.firstName,
+    lastName: usersTable.lastName,
+    profilePhoto: usersTable.profilePhoto,
+    tagline: usersTable.tagline,
+    city: usersTable.city,
+    kycVerified: usersTable.kycVerified,
+  };
+  let people: Array<{ id: string; firstName: string; lastName: string | null; profilePhoto: string | null; tagline: string | null; city: string | null; kycVerified: boolean }>;
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    people = await db.select(personFields).from(usersTable)
+      .where(and(
+        eq(usersTable.isActive, true),
+        ne(usersTable.id, me),
+        or(
+          ilike(usersTable.firstName, like),
+          ilike(usersTable.lastName, like),
+          ilike(sql<string>`(${usersTable.firstName} || ' ' || ${usersTable.lastName})`, like),
+          ilike(usersTable.tagline, like),
+        ),
+      ))
+      .limit(30);
+  } else {
+    const connectedIds = await followConnectedIds(me);
+    const ids = [...connectedIds].filter((id) => id !== me);
+    people = ids.length
+      ? await db.select(personFields).from(usersTable)
+          .where(and(eq(usersTable.isActive, true), inArray(usersTable.id, ids)))
+      : [];
+  }
+  await attachPlanBadges(people);
+  const ids = people.map((person) => person.id);
+  const followRows = ids.length
+    ? await db.select({ followerId: communityFollowsTable.followerId, followingId: communityFollowsTable.followingId })
+        .from(communityFollowsTable)
+        .where(or(
+          and(eq(communityFollowsTable.followerId, me), inArray(communityFollowsTable.followingId, ids)),
+          and(eq(communityFollowsTable.followingId, me), inArray(communityFollowsTable.followerId, ids)),
+        ))
+    : [];
+  const relById = new Map<string, { followsMe: boolean; iFollow: boolean }>();
+  for (const r of followRows) {
+    const other = r.followerId === me ? r.followingId : r.followerId;
+    const cur = relById.get(other) ?? { followsMe: false, iFollow: false };
+    if (r.followerId === me) cur.iFollow = true; else cur.followsMe = true;
+    relById.set(other, cur);
+  }
+  const candidates = people
+    .map((person) => {
+      const rel = relById.get(person.id);
+      const relation = rel?.followsMe && rel?.iFollow ? "Mutual" : rel?.followsMe ? "Follower" : rel?.iFollow ? "Following" : "";
+      const connected = !!(rel?.followsMe || rel?.iFollow);
+      return { ...person, relation, connected, state: connected ? "add" : "invite" } as typeof person & { relation: string; connected: boolean; state: "add" | "invite" };
+    })
+    .sort((a, b) => Number(b.connected) - Number(a.connected) || fullName(a).localeCompare(fullName(b)));
+  res.json({ success: true, data: { candidates, users: candidates } });
+});
+
 router.post("/messages/groups", authenticate, async (req, res): Promise<void> => {
   const name = String(req.body?.name || "").trim().slice(0, 60);
   if (!name) {
@@ -1295,27 +1362,40 @@ router.post("/messages/groups", authenticate, async (req, res): Promise<void> =>
   }
   const description = String(req.body?.description || "").trim().slice(0, 200) || null;
   const me = req.user!.id;
-  // Optional founding members. Every one must follow the creator or be
-  // followed by them; validated before anything is created so a rejected
-  // request leaves no orphan group behind.
-  let memberIds: string[] = [];
+  // Optional founding members, amu's rule: the creator is the admin.
+  // Followers/following of the admin are direct-added with no request;
+  // anyone else gets a pending invite and joins only after accepting.
+  // Validated before anything is created so a rejected request leaves no
+  // orphan group behind.
+  let addedIds: string[] = [];
+  let invitedIds: string[] = [];
   if (req.body?.memberIds !== undefined) {
     if (!Array.isArray(req.body.memberIds)) {
       res.status(400).json({ success: false, message: "memberIds must be an array of user ids" });
       return;
     }
     const requested: string[] = req.body.memberIds.map((id: unknown) => String(id ?? "").trim()).filter(Boolean);
-    memberIds = [...new Set(requested)].filter((id) => id !== me);
+    const memberIds = [...new Set(requested)].filter((id) => id !== me);
     if (memberIds.length > 100) {
       res.status(400).json({ success: false, message: "You can add at most 100 members at a time" });
       return;
     }
     if (memberIds.length) {
-      const connected = await followConnectedIds(me, memberIds);
-      if (memberIds.some((id) => !connected.has(id))) {
-        res.status(403).json({ success: false, message: FOLLOW_ONLY_ERROR });
+      if (memberIds.some((id) => !UUID_RE.test(id))) {
+        res.status(400).json({ success: false, message: "One of the selected people could not be found" });
         return;
       }
+      const existing = await db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(and(eq(usersTable.isActive, true), inArray(usersTable.id, memberIds)));
+      if (existing.length !== memberIds.length) {
+        res.status(400).json({ success: false, message: "One of the selected people could not be found" });
+        return;
+      }
+      const connected = await followConnectedIds(me, memberIds);
+      addedIds = memberIds.filter((id) => connected.has(id));
+      invitedIds = memberIds.filter((id) => !connected.has(id));
     }
   }
   try {
@@ -1324,14 +1404,14 @@ router.post("/messages/groups", authenticate, async (req, res): Promise<void> =>
       .values({ user1Id: me, user2Id: me, isGroup: true, groupName: name, lastMessageAt: new Date() })
       .returning();
     await db.insert(conversationParticipantsTable).values(
-      [me, ...memberIds].map((userId) => ({ conversationId: conv.id, userId })),
+      [me, ...addedIds].map((userId) => ({ conversationId: conv.id, userId })),
     );
     const [group] = await db
       .insert(communityGroupsTable)
       .values({ name, description, ownerId: me, conversationId: conv.id })
       .returning();
-    if (memberIds.length) {
-      await db.insert(notificationsTable).values(memberIds.map((userId) => ({
+    if (addedIds.length) {
+      await db.insert(notificationsTable).values(addedIds.map((userId) => ({
         userId,
         type: "NEW_MESSAGE",
         title: "You were added to a group",
@@ -1339,7 +1419,34 @@ router.post("/messages/groups", authenticate, async (req, res): Promise<void> =>
         linkUrl: "/messages",
       })));
     }
-    res.status(201).json({ success: true, data: { group: { ...group, photoUrl: group.photoUrl ?? null }, conversationId: conv.id, memberIds } });
+    if (invitedIds.length) {
+      const invites = await db.insert(groupInvitesTable).values(invitedIds.map((inviteeId) => ({
+        conversationId: conv.id,
+        groupName: name,
+        inviterId: me,
+        inviteeId,
+        status: "PENDING",
+      }))).returning();
+      await db.insert(notificationsTable).values(invites.map((invite) => ({
+        userId: invite.inviteeId,
+        type: "GROUP_INVITE",
+        title: `Group invite: ${name}`,
+        message: `${req.user!.firstName} invited you to join ${name}. Accept to join the group.`,
+        linkUrl: `/notifications.html?groupInvite=${invite.id}`,
+      })));
+    }
+    res.status(201).json({
+      success: true,
+      data: {
+        group: { ...group, photoUrl: group.photoUrl ?? null },
+        conversationId: conv.id,
+        memberIds: addedIds,
+        addedIds,
+        invitedIds,
+        addedCount: addedIds.length,
+        invitedCount: invitedIds.length,
+      },
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: "Failed to create group" });
   }

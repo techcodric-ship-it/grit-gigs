@@ -1,6 +1,6 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { eq } from "drizzle-orm";
-import { uploadToSupabase } from "../lib/storage";
+import { signedSensitiveUrl, withSignedFile } from "../lib/sensitive-files";
 import { PROJECT_ROOT } from "../lib/root";
 import multer from "multer";
 import path from "path";
@@ -48,8 +48,9 @@ router.post("/kyc/submit", authenticate, (req: Request, res: Response, next: Nex
     if (!req.file || !docType) {
       res.status(400).json({ success: false, message: "docType and a file upload are required" }); return;
     }
-    const supabaseUrl = await uploadToSupabase(fs.readFileSync(req.file.path), req.file.originalname, "kyc");
-    const fileUrl = supabaseUrl || `/uploads/kyc/${req.file.filename}`;
+    // KYC documents are sensitive: local disk only, never the public
+    // Supabase bucket. Viewed via signed/auth-checked routes.
+    const fileUrl = `/uploads/kyc/${req.file.filename}`;
 
     const [existing] = await db.select().from(kycDocumentsTable).where(eq(kycDocumentsTable.userId, req.user!.id)).limit(1);
     if (existing && existing.status === "APPROVED") {
@@ -70,7 +71,7 @@ router.post("/kyc/submit", authenticate, (req: Request, res: Response, next: Nex
       linkUrl: "/dashboard.html?tab=my-profile",
     });
 
-    res.status(201).json({ success: true, message: "KYC document submitted for review", data: { doc } });
+    res.status(201).json({ success: true, message: "KYC document submitted for review", data: { doc: withSignedFile(doc, "fileUrl") } });
   } catch (err) {
     res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
   }
@@ -79,7 +80,7 @@ router.post("/kyc/submit", authenticate, (req: Request, res: Response, next: Nex
 // GET /kyc/status — user checks their own KYC status
 router.get("/kyc/status", authenticate, async (req: Request, res: Response): Promise<void> => {
   const [doc] = await db.select().from(kycDocumentsTable).where(eq(kycDocumentsTable.userId, req.user!.id)).limit(1);
-  res.json({ success: true, data: { kyc: doc || null } });
+  res.json({ success: true, data: { kyc: doc ? withSignedFile(doc, "fileUrl") : null } });
 });
 
 // GET /kyc/pending — admin: list all pending docs
@@ -89,7 +90,7 @@ router.get("/kyc/pending", authenticate, async (req: Request, res: Response): Pr
     .from(kycDocumentsTable)
     .innerJoin(usersTable, eq(usersTable.id, kycDocumentsTable.userId))
     .where(eq(kycDocumentsTable.status, "PENDING"));
-  res.json({ success: true, data: { docs } });
+  res.json({ success: true, data: { docs: docs.map((d) => ({ ...d, doc: withSignedFile(d.doc, "fileUrl") })) } });
 });
 
 // PUT /kyc/:userId/review — admin: approve or reject

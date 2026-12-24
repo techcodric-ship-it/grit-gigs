@@ -20,6 +20,7 @@ import bcrypt from "bcryptjs";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
 import { cleanNotificationRow } from "../lib/notification-text";
 import { uploadToSupabase, deleteFromSupabase } from "../lib/storage";
+import { signedSensitiveUrl, withSignedFile } from "../lib/sensitive-files";
 import { createUpiPayout, createBankPayout } from "../lib/razorpay";
 import { PROJECT_ROOT } from "../lib/root";
 import { logger } from "../lib/logger";
@@ -538,19 +539,15 @@ router.post(
         res.status(400).json({ success: false, message: "No resume file uploaded" });
         return;
       }
-      const supabaseUrl = await uploadToSupabase(
-        fs.readFileSync(req.file.path),
-        req.file.originalname,
-        "resumes",
-      );
-      const resumeUrl = supabaseUrl || `/uploads/resumes/${req.file.filename}`;
+      // Resumes are sensitive: local disk only, never the public bucket.
+      const resumeUrl = `/uploads/resumes/${req.file.filename}`;
       const resumeName = String(req.file.originalname).slice(0, 255);
       await db
         .update(usersTable)
         .set({ resumeUrl, resumeName, updatedAt: new Date() })
         .where(eq(usersTable.id, req.user!.id));
       try { req.app?.get("io")?.emit("profile:updated", { userId: req.user!.id }); } catch {}
-      res.json({ success: true, data: { resumeUrl, resumeName } });
+      res.json({ success: true, data: { resumeUrl: signedSensitiveUrl(resumeUrl), resumeName } });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       logger.error({ err, url: req.url, method: req.method }, "Resume upload error: " + msg);
@@ -714,7 +711,7 @@ router.put("/users/me", authenticate, async (req, res): Promise<void> => {
 
     try { req.app?.get("io")?.emit("profile:updated", { userId: req.user!.id }); } catch {}
 
-    res.json({ success: true, data: { user: updated }, message: "Profile updated" });
+    res.json({ success: true, data: { user: withSignedFile(updated, "resumeUrl") }, message: "Profile updated" });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error({ err, url: req.url, method: req.method }, "Profile update error: " + msg);
@@ -982,6 +979,9 @@ router.get("/users/:id", optionalAuth, async (req, res): Promise<void> => {
     const showContact = viewerIsAdmin || viewerIsOwner;
     const profileUser: Record<string, unknown> = {
       ...user,
+      // Resume is shown on the public profile by design, but only as a
+      // fresh short-lived signed URL — the raw file link stays private.
+      resumeUrl: signedSensitiveUrl(user.resumeUrl),
       planBadge: plan.badge,
       planName: plan.name,
       ggId: 'G&G-' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase(),

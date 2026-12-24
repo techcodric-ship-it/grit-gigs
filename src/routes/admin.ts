@@ -41,6 +41,7 @@ import { adminAuth } from "../middlewares/adminAuth";
 import { waitlistTable } from "./equity";
 import { creditReferrerReward, reverseReferrerReward } from "../lib/referrals";
 import { cleanNotificationText } from "../lib/notification-text";
+import { withSignedFile } from "../lib/sensitive-files";
 
 const uploadsDir = path.join(PROJECT_ROOT, "uploads", "messages");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
@@ -189,7 +190,7 @@ router.get("/admin/users/search", async (req: Request, res: Response) => {
       cleanPhone.length >= 3 ? like(sql`LOWER(${usersTable.phone})`, `%${cleanPhone}%`) : undefined,
     )
   ).limit(20);
-  const data = users.map(u => ({ ...stripHash(u), ggId: _ggId(u.id) }));
+  const data = users.map(u => ({ ...withSignedFile(stripHash(u), "resumeUrl"), ggId: _ggId(u.id) }));
   res.json({ success: true, data });
 });
 
@@ -226,11 +227,11 @@ router.get("/admin/users/:id", async (req: Request, res: Response) => {
   res.json({
     success: true,
     data: {
-      ...stripHash(user),
+      ...withSignedFile(stripHash(user), "resumeUrl"),
       ggId: _ggId(user.id),
       wallet: wallet || null,
       subscription: subscription || null,
-      kyc: kyc || null,
+      kyc: kyc ? withSignedFile(kyc, "fileUrl") : null,
       stats: { services, projects, barters, orders, disputes },
     },
   });
@@ -394,7 +395,7 @@ router.get("/admin/users/:id/disputes", async (req: Request, res: Response) => {
 // ── User's KYC ──
 router.get("/admin/users/:id/kyc", async (req: Request, res: Response) => {
   const rows = await db.select().from(kycDocumentsTable).where(eq(kycDocumentsTable.userId, req.params.id as string)).orderBy(desc(kycDocumentsTable.submittedAt));
-  res.json({ success: true, data: rows });
+  res.json({ success: true, data: rows.map((r) => withSignedFile(r, "fileUrl")) });
 });
 
 // ── Pending KYC reviews (users who have submitted documents) ──
@@ -409,7 +410,7 @@ router.get("/admin/kyc/pending", async (req: Request, res: Response) => {
     .innerJoin(usersTable, eq(usersTable.id, kycDocumentsTable.userId))
     .where(eq(kycDocumentsTable.status, "PENDING"))
     .orderBy(desc(kycDocumentsTable.submittedAt));
-  res.json({ success: true, data: docs });
+  res.json({ success: true, data: docs.map((d) => withSignedFile(d, "fileUrl")) });
 });
 
 // ── Review KYC ──

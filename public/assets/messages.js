@@ -1898,6 +1898,15 @@
       return list.map(normalizePerson).filter(function (p) { return p.id && p.id !== meId; });
     });
   }
+  function fetchGroupCreateCandidates(q) {
+    var path = '/messages/group-create-candidates' + (q ? '?q=' + encodeURIComponent(q) : '');
+    return c.api(path).then(function (r) {
+      if (!r.ok) throw new Error((r.d && r.d.message) || 'Could not load people');
+      var d = r.d.data || {};
+      var list = d.candidates || d.users || [];
+      return list.map(normalizePerson).filter(function (p) { return p.id && p.id !== meId; });
+    });
+  }
   function personRowHtml(p) {
     var on = !!(p.id && onlineIds[p.id]);
     return '<span class="pav-wrap"><img class="pav" src="' + c.esc(p.avatar) + '" alt=""/>'
@@ -1935,6 +1944,7 @@
       var chip = document.createElement('span');
       chip.className = 'sel-chip';
       chip.innerHTML = '<img src="' + c.esc(p.avatar) + '" alt=""/><span>' + c.esc(p.name) + '</span>'
+        + '<span class="rel-chip">' + (p.connected ? 'Add' : 'Invite') + '</span>'
         + '<button type="button" aria-label="Remove ' + c.esc(p.name) + '">&times;</button>';
       chip.querySelector('button').addEventListener('click', function () {
         delete groupCreate.selected[id];
@@ -1943,7 +1953,11 @@
       });
       box.appendChild(chip);
     });
-    $('groupSelCount').textContent = ids.length ? ids.length + ' selected' : '';
+    var addN = ids.filter(function (id) { return groupCreate.selected[id].connected; }).length;
+    var inviteN = ids.length - addN;
+    $('groupSelCount').textContent = ids.length
+      ? ids.length + ' selected' + (inviteN ? ' · ' + addN + ' add, ' + inviteN + ' invite' : '')
+      : '';
   }
   function renderGroupPeople() {
     var el = $('groupPeopleList');
@@ -1951,7 +1965,7 @@
     el.innerHTML = '';
     if (!groupCreate.people.length) {
       el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
-        + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers to add them.') + '</div>';
+        + (term ? 'No one matches that search.' : 'Search anyone — followers/following are added directly, anyone else gets an invite.') + '</div>';
       return;
     }
     groupCreate.people.forEach(function (p) {
@@ -1960,7 +1974,9 @@
       row.type = 'button';
       row.className = 'person-row' + (sel ? ' sel' : '');
       row.setAttribute('aria-pressed', sel ? 'true' : 'false');
-      row.innerHTML = personRowHtml(p) + '<span class="person-check">' + (sel ? '&#10003;' : '') + '</span>';
+      row.innerHTML = personRowHtml(p)
+        + '<span class="rel-chip">' + (p.connected ? 'Add' : 'Invite') + '</span>'
+        + '<span class="person-check">' + (sel ? '&#10003;' : '') + '</span>';
       row.addEventListener('click', function () {
         if (groupCreate.selected[p.id]) delete groupCreate.selected[p.id];
         else groupCreate.selected[p.id] = p;
@@ -1974,7 +1990,7 @@
     var seq = ++groupCreate.seq;
     var term = ($('groupPeopleSearch').value || '').trim();
     $('groupPeopleList').innerHTML = '<div class="gg-skel-rows" role="status" aria-label="Loading people">' + '<div class="gg-skel-row"><span class="gg-skel-c"></span><span style="flex:1"><span class="gg-skel-l" style="display:block;width:42%"></span><span class="gg-skel-l" style="display:block;width:64%"></span></span></div>'.repeat(3) + '</div>';
-    fetchFollowConnections(term).then(function (people) {
+    fetchGroupCreateCandidates(term).then(function (people) {
       if (seq !== groupCreate.seq) return;
       groupCreate.people = people;
       renderGroupPeople();
@@ -2052,7 +2068,10 @@
       var finish = function (photoFailed) {
         groupCreate.busy = false;
         $('groupModal').classList.remove('open');
-        c.toast(photoFailed ? 'Group created, but the photo could not be uploaded' : 'Group created!', !!photoFailed);
+        var invitedN = (d.invitedIds && d.invitedIds.length) || d.invitedCount || 0;
+        c.toast(photoFailed ? 'Group created, but the photo could not be uploaded'
+          : invitedN ? 'Group created! ' + invitedN + (invitedN === 1 ? ' invite' : ' invites') + ' sent'
+          : 'Group created!', !!photoFailed);
         loadGroups();
         refreshConversations().then(function () { if (convId) openConv(convId); });
       };

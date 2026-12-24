@@ -101,16 +101,48 @@ describe("follow restriction", () => {
     expect(block).toContain("r.followerId !== me");
   });
 
-  it("group create validates memberIds before creating anything", () => {
+  it("group create: admin direct-adds follower/following, invites the rest", () => {
     const block = routeBlock('router.post("/messages/groups"');
+    // Split by follow connection before creating anything.
     expect(block).toContain("followConnectedIds(me, memberIds)");
-    expect(block).toContain("FOLLOW_ONLY_ERROR");
-    expect(routes).toContain(
-      '"You can only add people who follow you or people you follow."',
-    );
+    expect(block).toContain("addedIds = memberIds.filter((id) => connected.has(id))");
+    expect(block).toContain("invitedIds = memberIds.filter((id) => !connected.has(id))");
     expect(block.indexOf("followConnectedIds")).toBeLessThan(
       block.indexOf("insert(conversationsTable)"),
     );
+    // Only creator + direct adds become participants at create time.
+    expect(block).toContain("[me, ...addedIds]");
+    expect(block).not.toContain("[me, ...memberIds]");
+    // Non-connected get pending invites + GROUP_INVITE notification, and
+    // join only via the existing accept endpoint.
+    expect(block).toContain("insert(groupInvitesTable)");
+    expect(block).toContain('status: "PENDING"');
+    expect(block).toContain('type: "GROUP_INVITE"');
+    expect(block).toContain("groupInvite=${invite.id}");
+    expect(block).toContain("addedCount: addedIds.length");
+    expect(block).toContain("invitedCount: invitedIds.length");
+    // Unknown/invalid ids are rejected before creation (no orphan group).
+    expect(block).toContain("UUID_RE.test(id)");
+    expect(block).toContain('"One of the selected people could not be found"');
+  });
+
+  it("group-create candidates search all users with Add/Invite state", () => {
+    const block = routeBlock('router.get("/messages/group-create-candidates"');
+    expect(block).toContain("authenticate");
+    expect(block).toContain("ilike(usersTable.firstName, like)");
+    expect(block).toContain('state: connected ? "add" : "invite"');
+    expect(block).toContain('"Mutual"');
+    expect(block).toContain('"Follower"');
+    expect(block).toContain('"Following"');
+  });
+
+  it("create modal searches everyone and labels Add vs Invite", () => {
+    const js = readFileSync(resolve(ROOT, "public", "assets", "messages.js"), "utf8");
+    expect(js).toContain("/messages/group-create-candidates");
+    expect(js).toContain("fetchGroupCreateCandidates(term)");
+    expect(js).toContain("p.connected ? 'Add' : 'Invite'");
+    const html = readFileSync(resolve(ROOT, "public", "messages.html"), "utf8");
+    expect(html).toContain("messages.js?v=40");
   });
 
   it("invite: owner-only, direct-adds follow-connected, pending invite otherwise", () => {
@@ -261,7 +293,7 @@ describe("squad/project groups hidden from Messages + group invites", () => {
     // Neighbouring controls untouched.
     expect(js).toContain("gdPhotoActs");
     expect(js).toContain("gdBannerRemove");
-    expect(messagesHtml).toContain("messages.js?v=39");
+    expect(messagesHtml).toContain("messages.js?v=40");
   });
 
   it("notifications page answers GROUP_INVITE inline, no raw link shown", () => {

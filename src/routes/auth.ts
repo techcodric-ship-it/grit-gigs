@@ -18,6 +18,7 @@ import { verifySupabaseToken, getSupabase } from "../lib/supabase";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
 import { generateReferralCode, attachReferral } from "../lib/referrals";
 import { recordLogin } from "../lib/loginEvents";
+import { signedSensitiveUrl, withSignedFile } from "../lib/sensitive-files";
 
 const router: IRouter = Router();
 
@@ -281,7 +282,7 @@ router.post("/auth/login", loginLimiter, async (req, res): Promise<void> => {
         emailVerified: user.emailVerified,
         onboardingComplete: user.onboardingComplete,
         seekingTo: user.seekingTo,
-        resumeUrl: user.resumeUrl,
+        resumeUrl: signedSensitiveUrl(user.resumeUrl),
         resumeName: user.resumeName,
         ggId: 'G&G-' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase(),
       },
@@ -362,7 +363,7 @@ router.get("/auth/me", authenticate, async (req, res): Promise<void> => {
   await attachPlanBadge(user);
   res.json({
     success: true,
-    data: { user },
+    data: { user: withSignedFile(user, "resumeUrl") },
   });
 });
 
@@ -573,7 +574,7 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
         emailVerified: user.emailVerified,
         onboardingComplete: user.onboardingComplete,
         seekingTo: user.seekingTo,
-        resumeUrl: user.resumeUrl,
+        resumeUrl: signedSensitiveUrl(user.resumeUrl),
         resumeName: user.resumeName,
         ggId: 'G&G-' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase(),
       },
@@ -693,7 +694,7 @@ async function findOrCreateGoogleUser(email: string, fullName: string, photo: st
         phoneVerified: user.phoneVerified,
         onboardingComplete: user.onboardingComplete,
         seekingTo: user.seekingTo,
-        resumeUrl: user.resumeUrl,
+        resumeUrl: signedSensitiveUrl(user.resumeUrl),
         resumeName: user.resumeName,
         ggId: 'G&G-' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase(),
     },
@@ -1065,7 +1066,7 @@ router.post("/auth/onboarding", authenticate, async (req: any, res): Promise<voi
     resumeName: usersTable.resumeName,
   });
 
-  res.json({ success: true, message: "Profile setup complete!", data: { user: updated } });
+  res.json({ success: true, message: "Profile setup complete!", data: { user: withSignedFile(updated, "resumeUrl") } });
 });
 
 export default router;

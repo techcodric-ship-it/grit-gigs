@@ -47,6 +47,7 @@ import {
 } from "./ai";
 import { classifyEvidence, detectAbuse, detectFileKind, normaliseUrl, checkProofUrl, proofFileKind, proofLabel } from "./evidence";
 import { normalisePortfolioLinks, publicLinks } from "./links";
+import { signedSensitiveUrl } from "../lib/sensitive-files";
 import { collectBarterEvidence } from "./barter-evidence-db";
 import { PdfExtractionError, extractPdfText, isPdf } from "./pdf";
 import { renderCardDownloadPng, renderCardPdf, renderCardPng, type CardData, type CardItem } from "./card";
@@ -917,11 +918,18 @@ async function requireOwnScan(req: Request, res: Response): Promise<GritScoreSca
   return scan;
 }
 
-async function storeProofFile(file: { buffer: Buffer; originalname: string; mimetype?: string }): Promise<{ url: string; name: string }> {
-  const uploaded = await uploadToSupabase(file.buffer, file.originalname, "gritscore", false, file.mimetype || "application/octet-stream");
-  if (uploaded) return { url: uploaded, name: file.originalname };
-  if (isSupabaseConfigured()) {
-    throw new Error("Supabase upload failed");
+async function storeProofFile(
+  file: { buffer: Buffer; originalname: string; mimetype?: string },
+  opts: { sensitive?: boolean } = {},
+): Promise<{ url: string; name: string }> {
+  // Proof files are sensitive: local disk only, never the public Supabase
+  // bucket; viewed via signed/auth-checked routes. Card photos stay public.
+  if (!opts.sensitive) {
+    const uploaded = await uploadToSupabase(file.buffer, file.originalname, "gritscore", false, file.mimetype || "application/octet-stream");
+    if (uploaded) return { url: uploaded, name: file.originalname };
+    if (isSupabaseConfigured()) {
+      throw new Error("Supabase upload failed");
+    }
   }
   fs.mkdirSync(PROOF_DIR, { recursive: true });
   const extFromName = (path.extname(file.originalname).toLowerCase().match(/^\.[a-z0-9]{1,6}$/)?.[0]) ?? "";
@@ -1056,7 +1064,7 @@ router.post(
             res.status(400).json({ success: false, message: `Proof file for item ${i + 1} is not a valid PDF or image.` });
             return;
           }
-          const stored = await storeProofFile(file);
+          const stored = await storeProofFile(file, { sensitive: true });
           fileUrl = stored.url;
           fileName = stored.name;
         }
@@ -1350,6 +1358,7 @@ router.get("/scans/:id", authenticate, gritDbGate, async (req: Request, res: Res
           evidenceStatus: item.evidenceStatus,
           evidenceNote: item.evidenceNote,
           proofUrl: item.proofUrl,
+          proofFileUrl: signedSensitiveUrl(item.proofFileUrl),
           proofFileName: item.proofFileName,
           skills: item.skills,
           hasQuantifiedImpact: item.hasQuantifiedImpact,
@@ -1802,6 +1811,8 @@ async function publicPayload(scan: GritScoreScan, viewerId: string | null): Prom
       evidenceNote: item.evidenceNote,
       skills: (item.skills ?? []).slice(0, 8),
       proofUrl: item.evidenceStatus === "ok" || item.evidenceStatus === "blocked" ? item.proofUrl : null,
+      proofFileUrl: signedSensitiveUrl(item.proofFileUrl),
+      proofFileName: item.proofFileName,
       proofLabel: item.proofUrl ? proofLabel(item.proofUrl) : item.proofFileName ? "Attached file" : null,
     })),
     reviews: {

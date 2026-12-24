@@ -476,7 +476,7 @@ body{background:#f5f4fa}
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=4"></script> <script src="/assets/feed-app.js?v=78"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=78"></script>
 <script>
 (function () {
   var c = window.community;
@@ -651,6 +651,7 @@ body{background:#f5f4fa}
   function normUrl(u) {
     u = String(u || '').trim();
     if (!u) return '';
+    if (u.charAt(0) === '/') return u;
     if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return u;
     return 'https://' + u;
   }
