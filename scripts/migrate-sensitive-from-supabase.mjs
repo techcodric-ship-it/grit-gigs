@@ -65,7 +65,7 @@ async function main() {
       const base = path.basename(rest).replace(/[^A-Za-z0-9._-]/g, "_");
       const localName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}-${base}`;
       const localUrl = `/uploads/${kind}/${localName}`;
-      console.log(`${table}.${column} ${row.id}: ${bucketPath} -> ${localUrl}`);
+      console.log(`${table}.${column}: 1 file to move`);
       if (!APPLY) continue;
       try {
         const { data, error } = await supabase.storage.from(BUCKET).download(bucketPath);
@@ -76,7 +76,7 @@ async function main() {
         await db.query(`UPDATE ${table} SET ${column} = $1 WHERE id = $2`, [localUrl, row.id]);
         const { error: delErr } = await supabase.storage.from(BUCKET).remove([bucketPath]);
         if (delErr) {
-          console.warn(`  moved + DB updated, but bucket delete failed: ${delErr.message} (delete ${bucketPath} manually)`);
+          console.warn("  moved + DB updated, but bucket delete failed (manual cleanup needed)");
         }
         moved++;
       } catch (err) {
@@ -102,7 +102,7 @@ async function main() {
     for (const obj of objects ?? []) {
       const bucketPath = `${kind}/${obj.name}`;
       if (referenced.has(bucketPath)) continue;
-      console.log(`orphan: ${bucketPath}${kind === "gritscore" ? " (report only — may be a card photo)" : ""}`);
+      console.log(`orphan in ${kind}/: 1 file${kind === "gritscore" ? " (report only)" : ""}`);
       if (APPLY && DELETE_ORPHANS && kind !== "gritscore") {
         const { error: delErr } = await supabase.storage.from(BUCKET).remove([bucketPath]);
         console.log(delErr ? `  delete failed: ${delErr.message}` : "  deleted");
