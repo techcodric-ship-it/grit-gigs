@@ -23,11 +23,8 @@ jobs:
             cd /opt/gritgigs
             git fetch origin
             git reset --hard origin/main
-            set -a
-            . ./.env
-            set +a
             if [ "${{ inputs.mode }}" = "apply" ]; then
-              node scripts/migrate-sensitive-from-supabase.mjs --apply --delete-orphans
+              node --env-file=.env scripts/migrate-sensitive-from-supabase.mjs --apply --delete-orphans
             else
-              node scripts/migrate-sensitive-from-supabase.mjs
+              node --env-file=.env scripts/migrate-sensitive-from-supabase.mjs
             fi
