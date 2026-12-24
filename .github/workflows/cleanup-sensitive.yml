@@ -1,0 +1,33 @@
+name: Cleanup sensitive files
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry or apply
+        required: true
+        default: dry
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Run cleanup on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: 20141
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            set -e
+            cd /opt/gritgigs
+            git fetch origin
+            git reset --hard origin/main
+            set -a
+            . ./.env
+            set +a
+            if [ "${{ inputs.mode }}" = "apply" ]; then
+              node scripts/migrate-sensitive-from-supabase.mjs --apply --delete-orphans
+            else
+              node scripts/migrate-sensitive-from-supabase.mjs
+            fi
