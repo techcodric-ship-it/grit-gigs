@@ -102,6 +102,19 @@ describe("stale pending-work nudge", () => {
     expect(FEED).toContain("localStorage.removeItem('gg_next_steps_feed')");
   });
 
+  it("never flashes the hero on login before barter state is known", () => {
+    // Pre-paint: unknown state (fresh login / new device) hides the hero;
+    // only a cached per-user '0' shows it immediately.
+    expect(FEED).toContain("'gg_has_barter:'+_u.id");
+    expect(FEED).toContain("'gg-hero-checking'");
+    expect(FEED).toContain("html.gg-has-barter #startBarterHero,html.gg-hero-checking #startBarterHero{display:none}");
+    // Server answer caches both states per user and lifts the checking gate.
+    expect(FEED).toContain("function cacheBarterState(has)");
+    expect(FEED).toContain("localStorage.setItem('gg_has_barter:' + u.id, has ? '1' : '0')");
+    expect(FEED).toContain("classList.remove('gg-hero-checking')");
+    expect(FEED).toContain("cacheBarterState(false)");
+  });
+
   it("keeps diagnostics local — no temporary SSH workflow in the repo", () => {
     expect(existsSync(resolve(ROOT, ".github/workflows/diagnose-activation.yml"))).toBe(false);
     expect(existsSync(resolve(ROOT, ".github/workflows/diagnose-pending-work.yml"))).toBe(false);

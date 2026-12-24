@@ -1,7 +1,7 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(!localStorage.getItem('se_token')){location.replace('/');}else if(localStorage.getItem('gg_has_barter')==='1'){document.documentElement.classList.add('gg-has-barter');}}catch(e){}</script><style>html.gg-has-barter #startBarterHero{display:none}</style>
+<script>try{if(!localStorage.getItem('se_token')){location.replace('/');}else{var _u=null;try{_u=JSON.parse(localStorage.getItem('se_user')||'null');}catch(e2){}var _v=(_u&&_u.id)?localStorage.getItem('gg_has_barter:'+_u.id):null;document.documentElement.classList.add(_v==='1'?'gg-has-barter':(_v==='0'?'gg-no-barter':'gg-hero-checking'));}}catch(e){document.documentElement.classList.add('gg-hero-checking');}</script><style>html.gg-has-barter #startBarterHero,html.gg-hero-checking #startBarterHero{display:none}</style>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex, follow"/>
@@ -630,10 +630,21 @@
   }
   // Activation hero is for first-time barter posters only. Once the signed-in
   // user has a real BARTER post, the server flag hides it on every device.
+  function cacheBarterState(has) {
+    // Per-user cache survives logout, so re-login paints correctly pre-paint;
+    // it never leaks to a different account on the same device.
+    try {
+      var u = c.me();
+      if (u && u.id) localStorage.setItem('gg_has_barter:' + u.id, has ? '1' : '0');
+    } catch (e) {}
+    document.documentElement.classList.toggle('gg-has-barter', !!has);
+    document.documentElement.classList.toggle('gg-no-barter', !has);
+    document.documentElement.classList.remove('gg-hero-checking');
+  }
   function hideBarterHero() {
     var hero = $('startBarterHero');
     if (hero) hero.style.display = 'none';
-    try { localStorage.setItem('gg_has_barter', '1'); } catch (e) {}
+    cacheBarterState(true);
     try { localStorage.removeItem('gg_next_steps_feed'); } catch (e) {}
     var cue = document.getElementById('newUserPostCue');
     var cueX = cue && cue.querySelector('[data-x]');
@@ -649,7 +660,7 @@
       if (!r.ok) return;
       var d = r.d.data || {};
       if (d.hasBarterPost) hideBarterHero();
-      else { try { localStorage.removeItem('gg_has_barter'); } catch (e) {} document.documentElement.classList.remove('gg-has-barter'); var _h = $('startBarterHero'); if (_h) _h.style.display = ''; }
+      else { cacheBarterState(false); var _h = $('startBarterHero'); if (_h) _h.style.display = ''; }
       var ex = Number(d.exchanges || 0), of = Number(d.offers || 0);
       if (!ex && !of) return;
       var sig = ex + ':' + of;
