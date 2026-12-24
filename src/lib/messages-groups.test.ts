@@ -124,10 +124,16 @@ describe("follow restriction", () => {
     );
   });
 
-  it("joining an open group is untouched by the restriction", () => {
+  it("groups are invite-only: self-join is blocked for every group type", () => {
     const block = routeBlock('router.post("/messages/groups/:groupId/join"');
-    expect(block).not.toContain("followConnectedIds");
-    expect(block).not.toContain("FOLLOW_ONLY_ERROR");
+    expect(block).toContain("403");
+    expect(block).toContain("Groups are invite-only. The group admin must invite you.");
+    expect(block).not.toContain("insert(conversationParticipantsTable)");
+  });
+
+  it("groups list never shows groups the user is not a member of", () => {
+    const block = routeBlock('router.get("/messages/groups"');
+    expect(block).toContain(".filter((g) => myGroups.has(g.conversationId))");
   });
 });
 
@@ -149,10 +155,9 @@ describe("group details resolution (Pixel Forge regression)", () => {
     expect(block).toContain("squadMembersTable");
   });
 
-  it("GET + join share the resolver and GET never throws uncaught", () => {
+  it("GET uses the resolver and never throws uncaught", () => {
     expect(routeBlock('router.get("/messages/groups/:groupId"')).toContain("resolveGroup(");
     expect(routeBlock('router.get("/messages/groups/:groupId"')).toContain("catch (err)");
-    expect(routeBlock('router.post("/messages/groups/:groupId/join"')).toContain("resolveGroup(");
   });
 
   it("client passes conversation id and falls back to local members", () => {

@@ -1835,7 +1835,7 @@
   function renderGroups() {
     var el = $('groupPane');
     el.innerHTML = '<button class="primary" id="grpNew" style="margin-bottom:4px;">+ Create group</button>' +
-      (groups.length ? '' : '<div style="padding:20px;text-align:center;color:#8A84A3;font-size:13px;">No groups yet. Create one or join an open group.</div>');
+      (groups.length ? '' : '<div style="padding:20px;text-align:center;color:#8A84A3;font-size:13px;">No groups yet. Create one, or wait for a group admin to invite you.</div>');
     $('grpNew').addEventListener('click', function () { openGroupModal(); });
     if (!groups.length) return;
     groups.forEach(function (g) {
@@ -1845,19 +1845,7 @@
       var sub = (g.description ? g.description + ' · ' : '') + count + (count === 1 ? ' member' : ' members');
       card.innerHTML = groupAvatarHtml(g.name, groupPhotoOf(g), 'gi') +
         '<div class="gn"><b>' + c.esc(g.name) + '</b><div>' + c.esc(sub) + '</div></div>' +
-        (g.joined ? '<button class="in">Joined</button><button class="open" data-gopen="' + c.esc(g.conversationId || '') + '">Open</button>' : '<button class="join" data-gjoin="' + c.esc(g.id) + '">Join</button>');
-      var jb = card.querySelector('[data-gjoin]');
-      if (jb) jb.addEventListener('click', function () {
-        jb.disabled = true;
-        c.api('/messages/groups/' + g.id + '/join', { method: 'POST' }).then(function (r) {
-          jb.disabled = false;
-          if (!r.ok) { c.toast(r.d.message || 'Failed', true); return; }
-          c.toast('Joined!');
-          loadGroups();
-          refreshConversations();
-          c.api('/community/quota').catch(function () {});
-        }).catch(function () { jb.disabled = false; c.toast('Network error', true); });
-      });
+        '<button class="in">Joined</button><button class="open" data-gopen="' + c.esc(g.conversationId || '') + '">Open</button>';
       var ob = card.querySelector('[data-gopen]');
       if (ob) ob.addEventListener('click', function () { if (g.conversationId) openConv(g.conversationId); });
       el.appendChild(card);

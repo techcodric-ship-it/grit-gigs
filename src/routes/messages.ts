@@ -1362,16 +1362,21 @@ router.get("/messages/groups", authenticate, async (req, res): Promise<void> => 
       if (r.conversationId && myConvIds.includes(r.conversationId)) myGroups.add(r.conversationId);
     }
   }
+  // Invite-only: never list groups the user is not a member of, so groups
+  // are not open/discoverable. Joining happens only via the group admin's
+  // invite (see /invite below).
   res.json({
     success: true,
     data: {
-      groups: groups.map((g) => ({
-        ...g,
-        photoUrl: g.photoUrl ?? null,
-        bannerUrl: g.bannerUrl ?? null,
-        memberCount: memberCounts.get(g.conversationId) ?? 0,
-        joined: myGroups.has(g.conversationId),
-      })),
+      groups: groups
+        .filter((g) => myGroups.has(g.conversationId))
+        .map((g) => ({
+          ...g,
+          photoUrl: g.photoUrl ?? null,
+          bannerUrl: g.bannerUrl ?? null,
+          memberCount: memberCounts.get(g.conversationId) ?? 0,
+          joined: true,
+        })),
     },
   });
 });
@@ -1539,22 +1544,10 @@ function groupImageRoutes(kind: "photo" | "banner"): void {
 groupImageRoutes("photo");
 groupImageRoutes("banner");
 
-router.post("/messages/groups/:groupId/join", authenticate, async (req, res): Promise<void> => {
-  const group = await resolveGroup(String(req.params.groupId), req.user!.id);
-  if (!group) {
-    res.status(404).json({ success: false, message: "Group not found" });
-    return;
-  }
-  const me = req.user!.id;
-  const [existing] = await db
-    .select({ id: conversationParticipantsTable.id })
-    .from(conversationParticipantsTable)
-    .where(and(eq(conversationParticipantsTable.conversationId, group.conversationId), eq(conversationParticipantsTable.userId, me)))
-    .limit(1);
-  if (!existing) {
-    await db.insert(conversationParticipantsTable).values({ conversationId: group.conversationId, userId: me });
-  }
-  res.json({ success: true, data: { conversationId: group.conversationId } });
+router.post("/messages/groups/:groupId/join", authenticate, async (_req, res): Promise<void> => {
+  // Invite-only groups: nobody can self-join any group (community, squad or
+  // project). The group admin (owner) must invite them via /invite.
+  res.status(403).json({ success: false, message: "Groups are invite-only. The group admin must invite you." });
 });
 
 router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): Promise<void> => {
@@ -1584,7 +1577,7 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
     .from(conversationParticipantsTable)
     .where(and(eq(conversationParticipantsTable.conversationId, group.conversationId), eq(conversationParticipantsTable.userId, inviteeId)))
     .limit(1);
-  // Already a member (e.g. joined the open group): inviting again is a no-op,
+  // Already a member: inviting again is a no-op,
   // even if they are not a follow connection of the owner.
   if (!existing) {
     const connected = await followConnectedIds(req.user!.id, [inviteeId]);
