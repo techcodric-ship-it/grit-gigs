@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -6,6 +7,7 @@ import {
   jsonb,
   boolean,
   unique,
+  uniqueIndex,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
@@ -113,3 +115,33 @@ export const communityGroupsTable = pgTable("community_groups", {
 });
 
 export type CommunityGroup = typeof communityGroupsTable.$inferSelect;
+
+// Pending group invites: the group admin (owner) direct-adds people who are
+// follow-connected to them; anyone else gets an invite row here and joins
+// only after accepting. One pending invite per conversation+invitee.
+export const groupInvitesTable = pgTable(
+  "group_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversationsTable.id, { onDelete: "cascade" }),
+    groupName: text("group_name"),
+    inviterId: uuid("inviter_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    inviteeId: uuid("invitee_id")
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    status: text("status").default("PENDING").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    respondedAt: timestamp("responded_at"),
+  },
+  (t) => [
+    uniqueIndex("group_invites_pending_unique")
+      .on(t.conversationId, t.inviteeId)
+      .where(sql`${t.status} = 'PENDING'`),
+  ],
+);
+
+export type GroupInvite = typeof groupInvitesTable.$inferSelect;

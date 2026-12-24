@@ -1102,6 +1102,24 @@ $mig$
       await col(`ALTER TABLE community_groups ADD COLUMN IF NOT EXISTS banner_url TEXT`);
       await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS group_photo_url TEXT`);
       await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS group_banner_url TEXT`);
+      // ── Group invites (admin direct-adds follow-connected people; others
+      // join only after accepting an invite) ──
+      await col(`
+        CREATE TABLE IF NOT EXISTS group_invites (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+          group_name TEXT,
+          inviter_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          invitee_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          status TEXT DEFAULT 'PENDING' NOT NULL,
+          created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+          responded_at TIMESTAMPTZ
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS group_invites_pending_unique
+          ON group_invites(conversation_id, invitee_id) WHERE status = 'PENDING';
+        CREATE INDEX IF NOT EXISTS idx_group_invites_invitee
+          ON group_invites(invitee_id, status);
+      `);
       // ── Presence + message requests ──
       await col(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ`);
       await col(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS request_status TEXT DEFAULT 'accepted' NOT NULL`);

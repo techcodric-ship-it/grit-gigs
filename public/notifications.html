@@ -226,6 +226,7 @@
     if (/referee|verified|confirmed|kyc/.test(t)) return ICONS.badge;
     if (/barter|offer|swap|exchange|match/.test(t)) return ICONS.swap;
     if (/comment|replied|reply/.test(t)) return ICONS.chat;
+    if (/group_invite|group invite/.test(t)) return ICONS.user;
     if (/follow/.test(t)) return ICONS.user;
     if (/order|deliver|gig|project/.test(t)) return ICONS.box;
     if (/message|inbox/.test(t)) return ICONS.mail;
@@ -266,7 +267,9 @@
         el.style.setProperty('--d', Math.min(i, 12) * 45 + 'ms');
         var icon = iconFor(n);
         var convMatch = /[?&]conversation=([0-9a-fA-F-]{36})/.exec(n.linkUrl || '');
-        var isRequest = n.type === 'MESSAGE_REQUEST' && convMatch;
+        var inviteMatch = /[?&]groupInvite=([0-9a-fA-F-]{36})/.exec(n.linkUrl || '');
+        var isGroupInvite = n.type === 'GROUP_INVITE' && inviteMatch;
+        var isRequest = (n.type === 'MESSAGE_REQUEST' && convMatch) || isGroupInvite;
         el.innerHTML = '<span class="ico ' + icon[0] + '">' + icon[1] + '</span>' +
           '<div class="tx"><b>' + c.esc(cleanNotifText(n.title)) + '</b><span class="msg">' + c.esc(cleanNotifText(n.message)) + '</span>' +
           (isRequest ? '<div class="ntf-actions"><button type="button" class="ntf-btn accept">Accept</button><button type="button" class="ntf-btn decline">Decline</button></div>' : '') +
@@ -280,12 +283,15 @@
                 var accept = btn.classList.contains('accept');
                 row.querySelectorAll('.ntf-btn').forEach(function (b) { b.disabled = true; });
                 btn.textContent = accept ? 'Accepting…' : 'Declining…';
-                c.api('/messages/conversations/' + convId + '/request/' + (accept ? 'accept' : 'decline'), { method: 'POST' }).then(function (r) {
+                var apiPath = inviteId
+                  ? '/messages/group-invites/' + inviteId + '/' + (accept ? 'accept' : 'decline')
+                  : '/messages/conversations/' + convId + '/request/' + (accept ? 'accept' : 'decline');
+                c.api(apiPath, { method: 'POST' }).then(function (r) {
                   var box = row.querySelector('.ntf-actions');
                   if (!r.ok) {
                     // Already answered elsewhere counts as answered.
                     if (/already answered/i.test((r.d && r.d.message) || '')) {
-                      if (box) box.innerHTML = '<span class="ntf-answered ok">Already answered — open Messages to chat.</span>';
+                      if (box) box.innerHTML = '<span class="ntf-answered ok">' + (inviteId ? 'Already answered.' : 'Already answered — open Messages to chat.') + '</span>';
                       return;
                     }
                     row.querySelectorAll('.ntf-btn').forEach(function (b) { b.disabled = false; });
@@ -293,11 +299,12 @@
                     c.toast((r.d && r.d.message) || 'Could not answer request', true);
                     return;
                   }
-                  if (box) box.innerHTML = '<span class="ntf-answered ' + (accept ? 'ok' : 'no') + '">' + (accept ? 'Accepted — you can chat now.' : 'Declined.') + '</span>';
+                  if (box) box.innerHTML = '<span class="ntf-answered ' + (accept ? 'ok' : 'no') + '">' + (accept ? (inviteId ? 'Accepted — you joined the group.' : 'Accepted — you can chat now.') : 'Declined.') + '</span>';
                   row.classList.remove('unread');
                   var dt = row.querySelector('.dot'); if (dt) dt.remove();
-                  c.toast(accept ? 'Message request accepted' : 'Message request declined');
-                  if (accept) setTimeout(function () { location.href = '/messages.html?conversation=' + convId; }, 600);
+                  c.toast(inviteId ? (accept ? 'You joined the group' : 'Group invite declined') : (accept ? 'Message request accepted' : 'Message request declined'));
+                  if (accept && !inviteId) setTimeout(function () { location.href = '/messages.html?conversation=' + convId; }, 600);
+                  if (accept && inviteId) { var joinedConv = r.d && r.d.data && r.d.data.conversationId; setTimeout(function () { location.href = '/messages.html' + (joinedConv ? '?conversation=' + joinedConv : ''); }, 600); }
                 }).catch(function () {
                   row.querySelectorAll('.ntf-btn').forEach(function (b) { b.disabled = false; });
                   btn.textContent = accept ? 'Accept' : 'Decline';
@@ -305,9 +312,9 @@
                 });
               });
             });
-          })(convMatch[1], el);
+          })(convMatch ? convMatch[1] : null, inviteMatch ? inviteMatch[1] : null, el);
         }
-        if (n.linkUrl && n.linkUrl !== '#') {
+        if (n.linkUrl && n.linkUrl !== '#' && !isGroupInvite) {
           el.setAttribute('role', 'button');
           el.setAttribute('tabindex', '0');
           el.addEventListener('click', function () { location.href = n.linkUrl; });

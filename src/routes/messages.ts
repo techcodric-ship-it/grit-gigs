@@ -14,6 +14,7 @@ import {
   usersTable,
   notificationsTable,
   communityGroupsTable,
+  groupInvitesTable,
   barterMatchesTable,
   ordersTable,
   communityOrdersTable,
@@ -24,7 +25,7 @@ import {
   communityPostsTable,
   communityFollowsTable,
 } from "../db";
-import { eq, or, and, desc, ne, inArray, sql } from "drizzle-orm";
+import { eq, or, and, desc, ne, inArray, ilike, sql } from "drizzle-orm";
 import { authenticate } from "../middlewares/authenticate";
 import { attachPlanBadge, attachPlanBadges } from "../lib/planBadge";
 import { cleanNotificationText } from "../lib/notification-text";
@@ -381,6 +382,9 @@ router.get("/messages/conversations", authenticate, async (req, res): Promise<vo
   const seen = new Set<string>();
   const ordered: typeof conversationsTable.$inferSelect[] = [];
   for (const c of directConversations.concat(groupConversations)) {
+    // Squad/project group chats never show in platform Messages (data kept;
+    // direct, community-group, order and match chats stay).
+    if (c.isGroup && (c.groupId || c.squadOrderId || c.projectBidId)) continue;
     if (seen.has(c.id)) continue;
     seen.add(c.id);
     ordered.push(c);
@@ -1553,7 +1557,11 @@ router.post("/messages/groups/:groupId/join", authenticate, async (_req, res): P
 router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): Promise<void> => {
   const inviteeId = String(req.body?.userId || "").trim();
   if (!inviteeId) {
-    res.status(400).json({ success: false, message: "Paste a member's profile id to invite" });
+    res.status(400).json({ success: false, message: "Choose a person to invite" });
+    return;
+  }
+  if (inviteeId === req.user!.id) {
+    res.status(400).json({ success: false, message: "You are already in this group" });
     return;
   }
   const group = await resolveGroup(String(req.params.groupId), req.user!.id);
@@ -1561,6 +1569,7 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
     res.status(404).json({ success: false, message: "Group not found" });
     return;
   }
+  // Only the group admin (owner) can direct-add or invite.
   if (group.ownerId !== req.user!.id) {
     res.status(403).json({ success: false, message: "Only the group owner can send invites" });
     return;
@@ -1577,16 +1586,13 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
     .from(conversationParticipantsTable)
     .where(and(eq(conversationParticipantsTable.conversationId, group.conversationId), eq(conversationParticipantsTable.userId, inviteeId)))
     .limit(1);
-  // Already a member: inviting again is a no-op,
-  // even if they are not a follow connection of the owner.
-  if (!existing) {
-    const connected = await followConnectedIds(req.user!.id, [inviteeId]);
-    if (!connected.has(inviteeId)) {
-      res.status(403).json({ success: false, message: FOLLOW_ONLY_ERROR });
-      return;
-    }
+  if (existing) {
+    res.json({ success: true, message: "Already a member", data: { conversationId: group.conversationId, status: "member" } });
+    return;
   }
-  if (!existing) {
+  const connected = await followConnectedIds(req.user!.id, [inviteeId]);
+  if (connected.has(inviteeId)) {
+    // Follower/following of the admin: direct add, no acceptance needed.
     await db.insert(conversationParticipantsTable).values({ conversationId: group.conversationId, userId: inviteeId });
     if (group.conv?.groupId) {
       await db.insert(squadMembersTable)
@@ -1600,8 +1606,205 @@ router.post("/messages/groups/:groupId/invite", authenticate, async (req, res): 
       message: `${req.user!.firstName} added you to ${group.name}`,
       linkUrl: "/messages",
     });
+    res.json({ success: true, message: "Added to the group", data: { conversationId: group.conversationId, status: "added" } });
+    return;
   }
-  res.json({ success: true, message: "Invite sent", data: { conversationId: group.conversationId } });
+  // Not follow-connected: pending invite — they join only after accepting.
+  const [pending] = await db
+    .select()
+    .from(groupInvitesTable)
+    .where(and(
+      eq(groupInvitesTable.conversationId, group.conversationId),
+      eq(groupInvitesTable.inviteeId, inviteeId),
+      eq(groupInvitesTable.status, "PENDING"),
+    ))
+    .limit(1);
+  if (pending) {
+    res.json({ success: true, message: "Invite already sent", data: { conversationId: group.conversationId, status: "pending", inviteId: pending.id } });
+    return;
+  }
+  const [invite] = await db.insert(groupInvitesTable).values({
+    conversationId: group.conversationId,
+    groupName: group.name,
+    inviterId: req.user!.id,
+    inviteeId,
+    status: "PENDING",
+  }).returning();
+  await db.insert(notificationsTable).values({
+    userId: inviteeId,
+    type: "GROUP_INVITE",
+    title: `Group invite: ${group.name}`,
+    message: `${req.user!.firstName} invited you to join ${group.name}. Accept to join the group.`,
+    linkUrl: `/notifications.html?groupInvite=${invite.id}`,
+  });
+  res.status(201).json({ success: true, message: "Invite sent", data: { conversationId: group.conversationId, status: "pending", inviteId: invite.id } });
 });
+
+// People the group admin can add/invite: search covers ALL users; each row
+// is annotated Member / Invited (pending) / Add (follow-connected, direct)
+// / Invite (not connected, needs acceptance). No search term: follow
+// connections plus anyone with a pending invite.
+router.get("/messages/groups/:groupId/invite-candidates", authenticate, async (req, res): Promise<void> => {
+  const group = await resolveGroup(String(req.params.groupId), req.user!.id);
+  if (!group) {
+    res.status(404).json({ success: false, message: "Group not found" });
+    return;
+  }
+  if (group.ownerId !== req.user!.id) {
+    res.status(403).json({ success: false, message: "Only the group owner can send invites" });
+    return;
+  }
+  const me = req.user!.id;
+  const q = String(req.query.q || "").trim().slice(0, 80);
+  const [participantRows, pendingRows] = await Promise.all([
+    db.select({ userId: conversationParticipantsTable.userId })
+      .from(conversationParticipantsTable)
+      .where(eq(conversationParticipantsTable.conversationId, group.conversationId)),
+    db.select({ inviteeId: groupInvitesTable.inviteeId })
+      .from(groupInvitesTable)
+      .where(and(eq(groupInvitesTable.conversationId, group.conversationId), eq(groupInvitesTable.status, "PENDING"))),
+  ]);
+  const memberIds = new Set(participantRows.map((r) => r.userId));
+  const pendingIds = new Set(pendingRows.map((r) => r.inviteeId));
+
+  const personFields = {
+    id: usersTable.id,
+    firstName: usersTable.firstName,
+    lastName: usersTable.lastName,
+    profilePhoto: usersTable.profilePhoto,
+    tagline: usersTable.tagline,
+    city: usersTable.city,
+    kycVerified: usersTable.kycVerified,
+  };
+  let people: Array<{ id: string; firstName: string; lastName: string | null; profilePhoto: string | null; tagline: string | null; city: string | null; kycVerified: boolean }>;
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    people = await db.select(personFields).from(usersTable)
+      .where(and(
+        eq(usersTable.isActive, true),
+        ne(usersTable.id, me),
+        or(
+          ilike(usersTable.firstName, like),
+          ilike(usersTable.lastName, like),
+          ilike(sql<string>`(${usersTable.firstName} || ' ' || ${usersTable.lastName})`, like),
+          ilike(usersTable.tagline, like),
+        ),
+      ))
+      .limit(30);
+  } else {
+    const connectedIds = await followConnectedIds(me);
+    const ids = [...new Set([...connectedIds, ...pendingIds])].filter((id) => id !== me);
+    people = ids.length
+      ? await db.select(personFields).from(usersTable).where(inArray(usersTable.id, ids))
+      : [];
+  }
+  await attachPlanBadges(people);
+  const ids = people.map((p) => p.id);
+  const connected = await followConnectedIds(me, ids);
+  const followRows = ids.length
+    ? await db.select({ followerId: communityFollowsTable.followerId, followingId: communityFollowsTable.followingId })
+        .from(communityFollowsTable)
+        .where(or(
+          and(eq(communityFollowsTable.followerId, me), inArray(communityFollowsTable.followingId, ids)),
+          and(eq(communityFollowsTable.followingId, me), inArray(communityFollowsTable.followerId, ids)),
+        ))
+    : [];
+  const relById = new Map<string, { followsMe: boolean; iFollow: boolean }>();
+  for (const r of followRows) {
+    const other = r.followerId === me ? r.followingId : r.followerId;
+    const cur = relById.get(other) ?? { followsMe: false, iFollow: false };
+    if (r.followerId === me) cur.iFollow = true; else cur.followsMe = true;
+    relById.set(other, cur);
+  }
+  const stateRank = { member: 3, invited: 2, add: 0, invite: 1 } as const;
+  const candidates = people
+    .map((p) => {
+      const rel = relById.get(p.id);
+      const relation = rel?.followsMe && rel?.iFollow ? "Mutual" : rel?.followsMe ? "Follower" : rel?.iFollow ? "Following" : "";
+      const state = memberIds.has(p.id) ? "member" : pendingIds.has(p.id) ? "invited" : connected.has(p.id) ? "add" : "invite";
+      return { ...p, relation, connected: connected.has(p.id), state } as typeof p & { relation: string; connected: boolean; state: keyof typeof stateRank };
+    })
+    .sort((a, b) => stateRank[a.state] - stateRank[b.state] || fullName(a).localeCompare(fullName(b)));
+  res.json({ success: true, data: { candidates, users: candidates } });
+});
+
+// Pending group invites for the caller (invitee side).
+router.get("/messages/group-invites", authenticate, async (req, res): Promise<void> => {
+  const rows = await db
+    .select({ invite: groupInvitesTable, inviter: { id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto } })
+    .from(groupInvitesTable)
+    .innerJoin(usersTable, eq(groupInvitesTable.inviterId, usersTable.id))
+    .where(and(eq(groupInvitesTable.inviteeId, req.user!.id), eq(groupInvitesTable.status, "PENDING")))
+    .orderBy(desc(groupInvitesTable.createdAt));
+  res.json({
+    success: true,
+    data: {
+      invites: rows.map((r) => ({
+        id: r.invite.id,
+        conversationId: r.invite.conversationId,
+        groupName: r.invite.groupName,
+        status: r.invite.status,
+        createdAt: r.invite.createdAt,
+        inviter: r.inviter,
+      })),
+    },
+  });
+});
+
+async function respondToGroupInvite(req: Request, res: Response, accept: boolean): Promise<void> {
+  const inviteId = String(req.params.inviteId || "");
+  const [invite] = UUID_RE.test(inviteId)
+    ? await db.select().from(groupInvitesTable).where(eq(groupInvitesTable.id, inviteId)).limit(1)
+    : [];
+  if (!invite) {
+    res.status(404).json({ success: false, message: "Invite not found" });
+    return;
+  }
+  // Only the invitee can accept or decline their own invite.
+  if (invite.inviteeId !== req.user!.id) {
+    res.status(403).json({ success: false, message: "Only the invited person can answer this invite" });
+    return;
+  }
+  if (invite.status !== "PENDING") {
+    res.status(409).json({ success: false, message: "This invite was already answered" });
+    return;
+  }
+  if (accept) {
+    const [existing] = await db
+      .select({ id: conversationParticipantsTable.id })
+      .from(conversationParticipantsTable)
+      .where(and(eq(conversationParticipantsTable.conversationId, invite.conversationId), eq(conversationParticipantsTable.userId, req.user!.id)))
+      .limit(1);
+    if (!existing) {
+      await db.insert(conversationParticipantsTable).values({ conversationId: invite.conversationId, userId: req.user!.id });
+      const [conv] = await db.select({ groupId: conversationsTable.groupId })
+        .from(conversationsTable).where(eq(conversationsTable.id, invite.conversationId)).limit(1);
+      if (conv?.groupId) {
+        await db.insert(squadMembersTable)
+          .values({ squadId: conv.groupId, userId: req.user!.id })
+          .onConflictDoNothing();
+      }
+    }
+  }
+  await db.update(groupInvitesTable)
+    .set({ status: accept ? "ACCEPTED" : "DECLINED", respondedAt: new Date() })
+    .where(eq(groupInvitesTable.id, invite.id));
+  if (accept) {
+    await db.insert(notificationsTable).values({
+      userId: invite.inviterId,
+      type: "GROUP_INVITE",
+      title: "Group invite accepted",
+      message: `${req.user!.firstName} accepted your invite and joined ${invite.groupName || "the group"}.`,
+      linkUrl: "/messages",
+    }).catch(() => {});
+  }
+  res.json({
+    success: true,
+    message: accept ? "You joined the group" : "Invite declined",
+    data: { conversationId: invite.conversationId, status: accept ? "ACCEPTED" : "DECLINED" },
+  });
+}
+router.post("/messages/group-invites/:inviteId/accept", authenticate, async (req, res): Promise<void> => { await respondToGroupInvite(req, res, true); });
+router.post("/messages/group-invites/:inviteId/decline", authenticate, async (req, res): Promise<void> => { await respondToGroupInvite(req, res, false); });
 
 export default router;

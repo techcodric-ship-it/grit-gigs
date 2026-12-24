@@ -113,11 +113,22 @@ describe("follow restriction", () => {
     );
   });
 
-  it("invite enforces the same rule but stays idempotent for members", () => {
+  it("invite: owner-only, direct-adds follow-connected, pending invite otherwise", () => {
     const block = routeBlock('router.post("/messages/groups/:groupId/invite"');
     expect(block).toContain('"Only the group owner can send invites"');
+    expect(block).toContain("group.ownerId !== req.user!.id");
     expect(block).toContain("followConnectedIds(req.user!.id, [inviteeId])");
-    expect(block).toContain("FOLLOW_ONLY_ERROR");
+    // Follow-connected: direct add.
+    expect(block).toContain('status: "added"');
+    expect(block).toContain("insert(conversationParticipantsTable)");
+    // Not connected: pending invite + GROUP_INVITE notification, no add.
+    expect(block).toContain("insert(groupInvitesTable)");
+    expect(block).toContain('status: "PENDING"');
+    expect(block).toContain('type: "GROUP_INVITE"');
+    expect(block).toContain("groupInvite=${invite.id}");
+    // Duplicate pending invite is a no-op; members are a no-op too.
+    expect(block).toContain('"Invite already sent"');
+    expect(block).toContain('status: "member"');
     // Existing-member check runs before the follow check.
     expect(block.indexOf("const [existing]")).toBeLessThan(
       block.indexOf("followConnectedIds"),
@@ -195,5 +206,68 @@ describe("group photo + banner all group types", () => {
     expect(js).toContain("data-profile-id");
     expect(js).toContain("openProfileInfo(pid, known)");
     expect(html).toContain(".member-chev");
+  });
+});
+
+describe("squad/project groups hidden from Messages + group invites", () => {
+  const js = readFileSync(resolve(ROOT, "public", "assets", "messages.js"), "utf8");
+  const notif = readFileSync(resolve(ROOT, "public", "notifications.html"), "utf8");
+  const messagesHtml = readFileSync(resolve(ROOT, "public", "messages.html"), "utf8");
+
+  it("conversations list excludes squad/project group chats server-side", () => {
+    const list = routeBlock('router.get("/messages/conversations"');
+    expect(list).toContain("if (c.isGroup && (c.groupId || c.squadOrderId || c.projectBidId)) continue;");
+  });
+
+  it("group_invites schema + startup migration with pending-unique index", () => {
+    expect(schema).toContain('pgTable(\n  "group_invites"');
+    expect(schema).toContain('status: text("status")');
+    expect(index).toContain("CREATE TABLE IF NOT EXISTS group_invites");
+    expect(index).toContain("group_invites_pending_unique");
+    expect(index).toContain("WHERE status = 'PENDING'");
+  });
+
+  it("invite candidates: owner-only, searches all users, annotates state", () => {
+    const block = routeBlock('router.get("/messages/groups/:groupId/invite-candidates"');
+    expect(block).toContain('"Only the group owner can send invites"');
+    expect(block).toContain("ilike(usersTable.firstName, like)");
+    expect(block).toContain('"member"');
+    expect(block).toContain('"invited"');
+    expect(block).toContain('"add"');
+    expect(block).toContain('"invite"');
+  });
+
+  it("only the invitee can respond; accept adds, decline does not", () => {
+    const start = routes.indexOf("async function respondToGroupInvite");
+    const block = routes.slice(start, routes.indexOf('router.post("/messages/group-invites/:inviteId/decline"'));
+    expect(block).toContain("invite.inviteeId !== req.user!.id");
+    expect(block).toContain('"Only the invited person can answer this invite"');
+    // Participant insert is inside the accept branch only.
+    expect(block.indexOf("if (accept) {")).toBeLessThan(
+      block.indexOf("insert(conversationParticipantsTable)"),
+    );
+    expect(block).toContain('status: accept ? "ACCEPTED" : "DECLINED"');
+    expect(routes).toContain('"/messages/group-invites/:inviteId/accept"');
+    expect(routes).toContain('"/messages/group-invites/:inviteId/decline"');
+    expect(routes).toContain('router.get("/messages/group-invites"');
+  });
+
+  it("group info UI shows Add / Invite / Invited / Member states", () => {
+    expect(js).toContain("/invite-candidates");
+    expect(js).toContain("p.state === 'member' ? 'Member'");
+    expect(js).toContain("p.state === 'invited' ? 'Invited'");
+    expect(js).toContain("p.state === 'invite' ? 'Invite' : 'Add'");
+    expect(js).toContain("status === 'pending'");
+    // Neighbouring controls untouched.
+    expect(js).toContain("gdPhotoActs");
+    expect(js).toContain("gdBannerRemove");
+    expect(messagesHtml).toContain("messages.js?v=39");
+  });
+
+  it("notifications page answers GROUP_INVITE inline, no raw link shown", () => {
+    expect(notif).toContain("n.type === 'GROUP_INVITE'");
+    expect(notif).toContain("groupInvite=([0-9a-fA-F-]{36})");
+    expect(notif).toContain("/messages/group-invites/' + inviteId");
+    expect(notif).toContain("Accepted — you joined the group.");
   });
 });

@@ -1871,6 +1871,8 @@
       city: p.city || '',
       isOnline: !!p.isOnline,
       kycVerified: !!p.kycVerified,
+      state: p.state || '',
+      connected: !!p.connected,
       lastSeenAt: p.lastSeenAt || null
     };
     if (person.id && presence[person.id]) {
@@ -2143,32 +2145,45 @@
     if (!groupDetail.isOwner) return;
     var seq = ++groupDetail.seq;
     var term = ($('gdInviteSearch').value || '').trim();
-    var memberIds = {};
-    groupDetail.members.forEach(function (m) { memberIds[m.id] = 1; });
     $('gdInviteList').innerHTML = '<div class="gg-skel-rows" role="status" aria-label="Loading people">' + '<div class="gg-skel-row"><span class="gg-skel-c"></span><span style="flex:1"><span class="gg-skel-l" style="display:block;width:42%"></span><span class="gg-skel-l" style="display:block;width:64%"></span></span></div>'.repeat(3) + '</div>';
-    fetchFollowConnections(term).then(function (people) {
+    // Search covers everyone: follow-connected people get direct Add,
+    // everyone else gets an Invite they must accept.
+    var path = '/messages/groups/' + encodeURIComponent(groupDetail.id) + '/invite-candidates' + (term ? '?q=' + encodeURIComponent(term) : '');
+    c.api(path).then(function (r) {
       if (seq !== groupDetail.seq) return;
-      var eligible = people.filter(function (p) { return !memberIds[p.id]; });
+      if (!r.ok) throw new Error((r.d && r.d.message) || 'Could not load people');
+      var d = r.d.data || {};
+      var people = (d.candidates || d.users || []).map(normalizePerson).filter(function (p) { return p.id && p.id !== meId; });
       var el = $('gdInviteList');
       el.innerHTML = '';
-      if (!eligible.length) {
+      if (!people.length) {
         el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
-          + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers to add them.') + '</div>';
+          + (term ? 'No one matches that search.' : 'Search anyone to invite them, or follow people to add them directly.') + '</div>';
         return;
       }
-      eligible.forEach(function (p) {
+      people.forEach(function (p) {
         var row = document.createElement('div');
         row.className = 'person-row static';
-        row.innerHTML = personRowHtml(p) + '<button type="button" class="person-add">Add</button>';
+        var label = p.state === 'member' ? 'Member' : p.state === 'invited' ? 'Invited' : p.state === 'invite' ? 'Invite' : 'Add';
+        var disabled = p.state === 'member' || p.state === 'invited';
+        row.innerHTML = personRowHtml(p) + '<button type="button" class="person-add' + (disabled ? ' added' : '') + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
         var btn = row.querySelector('.person-add');
-        btn.addEventListener('click', function () {
+        if (!disabled) btn.addEventListener('click', function () {
           if (btn.disabled) return;
-          btn.disabled = true; btn.textContent = 'Adding…';
+          var inviting = p.state === 'invite';
+          btn.disabled = true; btn.textContent = inviting ? 'Inviting…' : 'Adding…';
           $('gdErr').textContent = '';
           c.api('/messages/groups/' + groupDetail.id + '/invite', { method: 'POST', body: { userId: p.id } }).then(function (r) {
             if (!r.ok) {
-              btn.disabled = false; btn.textContent = 'Add';
+              btn.disabled = false; btn.textContent = label;
               $('gdErr').textContent = (r.d && r.d.message) || 'Could not add ' + p.name;
+              return;
+            }
+            var status = r.d && r.d.data && r.d.data.status;
+            if (status === 'pending') {
+              btn.textContent = 'Invited';
+              btn.classList.add('added');
+              c.toast('Invite sent to ' + p.name);
               return;
             }
             btn.textContent = 'Added';
@@ -2184,7 +2199,7 @@
               renderGroupDetail();
             }).catch(function () {});
           }).catch(function () {
-            btn.disabled = false; btn.textContent = 'Add';
+            btn.disabled = false; btn.textContent = label;
             $('gdErr').textContent = 'Network error — could not add ' + p.name;
           });
         });
