@@ -68,7 +68,7 @@
   .app-side-icon { transition:transform .16s ease; }
   .app-side-link:hover .app-side-icon { transform:scale(1.08); }
   .app-side-link.active .app-side-icon svg { stroke:#6C3FE8; fill:rgba(108,63,232,.16); stroke-width:2.1; }
-  .app-side-badge { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); color:#fff; font-size:11px; font-weight:800; line-height:20px; text-align:center; box-shadow:0 4px 10px rgba(108,63,232,.35); font-variant-numeric:tabular-nums; }
+  .app-side-badge { position:absolute; left:30px; top:5px; z-index:2; min-width:17px; height:17px; padding:0 4px; border:1.5px solid #fff; border-radius:99px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); color:#fff; font-size:10px; font-weight:800; line-height:14px; text-align:center; box-shadow:0 4px 10px rgba(108,63,232,.35); font-variant-numeric:tabular-nums; }
   .app-side-profile .app-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
   .app-left-sidebar a[href="/gritscore"] .app-side-label::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(108,63,232,.30); }
   @media (prefers-reduced-motion: reduce) { .app-side-link,.app-side-icon{transition:none} .app-side-link:hover{transform:none} }
@@ -84,7 +84,7 @@
   .app-side-icon { transition:transform .16s ease; }
   .app-side-link:hover .app-side-icon { transform:scale(1.08); }
   .app-side-link.active .app-side-icon svg { stroke:#6C3FE8; fill:rgba(108,63,232,.16); stroke-width:2.1; }
-  .app-side-badge { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); color:#fff; font-size:11px; font-weight:800; line-height:20px; text-align:center; box-shadow:0 4px 10px rgba(108,63,232,.35); font-variant-numeric:tabular-nums; }
+  .app-side-badge { position:absolute; left:30px; top:5px; z-index:2; min-width:17px; height:17px; padding:0 4px; border:1.5px solid #fff; border-radius:99px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); color:#fff; font-size:10px; font-weight:800; line-height:14px; text-align:center; box-shadow:0 4px 10px rgba(108,63,232,.35); font-variant-numeric:tabular-nums; }
   .app-side-profile .app-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
   .app-left-sidebar a[href="/gritscore"] .app-side-label::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(108,63,232,.30); }
   @media (prefers-reduced-motion: reduce) { .app-side-link,.app-side-icon{transition:none} .app-side-link:hover{transform:none} }
