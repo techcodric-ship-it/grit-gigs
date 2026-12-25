@@ -142,7 +142,7 @@ describe("follow restriction", () => {
     expect(js).toContain("fetchGroupCreateCandidates(term)");
     expect(js).toContain("p.connected ? 'Add' : 'Invite'");
     const html = readFileSync(resolve(ROOT, "public", "messages.html"), "utf8");
-    expect(html).toContain("messages.js?v=40");
+    expect(html).toContain("messages.js?v=41");
   });
 
   it("invite: owner-only, direct-adds follow-connected, pending invite otherwise", () => {
@@ -298,7 +298,7 @@ describe("squad/project groups hidden from Messages + group invites", () => {
     // Neighbouring controls untouched.
     expect(js).toContain("gdPhotoActs");
     expect(js).toContain("gdBannerRemove");
-    expect(messagesHtml).toContain("messages.js?v=40");
+    expect(messagesHtml).toContain("messages.js?v=41");
   });
 
   it("notifications page answers GROUP_INVITE inline, no raw link shown", () => {

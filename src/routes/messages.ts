@@ -352,6 +352,54 @@ router.get("/messages/online-users", authenticate, async (req, res): Promise<voi
   res.json({ success: true, data: { onlineUserIds: result, presence } });
 });
 
+router.get("/messages/unread-count", authenticate, async (req, res): Promise<void> => {
+  const myId = req.user!.id;
+  const result = await pool.query(
+    `WITH visible AS (
+       SELECT c.id, c.is_group, c.request_status, c.requester_id
+       FROM conversations c
+       WHERE (
+         (c.is_group = FALSE AND (c.user1_id = $1 OR c.user2_id = $1))
+         OR (
+           c.is_group = TRUE
+           AND EXISTS (
+             SELECT 1 FROM conversation_participants cp
+             WHERE cp.conversation_id = c.id AND cp.user_id = $1
+           )
+         )
+       )
+       AND NOT (
+         c.is_group = TRUE
+         AND (c.group_id IS NOT NULL OR c.squad_order_id IS NOT NULL OR c.project_bid_id IS NOT NULL)
+       )
+     )
+     SELECT
+       (
+         SELECT COUNT(*)::int
+         FROM messages m
+         JOIN visible v ON v.id = m.conversation_id
+         WHERE m.sender_id <> $1
+           AND m.read_at IS NULL
+           AND NOT (
+             v.is_group = FALSE
+             AND v.request_status = 'pending'
+             AND v.requester_id IS DISTINCT FROM $1
+           )
+       ) AS unread,
+       (
+         SELECT COUNT(*)::int
+         FROM visible v
+         WHERE v.is_group = FALSE
+           AND v.request_status = 'pending'
+           AND v.requester_id IS DISTINCT FROM $1
+       ) AS "requestCount"`,
+    [myId],
+  );
+  const unread = Number(result.rows[0]?.unread ?? 0);
+  const requestCount = Number(result.rows[0]?.requestCount ?? 0);
+  res.json({ success: true, data: { unread, requestCount, total: unread + requestCount } });
+});
+
 router.get("/messages/conversations", authenticate, async (req, res): Promise<void> => {
   const directConversations = await db
     .select()

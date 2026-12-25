@@ -130,6 +130,7 @@
         refreshConversations();
       });
       socket.on('notification:new', function (n) {
+        if (c.refreshUnreadBadges) c.refreshUnreadBadges();
         if (n.type === 'NEW_MESSAGE' && n.conversationId) {
           if (!activeConv || n.conversationId !== activeConv.id) refreshConversations();
         }
@@ -306,11 +307,12 @@
   function bumpMsgBadge() {
     var n = 0;
     convs.forEach(function (cv) { if (!isPendingIncoming(cv)) n += Number(cv.unreadCount || 0); });
+    n += Number(requestCount || 0);
     var b = $('msgBadge');
-    if (b) { b.style.display = n > 0 ? '' : 'none'; b.textContent = n > 9 ? '9+' : n; }
+    if (b) { b.style.display = n > 0 ? 'grid' : 'none'; b.textContent = n > 99 ? '99+' : String(n); }
     var rb = $('reqBadge');
     if (rb) {
-      rb.textContent = requestCount > 9 ? '9+' : requestCount;
+      rb.textContent = requestCount > 99 ? '99+' : String(requestCount);
       rb.classList.toggle('on', requestCount > 0);
     }
   }
@@ -2670,7 +2672,15 @@
 
   // ── mark read ──
   function markRead(convId) {
-    c.api('/messages/conversations/' + convId + '/read', { method: 'PUT' }).catch(function () {});
+    var cv = findConv(convId);
+    if (cv && Number(cv.unreadCount || 0) > 0) {
+      cv.unreadCount = 0;
+      renderActivePane();
+      bumpMsgBadge();
+    }
+    c.api('/messages/conversations/' + convId + '/read', { method: 'PUT' })
+      .then(function () { if (c.refreshUnreadBadges) c.refreshUnreadBadges(); })
+      .catch(function () {});
   }
 
   // ── wiring ──

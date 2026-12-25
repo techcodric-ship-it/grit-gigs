@@ -132,6 +132,6 @@ describe("client wiring", () => {
     expect(client).toContain("toggleReaction");
     expect(client).toContain("socket.on('message:reaction'");
     expect(page).toContain('id="message-reactions"');
-    expect(page).toContain("/assets/messages.js?v=40");
+    expect(page).toContain("/assets/messages.js?v=41");
   });
 });

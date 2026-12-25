@@ -2131,23 +2131,57 @@
       if (token && me) navAv.src = avatarFor(me);
       else navAv.src = 'https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0eaff&textColor=6c3fe8';
     }
+    refreshUnreadBadges();
+    if (window.__ggFeedSocketReady) connectSocket();
     if (typeof window.onAuthed === 'function') window.onAuthed(token, me);
   }
 
-  // ── post count refresh ──
+  // ── Messages + Inbox unread badges ──
+  // One shared counter for every app page. The server is the source of
+  // truth: Messages = unread chats + pending incoming requests, Inbox =
+  // unread notifications. Socket events trigger a debounced recount so a
+  // live message/notification updates the exact number without a reload.
+  var unreadBadgeTimer = null;
+  var unreadBadgeLoading = false;
+  var unreadBadgePending = false;
+  function setNavBadge(id, count) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var n = Math.max(0, Number(count) || 0);
+    el.textContent = n > 99 ? '99+' : String(n);
+    el.style.display = n > 0 ? 'grid' : 'none';
+  }
   function loadUnreadBadge() {
-    if (!getToken()) return;
-    api('/community/notifications?limit=1')
-      .then(function (res) {
-        var d = res.d;
-        if (!d || !d.success) return;
-        var bx = document.getElementById('notifBadge');
-        if (bx) {
-          var n = Number((d.data && d.data.unread) || 0);
-          bx.style.display = n > 0 ? 'grid' : 'none';
-          bx.textContent = n > 9 ? '9+' : n;
-        }
-      }).catch(function () {});
+    if (!getToken()) {
+      setNavBadge('msgBadge', 0);
+      setNavBadge('notifBadge', 0);
+      return Promise.resolve();
+    }
+    if (unreadBadgeLoading) { unreadBadgePending = true; return Promise.resolve(); }
+    unreadBadgeLoading = true;
+    return Promise.all([
+      api('/messages/unread-count').catch(function () { return null; }),
+      api('/community/notifications?limit=1').catch(function () { return null; })
+    ]).then(function (results) {
+      var msg = results[0] && results[0].d;
+      if (msg && msg.success && msg.data) {
+        setNavBadge('msgBadge', msg.data.total != null
+          ? msg.data.total
+          : Number(msg.data.unread || 0) + Number(msg.data.requestCount || 0));
+      }
+      var notif = results[1] && results[1].d;
+      if (notif && notif.success && notif.data) setNavBadge('notifBadge', notif.data.unread);
+    }).catch(function () {}).then(function () {
+      unreadBadgeLoading = false;
+      if (unreadBadgePending) { unreadBadgePending = false; refreshUnreadBadges(); }
+    });
+  }
+  function refreshUnreadBadges() {
+    if (unreadBadgeTimer) clearTimeout(unreadBadgeTimer);
+    unreadBadgeTimer = setTimeout(function () {
+      unreadBadgeTimer = null;
+      loadUnreadBadge();
+    }, 200);
   }
 
   // ── expose shared API ──
@@ -2185,6 +2219,7 @@
     openOrderModal: openOrderModal,
     markOfferSent: markOfferSent,
     refresh: refreshAuthedUI,
+    refreshUnreadBadges: refreshUnreadBadges,
     googleLogin: googleLogin,
     setupProfile: setupProfile,
     openOnboarding: openOnboarding,
@@ -2343,6 +2378,11 @@
     socket.on('community:post', function (d) {
       if (feedDelegates.onPost && d && d.authorId) { try { feedDelegates.onPost(d.authorId, d); } catch (e) {} }
     });
+    socket.on('notification:new', refreshUnreadBadges);
+    socket.on('message:new', refreshUnreadBadges);
+    socket.on('message:request', refreshUnreadBadges);
+    socket.on('message:request-accepted', refreshUnreadBadges);
+    socket.on('message:request-declined', refreshUnreadBadges);
     socket.on('profile:updated', function (d) {
       if (!d || !d.userId) return;
       if (feedDelegates.onStats) { try { feedDelegates.onStats(d.userId); } catch (e) {} }
@@ -2358,5 +2398,12 @@
     });
   }
   connectSocket();
-  window.addEventListener('focus', function () { connectSocket(); });
+  window.__ggFeedSocketReady = true;
+  window.addEventListener('focus', function () { connectSocket(); refreshUnreadBadges(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refreshUnreadBadges();
+  });
+  setInterval(function () {
+    if (!document.hidden) loadUnreadBadge();
+  }, 30000);
 })();

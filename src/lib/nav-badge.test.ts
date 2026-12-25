@@ -119,4 +119,52 @@ describe("nav unread badges", () => {
     }
     expect(versions.size, `mixed feed.css versions: ${JSON.stringify([...versions])}`).toBe(1);
   });
+  it("loads exact Messages and Inbox counts on every app page", () => {
+    const feedApp = readFileSync(resolve(ROOT, "public", "assets", "feed-app.js"), "utf8");
+    expect(feedApp).toContain("api('/messages/unread-count')");
+    expect(feedApp).toContain("api('/community/notifications?limit=1')");
+    expect(feedApp).toContain("setNavBadge('msgBadge'");
+    expect(feedApp).toContain("setNavBadge('notifBadge'");
+    expect(feedApp).toContain("n > 99 ? '99+'");
+    expect(feedApp).not.toContain("n > 9 ? '9+'");
+  });
+
+  it("recounts live on message and notification socket events", () => {
+    const feedApp = readFileSync(resolve(ROOT, "public", "assets", "feed-app.js"), "utf8");
+    for (const event of [
+      "notification:new",
+      "message:new",
+      "message:request",
+      "message:request-accepted",
+      "message:request-declined",
+    ]) {
+      expect(feedApp).toContain(`socket.on('${event}', refreshUnreadBadges)`);
+    }
+    expect(feedApp).toContain("visibilitychange");
+    expect(feedApp).toContain("refreshUnreadBadges: refreshUnreadBadges");
+  });
+
+  it("counts unread chats plus pending requests, excluding hidden squad/project groups", () => {
+    const routes = readFileSync(resolve(ROOT, "src", "routes", "messages.ts"), "utf8");
+    const start = routes.indexOf('router.get("/messages/unread-count"');
+    const end = routes.indexOf('router.get("/messages/conversations"', start);
+    const block = routes.slice(start, end);
+    expect(start).toBeGreaterThan(-1);
+    expect(block).toContain("m.read_at IS NULL");
+    expect(block).toContain("request_status = 'pending'");
+    expect(block).toContain("c.group_id IS NOT NULL");
+    expect(block).toContain("c.squad_order_id IS NOT NULL");
+    expect(block).toContain("c.project_bid_id IS NOT NULL");
+    expect(block).toContain("total: unread + requestCount");
+  });
+
+  it("clears stale badge text after reading messages or notifications", () => {
+    const messages = readFileSync(resolve(ROOT, "public", "assets", "messages.js"), "utf8");
+    const notifications = readFileSync(resolve(ROOT, "public", "notifications.html"), "utf8");
+    expect(messages).toContain("cv.unreadCount = 0");
+    expect(messages).toContain("n += Number(requestCount || 0)");
+    expect(notifications).toContain("bx.textContent = '0'");
+    expect(notifications).toContain("c.refreshUnreadBadges");
+  });
+
 });

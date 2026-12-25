@@ -60,7 +60,7 @@
       var dst = document.getElementById(pair[1]);
       if (!dst) return;
       var n = src ? parseInt(src.textContent, 10) || 0 : 0;
-      dst.textContent = n > 99 ? '99+' : String(n);
+      dst.textContent = src && n > 0 ? src.textContent : '0';
       dst.style.display = n > 0 ? '' : 'none';
     });
   }
