@@ -171,9 +171,10 @@ describe("nav unread badges", () => {
     const feedCss = readFileSync(resolve(ROOT, "public", "assets", "feed.css"), "utf8");
     const appSidebarCss = readFileSync(resolve(ROOT, "public", "assets", "app-left-sidebar.css"), "utf8");
     const feedSidebarCss = readFileSync(resolve(ROOT, "public", "assets", "feed-sidebar.css"), "utf8");
-    expect(feedCss).toContain(".badge .cnt { position: absolute; top: -2px; right: -2px;");
-    expect(appSidebarCss).toContain(".app-side-badge { position:absolute; left:30px; top:5px;");
-    expect(feedSidebarCss).toContain(".feed-side-link .cnt { left:30px; right:auto; top:5px;");
+    expect(feedCss).toContain(".badge .cnt { position: absolute; top: -3px; right: -3px;");
+    expect(feedCss).toContain("animation: ggBadgePop");
+    expect(appSidebarCss).toContain(".app-side-badge { position:absolute; left:30px; top:4px;");
+    expect(feedSidebarCss).toContain(".feed-side-link .cnt { left:30px; right:auto; top:4px;");
   });
 
 });

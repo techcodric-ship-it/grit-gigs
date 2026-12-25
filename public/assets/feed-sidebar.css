@@ -72,9 +72,9 @@
   .feed-side-badge { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); color:#fff; font-size:11px; font-weight:800; line-height:20px; text-align:center; box-shadow:0 4px 10px rgba(108,63,232,.35); font-variant-numeric:tabular-nums; }
   .feed-side-profile .feed-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
   .feed-left-sidebar a[href="/gritscore"] span:last-child::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(108,63,232,.30); }
-  @media (prefers-reduced-motion: reduce) { .feed-side-link,.feed-side-icon{transition:none} .feed-side-link:hover{transform:none} }
+  @media (prefers-reduced-motion: reduce) { .feed-side-link,.feed-side-icon{transition:none} .feed-side-link:hover{transform:none} .feed-side-link .cnt{animation:none} }
 
-  .feed-side-link .cnt { left:30px; right:auto; top:5px; transform:none; z-index:2; width:auto; min-width:17px; height:17px; padding:0 4px; border:1.5px solid #fff; border-radius:99px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); font-size:10px; font-weight:800; line-height:14px; box-shadow:0 4px 10px rgba(108,63,232,.35); }
+  .feed-side-link .cnt { left:30px; right:auto; top:4px; transform:none; z-index:2; width:auto; min-width:18px; height:18px; padding:0 5px; border:0; border-radius:99px; background:linear-gradient(135deg,#8B5CF6 0%,#6C3FE8 52%,#C026D3 130%); color:#fff; font-size:10px; font-weight:900; letter-spacing:-.02em; line-height:18px; box-shadow:0 0 0 2px #fff,inset 0 1px 0 rgba(255,255,255,.45),0 6px 14px rgba(108,63,232,.42); animation:ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
   .feed-side-avatar { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
 
   body.feed-sidebar-page .wrap {

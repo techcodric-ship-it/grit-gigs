@@ -92,7 +92,9 @@ input, textarea, select { font-family: inherit; font-size: 14px; color: var(--in
 .topnav .icons a:hover svg { fill: #EFE6FF; }
 .topnav .avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(108,63,232,.45); }
 .badge { position: relative; }
-.badge .cnt { position: absolute; top: -2px; right: -2px; z-index: 2; background: linear-gradient(120deg,#8b6cff,#6C3FE8); color: #fff; font-size: 9.5px; font-weight: 800; min-width: 17px; height: 17px; border-radius: 99px; display: grid; place-items: center; padding: 0 4px; box-shadow: 0 3px 8px rgba(108,63,232,.35); border: 1.5px solid #fff; }
+@keyframes ggBadgePop { 0% { transform: scale(.55); } 65% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.badge .cnt { position: absolute; top: -3px; right: -3px; z-index: 2; background: linear-gradient(135deg,#8B5CF6 0%,#6C3FE8 52%,#C026D3 130%); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; min-width: 18px; height: 18px; border-radius: 99px; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px #fff, inset 0 1px 0 rgba(255,255,255,.45), 0 6px 14px rgba(108,63,232,.42); animation: ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
+@media (prefers-reduced-motion: reduce) { .badge .cnt { animation: none; } }
 
 /* GritScore is new: a small flag on the top-nav icon and a pill in the desktop
    sidebar so people notice it. Flex order puts it directly after Home on the
