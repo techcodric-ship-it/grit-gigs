@@ -36,6 +36,50 @@
     if (header) header.classList.add('app-shell-topnav');
   }
 
+  var directCounts = { msg: null, notif: null };
+  var directLoading = false;
+
+  function setDirectBadge(id, count) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var n = Math.max(0, Number(count) || 0);
+    el.textContent = n > 99 ? '99+' : String(n);
+    el.style.display = n > 0 ? '' : 'none';
+  }
+
+  // Pages like GritScore have this sidebar but no top-nav badge source and
+  // no feed-app.js, so load the exact counts directly there.
+  function loadDirectCounts() {
+    if (document.getElementById('msgBadge') || document.getElementById('notifBadge')) return;
+    var token = '';
+    try { token = localStorage.getItem('se_token') || ''; } catch (e) {}
+    if (!token) {
+      directCounts = { msg: 0, notif: 0 };
+      setDirectBadge('appSideMsgBadge', 0);
+      setDirectBadge('appSideNotifBadge', 0);
+      return;
+    }
+    if (directLoading) return;
+    directLoading = true;
+    var headers = { Authorization: 'Bearer ' + token };
+    Promise.all([
+      fetch('/api/messages/unread-count', { headers: headers }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('/api/community/notifications?limit=1', { headers: headers }).then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (results) {
+      var msg = results[0];
+      if (msg && msg.success && msg.data) {
+        directCounts.msg = msg.data.total != null ? Number(msg.data.total) || 0
+          : Number(msg.data.unread || 0) + Number(msg.data.requestCount || 0);
+        setDirectBadge('appSideMsgBadge', directCounts.msg);
+      }
+      var notif = results[1];
+      if (notif && notif.success && notif.data) {
+        directCounts.notif = Number(notif.data.unread) || 0;
+        setDirectBadge('appSideNotifBadge', directCounts.notif);
+      }
+    }).catch(function () {}).then(function () { directLoading = false; });
+  }
+
   function syncAvatar() {
     // Cached user first: no placeholder-avatar flash while feed-app boots.
     try {
@@ -55,10 +99,14 @@
     if (source && avatar && source.src && !source.src.includes('dicebear.com/9.x/initials/svg?seed=grit')) avatar.src = source.src;
     if (navProfile && profile) profile.href = navProfile.href;
     // Mirror top-nav unread counts into the sidebar badges.
-    [['msgBadge', 'appSideMsgBadge'], ['notifBadge', 'appSideNotifBadge']].forEach(function (pair) {
+    [['msgBadge', 'appSideMsgBadge', 'msg'], ['notifBadge', 'appSideNotifBadge', 'notif']].forEach(function (pair) {
       var src = document.getElementById(pair[0]);
       var dst = document.getElementById(pair[1]);
       if (!dst) return;
+      if (!src && directCounts[pair[2]] != null) {
+        setDirectBadge(pair[1], directCounts[pair[2]]);
+        return;
+      }
       var n = src ? parseInt(src.textContent, 10) || 0 : 0;
       dst.textContent = src && n > 0 ? src.textContent : '0';
       dst.style.display = n > 0 ? '' : 'none';
@@ -68,7 +116,13 @@
   function start() {
     makeSidebar();
     syncAvatar();
+    loadDirectCounts();
     setInterval(syncAvatar, 1000);
+    setInterval(loadDirectCounts, 30000);
+    window.addEventListener('focus', loadDirectCounts);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) loadDirectCounts();
+    });
   }
 
   // defer scripts run after parsing: build now, before first paint settles,
