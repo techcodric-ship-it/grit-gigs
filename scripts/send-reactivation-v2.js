@@ -40,30 +40,34 @@ const arg = (name, fallback) => {
 const SEND = process.argv.includes('--send');
 const COUNT_ONLY = process.argv.includes('--count-only');
 const VERIFY = process.argv.includes('--verify');
+const ALLOW_REPEAT = process.argv.includes('--allow-repeat');
 const PROVIDER = String(arg('provider', 'resend')).toLowerCase();
 const LIMIT = Math.min(500, Math.max(1, Number(arg('limit', '100')) || 100));
 const EXCLUDE_FILE = arg('exclude-file', '');
+const HARD_BOUNCE_FILE = arg('hard-bounce-file', '');
 const OUT_FILE = arg('out-file', '');
 
 const EXCLUDED = new Set(
   [
-    ...(process.env.REACTIVATED_BATCH1_EMAILS || '').split(','),
-    ...(process.env.REACTIVATED_BATCH2_EMAILS || '').split(','),
-    ...(process.env.REACTIVATED_BATCH3_EMAILS || '').split(','),
-    ...(process.env.REACTIVATED_BATCH4_EMAILS || '').split(','),
-    ...(process.env.REACTIVATED_BATCH5_EMAILS || '').split(','),
-    ...(process.env.REACTIVATED_BATCH6_EMAILS || '').split(','),
+    ...(ALLOW_REPEAT ? [] : (process.env.REACTIVATED_BATCH1_EMAILS || '').split(',')),
+    ...(ALLOW_REPEAT ? [] : (process.env.REACTIVATED_BATCH2_EMAILS || '').split(',')),
+    ...(ALLOW_REPEAT ? [] : (process.env.REACTIVATED_BATCH3_EMAILS || '').split(',')),
+    ...(ALLOW_REPEAT ? [] : (process.env.REACTIVATED_BATCH4_EMAILS || '').split(',')),
+    ...(ALLOW_REPEAT ? [] : (process.env.REACTIVATED_BATCH5_EMAILS || '').split(',')),
+    ...(ALLOW_REPEAT ? [] : (process.env.REACTIVATED_BATCH6_EMAILS || '').split(',')),
   ]
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)
 );
 
-if (EXCLUDE_FILE && existsSync(resolve(__dirname, '..', EXCLUDE_FILE))) {
-  readFileSync(resolve(__dirname, '..', EXCLUDE_FILE), 'utf-8')
-    .split(/\r?\n/)
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
-    .forEach((e) => EXCLUDED.add(e));
+for (const file of [EXCLUDE_FILE, HARD_BOUNCE_FILE]) {
+  if (file && existsSync(resolve(__dirname, '..', file))) {
+    readFileSync(resolve(__dirname, '..', file), 'utf-8')
+      .split(/\r?\n/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+      .forEach((e) => EXCLUDED.add(e));
+  }
 }
 
 if (!DATABASE_URL) { console.error('Missing DATABASE_URL in .env'); process.exit(1); }
