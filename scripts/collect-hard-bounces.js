@@ -29,7 +29,7 @@ async function main() {
       const name = String(e.event || 'unknown');
       const email = String(e.email || '').trim().toLowerCase();
       if (!email) continue;
-      if (['hardBounce', 'blocked', 'unsubscribed'].includes(name)) bad.add(email);
+      if (['hardBounce', 'hardBounces', 'softBounce', 'softBounces', 'blocked', 'unsubscribed', 'spam'].includes(name)) bad.add(email);
       tally[name] = (tally[name] || 0) + 1;
     }
     if (events.length < 2500) break;
