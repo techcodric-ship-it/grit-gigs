@@ -32,25 +32,37 @@
   // POST /api/auth/refresh {refreshToken} -> {data:{accessToken, refreshToken}}.
   // On failure leave storage alone: a sibling tab may have just rotated this
   // refresh token and already written the fresh pair.
+  function refreshOnce(rt) {
+    return fetch("/api/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken: rt }),
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (d && d.success && d.data && d.data.accessToken) {
+          store(d.data.accessToken, d.data.refreshToken);
+          return { ok: true, definitive: false };
+        }
+        // Sibling tab rotated first and stored a fresh pair: session is fine.
+        var latest = lsGet("se_refresh");
+        if (latest && latest !== rt && token()) return { ok: true, definitive: false };
+        return { ok: false, definitive: r.status === 400 || r.status === 401 };
+      });
+    }).catch(function () { return { ok: false, definitive: false }; });
+  }
   function refresh() {
     if (window.__seAuthRefreshP) return window.__seAuthRefreshP;
     var rt = lsGet("se_refresh");
     if (!rt) return Promise.resolve(false);
-    var p = fetch("/api/auth/refresh", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken: rt }),
-    })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (d && d.success && d.data && d.data.accessToken) {
-          store(d.data.accessToken, d.data.refreshToken);
-          return true;
-        }
-        return false;
-      })
-      .catch(function () { return false; })
-      .then(function (ok) { window.__seAuthRefreshP = null; return ok; });
+    var p = refreshOnce(rt).then(function (res) {
+      if (res.ok || res.definitive) return res.ok;
+      // Transient (network/502/5xx): retry once, never clear storage.
+      return new Promise(function (resolve) { setTimeout(resolve, 900); }).then(function () {
+        var latest = lsGet("se_refresh");
+        if (!latest) return false;
+        return refreshOnce(latest).then(function (r2) { return r2.ok; });
+      });
+    }).then(function (ok) { window.__seAuthRefreshP = null; return ok; });
     window.__seAuthRefreshP = p;
     return p;
   }

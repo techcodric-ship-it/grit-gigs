@@ -16,6 +16,43 @@ function banBadge(u) { return (u && u.isActive === false) ? '<span style="displa
 if (typeof planBadge !== 'function') { window.planBadge = function(v) { if (!v) return ''; var g={STARTER:'#059669',PRO:'#6C3FE8',SQUAD:'#D97706'}; return '<span style="display:inline-flex;align-items:center;gap:2px;background:' + (g[v]||'#6C3FE8') + ';color:#fff;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">' + v + '</span>'; }; }
 
 let _rp = null;
+// Only a definitive 400/401 from /auth/refresh ends the session. Network
+// drops, 502s during deploys and 429/5xx are transient and must keep the
+// login; a sibling tab may also have rotated the refresh token first and
+// already stored a fresh pair (the automatic-logoff bug).
+async function refreshOnceMain(rf) {
+  const r2 = await fetch(API + '/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: rf }) });
+  const d = await r2.json().catch(() => null);
+  if (d && d.success && d.data?.accessToken) {
+    localStorage.setItem('se_token', d.data.accessToken);
+    if (d.data.refreshToken) localStorage.setItem('se_refresh', d.data.refreshToken);
+    if (d.data.user) { try { sU(d.data.user); } catch(e) {} }
+    return { ok: true, data: d.data };
+  }
+  const latestRefresh = localStorage.getItem('se_refresh');
+  if (latestRefresh && latestRefresh !== rf && gT()) return { ok: true, data: { accessToken: gT() } };
+  return { ok: false, definitive: r2.status === 400 || r2.status === 401, status: r2.status };
+}
+function refreshSessionMain() {
+  if (_rp) return _rp;
+  const rf = localStorage.getItem('se_refresh');
+  if (!rf) return Promise.resolve({ ok: false, definitive: true });
+  _rp = refreshOnceMain(rf)
+    .catch(() => ({ ok: false, definitive: false }))
+    .then(async (res) => {
+      if (res.ok || res.definitive) return res;
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      const latest = localStorage.getItem('se_refresh');
+      if (!latest) return { ok: false, definitive: true };
+      return refreshOnceMain(latest).catch(() => ({ ok: false, definitive: false }));
+    })
+    .finally(() => { _rp = null; });
+  return _rp;
+}
+function clearSessionMainIfDefinitive(res) {
+  if (!res || res.ok || !res.definitive) return;
+  try { localStorage.removeItem('se_token'); localStorage.removeItem('se_refresh'); localStorage.removeItem('se_user'); } catch(e) {}
+}
 async function api(endpoint, opts = {}, _rt = false) {
   try {
     const r = await fetch(API + endpoint, {
@@ -28,22 +65,10 @@ async function api(endpoint, opts = {}, _rt = false) {
     });
     const data = await r.json();
     if (r.status === 401 && endpoint !== '/auth/login' && !_rt) {
-      if (!_rp) {
-        const rf = localStorage.getItem('se_refresh');
-        _rp = rf
-          ? fetch(API + '/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: rf }) })
-              .then(r2 => r2.json()).catch(() => ({ success: false }))
-          : Promise.resolve({ success: false });
-      }
-      const rd = await _rp; _rp = null;
-      if (rd.success && rd.data?.accessToken) {
-        localStorage.setItem('se_token', rd.data.accessToken);
-        if (rd.data.refreshToken) localStorage.setItem('se_refresh', rd.data.refreshToken);
-        if (rd.data.user) { try { sU(rd.data.user); } catch(e) {} }
-        return api(endpoint, opts, true);
-      }
-      try { localStorage.removeItem('se_token'); localStorage.removeItem('se_refresh'); localStorage.removeItem('se_user'); } catch(e) {}
-      return { success: false, message: 'Session expired — please log in again.' };
+      const rd = await refreshSessionMain();
+      if (rd.ok) return api(endpoint, opts, true);
+      clearSessionMainIfDefinitive(rd);
+      return { success: false, message: rd.definitive ? 'Session expired — please log in again.' : 'Request failed — check your connection or try again.' };
     }
     return data;
   } catch (e) {
@@ -207,20 +232,9 @@ window.doLogout = function() {
             '<button class="btn btn-primary btn-sm" onclick="doLogout()">Sign out</button>';
         }
       } else if (r.status === 401) {
-        const rf = localStorage.getItem('se_refresh');
-        if (!rf) return;
-        const r2 = await fetch(API + '/auth/refresh', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refreshToken: rf })
-        });
-        const d2 = await r2.json();
-        if (d2.success && d2.data?.accessToken) {
-          localStorage.setItem('se_token', d2.data.accessToken);
-          if (d2.data.refreshToken) localStorage.setItem('se_refresh', d2.data.refreshToken);
-          if (d2.data.user) { sU(d2.data.user); updateNav(d2.data.user); }
-        } else {
-          localStorage.removeItem('se_token'); localStorage.removeItem('se_refresh'); localStorage.removeItem('se_user');
-        }
+        const rd = await refreshSessionMain();
+        if (rd.ok && rd.data?.user) { sU(rd.data.user); updateNav(rd.data.user); }
+        else if (!rd.ok) clearSessionMainIfDefinitive(rd);
       }
     } catch(e) {}
   })();

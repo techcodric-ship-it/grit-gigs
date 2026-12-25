@@ -94,23 +94,58 @@
   window.ggPrompt = ggPrompt;
 
   var _refreshing = null;
-  function refreshTokens() {
-    if (_refreshing) return _refreshing;
-    var rf = getRefresh();
-    if (!rf) return Promise.reject({ nf: true });
-    _refreshing = fetch(API + '/auth/refresh', {
+  // Only a definitive 400/401 from /auth/refresh means the session is really
+  // gone. Network drops, 502s during deploys and 429/5xx are transient: the
+  // old code cleared the session on ANY refresh failure, which logged people
+  // out "automatically" whenever the server blinked or another tab rotated
+  // the refresh token first.
+  function refreshOnce(rf) {
+    return fetch(API + '/auth/refresh', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken: rf }),
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.success || !d.data || !d.data.accessToken) throw { nf: true };
-      localStorage.setItem('se_token', d.data.accessToken);
-      if (d.data.refreshToken) localStorage.setItem('se_refresh', d.data.refreshToken);
-      token = d.data.accessToken;
-      return d.data.accessToken;
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        return { status: r.status, d: d };
+      });
+    }).then(function (res) {
+      var d = res.d;
+      if (d && d.success && d.data && d.data.accessToken) {
+        localStorage.setItem('se_token', d.data.accessToken);
+        if (d.data.refreshToken) localStorage.setItem('se_refresh', d.data.refreshToken);
+        token = d.data.accessToken;
+        return token;
+      }
+      // A sibling tab may have rotated first and already stored a fresh pair.
+      var latestRefresh = getRefresh();
+      var latestToken = read();
+      if (latestRefresh && latestRefresh !== rf && latestToken) {
+        token = latestToken;
+        return token;
+      }
+      throw { definitive: res.status === 400 || res.status === 401, status: res.status };
+    });
+  }
+  function refreshTokens() {
+    if (_refreshing) return _refreshing;
+    var rf = getRefresh();
+    if (!rf) return Promise.reject({ definitive: true, nf: true });
+    _refreshing = refreshOnce(rf).catch(function (err) {
+      if (err && err.definitive) throw err;
+      // Transient failure: wait a beat and retry once with the latest token.
+      return new Promise(function (resolve) { setTimeout(resolve, 900); }).then(function () {
+        var latest = getRefresh();
+        if (!latest) throw { definitive: true, nf: true };
+        return refreshOnce(latest);
+      });
     }).finally(function () { _refreshing = null; });
     return _refreshing;
   }
+  // Keep this tab in sync when another tab logs in/out or rotates tokens.
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'se_token') token = e.newValue || '';
+    if (e.key === 'se_user') me = getUser();
+  });
 
   function tokenNeedsRefresh(t) {
     try {
@@ -127,11 +162,12 @@
   function api(path, opts) {
     opts = opts || {};
     var attempts = arguments.length > 2 ? arguments[2] : 0;
+    token = read() || token;
     if (token && attempts === 0 && tokenNeedsRefresh(token)) {
       return refreshTokens().then(function () {
         return api(path, opts, 1);
-      }).catch(function () {
-        clearSession();
+      }).catch(function (err) {
+        if (err && err.definitive) clearSession();
         return api(path, opts, 1);
       });
     }
@@ -148,8 +184,8 @@
       if (res.status === 401 && token && attempts === 0) {
         return refreshTokens().then(function () {
           return api(path, opts, 1);
-        }).catch(function () {
-          clearSession();
+        }).catch(function (err) {
+          if (err && err.definitive) clearSession();
           return res;
         });
       }

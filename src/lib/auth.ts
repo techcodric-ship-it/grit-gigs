@@ -69,9 +69,21 @@ export async function rotateRefreshToken(
     throw new Error("Invalid or expired refresh token");
   }
 
-  await db
-    .delete(refreshTokensTable)
-    .where(eq(refreshTokensTable.id, stored.id));
+  // Grace window instead of instant deletion: several tabs/pages can try to
+  // refresh with the same token at once (feed + GritScore + index). Deleting
+  // immediately made every loser look like an invalid session and the client
+  // cleared the fresh login — the "automatic logoff" bug. Cap the old token
+  // to a short 2-minute life (never extended by reuse) and issue the new one.
+  const graceUntil = new Date(Date.now() + 2 * 60 * 1000);
+  if (stored.expiresAt > graceUntil || stored.token === oldToken) {
+    await db
+      .update(refreshTokensTable)
+      .set({
+        token: hashRefreshToken(oldToken),
+        expiresAt: stored.expiresAt > graceUntil ? graceUntil : stored.expiresAt,
+      })
+      .where(eq(refreshTokensTable.id, stored.id));
+  }
 
   const newToken = await generateRefreshToken(stored.userId);
   const accessToken = generateAccessToken(stored.userId);
