@@ -1,0 +1,71 @@
+name: Reactivation v2 (Your skill can buy what money cannot)
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "dry-run, resend-100, brevo-300, or all (100 Resend then 300 Brevo)"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - resend-100
+          - brevo-300
+          - all
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Run campaign v2 on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: 20141
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            set -e
+            cd /opt/gritgigs
+            TOKEN="${{ github.token }}"
+            REPO="TechCodric-Ship-It/grit-gigs"
+            git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+            git fetch origin
+            git remote set-url origin "https://github.com/${REPO}.git"
+            git reset --hard origin/main
+            echo "USING: $(git log --oneline -1)"
+
+            # Secrets are injected as env vars only — never printed, never written to disk.
+            export REPLY_TO_EMAIL='gritandgigsofficial@gmail.com'
+            export REACTIVATED_BATCH1_EMAILS='${{ secrets.REACTIVATED_BATCH1_EMAILS }}'
+            export REACTIVATED_BATCH2_EMAILS='${{ secrets.REACTIVATED_BATCH2_EMAILS }}'
+            export REACTIVATED_BATCH3_EMAILS='${{ secrets.REACTIVATED_BATCH3_EMAILS }}'
+            export REACTIVATED_BATCH4_EMAILS='${{ secrets.REACTIVATED_BATCH4_EMAILS }}'
+            export REACTIVATED_BATCH5_EMAILS='${{ secrets.REACTIVATED_BATCH5_EMAILS }}'
+            export REACTIVATED_BATCH6_EMAILS='${{ secrets.REACTIVATED_BATCH6_EMAILS }}'
+
+            # DATABASE_URL, APP_URL, EMAIL_FROM, RESEND_API_KEY stay in /opt/gritgigs/.env
+            # BREVO_API_KEY and BREVO_SENDER_EMAIL come from GitHub secrets.
+            export BREVO_API_KEY='${{ secrets.BREVO_API_KEY }}'
+            export BREVO_SENDER_EMAIL='${{ secrets.BREVO_SENDER_EMAIL }}'
+            export BREVO_SENDER_NAME='Grit&Gigs'
+
+            STAGE='${{ inputs.stage }}'
+            SENT_FILE='.reactivation-v2-batch6-sent'
+
+            if [ "$STAGE" = "dry-run" ]; then
+              node scripts/send-reactivation-v2.js --dry-run --limit=100 --provider=resend --exclude-file="$SENT_FILE"
+              node scripts/send-reactivation-v2.js --dry-run --limit=300 --provider=brevo --exclude-file="$SENT_FILE"
+            fi
+
+            if [ "$STAGE" = "resend-100" ] || [ "$STAGE" = "all" ]; then
+              echo "STAGE=resend-100"
+              node scripts/send-reactivation-v2.js --send --limit=100 --provider=resend --out-file="$SENT_FILE" --verify
+            fi
+
+            if [ "$STAGE" = "brevo-300" ] || [ "$STAGE" = "all" ]; then
+              echo "STAGE=brevo-300"
+              node scripts/send-reactivation-v2.js --send --limit=300 --provider=brevo --exclude-file="$SENT_FILE" --out-file='.reactivation-v2-batch7-sent' --verify
+            fi
