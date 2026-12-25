@@ -174,7 +174,8 @@ describe("nav unread badges", () => {
     expect(feedCss).toContain(".badge .cnt { position: absolute; top: -3px; right: -3px;");
     expect(feedCss).toContain("animation: ggBadgePop");
     expect(feedCss).toContain("ggBadgePulse");
-    expect(feedCss).toContain("#FF4D6D");
+    expect(feedCss).toContain("#4338CA");
+    expect(feedCss).not.toContain("#FF4D6D");
     expect(appSidebarCss).toContain(".app-side-badge { position:absolute; left:30px; top:4px;");
     expect(feedSidebarCss).toContain(".feed-side-link .cnt { left:30px; right:auto; top:4px;");
   });
