@@ -1040,10 +1040,13 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 
 @media (min-width: 1000px) {
   body.desktop-app-shell > .gs-wrap {
-    width: min(var(--gs-wrap-max), calc(100% - 328px));
-    max-width: var(--gs-wrap-max);
-    margin-left: calc(280px + (100% - 280px - min(var(--gs-wrap-max), calc(100% - 328px))) / 2);
+    width: calc(100% - 280px);
+    max-width: 1080px;
+    margin-left: 280px;
     margin-right: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+    box-sizing: border-box;
   }
 }
 

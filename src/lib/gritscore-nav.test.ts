@@ -44,8 +44,7 @@ describe("GritScore New flag", () => {
   it("lives in the shared sidebars so it does not disappear on /gritscore", () => {
     expect(read("assets/app-left-sidebar.css")).toContain('.app-left-sidebar a[href="/gritscore"] .app-side-label::after');
     expect(read("assets/app-left-sidebar.css")).toMatch(/content:\s*"New";/);
-    expect(read("assets/feed-sidebar.css")).toContain('.feed-left-sidebar a[href="/gritscore"] span:last-child::after');
-    expect(read("assets/feed-sidebar.css")).toMatch(/content:\s*"New";/);
+    expect(read("feed.html")).not.toContain("feed-left-sidebar");
     expect(css()).not.toContain('a[href="/gritscore"]');
   });
 
@@ -121,7 +120,7 @@ describe("GritScore public landing indexability", () => {
   });
 
   it("keeps the app hidden from the public landing state", () => {
-    expect(page).toContain('/assets/gritscore.css?v=36');
+    expect(page).toContain('/assets/gritscore.css?v=37');
     expect(styles).toContain("html.gs-app #publicLanding { display: none; }");
     expect(styles).toContain("html.gs-public #listCards,");
     expect(styles).toContain("html.gs-public #createView,");

@@ -170,14 +170,18 @@ describe("nav unread badges", () => {
   it("places the count mark above the Messages and Inbox SVG icons", () => {
     const feedCss = readFileSync(resolve(ROOT, "public", "assets", "feed.css"), "utf8");
     const appSidebarCss = readFileSync(resolve(ROOT, "public", "assets", "app-left-sidebar.css"), "utf8");
-    const feedSidebarCss = readFileSync(resolve(ROOT, "public", "assets", "feed-sidebar.css"), "utf8");
+    const feedHtml = readFileSync(resolve(ROOT, "public", "feed.html"), "utf8");
     expect(feedCss).toContain(".badge .cnt { position: absolute; top: -3px; right: -3px;");
     expect(feedCss).toContain("animation: ggBadgePop");
     expect(feedCss).toContain("ggBadgePulse");
     expect(feedCss).toContain("#4338CA");
     expect(feedCss).not.toContain("#FF4D6D");
     expect(appSidebarCss).toContain(".app-side-badge { position:absolute; left:30px; top:4px;");
-    expect(feedSidebarCss).toContain(".feed-side-link .cnt { left:30px; right:auto; top:4px;");
+    // One sidebar implementation on every tab, Home included: no duplicate
+    // hardcoded feed sidebar overlapping the shared app sidebar.
+    expect(feedHtml).not.toContain("feed-left-sidebar");
+    expect(feedHtml).not.toContain("feed-sidebar.css");
+    expect(appSidebarCss).toContain("max-width: 1080px !important;");
   });
 
 });
