@@ -28,7 +28,14 @@
       return '<a class="app-side-link' + (isActive(item[1]) ? ' active' : '') + '" href="' + item[1] + '" title="' + item[0] + '"' + (isActive(item[1]) ? ' aria-current="page"' : '') + '>' +
         '<span class="app-side-icon"><svg viewBox="0 0 24 24" aria-hidden="true">' + item[2] + '</svg></span>' +
         '<span class="app-side-label">' + item[0] + '</span>' + badge + '</a>';
-    }).join('') + '<a class="app-side-link app-side-profile' + (path === '/profile.html' ? ' active' : '') + '" href="/profile.html" id="appSideProfile" title="Profile"' + (path === '/profile.html' ? ' aria-current="page"' : '') + '><span class="app-side-icon"><img id="appSideAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0eaff&textColor=6c3fe8" alt="" /></span><span class="app-side-label">Profile</span></a>';
+    }).join('') + '<a class="app-side-link app-side-profile' + (path === '/profile.html' ? ' active' : '') + '" href="/profile.html" id="appSideProfile" title="Profile"' + (path === '/profile.html' ? ' aria-current="page"' : '') + '><span class="app-side-icon"><img id="appSideAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0eaff&textColor=6c3fe8" alt="" /></span><span class="app-side-label">Profile</span></a>' +
+      '<a class="app-side-topskill" href="/explore.html" id="appSideTopSkill" aria-label="This week top skill. Open Explore">' +
+        '<span class="app-side-topskill-head"><span class="app-side-topskill-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9.5 11l3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg></span>' +
+        '<span class="app-side-topskill-eyebrow">This week top skill</span></span>' +
+        '<span class="app-side-topskill-name" id="appSideTopSkillName">See what people need</span>' +
+        '<span class="app-side-topskill-trend" id="appSideTopSkillTrend">Explore open barter needs</span>' +
+        '<span class="app-side-topskill-cta">Explore needs <span aria-hidden="true">&rarr;</span></span>' +
+      '</a>';
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('desktop-app-shell');
 
@@ -113,10 +120,51 @@
     });
   }
 
+
+  var topSkillLoaded = false;
+  function loadTopSkill() {
+    if (topSkillLoaded || window.innerWidth < 1000) return;
+    topSkillLoaded = true;
+    var buckets = [
+      ['Logo design', /\blogo\b|brand identity/],
+      ['Video editing', /video edit|reel edit|video editor|\breels?\b/],
+      ['Web development', /website|web ?development|landing page|portfolio site/],
+      ['UI/UX design', /ui\/?ux|app design|interface design/],
+      ['Content writing', /\bwriting\b|\barticle\b|copywriting|\bcontent\b/],
+      ['Social media', /social media|instagram|thumbnail/],
+      ['Photography', /photo(graphy|shoot)?/],
+      ['Resume help', /\bresume\b|\bcv\b/],
+      ['Marketing', /marketing|\bseo\b|\bads?\b/]
+    ];
+    var token = '';
+    try { token = localStorage.getItem('se_token') || ''; } catch (e) {}
+    fetch('/api/community/feed?kind=BARTER&limit=30', token ? { headers: { Authorization: 'Bearer ' + token } } : undefined)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var posts = (d && d.data && d.data.posts) || [];
+        var since = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        var counts = {};
+        posts.forEach(function (row) {
+          var post = (row && row.post) || row || {};
+          if (new Date(post.createdAt || 0).getTime() < since) return;
+          var text = ((post.wantText || '') + ' ' + ((post.tags || []).join(' '))).toLowerCase();
+          buckets.forEach(function (b) { if (b[1].test(text)) counts[b[0]] = (counts[b[0]] || 0) + 1; });
+        });
+        var top = null;
+        Object.keys(counts).forEach(function (k) { if (!top || counts[k] > counts[top]) top = k; });
+        if (!top || counts[top] < 2) return; // neutral fallback stays; never invent a trend
+        var name = document.getElementById('appSideTopSkillName');
+        var trend = document.getElementById('appSideTopSkillTrend');
+        if (name) name.textContent = top;
+        if (trend) trend.textContent = counts[top] + ' barter needs this week';
+      }).catch(function () {});
+  }
+
   function start() {
     makeSidebar();
     syncAvatar();
     loadDirectCounts();
+    loadTopSkill();
     setInterval(syncAvatar, 1000);
     setInterval(loadDirectCounts, 30000);
     window.addEventListener('focus', loadDirectCounts);
