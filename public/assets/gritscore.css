@@ -87,28 +87,17 @@ a:hover { text-decoration: underline; }
   white-space: nowrap;
 }
 .gs-brand:hover { text-decoration: none; }
-/* Same mark + wordmark as the shared .topnav logo (feed.html and the other
-   app pages): 44px bordered tile, 26px logo, Syne 800 and the violet on "&Gigs". */
+/* Exact same logo as home/feed .topnav: single-box 32px mark (the SVG owns
+   the white box, no bordered tile around it), 10px gap, Syne 800 wordmark
+   with black "Grit" and violet "&Gigs". */
 .gs-brand-mark {
-  box-sizing: border-box;
-  width: auto;
-  height: 44px;
-  min-width: 44px;
-  padding: 0 8px;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid rgba(10, 10, 15, 0.12);
-  box-shadow: 0 1px 2px rgba(10, 10, 15, 0.04);
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.gs-brand:hover .gs-brand-mark {
-  transform: translateY(-1px);
-  border-color: rgba(108, 63, 232, 0.35);
-  box-shadow: 0 6px 20px rgba(108, 63, 232, 0.16);
-}
-.gs-brand-mark img { width: 26px; height: 26px; border-radius: 7px; object-fit: contain; display: block; }
+.gs-brand-mark img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; display: block; }
 .gs-brand-mark svg { width: 18px; height: 18px; stroke: var(--gs-accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .gs-brand-text {
   font-family: 'Syne', var(--gs-font-display);
@@ -1060,14 +1049,14 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   .gs-page-hero { padding: 30px 18px 26px; border-radius: 20px; }
   .gs-promo { padding: 16px 18px; }
   .gs-hero, .gs-public-hero { padding: 22px; }
-  .gs-topbar { padding: 0 14px; gap: 9px; }
-  .gs-brand-text { font-size: 1rem; }
   .gs-topbar-link { padding: 7px 9px; }
   .gs-table { display: block; overflow-x: auto; white-space: nowrap; }
 }
 
 @media (max-width: 600px) {
-  /* Match the shared topnav on phones: logo tile only, no wordmark. */
+  /* Match home/feed topnav on phones: 12px side padding, 32px logo mark
+     only, no wordmark. */
+  .gs-topbar { padding: 0 12px; }
   .gs-brand-text { display: none; }
 }
 
@@ -1075,11 +1064,8 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   .gs-card-head { flex-direction: column; align-items: flex-start; }
   .gs-score-num { font-size: 3.4rem; }
   .gs-share-row .gs-btn { flex: 1 1 auto; }
-  .gs-topbar { padding: 0 12px; gap: 8px; }
   .gs-topbar-avatar { width: 32px; height: 32px; }
   .gs-topbar-avatar img { width: 24px; height: 24px; }
-  .gs-brand-mark { min-width: 36px; height: 36px; padding: 0 4px; border-radius: 10px; }
-  .gs-brand-mark img { width: 22px; height: 22px; }
   .gs-brand-sep { display: none; }
 }
 
