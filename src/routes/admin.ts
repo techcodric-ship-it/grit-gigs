@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { eq, like, desc, or, and, sql, isNull, inArray, count, gte, lt } from "drizzle-orm";
+import { eq, ne, like, desc, or, and, sql, isNull, inArray, count, gte, lt } from "drizzle-orm";
 import {
   db, pool,
   usersTable, notificationsTable,
@@ -42,6 +42,7 @@ import { waitlistTable } from "./equity";
 import { creditReferrerReward, reverseReferrerReward } from "../lib/referrals";
 import { cleanNotificationText } from "../lib/notification-text";
 import { withSignedFile } from "../lib/sensitive-files";
+import { parseAdminEmailSegment, capAdminEmailRecipients, NEWEST_3_LIMIT } from "../lib/admin-email-segment";
 
 const uploadsDir = path.join(PROJECT_ROOT, "uploads", "messages");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
@@ -836,13 +837,20 @@ router.post("/admin/announcement", async (req: Request, res: Response) => {
 // ── Send email to all users ──
 router.post("/admin/email-all", async (req: Request, res: Response) => {
   try {
-    const { subject, message, filter } = req.body;
-    if (!subject?.trim() || !message?.trim()) return res.status(400).json({ success: false, message: "Subject and message required" });
+    const { subject, message, filter, preview } = req.body;
+    const segment = parseAdminEmailSegment(filter);
+    if (!preview && (!subject?.trim() || !message?.trim())) return res.status(400).json({ success: false, message: "Subject and message required" });
     const [admin] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.email, "amuthavananfl@gmail.com")).limit(1);
     if (!admin) return res.status(500).json({ success: false, message: "Admin user not found" });
-    const whereClause = filter === "no-kyc" ? and(eq(usersTable.isActive, true), eq(usersTable.kycVerified, false)) : eq(usersTable.isActive, true);
-    const allUsers = await db.select({ email: usersTable.email }).from(usersTable).where(whereClause);
-    const recipients = allUsers.filter(u => u.email !== "amuthavananfl@gmail.com").map(u => u.email);
+    const whereClause = segment === "no-kyc"
+      ? and(eq(usersTable.isActive, true), eq(usersTable.kycVerified, false), ne(usersTable.role, "ADMIN"), ne(usersTable.email, "amuthavananfl@gmail.com"))
+      : and(eq(usersTable.isActive, true), ne(usersTable.role, "ADMIN"), ne(usersTable.email, "amuthavananfl@gmail.com"));
+    const baseQuery = db.select({ email: usersTable.email }).from(usersTable).where(whereClause);
+    const allUsers = segment === "newest-3"
+      ? await baseQuery.orderBy(desc(usersTable.createdAt)).limit(NEWEST_3_LIMIT)
+      : await baseQuery;
+    const recipients = capAdminEmailRecipients(segment, allUsers.map(u => u.email));
+    if (preview) return res.json({ success: true, data: { segment, count: recipients.length } });
     if (!recipients.length) return res.json({ success: true, data: { sent: 0 } });
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
     const FROM_EMAIL = process.env.EMAIL_FROM || "Grit&Gigs <team@gritandgigs.in>";
