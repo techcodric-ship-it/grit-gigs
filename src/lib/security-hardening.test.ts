@@ -88,3 +88,20 @@ describe("legacy supabase sensitive migration script", () => {
     expect(script).not.toMatch(/eyJ[A-Za-z0-9_-]{20,}/); // no JWT-looking secret in code
   });
 });
+
+describe("public community feed privacy", () => {
+  it("feed serializer never selects or returns author email", () => {
+    const community = read("src/routes/community.ts");
+    const renderPosts = community.slice(
+      community.indexOf("async function renderPosts"),
+      community.indexOf("/**\n * Turns one raw search-log term"),
+    );
+    expect(renderPosts).not.toContain("email: usersTable.email");
+    expect(renderPosts).not.toContain("email: string | null");
+    expect(renderPosts).not.toContain("email: null");
+    // Needed public UI fields stay.
+    expect(renderPosts).toContain("firstName: usersTable.firstName");
+    expect(renderPosts).toContain("profilePhoto: usersTable.profilePhoto");
+    expect(renderPosts).toContain("kycVerified: usersTable.kycVerified");
+  });
+});

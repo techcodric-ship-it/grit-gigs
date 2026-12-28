@@ -349,7 +349,6 @@ interface PostRowShape {
     firstName: string;
     lastName: string;
     profilePhoto: string | null;
-    email: string | null;
     city: string | null;
     reputationScore: number;
     kycVerified: boolean;
@@ -522,10 +521,10 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
 
   const workStatusByPost = await loadWorkStatus(rawPosts);
 
-  let authors: { id: string; firstName: string; lastName: string; profilePhoto: string | null; email: string | null; city: string | null; reputationScore: number; kycVerified: boolean }[] = [];
+  let authors: { id: string; firstName: string; lastName: string; profilePhoto: string | null; city: string | null; reputationScore: number; kycVerified: boolean }[] = [];
   if (authorIds.length) {
     authors = await db
-      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, email: usersTable.email, city: usersTable.city, reputationScore: usersTable.reputationScore, kycVerified: usersTable.kycVerified })
+      .select({ id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName, profilePhoto: usersTable.profilePhoto, city: usersTable.city, reputationScore: usersTable.reputationScore, kycVerified: usersTable.kycVerified })
       .from(usersTable)
       .where(inArray(usersTable.id, authorIds));
   }
@@ -561,7 +560,6 @@ async function renderPosts(rawPosts: typeof communityPostsTable.$inferSelect[], 
       firstName: "Hustler",
       lastName: "",
       profilePhoto: null,
-      email: null,
       city: null,
       reputationScore: 0,
       kycVerified: false,
