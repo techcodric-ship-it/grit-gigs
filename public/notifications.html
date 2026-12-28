@@ -243,7 +243,7 @@
     if (t >= new Date(day - 864e5)) return 'Yesterday';
     return 'Earlier';
   }
-  function load() {
+  function load(retries) { retries = retries || 0;
     if (!c.token()) { list.innerHTML = emptyState('Sign in to see activity', '', '<button class="pbtn" id="here">Sign in</button>'); var h = $('here'); if (h) h.addEventListener('click', function () { c.openLogin(); }); return; }
     c.api('/community/notifications?limit=40').then(function (r) {
       if (!r.ok) { list.innerHTML = emptyState('Could not load'); return; }
@@ -331,7 +331,7 @@
           if (c.refreshUnreadBadges) c.refreshUnreadBadges();
         }).catch(function () {});
       }
-    }).catch(function () { list.innerHTML = emptyState('Network error'); });
+    }).catch(function () { if (retries < 2) { setTimeout(function(){load(retries+1);}, 800); return; } list.innerHTML = emptyState('Network error', 'Tap to retry.', '<button class="pbtn" onclick="location.reload()">Retry</button>'); });
   }
 
   $('readAll').addEventListener('click', function () {
