@@ -104,4 +104,17 @@ describe("public community feed privacy", () => {
     expect(renderPosts).toContain("profilePhoto: usersTable.profilePhoto");
     expect(renderPosts).toContain("kycVerified: usersTable.kycVerified");
   });
+
+  it("public profile endpoint never selects or returns user email", () => {
+    const community = read("src/routes/community.ts");
+    const profile = community.slice(
+      community.indexOf('router.get("/community/users/:id"'),
+      community.indexOf('router.get("/community/me/liked-posts"'),
+    );
+    expect(profile).not.toContain("email: usersTable.email");
+    // Needed public UI fields stay.
+    expect(profile).toContain("firstName: usersTable.firstName");
+    expect(profile).toContain("profilePhoto: usersTable.profilePhoto");
+    expect(profile).toContain("kycVerified: usersTable.kycVerified");
+  });
 });
