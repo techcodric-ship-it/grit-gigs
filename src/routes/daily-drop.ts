@@ -14,6 +14,7 @@ import {
 
 const router: IRouter = Router();
 const EARLY_MS = 15 * 60 * 1000;
+const TEST_MODE = true; // Temporary: reveal immediately for founder testing.
 
 async function isPro(userId: string): Promise<boolean> {
   const holder: any[] = [{ id: userId }];
@@ -21,6 +22,7 @@ async function isPro(userId: string): Promise<boolean> {
   return !!holder[0].isPro;
 }
 function revealTimeFor(key: string, pro: boolean): Date {
+  if (TEST_MODE) return new Date(0);
   return new Date(dropRevealAt(key).getTime() - (pro ? EARLY_MS : 0));
 }
 
@@ -42,7 +44,7 @@ async function expireStale(now = new Date()) {
  * Free members only see/accept their pair from 9:00 AM IST. */
 async function runMatching(now = new Date()) {
   const today = istDateKey(now);
-  if (now.getTime() < dropRevealAt(today).getTime() - EARLY_MS) return;
+  if (!TEST_MODE && now.getTime() < dropRevealAt(today).getTime() - EARLY_MS) return;
   const queued = await db.select().from(dailyDropEntriesTable)
     .where(and(eq(dailyDropEntriesTable.dropDate, today), eq(dailyDropEntriesTable.status, "QUEUED")));
   if (queued.length < 2) return;
@@ -55,7 +57,7 @@ async function runMatching(now = new Date()) {
       if (claimed.length !== 2) continue;
       const [match] = await db.insert(dailyDropMatchesTable).values({
         dropDate: today, entry1Id: a.id, entry2Id: b.id, user1Id: a.userId, user2Id: b.userId,
-        expiresAt: new Date(dropRevealAt(today).getTime() + 2 * 60 * 60 * 1000),
+        expiresAt: new Date((TEST_MODE ? now.getTime() : dropRevealAt(today).getTime()) + 2 * 60 * 60 * 1000),
       }).returning();
       await db.insert(notificationsTable).values([a.userId, b.userId].map((userId) => ({
         userId, type: "DAILY_DROP_MATCH", title: "Your Daily Match Drop is ready",
@@ -73,7 +75,7 @@ async function stateFor(userId: string) {
   await runMatching(now);
   const pro = await isPro(userId);
   const today = istDateKey(now);
-  const targetDate = nextDropDateKey(now);
+  const targetDate = TEST_MODE ? today : nextDropDateKey(now);
   const [todayEntry] = await db.select().from(dailyDropEntriesTable)
     .where(and(eq(dailyDropEntriesTable.userId, userId), eq(dailyDropEntriesTable.dropDate, today))).limit(1);
   const [queueEntry] = targetDate === today ? [todayEntry] : await db.select().from(dailyDropEntriesTable)
@@ -158,7 +160,7 @@ router.post("/daily-drop/join", authenticate, async (req, res): Promise<void> =>
   const offer = String(req.body?.offer || "").trim().slice(0, 160);
   const need = String(req.body?.need || "").trim().slice(0, 160);
   if (offer.length < 3 || need.length < 3) { res.status(400).json({ success: false, message: "Add what you offer and what you need" }); return; }
-  const targetDate = nextDropDateKey();
+  const targetDate = TEST_MODE ? istDateKey() : nextDropDateKey();
   const [existing] = await db.select().from(dailyDropEntriesTable)
     .where(and(eq(dailyDropEntriesTable.userId, req.user!.id), eq(dailyDropEntriesTable.dropDate, targetDate))).limit(1);
   if (existing && existing.status !== "PASSED") { res.status(409).json({ success: false, message: "You are already in this Drop" }); return; }
