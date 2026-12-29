@@ -528,9 +528,9 @@
     m.innerHTML =
       '<div class="modal">' +
       '<h3>Add your phone number</h3>' +
-      '<div class="sub">Required to join Grit&amp;Gigs. We use it to confirm payouts. Takes 10 seconds.</div>' +
+      '<div class="sub">Required to join Grit&amp;Gigs. Takes 10 seconds.</div>' +
       '<div class="fld"><label>Phone (WhatsApp)</label><input type="tel" id="phoneInput" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"/></div>' +
-      '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;margin:10px 0;cursor:pointer"><input type="checkbox" id="phoneWhatsappOptIn" style="margin-top:2px;flex:none"/><span>Yes, message me on WhatsApp about my barters and matches. Optional &mdash; reply STOP anytime to opt out.</span></label>' +
+      '<label style="display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin:12px 0 4px;padding:13px 14px;cursor:pointer;background:#F7F3FF;border:1.5px solid #E6DEF7;border-radius:14px;color:#2B2440"><input type="checkbox" id="phoneWhatsappOptIn" style="width:18px;height:18px;margin-top:1px;flex:none;accent-color:#6C3FE8;cursor:pointer"/><span><strong style="display:block;font-size:14px;margin-bottom:1px">WhatsApp barter updates</strong>Yes, message me on WhatsApp about my barters and matches. Optional &mdash; reply STOP anytime to opt out.</span></label>' +
       '<div class="err" id="phoneErr"></div>' +
       '<div class="actions">' +
       '<button class="ghost" id="phoneCancel">Sign out</button>' +
