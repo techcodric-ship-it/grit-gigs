@@ -59,8 +59,9 @@
     var other = m.other || {};
     var avatar = other.profilePhoto || ('https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(name(other)) + '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true');
     var body = '<div class="dd-panel"><span class="dd-k" style="color:#128C4B">TODAY\'S MATCH</span>' +
-      '<div class="dd-person"><img src="' + esc(avatar) + '" alt=""><div><b>' + esc(name(other)) + (other.isPro ? ' · Pro' : '') + '</b>' +
-      '<span>' + esc(other.city || 'Grit&Gigs member') + (other.kycVerified ? ' · KYC verified' : '') + '</span></div></div>' +
+      '<div class="dd-person"><a href="/profile.html?id=' + esc(other.id || '') + '" aria-label="View ' + esc(name(other)) + ' profile"><img src="' + esc(avatar) + '" alt="' + esc(name(other)) + '"></a><div><b>' + esc(name(other)) + (other.isPro ? ' · Pro' : '') + '</b>' +
+      '<span>' + esc(other.city || 'Grit&Gigs member') + (other.kycVerified ? ' · KYC verified' : '') + '</span>' +
+      '<a href="/profile.html?id=' + esc(other.id || '') + '" style="display:inline-block;margin-top:6px;color:#6C3FE8;font-weight:900;text-decoration:none">View profile</a></div></div>' +
       '<div class="dd-swap">You offer <b>' + esc(m.myOffer) + '</b> · You need <b>' + esc(m.myNeed) + '</b><br>' +
       esc(name(other)) + ' offers <b>' + esc(m.otherOffer) + '</b> · needs <b>' + esc(m.otherNeed) + '</b></div>';
     if (m.status === 'REVEALED') {
