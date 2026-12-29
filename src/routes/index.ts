@@ -34,6 +34,7 @@ import communityRouter from "./community";
 import activationRouter from "./activation";
 import focusRouter from "./focus";
 import chainRouter from "./chain";
+import dailyDropRouter from "./daily-drop";
 
 const router: IRouter = Router();
 
@@ -72,6 +73,7 @@ router.use(communityRouter);
 router.use(activationRouter);
 router.use(focusRouter);
 router.use(chainRouter);
+router.use(dailyDropRouter);
 router.use(adminRouter);
 
 router.use((_req: any, res: any) => {
