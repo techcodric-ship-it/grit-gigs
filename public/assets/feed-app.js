@@ -526,11 +526,12 @@
     m.className = 'modal-backdrop';
     m.id = 'phoneModal';
     m.innerHTML =
-      '<div class="modal">' +
+      '<div class="modal" style="background:linear-gradient(180deg,#FBF9FF,#fff 34%);border-radius:26px;padding:26px">' +
+      '<div aria-hidden="true" style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#7C4DFF,#5327C9);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;margin-bottom:16px">&#9742;</div>' +
       '<h3>Add your phone number</h3>' +
       '<div class="sub">Required to join Grit&amp;Gigs. Takes 10 seconds.</div>' +
       '<div class="fld"><label>Phone (WhatsApp)</label><input type="tel" id="phoneInput" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"/></div>' +
-      '<label style="display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin:12px 0 4px;padding:13px 14px;cursor:pointer;background:#F7F3FF;border:1.5px solid #E6DEF7;border-radius:14px;color:#2B2440"><input type="checkbox" id="phoneWhatsappOptIn" style="width:18px;height:18px;margin-top:1px;flex:none;accent-color:#6C3FE8;cursor:pointer"/><span><strong style="display:block;font-size:14px;margin-bottom:1px">WhatsApp barter updates</strong>Yes, message me on WhatsApp about my barters and matches. Optional &mdash; reply STOP anytime to opt out.</span></label>' +
+      '<label style="display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin:14px 0 4px;padding:15px;cursor:pointer;background:#fff;border:1.5px solid #E6DEF7;border-radius:16px;color:#4A4364;box-shadow:0 8px 24px rgba(108,63,232,.07)"><span aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:11px;background:#E9FFF3;color:#128C4B;display:grid;place-items:center;font-weight:900">&#10003;</span><span style="flex:1"><strong style="display:block;font-size:14.5px;color:#1D1830">WhatsApp barter updates</strong>Yes, message me on WhatsApp about my barters and matches. Optional &mdash; reply STOP anytime to opt out.</span><input type="checkbox" id="phoneWhatsappOptIn" style="width:20px;height:20px;margin-top:6px;flex:none;accent-color:#6C3FE8;cursor:pointer"/></label>' +
       '<div class="err" id="phoneErr"></div>' +
       '<div class="actions">' +
       '<button class="ghost" id="phoneCancel">Sign out</button>' +
