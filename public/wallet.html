@@ -5,9 +5,9 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, follow"/>
-<title>Wallet — Grit&Gigs</title>
+<title>Transactions — Grit&Gigs</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=100"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=13"/><script src="/assets/app-left-sidebar.js?v=13" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=99"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=13"/><script src="/assets/app-left-sidebar.js?v=13" defer></script>
 <style> body{background:var(--bg,#fbfaff);color:var(--text,#1a1a2e);font-family:var(--font,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);} .wrap{display:block;max-width:760px;margin:0 auto;padding:76px 20px 60px;} .card{background:#fff;border:1px solid var(--line,#ECE7FB);border-radius:16px;padding:20px;margin-bottom:18px;} h2{font-size:1.35rem;margin:0 0 4px;} .sub{color:var(--text-muted,#6B6780);font-size:0.92rem;margin-bottom:16px;}  .row{display:flex;gap:12px;flex-wrap:wrap;} .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;padding:11px 18px;font-weight:600;font-size:0.92rem;cursor:pointer;text-decoration:none;transition:.15s;} .primary{background:var(--violet,#6C3FE8);color:#fff;} .primary:hover{background:#5a34c6;} .ghost{background:var(--bg-alt,#f4f1ff);color:var(--violet,#6C3FE8);} .ghost:hover{background:#e9e2ff;} .mini{width:100%;border-radius:10px;background:#fdfdfe;} .mini .sep{height:1px;background:var(--line,#ECE7FB);margin:14px 0;} .mini h4{font-size:0.95rem;margin:0 0 8px;} .txn{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line,#f3f3f6);} .txn:last-child{border-bottom:none;} .txn .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--bg-alt,#f4f1ff);} .txn .b{flex:1;min-width:0;} .txn .t{font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .txn .d{font-size:0.78rem;color:var(--text-muted,#8A87A0);} .txn .a{font-weight:700;font-size:0.95rem;} .credit{color:var(--green,#1a9e6c);} .debit{color:var(--signal,#8a2be2);} .hist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;} .hist-head h4{margin:0;} .dl-btn{min-height:40px;border-radius:999px;padding:9px 16px;font-size:0.88rem;} .dl-btn:disabled{opacity:.6;cursor:wait;}  .filter-bar{background:#fff;border:1px solid #ece7fb;border-radius:16px;padding:14px;margin:12px 0 8px;box-shadow:0 10px 30px rgba(108,63,232,.10);}
 .filter-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
 .chip{appearance:none;border:1px solid #e2d9fb;background:#f7f4ff;color:#4b3a8f;border-radius:999px;padding:7px 13px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;min-height:34px;transition:.15s;white-space:nowrap;}
@@ -74,16 +74,6 @@ html,body{overflow-x:clip;}
   .filters input[type="date"],.filters select{font-size:16px;}
   .wrap{padding-bottom:calc(48px + env(safe-area-inset-bottom));}
 }
-.wallet-hero{background:linear-gradient(145deg,#1D1830,#35205F 58%,#6C3FE8);color:#fff;border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:0 20px 48px rgba(83,39,201,.24)}
-.wallet-hero .eyebrow{font-size:11px;font-weight:900;letter-spacing:.1em;color:#CDBBFF;text-transform:uppercase}
-.wallet-balances{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 4px}.wallet-balances small{display:block;color:#D8D2EA;font-size:12px;font-weight:700}.wallet-balances strong{font-size:34px;letter-spacing:-.03em}.wallet-balances .withdrawable strong{font-size:24px}
-.wallet-trust{color:#E7E1FF;font-size:13px;line-height:1.55;margin-top:8px}.wallet-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
-.wallet-panel{background:#fff;border:1px solid #E9E1FF;border-radius:20px;padding:18px;box-shadow:0 12px 32px rgba(108,63,232,.08)}.wallet-panel h3{margin:0 0 5px;font-size:18px;color:#1D1830}.wallet-panel p{margin:0 0 14px;color:#716A86;font-size:13px;line-height:1.5}
-.wallet-panel label{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;color:#8A83A8;text-transform:uppercase;margin:11px 0 6px}.wallet-panel input{width:100%;box-sizing:border-box;min-height:48px;border:1.5px solid #E6DEF7;border-radius:13px;padding:11px 13px;font:inherit;font-size:16px;background:#FCFAFF;color:#1D1830}.wallet-panel input:focus{outline:none;border-color:#6C3FE8;box-shadow:0 0 0 4px rgba(108,63,232,.14);background:#fff}
-.wallet-panel .btn{width:100%;min-height:50px;margin-top:14px;border-radius:14px;font-weight:900}.wallet-panel .withdraw-btn{background:#171321;color:#fff}.wallet-panel .btn:disabled{opacity:.55;cursor:wait}
-.wallet-note{font-size:12.5px;color:#716A86;line-height:1.5;margin-top:10px}.wallet-msg{min-height:20px;font-size:13px;font-weight:700;margin-top:9px}.wallet-msg.error{color:#C62828}.wallet-msg.ok{color:#0B7A43}
-.quick-amounts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.quick-amounts button{border:1px solid #E6DEF7;background:#F7F3FF;color:#5327C9;border-radius:999px;padding:7px 11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-@media(max-width:640px){.wallet-hero{padding:18px;border-radius:19px}.wallet-balances{gap:18px}.wallet-balances strong{font-size:30px}.wallet-actions{grid-template-columns:1fr;gap:12px}.wallet-panel{padding:16px;border-radius:18px}}
 </style>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
 <body>
@@ -104,41 +94,6 @@ html,body{overflow-x:clip;}
     <a href="/profile.html" id="navProfile" title="Profile"><img id="navAv" class="avatar" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt=""/></a>
   </div>
 </header> <div class="wrap">
-<section class="wallet-hero" aria-label="Wallet balance">
-  <div class="eyebrow">Wallet · Escrow protected</div>
-  <div class="wallet-balances">
-    <div><small>Current balance</small><strong id="walletBalance">₹—</strong></div>
-    <div class="withdrawable"><small>Withdrawable balance</small><strong id="withdrawableBalance">₹—</strong></div>
-  </div>
-  <div class="wallet-trust">Add money to hire with escrow. Paid gigs: freelancer receives 93%; the 7% platform fee is charged once on release — no second withdraw fee.</div>
-</section>
-<section class="wallet-actions" aria-label="Wallet actions">
-  <div class="wallet-panel">
-    <h3>Add Money</h3>
-    <p>Top up securely with Razorpay, then accept a Proof Bid with escrow protection.</p>
-    <label for="addAmount">Amount (₹)</label>
-    <input id="addAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="1000" autocomplete="off"/>
-    <div class="quick-amounts" aria-label="Quick amounts">
-      <button type="button" data-add-amount="500">₹500</button>
-      <button type="button" data-add-amount="1000">₹1,000</button>
-      <button type="button" data-add-amount="2500">₹2,500</button>
-      <button type="button" data-add-amount="5000">₹5,000</button>
-    </div>
-    <button class="btn primary" id="addMoneyBtn" type="button">Add Money</button>
-    <div class="wallet-msg" id="addMoneyMsg" role="status" aria-live="polite"></div>
-  </div>
-  <div class="wallet-panel">
-    <h3>Withdraw to UPI</h3>
-    <p>Withdraw your earnings to your UPI ID. Minimum ₹100. No withdraw fee.</p>
-    <label for="withdrawAmount">Amount (₹)</label>
-    <input id="withdrawAmount" type="number" inputmode="numeric" min="100" step="1" placeholder="500" autocomplete="off"/>
-    <label for="withdrawUpi">UPI ID</label>
-    <input id="withdrawUpi" type="text" inputmode="email" placeholder="yourname@upi" autocomplete="off" autocapitalize="none" spellcheck="false"/>
-    <button class="btn withdraw-btn" id="withdrawBtn" type="button">Withdraw</button>
-    <div class="wallet-note" id="kycNote">KYC verification is required before withdrawal.</div>
-    <div class="wallet-msg" id="withdrawMsg" role="status" aria-live="polite"></div>
-  </div>
-</section>
 <div class="card mini">
   <div class="hist-head">
     <h4>Transactions</h4>
@@ -163,7 +118,7 @@ html,body{overflow-x:clip;}
   <div id="txns"><div class="loading" role="status" aria-label="Loading transactions">Loading transactions</div></div>
 </div>
 </div>
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=81"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=80"></script>
 <div class="toast" id="toast"></div>
 <script>
 (function () {
@@ -210,26 +165,6 @@ html,body{overflow-x:clip;}
   var isOut = function (t) { return t === 'WITHDRAWAL' || t === 'CREDIT_WITHDRAWAL' || t === 'SERVICE_PAYMENT' || t === 'COMMISSION' || t === 'SUBSCRIPTION' || t === 'PROJECT_REWARD'; };
 
   var allTxns = [];
-  var walletState = { balance: 0, withdrawable: 0, kycVerified: false };
-  function inr(n) { return '\u20b9' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
-  function setWalletMsg(id, text, ok) {
-    var el = $(id); if (!el) return;
-    el.textContent = text || '';
-    el.className = 'wallet-msg' + (text ? (ok ? ' ok' : ' error') : '');
-  }
-  function renderWallet(d) {
-    var w = (d && d.wallet) || {};
-    var balance = Number(w.balance || 0);
-    var bonus = Number(w.bonusBalance || 0);
-    walletState.balance = balance;
-    walletState.withdrawable = Math.max(0, balance - bonus);
-    walletState.kycVerified = !!(d && d.kycVerified);
-    $('walletBalance').textContent = inr(balance);
-    $('withdrawableBalance').textContent = inr(walletState.withdrawable);
-    $('kycNote').textContent = walletState.kycVerified
-      ? 'KYC verified. Minimum withdrawal ₹100. No withdraw fee.'
-      : 'KYC verification is required before withdrawal. Complete KYC from your profile, then withdraw here. Minimum ₹100. No withdraw fee.';
-  }
   function filtered() {
     var from = $('fFrom').value ? new Date($('fFrom').value + 'T00:00:00') : null;
     var to = $('fTo').value ? new Date($('fTo').value + 'T23:59:59.999') : null;
@@ -294,7 +229,6 @@ html,body{overflow-x:clip;}
     api('/users/me/wallet').then(function (r) {
       if (!r.success) { $('txns').innerHTML = '<div class="empty">Could not load transactions. Please refresh.</div>'; return; }
       var d = r.data || {};
-      renderWallet(d);
       allTxns = d.recentTransactions || d.transactions || []; renderTxns();
     });
   }
@@ -355,93 +289,6 @@ html,body{overflow-x:clip;}
     }).then(function () {
       btn.disabled = false;
       btn.textContent = orig;
-    });
-  });
-
-  document.querySelectorAll('[data-add-amount]').forEach(function (btn) {
-    btn.addEventListener('click', function () { $('addAmount').value = btn.getAttribute('data-add-amount'); setWalletMsg('addMoneyMsg', ''); });
-  });
-
-  function loadRazorpay(btn, done) {
-    if (window.Razorpay) { done(); return; }
-    var s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.onload = done;
-    s.onerror = function () { btn.disabled = false; setWalletMsg('addMoneyMsg', 'Could not load Razorpay. Check your connection and try again.'); };
-    document.head.appendChild(s);
-  }
-  function verifyTopUp(resp, btn) {
-    setWalletMsg('addMoneyMsg', 'Payment received. Verifying and adding to your wallet…', true);
-    api('/credits/verify-payment', {
-      method: 'POST',
-      body: { razorpayOrderId: resp.razorpay_order_id, razorpayPaymentId: resp.razorpay_payment_id }
-    }).then(function (r) {
-      btn.disabled = false;
-      if (r && r.success) {
-        setWalletMsg('addMoneyMsg', 'Money added to your wallet.', true);
-        if (c && c.toast) c.toast('Money added to your wallet');
-        load();
-      } else {
-        setWalletMsg('addMoneyMsg', msg(r) + ' If money was debited, wait a minute and refresh before paying again.');
-      }
-    });
-  }
-  $('addMoneyBtn').addEventListener('click', function () {
-    var btn = this;
-    var amount = Math.round(Number($('addAmount').value || 0));
-    setWalletMsg('addMoneyMsg', '');
-    if (!amount || amount < 1) { setWalletMsg('addMoneyMsg', 'Enter an amount of at least ₹1.'); $('addAmount').focus(); return; }
-    btn.disabled = true;
-    setWalletMsg('addMoneyMsg', 'Creating secure Razorpay order…', true);
-    api('/credits/create-order', { method: 'POST', body: { amount: amount } }).then(function (r) {
-      var d = r && r.data;
-      if (!(r && r.success && d && d.order && d.key)) {
-        btn.disabled = false;
-        setWalletMsg('addMoneyMsg', msg(r));
-        return;
-      }
-      loadRazorpay(btn, function () {
-        var rz = new Razorpay({
-          key: d.key,
-          amount: Number(d.order.amount || amount * 100),
-          currency: 'INR',
-          name: 'Grit&Gigs',
-          description: 'Wallet top-up',
-          order_id: d.order.id,
-          handler: function (resp) { verifyTopUp(resp, btn); },
-          theme: { color: '#6C3FE8' },
-          modal: { ondismiss: function () { btn.disabled = false; setWalletMsg('addMoneyMsg', 'Payment cancelled. No money was added.'); } }
-        });
-        rz.on('payment.failed', function () {
-          btn.disabled = false;
-          setWalletMsg('addMoneyMsg', 'Payment failed — you were not charged. Please try again.');
-        });
-        rz.open();
-      });
-    });
-  });
-
-  $('withdrawBtn').addEventListener('click', function () {
-    var btn = this;
-    var amount = Math.round(Number($('withdrawAmount').value || 0));
-    var upiId = ($('withdrawUpi').value || '').trim();
-    setWalletMsg('withdrawMsg', '');
-    if (!amount || amount < 100) { setWalletMsg('withdrawMsg', 'Minimum withdrawal is ₹100.'); $('withdrawAmount').focus(); return; }
-    if (amount > walletState.withdrawable) { setWalletMsg('withdrawMsg', 'Insufficient withdrawable balance. Your withdrawable balance is ' + inr(walletState.withdrawable) + '.'); return; }
-    if (!upiId || upiId.indexOf('@') < 1 || upiId.indexOf('@') === upiId.length - 1) { setWalletMsg('withdrawMsg', 'Enter a valid UPI ID, for example yourname@upi.'); $('withdrawUpi').focus(); return; }
-    if (!walletState.kycVerified) { setWalletMsg('withdrawMsg', 'Complete KYC verification from your profile before withdrawing.'); return; }
-    btn.disabled = true;
-    setWalletMsg('withdrawMsg', 'Submitting withdrawal request…', true);
-    api('/users/me/wallet/withdraw', { method: 'POST', body: { amount: amount, upiId: upiId } }).then(function (r) {
-      btn.disabled = false;
-      if (r && r.success) {
-        setWalletMsg('withdrawMsg', r.message || 'Withdrawal request submitted. No withdraw fee.', true);
-        if (c && c.toast) c.toast('Withdrawal request submitted');
-        $('withdrawAmount').value = '';
-        load();
-      } else {
-        setWalletMsg('withdrawMsg', msg(r));
-      }
     });
   });
 

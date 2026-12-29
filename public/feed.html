@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=100"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=13"/><script src="/assets/app-left-sidebar.js?v=13" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=99"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=13"/><script src="/assets/app-left-sidebar.js?v=13" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
 <body class="feed-sidebar-page">
@@ -147,7 +147,6 @@
     <div class="kind-row" id="kindRow">
       <button class="kind" data-kind="POST">Post</button>
       <button class="kind on" data-kind="BARTER">Barter</button>
-      <button class="kind" data-kind="GIG">Gig</button>
       <button class="kind" data-kind="WIN">Win</button>
       <button class="kind" data-kind="TIPS">Tips</button>
       <button class="kind" data-kind="REEL">Clip</button>
@@ -160,14 +159,6 @@
         <button type="button" class="bt-chip" data-offer="I can write/resume-polish your profile" data-need="help with coding or debugging">Resume ↔ Coding</button>
         <button type="button" class="bt-chip" data-offer="I can do social media captions/designs" data-need="video editing">Social ↔ Video</button>
       </div>
-    </div>
-    <div id="gigFields" style="display:none;">
-      <div class="fld"><label>Project title *</label><input type="text" id="gigTitle" maxlength="120" placeholder="Example: Logo design for my startup"/></div>
-      <div class="fld-row">
-        <div class="fld"><label>Fixed budget (₹) *</label><input type="number" id="gigBudget" min="100" max="100000" placeholder="1500"/></div>
-        <div class="fld"><label>Deadline (days)</label><input type="number" id="gigDeadline" min="1" max="30" value="7"/></div>
-      </div>
-      <div style="background:#F7F3FF;border:1px solid #E9E1FF;border-radius:14px;padding:12px 14px;margin:2px 0 14px;color:#4A4364;font-size:13px;line-height:1.5"><b style="color:#1D1830">Escrow protected.</b> Freelancers bid with proof, delivery time and revisions — not price. On approval, freelancer receives <b>93%</b>; platform fee is <b>7% once</b>.</div>
     </div>
     <div class="fld">
       <label id="contentLabel">What you offer</label>
@@ -288,7 +279,7 @@
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=81"></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=80"></script>
 <script>
 (function () {
   var c = window.community;
@@ -329,7 +320,6 @@
   var storyDefs = [
     { k: '', lbl: 'All', bg: '#f5f3fa', fg: '#5b5872', svg: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>' },
     { k: 'BARTER', lbl: 'Barter', bg: '#ecfdf5', fg: '#059669', svg: '<path d="M4 9h13"/><path d="m14 6 3 3-3 3"/><path d="M20 15H7"/><path d="m10 12-3 3 3 3"/>' },
-    { k: 'GIG', lbl: 'Paid Gigs', bg: '#e9fff3', fg: '#128c4b', svg: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
     { k: 'WIN', lbl: 'Wins', bg: '#fffbeb', fg: '#d97706', svg: '<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.7 4"/><path d="M16.5 5.5H19a2.5 2.5 0 0 1-2.7 4"/><path d="M12 14v3"/><path d="M9 20h6"/><path d="M10 17h4"/>' },
     { k: 'TIPS', lbl: 'Tips', bg: '#fff7ed', fg: '#ea580c', svg: '<path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4.9 1 .9 1.6h5.2c0-.6.3-1.2.9-1.6A6 6 0 0 0 12 3Z"/>' },
     { k: 'POST', lbl: 'Posts', bg: '#f4f0ff', fg: '#6C3FE8', svg: '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="m9 17-2 4 6-4"/>' },
@@ -366,7 +356,6 @@
     $('pLocation').value = '';
     $('pWantText').value = '';
     $('pRevisions').value = '2';
-    $('gigTitle').value=''; $('gigBudget').value=''; $('gigDeadline').value='7';
     $('pFile').value = '';
     $('composeErr').textContent = '';
     $('kindRow').querySelectorAll('.kind').forEach(function (x) { x.classList.toggle('on', x.dataset.kind === 'BARTER'); });
@@ -416,24 +405,23 @@
   function syncKindFields() {
     var k = currentKind;
     var isBarter = k === 'BARTER';
-    var isGig = k === 'GIG';
     $('pRevFld').style.display = isBarter ? '' : 'none';
     $('pWantFld').style.display = isBarter ? '' : 'none';
     $('barterTemplates').style.display = isBarter ? '' : 'none';
-    $('gigFields').style.display = isGig ? '' : 'none';
-    $('contentLabel').textContent = isGig ? 'Project details *' : (k === 'REEL') ? 'Clip caption' : (isBarter ? 'What you can offer' : 'Caption');
-    $('pContent').placeholder = isGig ? 'What should be delivered? Scope, files, and must-haves…' :
+    $('contentLabel').textContent = (k === 'REEL') ? 'Clip caption' : (isBarter ? 'What you can offer' : 'Caption');
+    $('pContent').placeholder =
       isBarter ? 'Example: I can design a clean logo / edit clips / build a landing page…' :
       k === 'REEL' ? 'Add a short video to show your hustle…' :
       'Share a win, lesson, or question?';
     $('pWantText').placeholder = 'Example: a portfolio website, video edit, resume review?';
-    $('compTitle').textContent = isGig ? 'Post a paid gig' : k === 'REEL' ? 'Post a clip' : isBarter ? 'Post a barter' : 'Share your grind';
-    $('compSub').textContent = isGig ? 'Fixed budget. Freelancers send Proof Bids with GritScore, delivery time and revisions.' : isBarter
+    $('compTitle').textContent = k === 'REEL' ? 'Post a clip' : isBarter ? 'Post a barter' : 'Share your grind';
+    $('compSub').textContent = isBarter
       ? 'The fastest way to get help: offer what you’re good at, ask for what you need.'
       : 'Pick a type — a photo or clip is optional, text-only posts are fine.';
-    $('composeSubmit').textContent = isGig ? 'Post Gig' : isBarter ? 'Post barter' : 'Post it';
+    $('composeSubmit').textContent = isBarter ? 'Post barter' : 'Post it';
     $('quotaNote').style.display = 'none';
   }
+
   $('kindRow').addEventListener('click', function (e) {
     var k = e.target.closest('.kind');
     if (!k) return;
@@ -498,8 +486,6 @@
   try {
     var qp = new URLSearchParams(location.search);
     if (qp.get('compose') === 'barter') { setTimeout(function(){ openCompose('BARTER'); }, 250); }
-    if (qp.get('compose') === 'gig') { setTimeout(function(){ openCompose('GIG'); }, 250); }
-    if (qp.get('gig')) { setTimeout(function(){ c.openGig(qp.get('gig')); }, 350); }
     if (qp.get('auth') === 'login') { setTimeout(function(){ c.openLogin(); }, 250); }
     if (qp.get('auth') === 'register') { setTimeout(function(){ c.openRegister(); }, 250); }
   } catch(e) {}
@@ -515,18 +501,6 @@
     if (currentKind === 'BARTER' && !$('pWantText').value.trim()) {
       c.toast('Say what you need in return.', true);
       $('pWantText').focus();
-      return;
-    }
-    if (currentKind === 'GIG') {
-      var gigBtn = this;
-      gigBtn.disabled = true; gigBtn.textContent = 'Posting…';
-      c.api('/projects', { method: 'POST', body: { title: $('gigTitle').value.trim(), description: content, budget: Number($('gigBudget').value), deadlineDays: Number($('gigDeadline').value), category: 'General', skills: $('pTags').value.trim() } }).then(function (r) {
-        gigBtn.disabled = false; gigBtn.textContent = 'Post Gig';
-        if (!r.ok) { $('composeErr').textContent = r.d.message || 'Could not post gig'; return; }
-        $('composeModal').classList.remove('open'); resetComposer();
-        var postsEl2 = $('posts'); postsEl2.insertBefore(c.renderGig(r.d.data.project), postsEl2.firstChild);
-        c.toast('Paid gig posted. Proof Bids are open.');
-      }).catch(function(){ gigBtn.disabled=false; gigBtn.textContent='Post Gig'; $('composeErr').textContent='Network error'; });
       return;
     }
     var tags = ($('pTags').value || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
@@ -573,17 +547,15 @@
   function loadFeed(kind, isRetry) {
     activeKind = kind || '';
     postsEl.innerHTML = '<div class="loading">Loading feed…</div>';
-    var url = '/community/feed?limit=25' + (activeKind && activeKind !== 'GIG' ? '&kind=' + encodeURIComponent(activeKind) : '');
+    var url = '/community/feed?limit=25' + (activeKind ? '&kind=' + encodeURIComponent(activeKind) : '');
     trackAct('feed_view', null, { kind: activeKind || 'ALL' });
-    var feedReq = activeKind === 'GIG' ? Promise.resolve({ ok: true, d: { data: { posts: [] } } }) : c.api(url);
-    var gigReq = (!activeKind || activeKind === 'GIG') ? c.api('/projects?limit=25') : Promise.resolve({ ok: true, d: { data: { projects: [] } } });
-    Promise.all([feedReq, gigReq]).then(function (both) { var r = both[0]; var gigRows = (both[1].ok && both[1].d.data && both[1].d.data.projects) || [];
+    c.api(url).then(function (r) {
       if (!r.ok) { postsEl.innerHTML = '<div class="empty"><h3>Could not load the feed</h3><p>' + c.esc(r.d.message || '') + '</p></div>'; return; }
-      var posts = ((r.d.data && r.d.data.posts) || []).map(function(row){ return { row: row, at: (row.post||row).createdAt }; }).concat(gigRows.map(function(g){ return { gig: g, at: g.createdAt }; })).sort(function(a,b){ return new Date(b.at)-new Date(a.at); });
+      var posts = (r.d.data && r.d.data.posts) || [];
       if (!posts.length) {
         var isBarter = activeKind === 'BARTER';
         postsEl.innerHTML = '<div class="empty empty-cta">' +
-          '<div class="empty-badge">' + (activeKind === 'GIG' ? 'No paid gigs yet' : isBarter ? 'No barters yet' : 'Fresh feed') + '</div>' +
+          '<div class="empty-badge">' + (isBarter ? 'No barters yet' : 'Fresh feed') + '</div>' +
           '<h3>' + (isBarter ? 'Be the first barter on the feed.' : 'Start the first real post.') + '</h3>' +
           '<p>' + (isBarter ? 'Post what you can offer and what you need. Someone out there has the exact opposite skill.' : 'A quick barter post works best — say what you can do and what you need back.') + '</p>' +
           '<button class="sbh-primary" id="emptyBarterBtn" type="button">Post a barter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>' +
@@ -595,12 +567,12 @@
       postsEl.innerHTML = '';
       var signedIn = c.me();
       if (signedIn && signedIn.id && posts.some(function (row) {
-        var p = row.row ? (row.row.post || row.row) : null;
-        return p && String(p.userId || '') === String(signedIn.id) && p.kind === 'BARTER';
+        var p = row.post || row;
+        return String(p.userId || '') === String(signedIn.id) && p.kind === 'BARTER';
       })) hideBarterHero();
       // Each BARTER / PROJECT post carries its own work status, so the state of
       // the work is visible right on the post rather than in a separate list.
-      posts.forEach(function (item) { postsEl.appendChild(item.gig ? c.renderGig(item.gig) : c.renderPost(item.row, { countImpression: true })); });
+      posts.forEach(function (row) { postsEl.appendChild(c.renderPost(row, { countImpression: true })); });
     }).catch(function (err) {
       console.warn('feed load failed', err);
       if (!isRetry) {

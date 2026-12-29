@@ -1924,66 +1924,6 @@
     });
   }
 
-
-  // ── Paid Gig / Proof Bid ──
-  function gigBudget(g){return Math.round(Number(g.budgetMax||g.budgetMin||0));}
-  function gigNet(g){var b=gigBudget(g);return b-Math.round(b*7/100);}
-  function gigStatus(g){return {OPEN:'Open for Proof Bids',IN_PROGRESS:'Escrow protected · In progress',DELIVERED:'Delivered · Awaiting approval',REVISION_REQUESTED:'Revision requested',COMPLETED:'Completed · Paid',CANCELLED:'Cancelled'}[g.status]||g.status;}
-  function gigTimeline(g){var step={OPEN:1,IN_PROGRESS:2,DELIVERED:3,REVISION_REQUESTED:3,COMPLETED:4}[g.status]||1;var labels=['Posted','Escrow','Delivered','Paid'];return '<div class="gig-timeline" aria-label="Gig status">'+labels.map(function(l,i){return (i?'<i class="'+(step>i?'done':'')+'"></i>':'')+'<span class="'+(step>i?'done':'')+'">'+l+'</span>';}).join('')+'</div>';}
-  function renderGig(g){
-    var el=document.createElement('article');el.className='card gig-card';el.dataset.gigId=g.id;
-    var author=g.user||{};var bids=g._count?g._count.bids:(g.bids||[]).length;var mine=me&&me.id===g.userId;
-    var cta=g.status!=='OPEN'?'View gig':mine?'View Proof Bids ('+bids+')':g._userBid?'Proof Bid sent':'Send Proof Bid';
-    el.innerHTML='<div class="gig-top"><span class="gig-badge">● PAID GIG · FIXED BUDGET</span><span class="gig-status">'+esc(gigStatus(g))+'</span></div>'
-      +'<h3 class="gig-title">'+esc(g.title)+'</h3><p class="gig-desc">'+esc(String(g.description||'').slice(0,220))+'</p>'
-      +'<div class="gig-trust"><div><small>Client budget</small><b>₹'+fmtCount(gigBudget(g))+'</b><span>Fixed — no price bidding</span></div><div><small>Escrow protected</small><b>Wallet hold</b><span>Money held before work starts</span></div><div><small>Freelancer receives</small><b>₹'+fmtCount(gigNet(g))+' · 93%</b><span>7% platform fee, charged once</span></div></div>'
-      +'<div class="gig-meta"><span>'+esc(g.category||'General')+'</span>'+(g.skills?'<span>'+esc(g.skills)+'</span>':'')+'<span>'+bids+' Proof Bid'+(bids===1?'':'s')+'</span><span>by '+esc(author.firstName||'Client')+'</span></div>'
-      +gigTimeline(g)+'<button type="button" class="gig-cta" '+(g._userBid&&g.status==='OPEN'&&!mine?'disabled':'')+'>'+esc(cta)+'</button>';
-    el.querySelector('.gig-cta').addEventListener('click',function(){openGig(g.id);});
-    return el;
-  }
-  function ensureGigModal(){var m=document.getElementById('gigModal');if(m)return m;m=document.createElement('div');m.className='modal-backdrop';m.id='gigModal';m.style.overflowY='auto';m.innerHTML='<div class="modal" style="max-width:680px"><div id="gigBody">Loading…</div></div>';document.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open');});return m;}
-  function openGig(id){
-    if(!token){openLogin();return;}
-    var m=ensureGigModal(),body=document.getElementById('gigBody');m.classList.add('open');body.innerHTML='<div class="loading">Loading gig…</div>';
-    api('/projects/'+encodeURIComponent(id)).then(function(r){
-      if(!r.ok){body.innerHTML='<div class="empty"><h3>Could not load gig</h3><p>'+esc(r.d.message||'')+'</p></div>';return;}
-      var g=r.d.data.project,mine=me&&me.id===g.userId,accepted=(g.bids||[]).filter(function(b){return b.id===g.acceptedBidId;})[0];
-      var html='<div class="gig-top"><span class="gig-badge">● PAID GIG · ESCROW PROTECTED</span><button type="button" id="gigClose" aria-label="Close" style="border:0;background:#F3EEFF;color:#5327C9;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer">×</button></div>'
-        +'<h3 class="gig-title">'+esc(g.title)+'</h3><p class="gig-desc">'+esc(g.description)+'</p>'
-        +'<div class="gig-trust"><div><small>Fixed budget</small><b>₹'+fmtCount(gigBudget(g))+'</b><span>No price bidding</span></div><div><small>Platform fee</small><b>7%</b><span>Charged once on release</span></div><div><small>Freelancer gets</small><b>₹'+fmtCount(gigNet(g))+'</b><span>93% to wallet · withdraw to UPI</span></div></div>'
-        +'<div class="gig-status" style="display:inline-block">'+esc(gigStatus(g))+'</div>'+gigTimeline(g);
-      if(g.status==='OPEN'&&!mine&&!g._userBid){
-        html+='<h4 style="margin:20px 0 4px">Send a Proof Bid</h4><div class="sub">Don’t bid price. Bid proof.</div>'
-          +'<div class="fld"><label>Your proof</label><textarea id="gigProof" rows="4" placeholder="Sample work, result, portfolio link, or why you can deliver this…"></textarea></div>'
-          +'<div class="fld-row"><div class="fld"><label>Delivery days</label><input id="gigDays" type="number" min="1" max="30" value="3"></div><div class="fld"><label>Revisions</label><input id="gigRevs" type="number" min="0" max="10" value="2"></div></div>'
-          +'<div class="err" id="gigErr"></div><button class="gig-cta" id="gigBidSubmit">Send Proof Bid · ₹'+fmtCount(gigBudget(g))+' fixed</button>';
-      }
-      html+='<h4 style="margin:22px 0 8px">Proof Bids ('+(g.bids||[]).length+')</h4>';
-      if(!(g.bids||[]).length)html+='<p class="gig-desc">No Proof Bids yet.</p>';
-      (g.bids||[]).forEach(function(b){var u=b.user||{};var score=u.gritScore?u.gritScore+'/900':(u.gritTier||'GritScore not public');
-        html+='<div class="gig-bid"><div class="gig-bid-head"><b>'+esc([u.firstName,u.lastName].filter(Boolean).join(' ')||'Freelancer')+'</b><span class="gig-score">GritScore '+esc(score)+'</span></div><p class="gig-proof">'+esc(b.proposal)+'</p><div class="gig-meta"><span>'+esc(b.deliveryDays||'-')+' day delivery</span><span>'+esc(b.revisions||0)+' revisions</span><span>'+esc(b.status)+'</span></div>'
-          +(mine&&g.status==='OPEN'&&b.status==='PENDING'?'<button class="gig-cta" data-accept-bid="'+esc(b.id)+'">Accept · Hold ₹'+fmtCount(gigBudget(g))+' in escrow</button>':'')+'</div>';});
-      if(accepted&&me&&accepted.userId===me.id&&(g.status==='IN_PROGRESS'||g.status==='REVISION_REQUESTED')){
-        html+='<h4 style="margin:20px 0 8px">Deliver work</h4><div class="fld"><label>Delivery note / link</label><textarea id="gigDelivery" rows="3" placeholder="Paste delivery link and note…"></textarea></div><button class="gig-cta" id="gigDeliver">Mark delivered</button>';
-      }
-      if(mine&&g.status==='DELIVERED'){
-        html+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="gig-cta" id="gigApprove" style="flex:1">Approve & release ₹'+fmtCount(gigNet(g))+'</button><button class="ghost" id="gigRevision" style="flex:1;min-height:48px;border-radius:14px">Request revision</button></div><p class="gig-desc" style="margin-top:8px">Release credits the freelancer wallet after the one-time 7% platform fee.</p>';
-      }
-      body.innerHTML=html;
-      document.getElementById('gigClose').addEventListener('click',function(){m.classList.remove('open');});
-      var submit=document.getElementById('gigBidSubmit');
-      if(submit)submit.addEventListener('click',function(){submit.disabled=true;api('/projects/'+g.id+'/bids',{method:'POST',body:{proposal:document.getElementById('gigProof').value,deliveryDays:Number(document.getElementById('gigDays').value),revisions:Number(document.getElementById('gigRevs').value)}}).then(function(x){if(!x.ok){document.getElementById('gigErr').textContent=x.d.message||'Failed';submit.disabled=false;return;}toast('Proof Bid sent');openGig(g.id);});});
-      body.querySelectorAll('[data-accept-bid]').forEach(function(btn){btn.addEventListener('click',function(){btn.disabled=true;btn.textContent='Holding escrow…';api('/projects/bids/'+btn.dataset.acceptBid+'/accept',{method:'PUT'}).then(function(x){if(!x.ok){toast(x.d.message||'Could not accept',true);btn.disabled=false;btn.textContent='Accept Proof Bid';return;}toast('Escrow protected. Work started.');openGig(g.id);});});});
-      var deliver=document.getElementById('gigDeliver');
-      if(deliver)deliver.addEventListener('click',function(){deliver.disabled=true;api('/projects/'+g.id+'/mark-complete',{method:'POST',body:{description:document.getElementById('gigDelivery').value}}).then(function(x){toast(x.ok?'Delivered. Client can approve now.':(x.d.message||'Failed'),!x.ok);if(x.ok)openGig(g.id);else deliver.disabled=false;});});
-      var approve=document.getElementById('gigApprove');
-      if(approve)approve.addEventListener('click',function(){approve.disabled=true;api('/projects/'+g.id+'/release-payment',{method:'POST'}).then(function(x){toast(x.ok?'Payment released to freelancer wallet.':(x.d.message||'Failed'),!x.ok);if(x.ok)openGig(g.id);else approve.disabled=false;});});
-      var revision=document.getElementById('gigRevision');
-      if(revision)revision.addEventListener('click',function(){var note=prompt('What should be revised?');if(!note)return;api('/projects/'+g.id+'/request-revision',{method:'POST',body:{revisionNote:note}}).then(function(x){toast(x.ok?'Revision requested.':(x.d.message||'Failed'),!x.ok);if(x.ok)openGig(g.id);});});
-    }).catch(function(){body.innerHTML='<div class="empty"><h3>Network error</h3></div>';});
-  }
-
   // ── offer modal ──
   // Only feed.html ships #orderModal markup. Explore/Profile render the same
   // "Make an offer" buttons, so inject + wire the identical modal there
@@ -2304,8 +2244,6 @@
     mediaOf: mediaOf,
     primeMedia: primeMedia,
     renderPost: renderPost,
-    renderGig: renderGig,
-    openGig: openGig,
     badgesHtml: badgesHtml,
     kycBadgeHtml: kycBadgeHtml,
     workStatusInfo: workStatusInfo,
