@@ -52,6 +52,6 @@ describe("Daily Match Drop guards", () => {
     expect(read("./projects.ts")).toContain("Project listings are no longer available");
     const feed = read("../../public/feed.html");
     expect(feed).toContain('id="dailyDropCard"');
-    expect(feed).toContain("/assets/daily-drop.js?v=1");
+    expect(feed).toContain("/assets/daily-drop.js?v=2");
   });
 });
