@@ -1366,6 +1366,7 @@ $mig$
           drop_date TEXT NOT NULL,
           offer TEXT NOT NULL,
           need TEXT NOT NULL,
+          description TEXT,
           status TEXT NOT NULL DEFAULT 'QUEUED',
           is_priority BOOLEAN NOT NULL DEFAULT false,
           barter_request_id UUID REFERENCES barter_requests(id) ON DELETE SET NULL,
@@ -1374,6 +1375,7 @@ $mig$
         );
         CREATE UNIQUE INDEX IF NOT EXISTS daily_drop_entries_user_date_unique ON daily_drop_entries(user_id, drop_date);
         CREATE INDEX IF NOT EXISTS idx_daily_drop_entries_date_status ON daily_drop_entries(drop_date, status);
+        ALTER TABLE daily_drop_entries ADD COLUMN IF NOT EXISTS description TEXT;
         CREATE TABLE IF NOT EXISTS daily_drop_matches (
           id UUID PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
           drop_date TEXT NOT NULL,

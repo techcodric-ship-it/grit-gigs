@@ -6,6 +6,7 @@
           drop_date TEXT NOT NULL,
           offer TEXT NOT NULL,
           need TEXT NOT NULL,
+          description TEXT,
           status TEXT NOT NULL DEFAULT 'QUEUED',
           is_priority BOOLEAN NOT NULL DEFAULT false,
           barter_request_id UUID REFERENCES barter_requests(id) ON DELETE SET NULL,
@@ -36,3 +37,5 @@
         CREATE INDEX IF NOT EXISTS idx_daily_drop_matches_entry2 ON daily_drop_matches(entry2_id);
         CREATE INDEX IF NOT EXISTS idx_daily_drop_matches_users ON daily_drop_matches(user1_id, user2_id);
       
+
+ALTER TABLE daily_drop_entries ADD COLUMN IF NOT EXISTS description TEXT;

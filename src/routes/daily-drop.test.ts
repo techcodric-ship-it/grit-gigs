@@ -52,6 +52,23 @@ describe("Daily Match Drop guards", () => {
     expect(read("./projects.ts")).toContain("Project listings are no longer available");
     const feed = read("../../public/feed.html");
     expect(feed).toContain('id="dailyDropCard"');
-    expect(feed).toContain("/assets/daily-drop.js?v=3");
+    expect(feed).toContain("/assets/daily-drop.js?v=4");
+    expect(feed).toContain('id="dailyDropFeed"');
+  });
+  it("shows open Drops publicly and first accept wins atomically", () => {
+    const route = read("./daily-drop.ts");
+    const app = read("../../public/assets/daily-drop.js");
+    expect(route).toContain("openDrops");
+    expect(route).toContain('eq(dailyDropEntriesTable.status, "QUEUED")');
+    expect(route).toContain('router.post("/daily-drop/:entryId/accept"');
+    expect(route).toContain("You cannot accept your own Drop");
+    expect(route).toContain("This Drop was already taken");
+    expect(route).toContain("db.transaction");
+    expect(route).toContain("description");
+    expect(route).not.toContain("runMatching");
+    expect(app).toContain("data-dd-accept");
+    expect(app).toContain("View profile");
+    expect(app).toContain("Waiting for someone to accept");
+    expect(app).toContain("Open chat");
   });
 });

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import {
   db, usersTable, notificationsTable, barterRequestsTable, barterMatchesTable,
   conversationsTable, dailyDropEntriesTable, dailyDropMatchesTable,
@@ -9,7 +9,7 @@ import { attachIsPro } from "../lib/verified-badges";
 import { logger } from "../lib/logger";
 import {
   DAILY_DROP_SLOTS, addDaysKey, computeStreak, dropRevealAt, istDateKey,
-  nextDropAt, nextDropDateKey, pairDailyDrop,
+  nextDropAt, nextDropDateKey,
 } from "../lib/daily-drop";
 
 const router: IRouter = Router();
@@ -40,39 +40,11 @@ async function expireStale(now = new Date()) {
   }
 }
 
-/** Lazily create today's pairs once the Pro early-reveal window opens.
- * Free members only see/accept their pair from 9:00 AM IST. */
-async function runMatching(now = new Date()) {
-  const today = istDateKey(now);
-  if (!TEST_MODE && now.getTime() < dropRevealAt(today).getTime() - EARLY_MS) return;
-  const queued = await db.select().from(dailyDropEntriesTable)
-    .where(and(eq(dailyDropEntriesTable.dropDate, today), eq(dailyDropEntriesTable.status, "QUEUED")));
-  if (queued.length < 2) return;
-  for (const [a, b] of pairDailyDrop(queued)) {
-    try {
-      // Atomically claim both queue entries so concurrent state loads
-      // cannot pair the same member twice.
-      const claimed = await db.update(dailyDropEntriesTable).set({ status: "MATCHED", updatedAt: now })
-        .where(and(inArray(dailyDropEntriesTable.id, [a.id, b.id]), eq(dailyDropEntriesTable.status, "QUEUED"))).returning();
-      if (claimed.length !== 2) continue;
-      const [match] = await db.insert(dailyDropMatchesTable).values({
-        dropDate: today, entry1Id: a.id, entry2Id: b.id, user1Id: a.userId, user2Id: b.userId,
-        expiresAt: new Date((TEST_MODE ? now.getTime() : dropRevealAt(today).getTime()) + 2 * 60 * 60 * 1000),
-      }).returning();
-      await db.insert(notificationsTable).values([a.userId, b.userId].map((userId) => ({
-        userId, type: "DAILY_DROP_MATCH", title: "Your Daily Match Drop is ready",
-        message: "Accept within 2 hours of the 9 AM reveal or the slot is released.",
-        linkUrl: "/feed?drop=1",
-      })));
-      void match;
-    } catch (err) { logger.error({ err }, "daily drop pairing failed"); }
-  }
-}
-
 async function stateFor(userId: string) {
   const now = new Date();
   await expireStale(now);
-  await runMatching(now);
+  // Public Drop flow: open posts stay visible in Feed until another
+  // member accepts (first accept wins). No automatic pairing.
   const pro = await isPro(userId);
   const today = istDateKey(now);
   const targetDate = TEST_MODE ? today : nextDropDateKey(now);
@@ -109,9 +81,28 @@ async function stateFor(userId: string) {
       expiresAt: row.expiresAt, deadlineAt: row.deadlineAt,
       barterMatchId: row.barterMatchId, conversationId: row.conversationId,
       other: holder[0] ?? null,
-      myOffer: mine?.offer, myNeed: mine?.need, otherOffer: theirs?.offer, otherNeed: theirs?.need,
+      myOffer: mine?.offer, myNeed: mine?.need, myDescription: mine?.description ?? null,
+      otherOffer: theirs?.offer, otherNeed: theirs?.need, otherDescription: theirs?.description ?? null,
     };
   }
+
+  const openEntries = await db.select().from(dailyDropEntriesTable)
+    .where(and(eq(dailyDropEntriesTable.dropDate, targetDate), eq(dailyDropEntriesTable.status, "QUEUED")))
+    .orderBy(desc(dailyDropEntriesTable.isPriority), asc(dailyDropEntriesTable.createdAt))
+    .limit(DAILY_DROP_SLOTS);
+  const openUsers = openEntries.length ? await db.select({
+    id: usersTable.id, firstName: usersTable.firstName, lastName: usersTable.lastName,
+    profilePhoto: usersTable.profilePhoto, city: usersTable.city, kycVerified: usersTable.kycVerified,
+  }).from(usersTable).where(inArray(usersTable.id, openEntries.map((e) => e.userId))) : [];
+  const openHolders: any[] = openUsers.map((u) => ({ ...u }));
+  await attachIsPro(openHolders);
+  const openUserMap = new Map(openHolders.map((u) => [u.id, u]));
+  const openDrops = openEntries.map((e) => ({
+    id: e.id, offer: e.offer, need: e.need, description: e.description ?? null,
+    status: e.status, dropDate: e.dropDate, isPriority: e.isPriority,
+    isMine: e.userId === userId, createdAt: e.createdAt,
+    user: openUserMap.get(e.userId) ?? null,
+  }));
 
   const myEntries = await db.select().from(dailyDropEntriesTable)
     .where(eq(dailyDropEntriesTable.userId, userId)).orderBy(desc(dailyDropEntriesTable.dropDate)).limit(90);
@@ -144,9 +135,9 @@ async function stateFor(userId: string) {
     isPro: pro, today, targetDate, nextDropAt: nextDropAt(now),
     revealAt: dropRevealAt(today), earlyRevealAt: new Date(dropRevealAt(today).getTime() - EARLY_MS),
     slotsTotal: DAILY_DROP_SLOTS, slotsTaken, slotsLeft: Math.max(0, DAILY_DROP_SLOTS - slotsTaken),
-    entry: queueEntry ? { id: queueEntry.id, offer: queueEntry.offer, need: queueEntry.need, status: queueEntry.status, dropDate: queueEntry.dropDate } : null,
-    todayEntry: todayEntry ? { id: todayEntry.id, offer: todayEntry.offer, need: todayEntry.need, status: todayEntry.status, dropDate: todayEntry.dropDate } : null,
-    match, streak, canRestoreStreak,
+    entry: queueEntry ? { id: queueEntry.id, offer: queueEntry.offer, need: queueEntry.need, description: queueEntry.description ?? null, status: queueEntry.status, dropDate: queueEntry.dropDate } : null,
+    todayEntry: todayEntry ? { id: todayEntry.id, offer: todayEntry.offer, need: todayEntry.need, description: todayEntry.description ?? null, status: todayEntry.status, dropDate: todayEntry.dropDate } : null,
+    match, openDrops, streak, canRestoreStreak,
     leaderboard: leaders.map((l) => ({ user: leaderMap.get(l.userId) ?? null, completed: Number(l.completed), days: Number(l.days) })),
   };
 }
@@ -159,6 +150,7 @@ router.get("/daily-drop", authenticate, async (req, res): Promise<void> => {
 router.post("/daily-drop/join", authenticate, async (req, res): Promise<void> => {
   const offer = String(req.body?.offer || "").trim().slice(0, 160);
   const need = String(req.body?.need || "").trim().slice(0, 160);
+  const description = String(req.body?.description || "").trim().slice(0, 280) || null;
   if (offer.length < 3 || need.length < 3) { res.status(400).json({ success: false, message: "Add what you offer and what you need" }); return; }
   const targetDate = TEST_MODE ? istDateKey() : nextDropDateKey();
   const [existing] = await db.select().from(dailyDropEntriesTable)
@@ -169,12 +161,128 @@ router.post("/daily-drop/join", authenticate, async (req, res): Promise<void> =>
   if (Number(slots[0]?.c ?? 0) >= DAILY_DROP_SLOTS) { res.status(409).json({ success: false, message: "Today's Drop is full. Join tomorrow's Drop." }); return; }
   const pro = await isPro(req.user!.id);
   if (existing) {
-    await db.update(dailyDropEntriesTable).set({ offer, need, status: "QUEUED", isPriority: pro, updatedAt: new Date() })
+    await db.update(dailyDropEntriesTable).set({ offer, need, description, status: "QUEUED", isPriority: pro, updatedAt: new Date() })
       .where(eq(dailyDropEntriesTable.id, existing.id));
   } else {
-    await db.insert(dailyDropEntriesTable).values({ userId: req.user!.id, dropDate: targetDate, offer, need, isPriority: pro });
+    await db.insert(dailyDropEntriesTable).values({ userId: req.user!.id, dropDate: targetDate, offer, need, description, isPriority: pro });
   }
-  res.status(201).json({ success: true, message: "You are in the Drop", data: await stateFor(req.user!.id) });
+  res.status(201).json({ success: true, message: "Your Drop is live in the Feed", data: await stateFor(req.user!.id) });
+});
+
+class DropAcceptError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+/** Public Feed accept: first member to accept an open Drop claims it and
+ * the 48-hour barter starts immediately (poster already offered it). */
+router.post("/daily-drop/:entryId/accept", authenticate, async (req, res): Promise<void> => {
+  const entryId = String(req.params.entryId || "");
+  const acceptorId = req.user!.id;
+  try {
+    const pro = await isPro(acceptorId);
+    await db.transaction(async (tx) => {
+      const [posterEntry] = await tx.select().from(dailyDropEntriesTable)
+        .where(eq(dailyDropEntriesTable.id, entryId)).limit(1);
+      if (!posterEntry) throw new DropAcceptError(404, "This Drop is no longer available");
+      if (posterEntry.userId === acceptorId) throw new DropAcceptError(400, "You cannot accept your own Drop");
+      if (posterEntry.status !== "QUEUED") throw new DropAcceptError(409, "This Drop was already taken");
+      if (Date.now() < revealTimeFor(posterEntry.dropDate, pro).getTime()) {
+        throw new DropAcceptError(403, "This Drop reveals at 9:00 AM IST");
+      }
+      // Atomic claim: only the first accept can move QUEUED -> MATCHED.
+      const [claimedPoster] = await tx.update(dailyDropEntriesTable)
+        .set({ status: "MATCHED", updatedAt: new Date() })
+        .where(and(eq(dailyDropEntriesTable.id, entryId), eq(dailyDropEntriesTable.status, "QUEUED")))
+        .returning();
+      if (!claimedPoster) throw new DropAcceptError(409, "This Drop was already taken");
+
+      // Acceptor side: reuse their own open Drop if they posted one,
+      // otherwise create their entry from the poster's Need/Offer.
+      const [mine] = await tx.select().from(dailyDropEntriesTable)
+        .where(and(eq(dailyDropEntriesTable.userId, acceptorId),
+          eq(dailyDropEntriesTable.dropDate, posterEntry.dropDate))).limit(1);
+      let acceptorEntry: typeof posterEntry;
+      if (mine && ["MATCHED", "ACCEPTED", "COMPLETED"].includes(mine.status)) {
+        throw new DropAcceptError(409, "You already have an accepted Drop barter");
+      } else if (mine && mine.status === "QUEUED") {
+        const [claimedMine] = await tx.update(dailyDropEntriesTable)
+          .set({ status: "MATCHED", updatedAt: new Date() })
+          .where(and(eq(dailyDropEntriesTable.id, mine.id), eq(dailyDropEntriesTable.status, "QUEUED")))
+          .returning();
+        if (!claimedMine) throw new DropAcceptError(409, "Your Drop was already taken");
+        acceptorEntry = claimedMine;
+      } else if (mine) {
+        const [reused] = await tx.update(dailyDropEntriesTable)
+          .set({ offer: posterEntry.need, need: posterEntry.offer, description: null, status: "MATCHED", isPriority: pro, updatedAt: new Date() })
+          .where(eq(dailyDropEntriesTable.id, mine.id)).returning();
+        acceptorEntry = reused;
+      } else {
+        const [created] = await tx.insert(dailyDropEntriesTable).values({
+          userId: acceptorId, dropDate: posterEntry.dropDate,
+          offer: posterEntry.need, need: posterEntry.offer, status: "MATCHED", isPriority: pro,
+        }).returning();
+        acceptorEntry = created;
+      }
+
+      const deadlineAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      const dropDesc = (e: typeof posterEntry) =>
+        "Daily Match Drop barter." + (e.description ? " " + e.description : "") +
+        " Agree the small scope in chat, deliver within 48 hours, then review each other.";
+      const [r1] = await tx.insert(barterRequestsTable).values({
+        userId: claimedPoster.userId, skillOffered: claimedPoster.offer, skillNeeded: claimedPoster.need,
+        timeline: "48 hours", description: dropDesc(claimedPoster), status: "MATCHED",
+      }).returning();
+      const [r2] = await tx.insert(barterRequestsTable).values({
+        userId: acceptorEntry.userId, skillOffered: acceptorEntry.offer, skillNeeded: acceptorEntry.need,
+        timeline: "48 hours", description: dropDesc(acceptorEntry), status: "MATCHED",
+      }).returning();
+      const [barterMatch] = await tx.insert(barterMatchesTable).values({
+        request1Id: r1.id, request2Id: r2.id,
+        user1Id: claimedPoster.userId, user2Id: acceptorEntry.userId,
+        status: "ACCEPTED", confirmedByUser1: true, confirmedByUser2: true,
+      }).returning();
+      const [conv] = await tx.insert(conversationsTable).values({
+        user1Id: claimedPoster.userId, user2Id: acceptorEntry.userId,
+        matchId: barterMatch.id, lastMessageAt: new Date(),
+      }).returning();
+      await tx.insert(dailyDropMatchesTable).values({
+        dropDate: posterEntry.dropDate,
+        entry1Id: claimedPoster.id, entry2Id: acceptorEntry.id,
+        user1Id: claimedPoster.userId, user2Id: acceptorEntry.userId,
+        status: "ACCEPTED", acceptedByUser1: true, acceptedByUser2: true,
+        expiresAt: deadlineAt, deadlineAt,
+        barterMatchId: barterMatch.id, conversationId: conv.id,
+      });
+      await tx.update(dailyDropEntriesTable)
+        .set({ status: "ACCEPTED", barterRequestId: r1.id, updatedAt: new Date() })
+        .where(eq(dailyDropEntriesTable.id, claimedPoster.id));
+      await tx.update(dailyDropEntriesTable)
+        .set({ status: "ACCEPTED", barterRequestId: r2.id, updatedAt: new Date() })
+        .where(eq(dailyDropEntriesTable.id, acceptorEntry.id));
+      await tx.insert(notificationsTable).values([
+        {
+          userId: claimedPoster.userId, type: "DAILY_DROP_ACCEPTED",
+          title: "Your Drop was accepted",
+          message: "Your 48-hour barter has started. Agree the small scope in chat and deliver.",
+          linkUrl: "/messages.html",
+        },
+        {
+          userId: acceptorEntry.userId, type: "DAILY_DROP_ACCEPTED",
+          title: "Drop accepted",
+          message: "Your 48-hour barter has started. Agree the small scope in chat and deliver.",
+          linkUrl: "/messages.html",
+        },
+      ]);
+    });
+    res.json({ success: true, message: "Drop accepted. Your 48-hour barter has started.", data: await stateFor(acceptorId) });
+  } catch (err) {
+    if (err instanceof DropAcceptError) {
+      res.status(err.status).json({ success: false, message: err.message });
+      return;
+    }
+    logger.error({ err }, "daily drop accept failed");
+    res.status(500).json({ success: false, message: "Could not accept this Drop" });
+  }
 });
 
 router.post("/daily-drop/match/:id/respond", authenticate, async (req, res): Promise<void> => {

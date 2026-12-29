@@ -9,6 +9,7 @@ export const dailyDropEntriesTable = pgTable("daily_drop_entries", {
   dropDate: text("drop_date").notNull(),
   offer: text("offer").notNull(),
   need: text("need").notNull(),
+  description: text("description"),
   status: text("status").default("QUEUED").notNull(),
   isPriority: boolean("is_priority").default(false).notNull(),
   barterRequestId: uuid("barter_request_id").references(() => barterRequestsTable.id, { onDelete: "set null" }),
