@@ -44,6 +44,8 @@ export const usersTable = pgTable("users", {
   reputationScore: integer("reputation_score").default(0).notNull(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   phoneVerified: boolean("phone_verified").default(false).notNull(),
+  whatsappOptIn: boolean("whatsapp_opt_in").default(false).notNull(),
+  whatsappOptInAt: timestamp("whatsapp_opt_in_at"),
   kycVerified: boolean("kyc_verified").default(false).notNull(),
   role: userRoleEnum("role").default("USER").notNull(),
   isActive: boolean("is_active").default(true).notNull(),

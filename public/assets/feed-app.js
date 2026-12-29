@@ -530,6 +530,7 @@
       '<h3>Add your phone number</h3>' +
       '<div class="sub">Required to join Grit&amp;Gigs. We use it to confirm payouts. Takes 10 seconds.</div>' +
       '<div class="fld"><label>Phone (WhatsApp)</label><input type="tel" id="phoneInput" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"/></div>' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;margin:10px 0;cursor:pointer"><input type="checkbox" id="phoneWhatsappOptIn" style="margin-top:2px;flex:none"/><span>Yes, message me on WhatsApp about my barters and matches. Optional &mdash; reply STOP anytime to opt out.</span></label>' +
       '<div class="err" id="phoneErr"></div>' +
       '<div class="actions">' +
       '<button class="ghost" id="phoneCancel">Sign out</button>' +
@@ -551,7 +552,7 @@
       fetch(API + '/auth/supabase/phone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
-        body: JSON.stringify({ phone: phone }),
+        body: JSON.stringify({ phone: phone, whatsappOptIn: !!(document.getElementById('phoneWhatsappOptIn') || {}).checked }),
       }).then(function (r) { return r.json(); }).then(function (d) {
         if (!d.success) { sub.disabled = false; errEl.textContent = d.message || 'Could not save phone.'; return; }
         // Do not trust the write: re-read the account and only close once the
@@ -610,6 +611,8 @@
     if (inp && known && !inp.value) inp.value = known;
     var errEl = document.getElementById('phoneErr');
     if (errEl) errEl.textContent = '';
+    var optInBox = document.getElementById('phoneWhatsappOptIn');
+    if (optInBox) optInBox.checked = false;
     m.classList.add('open');
     setTimeout(function () { var i = document.getElementById('phoneInput'); if (i) i.focus(); }, 60);
   }

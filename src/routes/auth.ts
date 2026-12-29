@@ -201,6 +201,7 @@ router.post("/auth/verify-signup", verifyOtpLimiter, async (req, res): Promise<v
         id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email,
         phone: user.phone, profilePhoto: user.profilePhoto, bannerPhoto: user.bannerPhoto, city: user.city, role: user.role,
         reputationScore: user.reputationScore, emailVerified: true, onboardingComplete: user.onboardingComplete,
+        whatsappOptIn: user.whatsappOptIn, whatsappOptInAt: user.whatsappOptInAt,
         ggId: 'G&G-' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase(),
       },
     },
@@ -282,6 +283,8 @@ router.post("/auth/login", loginLimiter, async (req, res): Promise<void> => {
         reputationScore: user.reputationScore,
         emailVerified: user.emailVerified,
         onboardingComplete: user.onboardingComplete,
+        whatsappOptIn: user.whatsappOptIn,
+        whatsappOptInAt: user.whatsappOptInAt,
         seekingTo: user.seekingTo,
         resumeUrl: signedSensitiveUrl(user.resumeUrl),
         resumeName: user.resumeName,
@@ -349,6 +352,8 @@ router.get("/auth/me", authenticate, async (req, res): Promise<void> => {
       reputationScore: usersTable.reputationScore,
       emailVerified: usersTable.emailVerified,
       phoneVerified: usersTable.phoneVerified,
+      whatsappOptIn: usersTable.whatsappOptIn,
+      whatsappOptInAt: usersTable.whatsappOptInAt,
       kycVerified: usersTable.kycVerified,
       role: usersTable.role,
       seekingTo: usersTable.seekingTo,
@@ -573,6 +578,8 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
         reputationScore: user.reputationScore,
         emailVerified: user.emailVerified,
         onboardingComplete: user.onboardingComplete,
+        whatsappOptIn: user.whatsappOptIn,
+        whatsappOptInAt: user.whatsappOptInAt,
         seekingTo: user.seekingTo,
         resumeUrl: signedSensitiveUrl(user.resumeUrl),
         resumeName: user.resumeName,
@@ -584,7 +591,11 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
 
 // ── Set phone after Supabase signup ──
 router.post("/auth/supabase/phone", async (req, res): Promise<void> => {
-  const { phone } = req.body;
+  const { phone, whatsappOptIn } = req.body;
+  if (whatsappOptIn !== undefined && typeof whatsappOptIn !== "boolean") {
+    res.status(400).json({ success: false, message: "whatsappOptIn must be true or false" });
+    return;
+  }
   if (!phone?.trim()) {
     res.status(400).json({ success: false, message: "Phone number required" });
     return;
@@ -600,13 +611,21 @@ router.post("/auth/supabase/phone", async (req, res): Promise<void> => {
   }
   try {
     const payload = jwt.verify(authHeader.slice(7), process.env.JWT_SECRET || "fallback-dev-secret") as { userId: string };
-    const [existingUser] = await db.select({ phone: usersTable.phone }).from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
+    const [existingUser] = await db.select({ phone: usersTable.phone, whatsappOptIn: usersTable.whatsappOptIn, whatsappOptInAt: usersTable.whatsappOptInAt }).from(usersTable).where(eq(usersTable.id, payload.userId)).limit(1);
     if (existingUser?.phone) {
       if (normalizePhone(existingUser.phone) !== normalizePhone(phone.trim())) {
         res.status(403).json({ success: false, message: "Phone number cannot be changed. Contact support if you need to update it." });
         return;
       }
-      res.json({ success: true, message: "Phone number verified", data: { phone: existingUser.phone } });
+      // Same number re-submitted: still honour an explicit opt-in choice.
+      let optIn = existingUser.whatsappOptIn;
+      let optInAt = existingUser.whatsappOptInAt;
+      if (whatsappOptIn !== undefined && whatsappOptIn !== optIn) {
+        optIn = whatsappOptIn;
+        optInAt = whatsappOptIn ? new Date() : null;
+        await db.update(usersTable).set({ whatsappOptIn: optIn, whatsappOptInAt: optInAt }).where(eq(usersTable.id, payload.userId));
+      }
+      res.json({ success: true, message: "Phone number verified", data: { phone: existingUser.phone, whatsappOptIn: optIn, whatsappOptInAt: optInAt } });
       return;
     }
     const normalized = normalizePhone(phone);
@@ -615,8 +634,10 @@ router.post("/auth/supabase/phone", async (req, res): Promise<void> => {
       res.status(409).json({ success: false, message: "Phone number already in use" });
       return;
     }
-    await db.update(usersTable).set({ phone: phone.trim() }).where(eq(usersTable.id, payload.userId));
-    res.json({ success: true, message: "Phone number saved" });
+    const optIn = whatsappOptIn === true;
+    const optInAt = optIn ? new Date() : null;
+    await db.update(usersTable).set({ phone: phone.trim(), whatsappOptIn: optIn, whatsappOptInAt: optInAt }).where(eq(usersTable.id, payload.userId));
+    res.json({ success: true, message: "Phone number saved", data: { phone: phone.trim(), whatsappOptIn: optIn, whatsappOptInAt: optInAt } });
   } catch {
     res.status(401).json({ success: false, message: "Unauthorized" });
   }
@@ -693,6 +714,8 @@ async function findOrCreateGoogleUser(email: string, fullName: string, photo: st
         emailVerified: user.emailVerified,
         phoneVerified: user.phoneVerified,
         onboardingComplete: user.onboardingComplete,
+        whatsappOptIn: user.whatsappOptIn,
+        whatsappOptInAt: user.whatsappOptInAt,
         seekingTo: user.seekingTo,
         resumeUrl: signedSensitiveUrl(user.resumeUrl),
         resumeName: user.resumeName,
@@ -999,6 +1022,8 @@ router.post("/auth/phone/verify", async (req, res): Promise<void> => {
         role: user.role,
         phoneVerified: user.phoneVerified,
         onboardingComplete: user.onboardingComplete,
+        whatsappOptIn: user.whatsappOptIn,
+        whatsappOptInAt: user.whatsappOptInAt,
         ggId: 'G&G-' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase(),
       },
     },
