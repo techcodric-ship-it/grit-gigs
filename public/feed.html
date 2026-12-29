@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow"/>
 <title>Grit&Gigs — Feed</title>
 <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
-<link rel="stylesheet" href="/assets/feed.css?v=99"/><link rel="stylesheet" href="/assets/daily-drop.css?v=3"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=13"/><script src="/assets/app-left-sidebar.js?v=13" defer></script>
+<link rel="stylesheet" href="/assets/feed.css?v=99"/><link rel="stylesheet" href="/assets/app-left-sidebar.css?v=13"/><script src="/assets/app-left-sidebar.js?v=13" defer></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
 <script>try{document.documentElement.classList.add('gg-booting');setTimeout(function(){document.documentElement.classList.remove('gg-booting')},2500);}catch(e){}</script><style>html.gg-booting body>*{visibility:hidden!important}html.gg-booting body{background:#f7f5fc}html.gg-booting body::before{content:'';position:fixed;inset:0 0 auto 0;height:56px;background:#fff;border-bottom:1px solid #eee7ff;z-index:9998}html.gg-booting body::after{content:'';position:fixed;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));height:320px;border-radius:20px;background:linear-gradient(100deg,#ece8fa 40%,#f7f4ff 50%,#ece8fa 60%);background-size:200% 100%;animation:ggBoot 1.2s infinite;z-index:9998}@keyframes ggBoot{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){html.gg-booting body::after{animation:none}}</style></head>
 <body class="feed-sidebar-page">
@@ -35,9 +35,6 @@
 <div class="wrap">
   <main class="col-main">
     <div class="stories" id="stories"></div>
-<section class="dd-card" id="dailyDropCard" role="button" tabindex="0" aria-label="Open Daily Match Drop"></section>
-<section class="dd-feed" id="dailyDropFeed" aria-label="Open Daily Match Drops"></section>
-<div class="dd-backdrop" id="dailyDropBackdrop"></div>
 <style id="gs-feed-banner-style">
 #gsFeedBanner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;background:radial-gradient(120% 180% at 0% 0%,rgba(139,108,255,.45),transparent 55%),radial-gradient(90% 160% at 100% 100%,rgba(20,184,166,.28),transparent 55%),linear-gradient(120deg,#14101F,#241547 62%,#1B2340);color:#fff;border:1px solid rgba(196,181,253,.35);border-radius:18px;padding:14px 16px;margin:0 0 16px;box-shadow:0 16px 34px rgba(24,16,60,.30),inset 0 1px 0 rgba(255,255,255,.16)}
 #gsFeedBanner::before{content:"";position:absolute;inset:-60% -30%;pointer-events:none;background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.16) 50%,transparent 58%);transform:translateX(-75%);animation:gsbShine 4.8s ease-in-out infinite}
@@ -282,7 +279,7 @@
   </div>
 </div>
 
-<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=80"></script><script src="/assets/daily-drop.js?v=4" defer></script>
+<script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=80"></script>
 <script>
 (function () {
   var c = window.community;

@@ -189,7 +189,7 @@
  .gs-hero-bridge{order:8;text-align:left}
 }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is GritScore?", "acceptedAnswer": {"@type": "Answer", "text": "GritScore is Grit&Gigs' 300–900 proof score for freelancers in India, based on checked work evidence, referee confirmations, reviews and completed barters."}}, {"@type": "Question", "name": "Is GritScore free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free includes one Violet-design card with a watermark. Pro is ₹99 once for 30 days with no auto-renewal."}}, {"@type": "Question", "name": "What does GritScore Pro include?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 20 cards, all 5 designs (Violet, Gold, Web, Carbon, Arctic), no watermark, PDF export, full breakdown and tips, rescans, Pro tick on the card, Hire me button, WhatsApp sharing, card view tracking, Daily Match Drop early reveal, priority match and streak restore."}}, {"@type": "Question", "name": "How do barters affect GritScore?", "acceptedAnswer": {"@type": "Answer", "text": "Completed barters add verified proof to both sides' cards automatically, about +18 for the first barter, decreasing per barter."}}]}</script></head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is GritScore?", "acceptedAnswer": {"@type": "Answer", "text": "GritScore is Grit&Gigs' 300–900 proof score for freelancers in India, based on checked work evidence, referee confirmations, reviews and completed barters."}}, {"@type": "Question", "name": "Is GritScore free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free includes one Violet-design card with a watermark. Pro is ₹99 once for 30 days with no auto-renewal."}}, {"@type": "Question", "name": "What does GritScore Pro include?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 20 cards, all 5 designs (Violet, Gold, Web, Carbon, Arctic), no watermark, PDF export, full breakdown and tips, rescans, Pro tick on the card, Hire me button, WhatsApp sharing and card view tracking."}}, {"@type": "Question", "name": "How do barters affect GritScore?", "acceptedAnswer": {"@type": "Answer", "text": "Completed barters add verified proof to both sides' cards automatically, about +18 for the first barter, decreasing per barter."}}]}</script></head>
 <body class="gs-page">
 <div class="gs-toast" id="gsToast"></div>
 
@@ -650,7 +650,7 @@ document.addEventListener('DOMContentLoaded', function () {
       bar.innerHTML = '<div class="gs-promo-copy">' +
         '<span class="gs-promo-k">GritScore Pro</span>' +
         '<b>Active on your account</b>' +
-        '<span>Daily Match Drop early reveal, priority match and streak restore, Hire-me button, WhatsApp sharing, card view tracking, verified Pro tick, full breakdown, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
+        '<span>Hire-me button, WhatsApp sharing, card view tracking, verified Pro tick, full breakdown, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
       '</div>';
       return;
     }
@@ -659,7 +659,7 @@ document.addEventListener('DOMContentLoaded', function () {
     bar.innerHTML = '<div class="gs-promo-copy">' +
       '<span class="gs-promo-k">Free plan · ' + state.freeScans + ' scorecard</span>' +
       '<b>GritScore Pro — ' + money(state.priceInr) + ' / ' + state.days + ' days</b>' +
-      '<span>Daily Match Drop early reveal, priority match and streak restore, Hire-me button, WhatsApp sharing, card view tracking, verified Pro tick, full breakdown, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
+      '<span>Hire-me button, WhatsApp sharing, card view tracking, verified Pro tick, full breakdown, PDF export, no watermark and up to ' + state.proScans + ' cards.</span>' +
     '</div>' +
     '<button class="gs-btn sm" type="button" id="upgradeInline">See what Pro adds</button>';
     var link = $('upgradeInline');
@@ -1977,7 +1977,6 @@ document.addEventListener('DOMContentLoaded', function () {
         '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Hire-me button on your public card</span></li>' +
         '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>One-tap WhatsApp card sharing</span></li>' +
         '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Card view tracking and view alerts</span></li>' +
-        '<li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>Daily Match Drop early reveal, priority match and streak restore</span></li>' +
       '</ul>' +
       '<button class="gs-btn" type="button" id="gsUpgradeBuy">Get GritScore Pro</button>' +
       '<p class="gs-hint" style="margin-top:10px;">One payment, ' + state.days + ' days. Does not change your Grit&amp;Gigs membership.</p>';
