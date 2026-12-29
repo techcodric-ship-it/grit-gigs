@@ -107,6 +107,16 @@ async function attachReviewStats(users: ({ id: string } | undefined | null)[]) {
   }
 }
 
+async function attachGritScores(users: ({ id: string } | undefined | null)[]) {
+  const ids = [...new Set(users.filter((u): u is { id: string } => !!u && !!u.id).map(u => u.id))];
+  if (!ids.length) return;
+  try {
+    const r: any = await db.execute(sql`SELECT DISTINCT ON (user_id) user_id, score, tier, slug, show_exact_score FROM gritscore_scans WHERE user_id = ANY(${ids}::uuid[]) AND is_public = TRUE AND score IS NOT NULL ORDER BY user_id, updated_at DESC`);
+    const byId = new Map((r.rows || []).map((x: any) => [x.user_id, x]));
+    for (const u of users) { if (!u) continue; const g: any = byId.get(u.id); (u as any).gritScore = g && g.show_exact_score ? Number(g.score) : null; (u as any).gritTier = g?.tier || null; (u as any).gritSlug = g?.slug || null; }
+  } catch { for (const u of users) if (u) { (u as any).gritScore = null; (u as any).gritTier = null; (u as any).gritSlug = null; } }
+}
+
 async function getProjectWithBids(projectId: string, currentUserId?: string) {
   const [project] = await db
     .select()
@@ -141,6 +151,7 @@ async function getProjectWithBids(projectId: string, currentUserId?: string) {
   const allUsers = [owner, ...bidsWithUsers.map(b => b.user)].filter(Boolean);
   await attachReviewStats(allUsers);
   await attachPlanBadges(allUsers);
+  await attachGritScores(allUsers);
   await attachSquadTags(bidsWithUsers);
 
   return {
@@ -222,6 +233,7 @@ router.get('/projects', optionalAuth, async (req: Request, res: Response) => {
   ].filter(Boolean);
   await attachReviewStats(allUsers);
   await attachPlanBadges(allUsers);
+  await attachGritScores(allUsers);
   const allBids = filtered.flatMap((x: any) => x.bids || []);
   if (allBids.length) await attachSquadTags(allBids);
 
@@ -348,14 +360,53 @@ router.get('/projects/:id', optionalAuth, async (req: Request, res: Response) =>
 
 // ── POST /projects — create a project ────────────────────────────────────────
 router.post('/projects', authenticate, async (req: Request, res: Response) => {
-  // Project listings are retired. Reads stay live so existing listings and
-  // their bids still resolve, but nothing new can be posted.
-  return res.status(403).json({ success: false, message: 'Project listings are no longer available on Grit&Gigs.' });
+  const userId = (req as any).user?.id;
+  if (!userId) return res.status(401).json({ success: false, message: 'Unauthorized' });
+  const title = String(req.body?.title || '').trim().slice(0, 120);
+  const description = String(req.body?.description || '').trim().slice(0, 5000);
+  const budget = Math.round(Number(req.body?.budget ?? req.body?.budgetMax ?? req.body?.budgetMin));
+  const deadlineDays = Math.round(Number(req.body?.deadlineDays || 7));
+  if (title.length < 3) return res.status(400).json({ success: false, message: 'Add a clear project title.' });
+  if (description.length < 10) return res.status(400).json({ success: false, message: 'Describe the work in a little more detail.' });
+  if (!Number.isFinite(budget) || budget < 100 || budget > 100000) return res.status(400).json({ success: false, message: 'Fixed budget must be between ₹100 and ₹1,00,000.' });
+  if (!Number.isFinite(deadlineDays) || deadlineDays < 1 || deadlineDays > 30) return res.status(400).json({ success: false, message: 'Deadline must be between 1 and 30 days.' });
+  const plan = await getActivePlanForUser(userId);
+  await getOrCreateSubscription(userId);
+  if (!(await consumeProjectCreation(userId, plan.maxActiveProjects))) return res.status(402).json({ success: false, message: 'You have reached your project posting limit for this cycle.' });
+  const [project] = await db.insert(projectsTable).values({
+    userId, title, description,
+    category: String(req.body?.category || 'General').trim().slice(0, 60) || 'General',
+    skills: req.body?.skills ? String(req.body.skills).trim().slice(0, 300) : null,
+    budgetMin: budget, budgetMax: budget,
+    deadline: new Date(Date.now() + deadlineDays * 86400000),
+    projectType: 'INDIVIDUAL', status: 'OPEN', zeroCommission: false,
+  }).returning();
+  const full = await getProjectWithBids(project.id, userId);
+  return res.status(201).json({ success: true, data: { project: full }, message: 'Paid gig posted. Freelancers can now send Proof Bids.' });
 });
 
 // ── POST /projects/:id/bids — submit a bid ───────────────────────────────────
 router.post('/projects/:id/bids', authenticate, async (req: Request, res: Response) => {
-  return res.status(403).json({ success: false, message: 'Project bidding is no longer available on Grit&Gigs.' });
+  const userId = (req as any).user?.id;
+  if (!userId) return res.status(401).json({ success: false, message: 'Unauthorized' });
+  const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, req.params.id as string)).limit(1);
+  if (!project) return res.status(404).json({ success: false, message: 'Project not found' });
+  if (project.status !== 'OPEN') return res.status(400).json({ success: false, message: 'This gig is no longer accepting Proof Bids.' });
+  if (project.userId === userId) return res.status(400).json({ success: false, message: 'You cannot bid on your own gig.' });
+  const budget = Math.round(Number(project.budgetMax ?? project.budgetMin ?? 0));
+  if (!budget || budget < 100) return res.status(400).json({ success: false, message: 'This gig has no valid fixed budget.' });
+  const proposal = String(req.body?.proposal || req.body?.proof || '').trim().slice(0, 3000);
+  const deliveryDays = Math.round(Number(req.body?.deliveryDays));
+  const revisions = Math.round(Number(req.body?.revisions ?? 2));
+  if (proposal.length < 10) return res.status(400).json({ success: false, message: 'Add your proof: sample work, result, or why you can deliver this.' });
+  if (!Number.isFinite(deliveryDays) || deliveryDays < 1 || deliveryDays > 30) return res.status(400).json({ success: false, message: 'Delivery time must be between 1 and 30 days.' });
+  if (!Number.isFinite(revisions) || revisions < 0 || revisions > 10) return res.status(400).json({ success: false, message: 'Revisions must be between 0 and 10.' });
+  const [dup] = await db.select({ id: projectBidsTable.id }).from(projectBidsTable).where(and(eq(projectBidsTable.projectId, project.id), eq(projectBidsTable.userId, userId), eq(projectBidsTable.status, 'PENDING'))).limit(1);
+  if (dup) return res.status(409).json({ success: false, message: 'Your Proof Bid is already sent for this gig.' });
+  // Fixed client budget: any client-supplied bid amount is ignored.
+  const [bid] = await db.insert(projectBidsTable).values({ projectId: project.id, userId, amount: budget, proposal, deliveryDays, revisions, status: 'PENDING' }).returning();
+  await db.insert(notificationsTable).values({ userId: project.userId, type: 'PROJECT_BID_RECEIVED', title: 'New Proof Bid', message: `A freelancer sent a Proof Bid for "${project.title}" (${deliveryDays} day delivery, ${revisions} revisions).`, linkUrl: '/feed?gig=' + project.id }).catch(() => {});
+  return res.status(201).json({ success: true, data: { bid }, message: 'Proof Bid sent. The client will compare proof, delivery time and revisions.' });
 });
 
 // ── PUT /projects/bids/:bidId/accept — client accepts a bid ──────────────────
@@ -394,6 +445,10 @@ router.put('/projects/bids/:bidId/accept', authenticate, async (req: Request, re
   // release-payment skips the deduction for escrowed projects.
   try {
     await db.transaction(async (tx) => {
+      const claim = await tx.execute(sql`UPDATE ${sql.identifier("projects")} SET status = 'IN_PROGRESS', accepted_bid_id = ${bid.id}, escrow_amount = ${bid.amount}, escrow_held_at = NOW(), updated_at = NOW() WHERE id = ${project.id} AND status = 'OPEN' AND user_id = ${userId}`);
+      if (claim.rowCount === 0) throw new Error('ALREADY_ACCEPTED');
+      const bidClaim = await tx.execute(sql`UPDATE ${sql.identifier("project_bids")} SET status = 'ACCEPTED', updated_at = NOW() WHERE id = ${bid.id} AND project_id = ${project.id} AND status = 'PENDING'`);
+      if (bidClaim.rowCount === 0) throw new Error('ALREADY_ACCEPTED');
       const holdResult = await tx.execute(
         sql`UPDATE ${freelanceWalletsTable} SET balance = balance - ${bid.amount}, updated_at = NOW() WHERE ${freelanceWalletsTable.userId} = ${userId} AND balance >= ${bid.amount}`
       );
@@ -403,18 +458,8 @@ router.put('/projects/bids/:bidId/accept', authenticate, async (req: Request, re
 
       await tx
         .update(projectBidsTable)
-        .set({ status: 'ACCEPTED' })
-        .where(eq(projectBidsTable.id, bid.id));
-
-      await tx
-        .update(projectBidsTable)
         .set({ status: 'REJECTED' })
         .where(and(eq(projectBidsTable.projectId, project.id), not(eq(projectBidsTable.id, bid.id))));
-
-      await tx
-        .update(projectsTable)
-        .set({ status: 'IN_PROGRESS', acceptedBidId: bid.id, escrowAmount: bid.amount, escrowHeldAt: new Date() })
-        .where(eq(projectsTable.id, project.id));
 
       await tx.insert(transactionsTable).values({
         userId,
@@ -425,6 +470,9 @@ router.put('/projects/bids/:bidId/accept', authenticate, async (req: Request, re
       });
     });
   } catch (e) {
+    if (e instanceof Error && e.message === 'ALREADY_ACCEPTED') {
+      return res.status(409).json({ success: false, message: 'This gig already has an accepted Proof Bid.' });
+    }
     if (e instanceof Error && e.message === 'INSUFFICIENT_FUNDS') {
       return res.status(400).json({ success: false, message: `You need ₹${Number(bid.amount).toLocaleString('en-IN')} in your wallet to accept this bid. Please add funds first.` });
     }
@@ -519,12 +567,12 @@ router.put('/projects/bids/:bidId/accept', authenticate, async (req: Request, re
       type: 'PROJECT_BID_REJECTED',
       title: 'Proposal not selected',
       message: `Your proposal for "${project.title}" was not selected this time. Keep applying — the right project is out there!`,
-      linkUrl: '/dashboard.html#my-projects',
+      linkUrl: '/feed?gig=' + project.id,
     });
 
     const [rejectedUser] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, rb.userId)).limit(1);
     if (rejectedUser?.email) {
-      sendNotificationEmail(rejectedUser.email, 'Proposal not selected', `Your proposal for "${project.title}" was not selected this time. Keep applying — the right project is out there!`, '/dashboard.html#my-projects').catch(() => {});
+      sendNotificationEmail(rejectedUser.email, 'Proposal not selected', `Your proposal for "${project.title}" was not selected this time. Keep applying — the right project is out there!`, '/feed?gig=' + project.id).catch(() => {});
     }
   }
 
@@ -541,13 +589,13 @@ router.put('/projects/bids/:bidId/accept', authenticate, async (req: Request, re
     userId: bid.userId,
     type: 'PROJECT_BID_ACCEPTED',
     title: 'Proposal accepted! 🎉',
-    message: `Your proposal for "${project.title}" was accepted. Go to My Projects → My Bids to message the client.`,
-    linkUrl: '/dashboard.html#my-projects',
+    message: `Your proposal for "${project.title}" was accepted. Open the gig to deliver your work.`,
+    linkUrl: '/feed?gig=' + project.id,
   });
 
   const [acceptedFreelancer] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, bid.userId)).limit(1);
   if (acceptedFreelancer?.email) {
-    sendNotificationEmail(acceptedFreelancer.email, 'Proposal accepted! 🎉', `Your proposal for "${project.title}" was accepted. Go to My Projects → My Bids to message the client.`, '/dashboard.html#my-projects').catch(() => {});
+    sendNotificationEmail(acceptedFreelancer.email, 'Proposal accepted! 🎉', `Your proposal for "${project.title}" was accepted. Open the gig to deliver your work.`, '/feed?gig=' + project.id).catch(() => {});
   }
 
   return res.json({
@@ -592,12 +640,12 @@ router.put('/projects/bids/:bidId/reject', authenticate, async (req: Request, re
     type: 'PROJECT_BID_REJECTED',
     title: 'Proposal declined',
     message: `Your proposal for "${project.title}" was declined by the client.`,
-    linkUrl: '/dashboard.html#my-projects',
+    linkUrl: '/feed?gig=' + project.id,
   });
 
   const [rejectedUser] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, bid.userId)).limit(1);
   if (rejectedUser?.email) {
-    sendNotificationEmail(rejectedUser.email, 'Proposal declined', `Your proposal for "${project.title}" was declined by the client.`, '/dashboard.html#my-projects').catch(() => {});
+    sendNotificationEmail(rejectedUser.email, 'Proposal declined', `Your proposal for "${project.title}" was declined by the client.`, '/feed?gig=' + project.id).catch(() => {});
   }
 
   return res.json({ success: true, message: 'Proposal declined.' });
@@ -782,7 +830,7 @@ router.post('/projects/:id/mark-complete', authenticate, async (req: Request, re
         type: 'PROJECT_DELIVERED',
         title: 'Work delivered!',
         message: `The freelancer on "${project.title}" has delivered the work. Please review, approve, or request a revision.`,
-        linkUrl: '/dashboard.html#my-projects',
+        linkUrl: '/feed?gig=' + project.id,
       });
       return res.json({ success: true, message: 'Work delivered! Client can now review, approve, or request a revision.' });
 });
@@ -825,13 +873,13 @@ router.post('/projects/:id/request-revision', authenticate, async (req: Request,
     }
   }
   for (const nid of notifyIds) {
-    await db.insert(notificationsTable).values({ userId: nid, type: 'PROJECT_REVISION_REQUESTED', title: 'Revision requested', message: revisionNote ? `The client requested a revision: ${revisionNote}` : 'The client has requested a revision on the delivered work.', linkUrl: '/dashboard.html#my-projects' });
-    try { req.app?.get("io")?.to(`user:${nid}`).emit("notification:new", { type: 'PROJECT_REVISION_REQUESTED', title: 'Revision requested', message: revisionNote || 'Revision requested', linkUrl: '/dashboard.html#my-projects' }); } catch {}
+    await db.insert(notificationsTable).values({ userId: nid, type: 'PROJECT_REVISION_REQUESTED', title: 'Revision requested', message: revisionNote ? `The client requested a revision: ${revisionNote}` : 'The client has requested a revision on the delivered work.', linkUrl: '/feed?gig=' + project.id });
+    try { req.app?.get("io")?.to(`user:${nid}`).emit("notification:new", { type: 'PROJECT_REVISION_REQUESTED', title: 'Revision requested', message: revisionNote || 'Revision requested', linkUrl: '/feed?gig=' + project.id }); } catch {}
   }
   if (notifyIds.length) {
     const [freelancer] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, notifyIds[0])).limit(1);
     if (freelancer?.email) {
-      sendNotificationEmail(freelancer.email, 'Revision requested', revisionNote ? `The client requested a revision: ${revisionNote}` : 'The client has requested a revision on the delivered work.', '/dashboard.html#my-projects').catch(() => {});
+      sendNotificationEmail(freelancer.email, 'Revision requested', revisionNote ? `The client requested a revision: ${revisionNote}` : 'The client has requested a revision on the delivered work.', '/feed?gig=' + project.id).catch(() => {});
     }
   }
   return res.json({ success: true, message: 'Revision requested. Freelancer has been notified.' });
@@ -886,18 +934,13 @@ router.post('/projects/:id/release-payment', authenticate, async (req: Request, 
     if (remainder > 0) remainder--;
     return { userId, amount };
   });
-  const creditRecipients: { userId: string; grossAmount: number; commission: number; commissionPct: number; netAmount: number }[] = [];
-  for (const gs of grossShares) {
-    const mPct = project.zeroCommission ? 0 : PLATFORM_COMMISSION_PCT;
-    const mCommission = Math.round(gs.amount * mPct / 100);
-    creditRecipients.push({
-      userId: gs.userId,
-      grossAmount: gs.amount,
-      commission: mCommission,
-      commissionPct: mPct,
-      netAmount: gs.amount - mCommission,
-    });
-  }
+  const totalCommissionExact = Math.round(_pay * PLATFORM_COMMISSION_PCT / 100);
+  let commissionLeft = totalCommissionExact;
+  const creditRecipients: { userId: string; grossAmount: number; commission: number; commissionPct: number; netAmount: number }[] = grossShares.map((gs, i) => {
+    const mCommission = i === grossShares.length - 1 ? commissionLeft : Math.min(commissionLeft, Math.round(gs.amount * PLATFORM_COMMISSION_PCT / 100));
+    commissionLeft -= mCommission;
+    return { userId: gs.userId, grossAmount: gs.amount, commission: mCommission, commissionPct: PLATFORM_COMMISSION_PCT, netAmount: gs.amount - mCommission };
+  });
   const totalCommission = creditRecipients.reduce((s, m) => s + m.commission, 0);
 
   // Claim the DELIVERED→COMPLETED transition and move the money in ONE
@@ -956,7 +999,7 @@ router.post('/projects/:id/release-payment', authenticate, async (req: Request, 
         }
       }
 
-      await tx.insert(transactionsTable).values({
+      if (!escrowed) await tx.insert(transactionsTable).values({
         userId: project.userId,
         type: 'SERVICE_PAYMENT',
         amount: _pay,
@@ -979,7 +1022,7 @@ router.post('/projects/:id/release-payment', authenticate, async (req: Request, 
     type: 'PAYMENT_SENT',
     title: 'Payment sent',
     message: `₹${_pay} deducted from your wallet for project "${project.title}"`,
-    linkUrl: '/dashboard.html#my-projects',
+    linkUrl: '/feed?gig=' + project.id,
   });
 
   for (const rc of creditRecipients) {
@@ -990,7 +1033,7 @@ router.post('/projects/:id/release-payment', authenticate, async (req: Request, 
       message: creditRecipients.length > 1
         ? `You received ₹${rc.netAmount} for "${project.title}" (₹${rc.grossAmount} share, ${rc.commissionPct}% commission: ₹${rc.commission}).`
         : `You received ₹${rc.netAmount} for "${project.title}" (${rc.commissionPct}% commission: ₹${rc.commission}). Thank you!`,
-      linkUrl: '/dashboard.html#my-projects',
+      linkUrl: '/feed?gig=' + project.id,
     });
   }
 

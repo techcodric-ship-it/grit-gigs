@@ -9,7 +9,7 @@ export type PlanId = "starter" | "pro" | "squad";
  * on every plan. Commission is not tied to the subscription plan — always use
  * this constant in money paths.
  */
-export const PLATFORM_COMMISSION_PCT = 5;
+export const PLATFORM_COMMISSION_PCT = 7;
 
 export interface PlanConfig {
   id: PlanId;
