@@ -61,7 +61,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   bizTab:"campaigns",adminTab:"submissions",cache:{},cacheErr:{},loading:{},
   following:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all"},
-  commQuery:"",search:null,savedMissionIds:[],savedCommunitySlugs:[],
+  commQuery:"",msgQuery:"",search:null,savedMissionIds:[],savedCommunitySlugs:[],
   homeStats:null,homePicks:null,homeSuggested:null,missionStats:null,walletTx:null};
 const GRADS=["grad-a","grad-b","grad-c","grad-d","grad-e"];
 const gradFor=s=>GRADS[[...String(s||"p")].reduce((a,c)=>a+c.charCodeAt(0),0)%GRADS.length];
@@ -729,38 +729,102 @@ function viewSettings(){
 }
 
 /* ---------- Messages + notifications ---------- */
-function viewMessages(){
-  if(!signedIn())return needLogin("Messages");
-  if(state.thread)return viewThread();
-  load("messages","/pulse/messages");const gate=cacheView("messages","Loading your conversations.");if(gate)return head("Messages","Conversations","")+gate;
-  const rows=asList(state.cache.messages?.conversations||state.cache.messages);
-  const seen=new Set(),convs=[];
-  rows.forEach(m=>{const oid=m.other_id||m.user_id||m.id;if(oid&&!seen.has(String(oid))){seen.add(String(oid));convs.push({...m,other_id:oid})}});
-  return `${head("Messages","Conversations","Real messages with contributors and businesses.")}
-  <div class="toolbar"><button class="btn" data-new-message>${icon("plus")} New message</button></div>
-  <div class="list">${convs.length?convs.map(m=>`<button class="row-card as-button" data-thread="${m.other_id}">
-    ${avatar(m.other_name||m.name||"Member",m.other_avatar||m.avatar_url)}
-    <span class="grow"><strong>${esc(m.other_name||m.name||"Member")}</strong>
-    <span class="meta block">${esc(m.last_message||m.body||"")}</span>
-    <span class="meta">${timeAgo(m.last_at||m.created_at)}</span></span>
-    ${Number(m.unread_count||m.unread||0)?`<span class="badge">${num(m.unread_count||m.unread)}</span>`:""}</button>`).join("")
-    :emptyState("No conversations yet","Start a new message and search for a person.",`<button class="btn" data-new-message>New message</button>`)}</div>`;
+/* Messages: old Grit&Gigs two-pane design (list + chat), PULSE blue palette.
+   Left: Messages head + New message pill, search pill, conversation rows.
+   Right: chat head, dotted thread, gradient bubbles, pill composer. */
+function msgDayLabel(x){
+  const d=new Date(x);if(isNaN(d))return "";
+  const today=new Date();const yest=new Date(Date.now()-864e5);
+  const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+  if(same(d,today))return "Today";if(same(d,yest))return "Yesterday";
+  return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:d.getFullYear()===today.getFullYear()?undefined:"numeric"});
 }
-function viewThread(){
+function msgClock(x){
+  const d=new Date(x);if(isNaN(d))return "";
+  return d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+}
+function convRow(m){
+  const name=m.other_name||m.name||"Member";
+  const unread=Number(m.unread_count||m.unread||0);
+  const mine=String(m.sender_id||"")===String(myId());
+  const last=(mine?"You: ":"")+(m.last_message||m.body||"");
+  const on=String(state.thread||"")===String(m.other_id);
+  return `<button class="msg-conv${on?" on":""}${unread?" unread":""}" data-thread="${m.other_id}" aria-current="${on}">
+    ${avatar(name,m.other_avatar||m.avatar_url,"msg-av-lg")}
+    <span class="msg-conv-main"><span class="msg-conv-name">${esc(name)}</span>
+    <span class="msg-conv-last">${esc(last)}</span></span>
+    <span class="msg-conv-meta"><span>${esc(timeAgo(m.last_at||m.created_at))}</span>
+    ${unread?`<span class="msg-badge">${num(unread)}</span>`:""}</span></button>`;
+}
+function threadPane(){
   const id=state.thread;
+  if(!id)return `<div class="msg-empty"><span class="msg-empty-ico">${icon("message")}</span>
+    <b>Your messages</b><p>Select a conversation, or start a new message.</p>
+    <button class="msg-new-btn" data-new-message>${icon("plus")} New message</button></div>`;
   load("thread:"+id,`/pulse/messages/${id}`);
-  const gate=cacheView("thread:"+id,"Loading conversation.");if(gate)return head("Messages","","")+gate;
+  if(state.cache["thread:"+id]===undefined)
+    return `<div class="msg-empty"><span class="msg-empty-ico">${icon("clock")}</span><b>Loading conversation</b></div>`;
+  if(state.cache["thread:"+id]===null)
+    return `<div class="msg-empty"><span class="msg-empty-ico">${icon("message")}</span>
+      <b>Could not load</b><p>${esc(state.cacheErr["thread:"+id]||"Please try again.")}</p>
+      <button class="msg-new-btn" data-retry="thread:${id}">Try again</button></div>`;
   const d=state.cache["thread:"+id]||{};
   const rows=asList(d.messages||d);
   const other=d.user||d.other||{};
-  const name=other.name||((other.first_name||"")+" "+(other.last_name||"")).trim()||rows.find(m=>String(m.sender_id)!==String(myId()))?.sender_name||"Member";
-  return `<button class="linkbtn backlink" data-close-thread>${icon("back")} All conversations</button>
-  <div class="row-card" style="margin-bottom:14px">${avatar(name,other.avatar_url||other.avatar)}<div class="grow"><h3><button class="namelink" data-user="${id}">${esc(name)}</button></h3><p class="meta">PULSE conversation</p></div></div>
-  <div class="thread">${rows.length?rows.map(m=>{
-      const mine=String(m.sender_id||m.from_id||"")===String(myId());
-      return `<div class="bubble ${mine?"mine":"theirs"}"><p>${esc(m.body||m.content||"")}</p><span class="meta">${timeAgo(m.created_at)}${mine&&m.is_read?" · read":""}</span></div>`;
-    }).join(""):`<div class="card empty"><p>No messages yet. Say hello.</p></div>`}</div>
-  <form class="comment-form thread-form" data-msg-to="${id}"><input name="body" required maxlength="2000" placeholder="Write a message" aria-label="Message"><button class="btn small">${icon("send")} Send</button></form>`;
+  const name=other.name||((other.first_name||"")+" "+(other.last_name||"")).trim()||"Member";
+  let lastDay="";
+  const bubbles=rows.map(m=>{
+    const mine=String(m.sender_id||m.from_id||"")===String(myId());
+    const day=msgDayLabel(m.created_at);
+    const sep=day&&day!==lastDay?`<div class="msg-date-sep">${esc(day)}</div>`:"";
+    lastDay=day||lastDay;
+    const read=mine&&(m.read_at||m.is_read);
+    return `${sep}<div class="msg-row${mine?" mine":""}">
+      ${mine?"":avatar(name,other.avatar_url||other.avatar,"msg-av-sm")}
+      <div class="msg-bubble"><p>${esc(m.body||m.content||"")}</p>
+      <span class="msg-time">${esc(msgClock(m.created_at))}${read?`<span class="msg-ticks" aria-label="Read">${icon("check")}${icon("check")}</span>`:""}</span></div></div>`;
+  }).join("");
+  return `<div class="msg-head">
+      <button class="msg-back" data-close-thread aria-label="Back to conversations">${icon("back")}</button>
+      <button class="msg-head-id" data-user="${id}">${avatar(name,other.avatar_url||other.avatar,"msg-av-md")}
+      <span class="msg-head-text"><strong>${esc(name)}</strong><span>PULSE conversation</span></span></button>
+    </div>
+    <div class="msg-thread" id="msgThread">${rows.length?bubbles:
+      `<div class="msg-empty inline"><span class="msg-empty-ico">${icon("message")}</span>
+       <b>No messages yet</b><p>Say hello to ${esc(name)}.</p></div>`}</div>
+    <form class="msg-composer" data-msg-to="${id}">
+      <textarea name="body" required maxlength="2000" rows="1" placeholder="Message ${esc(name)}..." aria-label="Message"></textarea>
+      <button class="msg-send" aria-label="Send message">${icon("send")}</button></form>`;
+}
+function viewMessages(){
+  if(!signedIn())return needLogin("Messages");
+  load("messages","/pulse/messages");
+  const rows=asList(state.cache.messages?.conversations||state.cache.messages);
+  const seen=new Set(),convs=[];
+  rows.forEach(m=>{const oid=m.other_id||m.user_id||m.id;if(oid&&!seen.has(String(oid))){seen.add(String(oid));convs.push({...m,other_id:oid})}});
+  const q=state.msgQuery.trim().toLowerCase();
+  const shown=q?convs.filter(m=>((m.other_name||m.name||"")+" "+(m.last_message||m.body||"")).toLowerCase().includes(q)):convs;
+  let list;
+  if(state.cache.messages===undefined)
+    list=`<div class="msg-skel" aria-label="Loading conversations">${"<div class=\"msg-skel-row\"><span class=\"msg-sk msg-sk-c\"></span><span class=\"msg-sk-lines\"><span class=\"msg-sk\"></span><span class=\"msg-sk short\"></span></span></div>".repeat(5)}</div>`;
+  else if(state.cache.messages===null)
+    list=`<div class="msg-list-empty"><b>Could not load</b><p>${esc(state.cacheErr.messages||"Please try again.")}</p>
+      <button class="msg-new-btn" data-retry="messages">Try again</button></div>`;
+  else if(shown.length)list=shown.map(convRow).join("");
+  else list=`<div class="msg-list-empty"><span class="msg-empty-ico">${icon("message")}</span>
+      <b>${q?"No matches":"No conversations yet"}</b>
+      <p>${q?"Try a different name.":"Start a new message and search for a person."}</p>
+      ${q?"":`<button class="msg-new-btn" data-new-message>New message</button>`}</div>`;
+  return `<div class="msg-wrap${state.thread?" thread-open":""}">
+    <section class="msg-list" aria-label="Conversations">
+      <div class="msg-list-head"><h2>Messages</h2>
+        <button class="msg-new-btn" data-new-message>${icon("plus")} New</button></div>
+      <label class="msg-search">${icon("search")}
+        <input id="msgSearch" type="search" placeholder="Search conversations" aria-label="Search conversations" value="${esc(state.msgQuery)}"></label>
+      <div class="msg-convs">${list}</div>
+    </section>
+    <section class="msg-main" aria-label="Conversation">${threadPane()}</section>
+  </div>`;
 }
 function viewNotifications(){
   if(!signedIn())return needLogin("Notifications");
@@ -1184,8 +1248,10 @@ function renderChrome(){
 }
 function render(){
   renderChrome();
+  document.querySelector(".shell")?.classList.toggle("shell-messages",state.view==="messages");
   $("#app").innerHTML=(views[state.view]||viewHome)();
   renderRight();
+  const th=$("#msgThread");if(th)th.scrollTop=th.scrollHeight;
 }
 function go(v){
   closeModal();
@@ -1696,7 +1762,11 @@ async function runSearch(q,tab=state.tabs.search){
     state.view="search";render();
   }catch(err){toast("Search failed: "+err.message)}
 }
+let msgSearchTimer;
 document.addEventListener("input",e=>{
+  if(e.target.id==="msgSearch"){const v=e.target.value;clearTimeout(msgSearchTimer);
+    msgSearchTimer=setTimeout(()=>{state.msgQuery=v;render();
+      const el=$("#msgSearch");if(el){el.focus();el.setSelectionRange(v.length,v.length)}},250);return}
   if(e.target.id==="commSearch"){const v=e.target.value;clearTimeout(commTimer);
     commTimer=setTimeout(()=>{state.commQuery=v;render();
       const el=$("#commSearch");if(el){el.focus();el.setSelectionRange(v.length,v.length)}},350);return}
@@ -1704,6 +1774,11 @@ document.addEventListener("input",e=>{
   const q=e.target.value.trim();clearTimeout(searchTimer);
   if(q.length<2){if(state.view==="search")go("home");return}
   searchTimer=setTimeout(()=>runSearch(q,state.view==="search"?state.tabs.search:"foryou"),350);
+});
+
+document.addEventListener("keydown",e=>{
+  const ta=e.target.closest?.(".msg-composer textarea");if(!ta)return;
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ta.form?.requestSubmit()}
 });
 
 /* ---------- Init ---------- */
