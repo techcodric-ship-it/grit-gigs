@@ -196,13 +196,27 @@ CREATE INDEX IF NOT EXISTS pulse_missions_status_category_idx ON pulse_missions(
 CREATE INDEX IF NOT EXISTS pulse_messages_pair_created_idx ON pulse_messages(sender_id,recipient_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS pulse_members_user_idx ON pulse_community_members(user_id);
 
-INSERT INTO pulse_communities (slug,name,title,description) VALUES
-('chennai','r/chennai','Chennai','Local prices, places, transport and real city information.'),
-('freelancers','r/freelancersindia','Freelancers India','Clients, portfolio proof, pricing and honest work stories.'),
-('students','r/studentsindia','Students India','Courses, internships, campus life and earning skills.'),
-('startups','r/indianstartups','Indian Startups','Founder lessons, product feedback and market research.'),
-('shopping','r/dealsindia','Deals India','Verified prices and availability from people on the ground.')
-ON CONFLICT (slug) DO NOTHING;
+-- Communities are user-created only. Remove the exact placeholder rows that
+-- earlier builds seeded (creator_id IS NULL + exact slug/name/title/description),
+-- so a real community a user later creates with a similar name is never touched.
+WITH seed(slug,name,title,description) AS (VALUES
+  ('chennai','r/chennai','Chennai','Local prices, places, transport and real city information.'),
+  ('freelancers','r/freelancersindia','Freelancers India','Clients, portfolio proof, pricing and honest work stories.'),
+  ('students','r/studentsindia','Students India','Courses, internships, campus life and earning skills.'),
+  ('startups','r/indianstartups','Indian Startups','Founder lessons, product feedback and market research.'),
+  ('shopping','r/dealsindia','Deals India','Verified prices and availability from people on the ground.')),
+target AS (
+  SELECT c.slug FROM pulse_communities c JOIN seed s
+    ON c.slug=s.slug AND c.name=s.name AND c.title=s.title AND c.description=s.description
+   WHERE c.creator_id IS NULL),
+removed_saves AS (
+  DELETE FROM pulse_saved_communities WHERE community_slug IN (SELECT slug FROM target) RETURNING 1),
+removed_members AS (
+  DELETE FROM pulse_community_members WHERE community_slug IN (SELECT slug FROM target) RETURNING 1),
+removed_posts AS (
+  UPDATE pulse_posts SET status='REMOVED'
+   WHERE community_slug IN (SELECT slug FROM target) AND status='ACTIVE' RETURNING 1)
+DELETE FROM pulse_communities WHERE slug IN (SELECT slug FROM target);
 `;
 
 let ready: Promise<void> | null = null;
