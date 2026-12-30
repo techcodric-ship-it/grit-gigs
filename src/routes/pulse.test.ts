@@ -300,3 +300,52 @@ describe("PULSE follow requests", () => {
       expect(js, s).toContain(s);
   });
 });
+
+describe("PULSE notifications + Business Pro plan gating", () => {
+  it("opening Notifications marks all read and clears the badge", () => {
+    const js = read("public/pulse/pulse.js");
+    expect(js).toContain("markAllNotificationsRead");
+    expect(js).toContain('if(v==="notifications")markAllNotificationsRead()');
+    expect(js).toContain('post("/pulse/notifications/read",{})');
+    expect(js).toContain("state.unread.notifications=0");
+    // Follow-request actions survive the read-marking.
+    expect(js).toContain("data-follow-respond");
+    expect(js).toContain("request_pending");
+    const routes = read("src/routes/pulse.ts");
+    expect(routes).toContain("UPDATE notifications SET is_read=true WHERE user_id=$1`");
+    expect(routes).toContain("unreadNotifications:unread.rows[0].n");
+  });
+  it("gates Free vs Business Pro with existing subscription prices", async () => {
+    const m = await import("./pulse");
+    expect(m.planTierOf(null)).toBe("free");
+    expect(m.planTierOf("basic")).toBe("pro");
+    expect(m.planTierOf("pro")).toBe("pro");
+    expect(m.subscriptionPrice("pro")).toBe(1499);
+    expect(m.PLAN_LIMITS.free).toEqual({ activeCampaigns: 3, teamMembers: 1 });
+    expect(m.PLAN_LIMITS.pro).toEqual({ activeCampaigns: 50, teamMembers: 10 });
+    expect(m.publishLimitReached("free", 2)).toBe(false);
+    expect(m.publishLimitReached("free", 3)).toBe(true);
+    expect(m.publishLimitReached("pro", 49)).toBe(false);
+    expect(m.publishLimitReached("pro", 50)).toBe(true);
+    expect(m.teamLimitReached("free", 1)).toBe(true);
+    expect(m.teamLimitReached("pro", 9)).toBe(false);
+    expect(m.usesAdvancedTargeting({ minGritScore: 500 })).toBe(true);
+    expect(m.usesAdvancedTargeting({ audience: "students" })).toBe(true);
+    expect(m.usesAdvancedTargeting({ location: "Chennai" })).toBe(false);
+    const free = m.planGate("free"), pro = m.planGate("pro");
+    expect(free.features).toMatchObject({ createCampaign: true, basicAnalytics: true,
+      advancedAnalytics: false, detailedReports: false, exportReports: false,
+      audienceTargeting: "basic", prioritySupport: false, platformFee: "standard" });
+    expect(pro.features).toMatchObject({ advancedAnalytics: true, detailedReports: true,
+      exportReports: true, audienceTargeting: "advanced", prioritySupport: true, platformFee: "reduced" });
+    expect(free.featureTable).toHaveLength(10);
+    const routes = read("src/routes/pulse.ts");
+    for (const s of ['"/pulse/business/plan"', "PLAN_LIMIT", "PLAN_REQUIRED", "publishGate",
+      "advancedLocked", "Exporting detailed research reports", "featureTable"])
+      expect(routes, s).toContain(s);
+    const js = read("public/pulse/pulse.js");
+    for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
+      "Advanced targeting is Business Pro", "brand-yellow-3"])
+      expect(js + read("public/pulse.html"), s).toContain(s);
+  });
+});

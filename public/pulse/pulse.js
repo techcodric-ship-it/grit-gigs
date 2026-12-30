@@ -4,7 +4,7 @@
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const P={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',compass:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5z',plus:'M12 5v14M5 12h14',wallet:'M3 7a2 2 0 0 1 2-2h13v3M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Zm13 7h.01',
-users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
+users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.home}"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0).toLocaleString("en-IN");
@@ -96,7 +96,7 @@ function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll
  `<button role="tab" aria-selected="${state.tabs[group]===x[0]}" class="${state.tabs[group]===x[0]?"active":""}" data-tab="${group}:${x[0]}">${x[1]}</button>`).join("")}</div>`}
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-2" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-3" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -106,7 +106,9 @@ function load(key,path,force=false){
   state.loading[key]=true;
   api(path).then(d=>{state.cache[key]=d;delete state.cacheErr[key];if(key==="me"&&d){state.me=d;
       if(d.unreadNotifications!==undefined)state.unread.notifications=Number(d.unreadNotifications);
-      if(d.unreadMessages!==undefined)state.unread.messages=Number(d.unreadMessages)}if(key==="leaderboard:overall")state.leaderboard=asList(d)})
+      if(d.unreadMessages!==undefined)state.unread.messages=Number(d.unreadMessages)}
+      if(key.startsWith("notifications:")&&state.view==="notifications"){asList(d?.notifications||d).forEach(r=>r.is_read=true);markAllNotificationsRead()}
+      if(key==="leaderboard:overall")state.leaderboard=asList(d)})
     .catch(e=>{state.cacheErr[key]=e.message;if(state.cache[key]===undefined)state.cache[key]=null})
     .finally(()=>{state.loading[key]=false;render()});
 }
@@ -222,7 +224,7 @@ function heroHtml(){
  <button class="btn hero-ghost" data-go="communities">Join Communities</button>${signedIn()?"":googleBtn("hero-google")}</div>
  <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
  <div class="hero-art"><span class="float-chip fc1">${icon("users")}</span><span class="float-chip fc2">${icon("message")}</span><span class="float-chip fc3">${icon("briefcase")}</span>
- <img src="/pulse/logo-mark.png?v=brand-yellow-2" alt="" class="hero-mark"></div></section>`;
+ <img src="/pulse/logo-mark.png?v=brand-yellow-3" alt="" class="hero-mark"></div></section>`;
 }
 function composerHtml(){
  const u=state.me?.user||state.me||{};
@@ -698,7 +700,7 @@ function viewLeaderboard(){
 /* ---------- Profile (own + other users), settings ---------- */
 function profileHeader(u,stats,actions){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
-  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-2" alt="" class="cover-mark"></div>
+  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-3" alt="" class="cover-mark"></div>
   <div class="profile-head"><span class="ring profile-ring" style="width:96px;height:96px">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span>
   <div class="grow"><h1 style="margin:0;font:800 28px Syne,sans-serif">${esc(name)}${u.is_verified||u.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""}</h1>
   <div class="meta">${esc(u.bio||"PULSE contributor")}${u.city?" · "+esc(u.city):""}</div>
@@ -753,7 +755,7 @@ function viewUserProfile(){
 }
 function viewSettings(){
   if(!signedIn())return needLogin("Settings");
-  load("me","/pulse/me");load("settings","/pulse/me/settings");
+  load("me","/pulse/me");load("settings","/pulse/me/settings");bizPlan();
   const gate=cacheView("me","Loading settings.");if(gate)return head("Settings","Your account","")+gate;
   const me=state.cache.me;state.me=me;const u=me.user||{};
   const st=state.cache.settings||me.settings||{};const nt=st.notifications||{};
@@ -787,6 +789,9 @@ function viewSettings(){
    <div class="field"><label>Appearance</label><select name="appearance"><option value="light" selected>Light theme</option></select></div>
    <div class="field"><label>Default UPI ID for withdrawals</label><input name="upiId" value="${esc(st.payments?.upiId||"")}" placeholder="yourname@okbank"></div>
    <button class="btn">Save preferences</button></form>
+   <div class="support-row"><span class="set-ico">${icon("help")}</span><div class="grow"><strong>${isProPlan()?"Priority support":"Standard support"}</strong>
+   <span class="meta block">${isProPlan()?"Business Pro priority support is active on your account.":"Priority support is included with Business Pro."}</span></div>
+   ${isProPlan()?`<span class="pro-badge">Business Pro</span>`:`<button class="btn soft small" data-upgrade>Upgrade</button>`}</div>
    <div class="row-actions" id="set-about"><button class="btn soft small" data-go="ask">Ask the community</button>
    <button class="btn ghost small" data-go="notifications">Notifications</button></div></div>
   ${u.role==="ADMIN"?`<div class="card" style="margin-top:16px"><h3>Admin</h3><p style="color:var(--muted)">Review submissions, users, businesses, payments, reports and disputes.</p><button class="btn ghost" data-go="admin">Open admin</button></div>`:""}`;
@@ -890,14 +895,30 @@ function viewMessages(){
     <section class="msg-main" aria-label="Conversation">${threadPane()}</section>
   </div>`;
 }
+let notifMarking=false;
+async function markAllNotificationsRead(){
+  if(!signedIn()||notifMarking)return;
+  if(!Number(state.unread.notifications||0))return;
+  notifMarking=true;
+  state.unread.notifications=0;
+  Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(r=>r.is_read=true));
+  renderChrome();
+  try{const r=await post("/pulse/notifications/read",{});
+    if(r&&r.unreadNotifications!==undefined)state.unread.notifications=Number(r.unreadNotifications);
+    Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(r=>r.is_read=true));
+  }catch(err){/* optimistic clear stands; next bootstrap resyncs */}
+  notifMarking=false;render();
+}
 function viewNotifications(){
   if(!signedIn())return needLogin("Notifications");
+  markAllNotificationsRead();
   const filter=state.tabs.notifications;
   const key="notifications:"+filter;
   load(key,"/pulse/notifications?filter="+filter);
   const tabs=tabsHtml("notifications",[["all","All"],["missions","Missions"],["communities","Communities"],["account","Account"],["unread","Unread"]]);
   const gate=cacheView(key,"Loading notifications.");if(gate)return head("Notifications","","")+tabs+gate;
   const rows=asList(state.cache[key]?.notifications||state.cache[key]);
+  if(!Number(state.unread.notifications||0))rows.forEach(n=>n.is_read=true);
   const unread=rows.filter(n=>!n.is_read).length;
   return `${head("Notifications","Approvals, replies and payments","Tap a notification to open what it is about.")}
   ${tabs}
@@ -938,6 +959,19 @@ async function openNotification(n){
 }
 
 /* ---------- Business: campaigns, profile, team, billing ---------- */
+function bizPlan(){load("bizPlan","/pulse/business/plan");return state.cache.bizPlan||null}
+function isProPlan(){const p=bizPlan();return !!(p&&(p.isPro||p.tier==="pro"))}
+function planKnown(){return !!bizPlan()}
+function lockedCard(title,msg){
+  return `<section class="card locked-card"><span class="locked-ico">${icon("lock")}</span>
+  <div class="grow"><h3>${esc(title)} <span class="pro-badge">Business Pro</span></h3><p>${esc(msg)}</p></div>
+  <button class="btn small" data-upgrade>Upgrade to Business Pro</button></section>`;
+}
+function csvBtn(id){
+  return planKnown()&&!isProPlan()
+    ? `<button class="btn ghost small" data-upgrade>${icon("lock")} CSV report · Pro</button>`
+    : `<button class="btn ghost small" data-campaign-csv="${id}">${icon("download")} CSV report</button>`;
+}
 function bizTabs(){
   return `<div class="sortbar tabs-scroll">${[["dashboard","Dashboard"],["campaigns","My Campaigns"],["submissions","Submissions"],["reports","Reports"],["profile","Business profile"],["team","Team"],["billing","Billing"]].map(t=>
     `<button class="${state.bizTab===t[0]?"active":""}" data-biz-tab="${t[0]}">${t[1]}</button>`).join("")}</div>`;
@@ -985,6 +1019,7 @@ function viewBusiness(){
   if(state.bizTab==="profile")return headHtml+bizTabs()+bizProfileView();
   if(state.bizTab==="team")return headHtml+bizTabs()+bizTeamView();
   if(state.bizTab==="billing")return headHtml+bizTabs()+bizBillingView();
+  bizPlan();
   load("campaigns","/pulse/business/campaigns");load("bizSubs","/pulse/business/submissions");
   load("bizDash","/pulse/business/dashboard?days=7");
   const gate=cacheView("campaigns","Loading your campaigns.");if(gate)return headHtml+bizTabs()+gate;
@@ -1001,13 +1036,15 @@ function viewBusiness(){
   <div class="stat"><span>Approved</span><strong>${num(ds.approved)}</strong></div>
   <div class="stat"><span>Total Spend</span><strong>${rs(ds.total_spend_inr)}</strong>
     <small class="stat-sub">Paid to approved contributors</small></div></div>
-  <div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
+  ${dash?.advancedLocked?lockedCard("Advanced analytics","Campaign performance charts and approval-rate insights are Business Pro features. Basic campaign numbers above stay free."):
+  `<div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
   <section class="card biz-panel approval-panel"><h3>Approval Rate</h3>${bizDonutHtml(ds)}</section></div>
-  <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}`):""}
-  ${tab==="reports"?(dashGate||`<div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
+  <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}`}`):""}
+  ${tab==="reports"?(dashGate||`${dash?.advancedLocked?lockedCard("Advanced analytics & detailed reports","Performance charts, approval insights and detailed research reports are Business Pro features."):
+  `<div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
   <section class="card biz-panel approval-panel"><h3>Approval Rate</h3>${bizDonutHtml(ds)}</section></div>
-  <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}
-  ${camps.length?`<h3 class="section-title">Campaign reports</h3><div class="list">${camps.map(c=>`<div class="row-card"><div class="grow"><h3>${esc(c.name||c.title)}</h3><p class="meta">${num(c.submissions)} submissions · ${num(c.approved)} approved · spend ${rs(c.budget_inr)}</p><div class="row-actions"><button class="btn ghost small" data-campaign-analytics="${c.id}">Analytics</button><button class="btn ghost small" data-campaign-csv="${c.id}">${icon("download")} CSV report</button></div></div></div>`).join("")}</div>`:emptyState("No reports yet","Create a campaign and submissions will appear in reports here.")}`):""}
+  <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}`}
+  ${camps.length?`<h3 class="section-title">Campaign reports</h3><div class="list">${camps.map(c=>`<div class="row-card"><div class="grow"><h3>${esc(c.name||c.title)}</h3><p class="meta">${num(c.submissions)} submissions · ${num(c.approved)} approved · spend ${rs(c.budget_inr)}</p><div class="row-actions"><button class="btn ghost small" data-campaign-analytics="${c.id}">Analytics</button>${csvBtn(c.id)}</div></div></div>`).join("")}</div>`:emptyState("No reports yet","Create a campaign and submissions will appear in reports here.")}`):""}
   ${tab==="dashboard"||tab==="campaigns"?`<div class="toolbar" style="margin-top:16px"><button class="btn" data-create-campaign>${icon("plus")} Create campaign</button></div>
   ${camps.length?campsHtml+`${camps.map(c=>`<div class="row-card"><div class="grow">
     <h3>${esc(c.name||c.title)}</h3>
@@ -1016,7 +1053,7 @@ function viewBusiness(){
     ${c.payment_status!=="PAID"?`<button class="btn small" data-pay-campaign="${c.id}">Pay ${rs(c.budget_inr)}</button><button class="btn soft small" data-pay-wallet="${c.id}">Pay from wallet</button>`:""}
     <button class="btn ghost small" data-edit-campaign="${c.id}">Edit</button>
     <button class="btn ghost small" data-campaign-analytics="${c.id}">Analytics</button>
-    <button class="btn ghost small" data-campaign-csv="${c.id}">${icon("download")} CSV report</button>
+    ${csvBtn(c.id)}
     ${c.status!=="CLOSED"?`<button class="btn ghost small" data-close-campaign="${c.id}">Close and refund unused escrow</button>`:""}
     </div></div></div>`).join("")}</div>`:`<div style="margin-top:16px">${emptyState("No campaigns yet","Create your first research campaign.",`<button class="btn" data-create-campaign>Create campaign</button>`)}</div>`}`:""}
   ${tab==="submissions"?(subs.length?`<h3 class="section-title">Submissions</h3><div class="list">${subs.map(submissionRow).join("")}</div>`:emptyState("No submissions yet","When contributors submit evidence for your campaigns, it will appear here for review.")):""}`;
@@ -1050,9 +1087,15 @@ function bizProfileForm(b){
    <button class="btn">Save business profile</button></form>`;
 }
 function bizTeamView(){
+  bizPlan();
   load("bizTeam","/pulse/business/team");const gate=cacheView("bizTeam","Loading team.");if(gate)return gate;
-  const rows=asList(state.cache.bizTeam?.members||state.cache.bizTeam);
-  return `<div class="card"><h3>Team members</h3>
+  const rows=asList(state.cache.bizTeam?.team||state.cache.bizTeam?.members||state.cache.bizTeam);
+  const extra=rows.filter(m=>String(m.role||"").toUpperCase()!=="OWNER").length;
+  const limit=Number(state.cache.bizTeam?.teamLimit||(isProPlan()?10:1));
+  const full=extra>=limit;
+  return `${full&&!isProPlan()?lockedCard("Multiple team members","Free includes 1 team member. Business Pro includes up to 10 team members."):""}
+  <div class="card"><h3>Team members <span class="pro-badge">${isProPlan()?"Business Pro":"Free"}</span></h3>
+  <p class="meta">${num(extra)} of ${num(limit)} team member${limit===1?"":"s"} used.</p>
   <div class="list">${rows.length?rows.map(m=>{const name=m.name||((m.first_name||"")+" "+(m.last_name||"")).trim()||m.email||"Member";
     return `<div class="row-card">${avatar(name,m.avatar_url)}<div class="grow"><h3>${esc(name)}</h3><p class="meta">${esc(m.email||"")} · ${esc(m.role||"MEMBER")}</p></div>
     <button class="btn ghost small" data-remove-team="${m.user_id||m.id}">Remove</button></div>`}).join("")
@@ -1060,22 +1103,36 @@ function bizTeamView(){
   <form class="form" id="teamForm" style="margin-top:16px">
    <div class="field"><label>Invite by email</label><input name="email" type="email" required placeholder="teammate@company.com"></div>
    <div class="field"><label>Role</label><select name="role"><option value="MEMBER">Member</option><option value="ADMIN">Admin</option><option value="REVIEWER">Reviewer</option></select></div>
-   <button class="btn">Add team member</button></form></div>`;
+   <button class="btn" ${full?"disabled":""}>${full?"Team limit reached":"Add team member"}</button></form></div>`;
 }
 function bizBillingView(){
   load("bizBilling","/pulse/business/billing");const gate=cacheView("bizBilling","Loading billing.");if(gate)return gate;
   const b=state.cache.bizBilling||{};
-  const sub=b.subscription||b.plan||{};
+  const sub=b.subscription||{};
+  const isPro=!!(b.isPro||b.planTier==="pro"||sub.plan);
   const invoices=asList(b.ledger||b.invoices||b.payments||b.transactions);
-  const plans=b.plans&&typeof b.plans==="object"?Object.entries(b.plans):[];
+  const proPrice=Number(b.proPrice||b.plans?.pro||1499);
+  const table=asList(b.featureTable).length?b.featureTable:[
+    ["Create campaign","Yes","Yes"],["Publish campaigns","Limited (3 active)","More campaigns (50 active)"],
+    ["Basic analytics","Yes","Yes"],["Advanced analytics","No","Yes"],["Detailed research reports","No","Yes"],
+    ["Audience targeting","Basic","Advanced"],["Export reports","No","Yes"],["Team members","Limited (1)","Multiple (10)"],
+    ["Priority support","No","Yes"],["Platform fee","Standard","Reduced"]].map(x=>({feature:x[0],free:x[1],businessPro:x[2]}));
+  const cell=v=>v==="Yes"?`<span class="plan-yes">${icon("check")} Yes</span>`:v==="No"?`<span class="plan-no">${icon("x")} No</span>`:esc(v);
   return `<div class="stats-grid">
-   <div class="stat"><span>Current plan</span><strong>${esc(sub.plan||sub.name||b.plan_name||"Free")}</strong></div>
-   <div class="stat"><span>Plan status</span><strong>${esc(sub.status||b.status||"Active")}</strong></div>
+   <div class="stat"><span>Current plan</span><strong>${isPro?"Business Pro":"Free"}</strong>
+    <small class="stat-sub">${isPro?esc(String(sub.plan||"pro").toUpperCase())+" · until "+fmtDate(sub.expires_at):"No subscription"}</small></div>
+   <div class="stat"><span>Plan status</span><strong>${isPro?"Active":"Free"}</strong></div>
    <div class="stat"><span>Wallet balance</span><strong>${rs(b.walletBalance)}</strong></div>
-   <div class="stat"><span>Billing entries</span><strong>${num(invoices.length)}</strong></div></div>
-  <div class="card" style="margin-top:16px"><h3>Subscription</h3>
-   <p style="color:var(--muted)">Upgrade for lower platform fees and priority review. Payment is confirmed by the server before the plan changes.</p>
-   <div class="row-actions">${plans.length?plans.map(([plan,price])=>`<button class="btn ${String(sub.plan||"").toLowerCase()===plan?"soft":""} small" data-subscription="${esc(plan)}">${esc(plan[0].toUpperCase()+plan.slice(1))} ${rs(price)} / 30 days${String(sub.plan||"").toLowerCase()===plan?" (current)":""}</button>`).join(""):`<span class="meta">Plans are loading from the server.</span>`}</div></div>
+   <div class="stat"><span>Support</span><strong>${isPro?"Priority":"Standard"}</strong></div></div>
+  <div class="card plan-card" style="margin-top:16px"><div class="plan-head"><div><h3>Free vs Business Pro</h3>
+   <p style="color:var(--muted)">Business Pro is ${rs(proPrice)} for 30 days, paid from wallet. Platform fee is standard on Free and reduced on Business Pro.</p></div>
+   ${isPro?`<span class="pro-badge big">${icon("zap")} Business Pro active</span>`
+     :`<button class="btn" data-subscription="pro">Upgrade to Business Pro · ${rs(proPrice)} / 30 days</button>`}</div>
+   <div class="plan-table-wrap"><table class="plan-table"><thead><tr><th>Feature</th>
+   <th class="${isPro?"":"plan-current"}">Free${isPro?"":" · current"}</th>
+   <th class="${isPro?"plan-current":""}">Business Pro${isPro?" · current":""}</th></tr></thead>
+   <tbody>${table.map(r=>`<tr><td><strong>${esc(r.feature)}</strong></td><td>${cell(r.free)}</td><td>${cell(r.businessPro)}</td></tr>`).join("")}</tbody></table></div>
+   <p class="meta">Publish limit counts active published campaigns. Drafts stay free to create.</p></div>
   ${invoices.length?`<h3 class="section-title">Billing history</h3><div class="list">${invoices.map(x=>`<div class="row-card"><div class="grow">
     <h3>${esc(x.note||x.description||String(x.kind||x.type||"Payment").replace(/_/g," "))}</h3><p class="meta">${rs(Math.abs(Number(x.amount??x.amount_inr??0)))}${x.method?" · "+esc(x.method):""} · ${fmtDate(x.created_at)}</p></div></div>`).join("")}</div>`
     :`<div style="margin-top:16px">${emptyState("No billing history yet","Campaign payments and subscription charges will appear here.")}</div>`}`;
@@ -1143,7 +1200,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-2" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-3" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1213,7 +1270,8 @@ async function analyticsModal(id){
     modal(`${modalHead("Campaign analytics",a.title||a.name||"Campaign")}
     <div class="stats-grid">${rows.length?rows.map(([k,v])=>`<div class="stat"><span>${esc(k.replace(/_/g," "))}</span><strong>${typeof v==="number"?num(v):esc(v)}</strong></div>`).join("")
       :`<p>No analytics yet. Numbers appear after contributors submit evidence.</p>`}</div>
-    <div class="row-actions" style="margin-top:16px"><button class="btn ghost small" data-campaign-csv="${id}">${icon("download")} Download CSV report</button></div>`);
+    ${a.advancedLocked?lockedCard("Advanced analytics",a.advancedMessage||"Advanced analytics and detailed reports are Business Pro features."):""}
+    <div class="row-actions" style="margin-top:16px">${a.advancedLocked?`<button class="btn ghost small" data-upgrade>${icon("lock")} Download CSV report · Pro</button>`:`<button class="btn ghost small" data-campaign-csv="${id}">${icon("download")} Download CSV report</button>`}</div>`);
   }catch(e){modal(`${modalHead("Campaign analytics","Could not load")}<p>${esc(e.message)}</p><button class="btn" data-close>Close</button>`)}
 }
 function adminUserModal(id,role,status){
@@ -1238,6 +1296,7 @@ function createMenuModal(){
 function campaignModal(){ if(!requireAuth())return; closeModal(); go("createcampaign"); }
 function viewCreateCampaign(){
   if(!signedIn())return needLogin("For business");
+  bizPlan();const advLocked=planKnown()&&!isProPlan();
   const cats=["Price Research","App Testing","Survey","Store Audit","Customer Feedback","Market Research","Product Testing","Other"];
   const types=[["Online","compass"],["Field (On-site)","pin"],["Survey","poll"],["App Testing","zap"]];
   return `<nav class="crumbs"><button data-go="business">Business</button><span aria-hidden="true">&rsaquo;</span><strong>Create Campaign</strong></nav>
@@ -1257,11 +1316,11 @@ function viewCreateCampaign(){
      <div class="field"><label>Campaign Category <em>*</em></label><select name="category">${cats.map(c=>`<option>${c}</option>`).join("")}</select></div>
      <div class="field"><label>Campaign Type <em>*</em></label><div class="type-pills">${types.map((t,i)=>`<label class="type-pill"><input type="radio" name="type" value="${t[0]}" ${i===0?"checked":""}><span>${icon(t[1])}${t[0]}</span></label>`).join("")}</div></div>
      <div class="field"><label>Location / Coverage</label><input name="location" value="Online" placeholder="Online or city, area"></div>
-     <div class="field"><label>Target Audience <span class="label-opt">optional</span></label><input name="audience" placeholder="Students, freelancers, shoppers..."></div>
+     <div class="field"><label>Target Audience <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="audience" placeholder="Students, freelancers, shoppers..." ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro. <button type="button" class="linkbtn" data-upgrade>Upgrade</button></small>`:""}</div>
      <div class="field"><label>Contributors Needed <em>*</em></label><input name="slots" type="number" min="1" required placeholder="20"></div>
      <div class="field"><label>Reward per Contributor <em>*</em></label><input name="reward" type="number" min="10" required placeholder="300"></div>
      <div class="field"><label>Deadline</label><input name="deadline" type="date"></div>
-     <div class="field"><label>Minimum GritScore <span class="label-opt">optional</span></label><input name="minGritScore" type="number" min="0" max="900" placeholder="0"></div>
+     <div class="field"><label>Minimum GritScore <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="minGritScore" type="number" min="0" max="900" placeholder="0" ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro.</small>`:""}</div>
     </div>
     <div class="field camp-objective"><label>Campaign Objective / Instructions <em>*</em></label>
      <textarea name="desc" rows="4" maxlength="500" required placeholder="Exactly what should contributors check and upload?"></textarea>
@@ -1272,7 +1331,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-2" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-3" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1428,6 +1487,7 @@ function go(v){
   if(v!=="home")state.community=null;
   if(v!=="messages")state.thread=null;
   render();window.scrollTo({top:0,behavior:"smooth"});
+  if(v==="notifications")markAllNotificationsRead();
   if(v==="earn"&&!state.missionsLoaded)loadMissions();
   if(v==="explore")loadExplore(state.tabs.explore);
 }
@@ -1507,7 +1567,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -1520,6 +1580,7 @@ document.addEventListener("click",async e=>{
     else if(t.hasAttribute("data-google"))googleSignIn();
     else if(t.hasAttribute("data-create-menu"))createMenuModal();
     else if(t.hasAttribute("data-campaign-cancel"))go("business");
+    else if(t.hasAttribute("data-upgrade")){closeModal();state.bizTab="billing";go("business")}
     else if(d.bizGo){state.bizTab=d.bizGo;go("business")}
     else if(t.hasAttribute("data-create-campaign"))campaignModal();
     else if(t.hasAttribute("data-new-message"))newMessageModal();
@@ -1728,8 +1789,8 @@ document.addEventListener("click",async e=>{
     }
     else if(d.subscription){
       const r=await busy(t,()=>post("/pulse/business/subscription",{plan:d.subscription}));
-      invalidate("bizBilling");render();
-      toast(r?.message||("Plan updated to "+d.subscription));
+      invalidate("bizBilling","bizPlan","bizDash","bizTeam");render();
+      toast(r?.message||"Business Pro active");
     }
     else if(d.verifyBusiness){
       const[id,v]=d.verifyBusiness.split(":");
@@ -1873,6 +1934,7 @@ document.addEventListener("submit",async e=>{
     const r=await post("/pulse/campaigns",{title:d.get("title"),description:String(d.get("desc")||"")+(extras?"\n\n"+extras+".":""),category:d.get("category")||undefined,
       reward:Number(d.get("reward")),slots:Number(d.get("slots")||1),location:d.get("location")||"Online",business:d.get("business")||undefined,
       ...(d.get("deadline")?{deadline:new Date(d.get("deadline")+"T23:59:59").toISOString()}:{}),
+      ...(d.get("audience")?{audience:String(d.get("audience")).trim()}:{}),
       ...(d.get("minGritScore")?{minGritScore:Number(d.get("minGritScore"))}:{})});
     state.bizTab="dashboard";invalidate("campaigns","bizDash","bizSubs");go("business");
     if(draft){toast("Campaign draft saved. Pay from Business to publish.");return}

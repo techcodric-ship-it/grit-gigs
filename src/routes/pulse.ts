@@ -46,6 +46,47 @@ export function subscriptionPrice(plan: unknown): number | null {
   const p = SUBSCRIPTION_PLANS[String(plan ?? "").toLowerCase()];
   return p ?? null;
 }
+/** Free vs Business Pro gating. Any active paid subscription (basic/pro)
+ *  counts as Business Pro; no subscription = Free. Prices unchanged. */
+export const PLAN_LIMITS = {
+  free: { activeCampaigns: 3, teamMembers: 1 },
+  pro: { activeCampaigns: 50, teamMembers: 10 },
+} as const;
+export type PlanTier = keyof typeof PLAN_LIMITS;
+export function planTierOf(plan: unknown): PlanTier {
+  return plan && SUBSCRIPTION_PLANS[String(plan).toLowerCase()] ? "pro" : "free";
+}
+export const PLAN_FEATURES: [string, string, string][] = [
+  ["Create campaign", "Yes", "Yes"],
+  ["Publish campaigns", "Limited (3 active)", "More campaigns (50 active)"],
+  ["Basic analytics", "Yes", "Yes"],
+  ["Advanced analytics", "No", "Yes"],
+  ["Detailed research reports", "No", "Yes"],
+  ["Audience targeting", "Basic", "Advanced"],
+  ["Export reports", "No", "Yes"],
+  ["Team members", "Limited (1)", "Multiple (10)"],
+  ["Priority support", "No", "Yes"],
+  ["Platform fee", "Standard", "Reduced"],
+];
+export function planGate(tier: PlanTier) {
+  const pro = tier === "pro";
+  return { tier, isPro: pro, limits: PLAN_LIMITS[tier],
+    features: { createCampaign: true, publishCampaigns: pro ? "more" : "limited",
+      basicAnalytics: true, advancedAnalytics: pro, detailedReports: pro,
+      audienceTargeting: pro ? "advanced" : "basic", exportReports: pro,
+      teamMembers: PLAN_LIMITS[tier].teamMembers, prioritySupport: pro,
+      platformFee: pro ? "reduced" : "standard" },
+    featureTable: PLAN_FEATURES.map(([feature, free, businessPro]) => ({ feature, free, businessPro })) };
+}
+export function publishLimitReached(tier: PlanTier, activeCount: number): boolean {
+  return activeCount >= PLAN_LIMITS[tier].activeCampaigns;
+}
+export function teamLimitReached(tier: PlanTier, memberCount: number): boolean {
+  return memberCount >= PLAN_LIMITS[tier].teamMembers;
+}
+export function usesAdvancedTargeting(b: Record<string, unknown>): boolean {
+  return Number(b.minGritScore ?? 0) > 0 || !!String(b.audience ?? "").trim();
+}
 /** Live Razorpay keys must never run outside production. */
 export function razorpayKeyBlocked(keyId: string | undefined, nodeEnv: string | undefined): boolean {
   return !!keyId && keyId.startsWith("rzp_live_") && nodeEnv !== "production";
@@ -645,6 +686,8 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
   if (!Number.isInteger(minGrit) || minGrit < 0 || minGrit > 900) return res.status(400).json({ success: false, message: "minGritScore must be 0-900" });
   const deadline = req.body.deadline ? new Date(req.body.deadline) : null;
   if (deadline && (Number.isNaN(deadline.getTime()) || deadline <= new Date())) return res.status(400).json({ success: false, message: "Deadline must be in the future" });
+  if (usesAdvancedTargeting(req.body) && !(await businessPlan(req.user!.id)).isPro)
+    return planRequired(res, "Advanced audience targeting (target audience / minimum GritScore)");
   const client = await pool.connect();
   try {
   await client.query("BEGIN");
@@ -980,11 +1023,19 @@ async function markCampaignPaid(campaignId:string,method:string,paymentId:string
     return c.rows[0];
   }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
 }
+async function publishGate(userId: string, excludeCampaignId: string, db: Db = pool as unknown as Db) {
+  const plan = await businessPlan(userId, db);
+  const r = await db.query(`SELECT COUNT(*)::int AS n FROM pulse_campaigns WHERE business_user_id=$1 AND status='ACTIVE' AND id<>$2`, [userId, excludeCampaignId]);
+  return { plan, active: Number(r.rows[0]?.n ?? 0), blocked: publishLimitReached(plan.tier, Number(r.rows[0]?.n ?? 0)) };
+}
 router.post("/pulse/campaigns/:id/pay", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const c=await pool.query(`SELECT id,mission_id,budget_inr,payment_status FROM pulse_campaigns WHERE id=$1 AND business_user_id=$2`,[req.params.id,req.user!.id]);
   if(!c.rows[0]) return res.status(404).json({success:false,message:"Campaign not found"});
   if(c.rows[0].payment_status==="PAID") return ok(res,{paid:true});
+  const gate0 = await publishGate(req.user!.id, c.rows[0].id);
+  if (gate0.blocked) return res.status(403).json({ success: false, code: "PLAN_LIMIT",
+    message: `Your ${gate0.plan.isPro ? "Business Pro" : "Free"} plan allows ${gate0.plan.limits.activeCampaigns} active published campaigns. Close one or upgrade to Business Pro in Business > Billing to publish more.` });
   const amount=Number(c.rows[0].budget_inr);
   if(req.body?.method==="wallet"){
     const client=await pool.connect();
@@ -993,6 +1044,8 @@ router.post("/pulse/campaigns/:id/pay", authenticate, async (req: Request, res: 
       const cc=await client.query(`SELECT id,mission_id,budget_inr,payment_status FROM pulse_campaigns WHERE id=$1 AND business_user_id=$2 FOR UPDATE`,[c.rows[0].id,req.user!.id]);
       if(!cc.rows[0]){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Campaign not found"});}
       if(cc.rows[0].payment_status==="PAID"){await client.query("COMMIT");return ok(res,{paid:true});}
+      const gateW = await publishGate(req.user!.id, cc.rows[0].id, client as unknown as Db);
+      if (gateW.blocked) { await client.query("ROLLBACK"); return res.status(403).json({ success: false, code: "PLAN_LIMIT", message: `Active campaign limit reached (${gateW.plan.limits.activeCampaigns}). Close one or upgrade to Business Pro in Business > Billing.` }); }
       const amt=Number(cc.rows[0].budget_inr);
       const w=await client.query(`SELECT id,balance FROM freelance_wallets WHERE user_id=$1 FOR UPDATE`,[req.user!.id]);
       if(!w.rows[0]||Number(w.rows[0].balance)<amt){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Insufficient wallet balance. Top up or pay with Razorpay."});}
@@ -1596,6 +1649,18 @@ router.get("/pulse/my-disputes", authenticate, async (req: Request, res: Respons
 
 // ---- Business profile / team / billing / subscription ----
 const PROFILE_SELECT = `SELECT id,owner_user_id,brand_name,description,website,city,logo_url,verification_status,created_at,updated_at FROM pulse_business_profiles`;
+async function activeSubscription(userId: string, db: Db = pool as unknown as Db) {
+  const r = await db.query(`SELECT id,plan,amount_inr,status,starts_at,expires_at FROM pulse_subscriptions WHERE user_id=$1 AND status='ACTIVE' AND expires_at>now() ORDER BY expires_at DESC LIMIT 1`, [userId]);
+  return r.rows[0] ?? null;
+}
+async function businessPlan(userId: string, db: Db = pool as unknown as Db) {
+  const subscription = await activeSubscription(userId, db);
+  return { subscription, ...planGate(planTierOf(subscription?.plan)) };
+}
+function planRequired(res: Response, feature: string) {
+  return res.status(403).json({ success: false, code: "PLAN_REQUIRED",
+    message: `${feature} is a Business Pro feature. Upgrade in Business > Billing to unlock it.` });
+}
 async function myProfile(userId: string) {
   const r = await pool.query(`${PROFILE_SELECT} WHERE owner_user_id=$1`, [userId]);
   return r.rows[0] ?? null;
@@ -1653,11 +1718,12 @@ router.get("/pulse/business/team", authenticate, async (req: Request, res: Respo
   if (!(await guard(res))) return;
   const profile = await myProfile(req.user!.id);
   const memberOf = profile ?? (await pool.query(`SELECT p.* FROM pulse_business_profiles p JOIN pulse_business_team t ON t.business_profile_id=p.id WHERE t.user_id=$1 LIMIT 1`, [req.user!.id])).rows[0];
-  if (!memberOf) return ok(res, { profile: null, team: [] });
+  const plan = await businessPlan(memberOf?.owner_user_id ?? req.user!.id);
+  if (!memberOf) return ok(res, { profile: null, team: [], planTier: plan.tier, isPro: plan.isPro, teamLimit: plan.limits.teamMembers });
   const r = await pool.query(`SELECT t.user_id,t.role,t.created_at,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.email,u.profile_photo AS avatar
     FROM pulse_business_team t JOIN users u ON u.id=t.user_id WHERE t.business_profile_id=$1 ORDER BY t.created_at`, [memberOf.id]);
   const owner = await pool.query(`SELECT id AS user_id,'OWNER' AS role,TRIM(CONCAT(first_name,' ',last_name)) AS name,email,profile_photo AS avatar FROM users WHERE id=$1`, [memberOf.owner_user_id]);
-  ok(res, { profile: memberOf, team: [...owner.rows, ...r.rows] });
+  ok(res, { profile: memberOf, team: [...owner.rows, ...r.rows], planTier: plan.tier, isPro: plan.isPro, teamLimit: plan.limits.teamMembers });
 });
 router.post("/pulse/business/team", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -1672,6 +1738,14 @@ router.post("/pulse/business/team", authenticate, async (req: Request, res: Resp
   }
   if (!userId) return res.status(404).json({ success: false, message: "No active user found with that id or email" });
   if (userId === req.user!.id) return res.status(400).json({ success: false, message: "You are already the business owner" });
+  const existingMember = await pool.query(`SELECT 1 FROM pulse_business_team WHERE business_profile_id=$1 AND user_id=$2`, [profile.id, userId]);
+  if (!existingMember.rows[0]) {
+    const plan = await businessPlan(req.user!.id);
+    const count = await pool.query(`SELECT COUNT(*)::int AS n FROM pulse_business_team WHERE business_profile_id=$1`, [profile.id]);
+    if (teamLimitReached(plan.tier, Number(count.rows[0]?.n ?? 0)))
+      return res.status(403).json({ success: false, code: "PLAN_LIMIT",
+        message: `Your ${plan.isPro ? "Business Pro" : "Free"} plan allows ${plan.limits.teamMembers} team member${plan.limits.teamMembers === 1 ? "" : "s"}. Upgrade to Business Pro in Business > Billing for multiple team members.` });
+  }
   const r = await pool.query(`INSERT INTO pulse_business_team (business_profile_id,user_id,role) VALUES ($1,$2,$3)
     ON CONFLICT (business_profile_id,user_id) DO UPDATE SET role=$3 RETURNING user_id,role,created_at`, [profile.id, userId, role]);
   await notify(userId, "PULSE_TEAM", "Added to a business team", `You were added to ${profile.brand_name} on PULSE`, "/#business");
@@ -1686,6 +1760,11 @@ router.delete("/pulse/business/team/:userId", authenticate, async (req: Request,
   if (!r.rows[0]) return res.status(404).json({ success: false, message: "Team member not found" });
   ok(res, { userId: req.params.userId, removed: true });
 });
+router.get("/pulse/business/plan", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const plan = await businessPlan(req.user!.id);
+  ok(res, { ...plan, plans: SUBSCRIPTION_PLANS, proPrice: SUBSCRIPTION_PLANS.pro });
+});
 router.get("/pulse/business/billing", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const [profile, sub, ledgerRows, wallet] = await Promise.all([
@@ -1694,7 +1773,10 @@ router.get("/pulse/business/billing", authenticate, async (req: Request, res: Re
     pool.query(`SELECT id,kind,amount_inr,method,reference,note,campaign_id,mission_id,created_at FROM pulse_ledger WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`, [req.user!.id]),
     pool.query(`SELECT balance FROM freelance_wallets WHERE user_id=$1`, [req.user!.id]),
   ]);
-  ok(res, { profile, subscription: sub.rows[0] ?? null, plans: SUBSCRIPTION_PLANS, walletBalance: Number(wallet.rows[0]?.balance ?? 0), ledger: ledgerRows.rows });
+  const plan = planGate(planTierOf(sub.rows[0]?.plan));
+  ok(res, { profile, subscription: sub.rows[0] ?? null, plans: SUBSCRIPTION_PLANS, proPrice: SUBSCRIPTION_PLANS.pro,
+    planTier: plan.tier, isPro: plan.isPro, limits: plan.limits, features: plan.features, featureTable: plan.featureTable,
+    walletBalance: Number(wallet.rows[0]?.balance ?? 0), ledger: ledgerRows.rows });
 });
 router.post("/pulse/business/subscription", authenticate, async (req: Request, res: Response) => {
   const price = subscriptionPrice(req.body?.plan);
@@ -1741,6 +1823,8 @@ router.patch("/pulse/campaigns/:id", authenticate, async (req: Request, res: Res
   if (!Number.isInteger(minGrit) || minGrit < 0 || minGrit > 900) return res.status(400).json({ success: false, message: "minGritScore must be 0-900" });
   const deadline = req.body?.deadline !== undefined ? (req.body.deadline ? new Date(req.body.deadline) : null) : c.deadline;
   if (deadline && (Number.isNaN(new Date(deadline).getTime()) || new Date(deadline) <= new Date())) return res.status(400).json({ success: false, message: "Deadline must be in the future" });
+  if (usesAdvancedTargeting({ minGritScore: minGrit, audience: req.body?.audience }) && !(await businessPlan(c.business_user_id)).isPro)
+    return planRequired(res, "Advanced audience targeting (target audience / minimum GritScore)");
   const budget = Number(merged.reward) * Number(merged.slots);
   const client = await pool.connect();
   try {
@@ -1815,16 +1899,23 @@ router.get("/pulse/campaigns/:id/analytics", authenticate, async (req: Request, 
   const byStatus: Record<string, number> = {};
   for (const row of counts.rows) byStatus[row.status] = row.n;
   const approved = byStatus.APPROVED ?? 0;
-  ok(res, { campaignId: c.id, missionId: c.mission_id, title: c.title, status: c.status, paymentStatus: c.payment_status,
-    budget: Number(c.budget_inr), escrowRemaining: Number(c.escrow_inr ?? 0), refunded: Number(c.refunded_inr ?? 0),
-    reward: c.reward_inr, slots: c.slots, slotsFilled: c.slots_filled,
-    submissions: byStatus, totalSubmissions: Object.values(byStatus).reduce((a, b) => a + b, 0),
-    approved, spent: approved * Number(c.reward_inr),
+  const plan = await businessPlan(c.business_user_id);
+  const basic = { campaignId: c.id, missionId: c.mission_id, title: c.title, status: c.status, paymentStatus: c.payment_status,
+    budget: Number(c.budget_inr), reward: c.reward_inr, slots: c.slots, slotsFilled: c.slots_filled,
+    submissions: byStatus, totalSubmissions: Object.values(byStatus).reduce((a, b) => a + b, 0), approved,
+    planTier: plan.tier, isPro: plan.isPro };
+  if (!plan.isPro && req.user!.role !== "ADMIN")
+    return ok(res, { ...basic, advancedLocked: true,
+      advancedMessage: "Advanced analytics and detailed research reports are Business Pro features. Upgrade in Business > Billing." });
+  ok(res, { ...basic, advancedLocked: false, escrowRemaining: Number(c.escrow_inr ?? 0), refunded: Number(c.refunded_inr ?? 0),
+    spent: approved * Number(c.reward_inr),
     approvalRate: (approved + (byStatus.REJECTED ?? 0)) > 0 ? Math.round((approved / (approved + (byStatus.REJECTED ?? 0))) * 100) : null });
 });
 router.get("/pulse/campaigns/:id/report.csv", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const c = await ownCampaign(req, res); if (!c) return;
+  if (req.user!.role !== "ADMIN" && !(await businessPlan(c.business_user_id)).isPro)
+    return planRequired(res, "Exporting detailed research reports");
   const r = await pool.query(`SELECT s.id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor,u.email,s.status,s.created_at,s.updated_at,s.review_note,m.reward_inr
     FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE s.mission_id=$1 ORDER BY s.created_at`, [c.mission_id]);
   const header = "submission_id,contributor,email,status,reward_inr,submitted_at,updated_at,review_note";
@@ -1981,8 +2072,10 @@ router.get("/pulse/business/dashboard", authenticate, async (req: Request, res: 
       FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.business_user_id=$1 ORDER BY c.created_at DESC LIMIT 10`, [req.user!.id]),
     myProfile(req.user!.id),
   ]);
-  ok(res, { profile, stats: stats.rows[0],
-    chart: chart.rows.map((r: any) => ({ date: new Date(r.date).toISOString().slice(0, 10),
+  const plan = await businessPlan(req.user!.id);
+  ok(res, { profile, stats: stats.rows[0], planTier: plan.tier, isPro: plan.isPro, limits: plan.limits,
+    advancedLocked: !plan.isPro,
+    chart: !plan.isPro ? [] : chart.rows.map((r: any) => ({ date: new Date(r.date).toISOString().slice(0, 10),
       day: new Date(r.date).toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }),
       submissions: r.submissions, approved: r.approved })),
     recentCampaigns: campaigns.rows.map((c: any) => ({ ...c,
