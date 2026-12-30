@@ -17,7 +17,9 @@ const pulseToken=()=>localStorage.getItem("se_token");
 const signedIn=()=>!!pulseToken();
 async function api(path,opts={},retried=false){
   const isForm=typeof FormData!=="undefined"&&opts.body instanceof FormData;
-  const r=await fetch("/api"+path,{...opts,headers:{...(isForm?{}:{"Content-Type":"application/json"}),...(pulseToken()?{Authorization:"Bearer "+pulseToken()}:{}),...(opts.headers||{})}});
+  const ctl=typeof AbortController!=="undefined"?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),12000):null;
+  let r;try{r=await fetch("/api"+path,{...opts,signal:ctl?.signal,headers:{...(isForm?{}:{"Content-Type":"application/json"}),...(pulseToken()?{Authorization:"Bearer "+pulseToken()}:{}),...(opts.headers||{})}})}catch(e){throw new Error(e?.name==="AbortError"?"Request timed out. Check connection and try again.":(e?.message||"Network error"))}finally{if(timer)clearTimeout(timer)}
   if(opts.raw){if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||"Request failed ("+r.status+")")}return r}
   const d=await r.json().catch(()=>({}));
   if(r.status===401&&!retried&&localStorage.getItem("se_refresh")){
@@ -96,7 +98,8 @@ function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll
  `<button role="tab" aria-selected="${state.tabs[group]===x[0]}" class="${state.tabs[group]===x[0]?"active":""}" data-tab="${group}:${x[0]}">${x[1]}</button>`).join("")}</div>`}
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-4" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function statCard(ic,label,val,sub=""){return `<div class="stat"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-5" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -226,7 +229,7 @@ function heroHtml(){
  <button class="btn hero-ghost" data-go="communities">Join Communities</button>${signedIn()?"":googleBtn("hero-google")}</div>
  <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
  <div class="hero-art"><span class="float-chip fc1">${icon("users")}</span><span class="float-chip fc2">${icon("message")}</span><span class="float-chip fc3">${icon("briefcase")}</span>
- <img src="/pulse/logo-mark.png?v=brand-yellow-4" alt="" class="hero-mark"></div></section>`;
+ <img src="/pulse/logo-mark.png?v=brand-yellow-5" alt="" class="hero-mark"></div></section>`;
 }
 function composerHtml(){
  const u=state.me?.user||state.me||{};
@@ -242,12 +245,11 @@ function composerHtml(){
 function homeStatsHtml(){
  const st=state.homeStats;
  if(!st)return"";
- const cell=(label,val,sub)=>`<div class="stat"><span>${label}</span><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`;
  return `<div class="stats-grid home-stats" aria-label="Your PULSE numbers">
-  ${cell("Open missions",num(st.openMissions),"Live paid missions")}
-  ${cell("Communities joined",st.communitiesJoined===null||st.communitiesJoined===undefined?"—":num(st.communitiesJoined),signedIn()?"":"Log in to join")}
-  ${cell("Total earnings",st.totalEarnings===null||st.totalEarnings===undefined?"—":rs(st.totalEarnings),signedIn()?"From approved missions":"Log in to earn")}
-  ${cell("GritScore",st.gritScore===null||st.gritScore===undefined?"—":num(st.gritScore),signedIn()?"Proof from real activity":"Log in for your score")}
+  ${statCard("briefcase","Open missions",num(st.openMissions),"Live paid missions")}
+  ${statCard("users","Communities joined",st.communitiesJoined===null||st.communitiesJoined===undefined?"—":num(st.communitiesJoined),signedIn()?"Your communities":"Log in to join")}
+  ${statCard("wallet","Total earnings",st.totalEarnings===null||st.totalEarnings===undefined?"—":rs(st.totalEarnings),signedIn()?"From approved missions":"Log in to earn")}
+  ${statCard("shield","GritScore",st.gritScore===null||st.gritScore===undefined?"—":num(st.gritScore),signedIn()?"Proof from real activity":"Log in for your score")}
  </div>`;
 }
 function mobileHomeHtml(){
@@ -508,13 +510,9 @@ function viewEarn(){
   return `${head("Earn","Earn Missions","Complete simple tasks, share verified information and get paid.")}
   ${tabsHtml("earn",[["all","All"],["online","Online"],["field","Field"],["surveys","Surveys"],["app-testing","App testing"]])}
   ${ms?`<div class="stats-grid home-stats" style="margin-bottom:16px">
-    <div class="stat"><span>Open missions</span><strong>${num(ms.openMissions)}</strong></div>
-    <div class="stat"><span>Typical reward</span><strong>${Number(ms.openMissions||0)>0&&Number(ms.typicalReward||0)>0?rs(ms.typicalReward):"—"}</strong><small class="stat-sub">Median live reward</small></div>
-    <div class="stat"><span>${ms.localCity?"Near "+esc(ms.localCity):"Field missions"}</span><strong>${num(ms.localMissions)}</strong></div>
-    <div class="stat"><span>${ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your approval rate":"Approval rate"}</span><strong>${(ms.myApprovalRate??ms.approvalRate)===null||(ms.myApprovalRate??ms.approvalRate)===undefined?"—":num(ms.myApprovalRate??ms.approvalRate)+"%"}</strong><small class="stat-sub">${ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your decided submissions":"Decided submissions"}</small></div></div>`:""}
+    ${statCard("briefcase","Open missions",num(ms.openMissions),"Live paid missions")}${statCard("zap","Typical reward",Number(ms.openMissions||0)>0&&Number(ms.typicalReward||0)>0?rs(ms.typicalReward):"—","Median live reward")}${statCard("pin",ms.localCity?"Near "+esc(ms.localCity):"Field missions",num(ms.localMissions),"On-ground tasks")}${statCard("check",ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your approval rate":"Approval rate",(ms.myApprovalRate??ms.approvalRate)===null||(ms.myApprovalRate??ms.approvalRate)===undefined?"—":num(ms.myApprovalRate??ms.approvalRate)+"%",ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your decided submissions":"Decided submissions")}</div>`:""}
   <div class="cat-chips"><button class="${!f.category?"active":""}" data-mission-cat="">All</button>${cats.map(c=>`<button class="${f.category===c?"active":""}" data-mission-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-  ${signedIn()&&me?`<div class="stats-grid" style="margin-bottom:16px"><div class="stat"><span>Available balance</span><strong>${rs(me.wallet?.balance??me.balance)}</strong></div>
-    <div class="stat"><span>${me.gritScore?.stats?"Missions approved":"GritScore"}</span><strong>${me.gritScore?.stats?num(me.gritScore.stats.approved):num(typeof me.gritScore==="number"?me.gritScore:me.gritScore?.score)}</strong></div></div>`
+  ${signedIn()&&me?`<div class="stats-grid earn-balance-grid" style="margin-bottom:16px">${statCard("wallet","Available balance",rs(me.wallet?.balance??me.balance),"From approved missions")}${statCard("shield",me.gritScore?.stats?"Missions approved":"GritScore",me.gritScore?.stats?num(me.gritScore.stats.approved):num(typeof me.gritScore==="number"?me.gritScore:me.gritScore?.score),me.gritScore?.stats?"Approved submissions":"Proof from real activity")}</div>`
     :signedIn()?"":`<div class="card" style="margin-bottom:16px"><p>Browse real paid missions. Log in to accept one and earn.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button> ${googleBtn()}</div>`}
   <div class="card" style="margin-bottom:16px"><form class="form filters" id="missionFilterForm">
     <div class="field"><label>Search</label><input name="q" value="${esc(f.q)}" placeholder="Price check, app test, store..."></div>
@@ -593,13 +591,7 @@ function viewWallet(){
    <div class="wallet-hero-btns"><button class="btn wallet-withdraw-btn" data-wallet-withdraw>Withdraw (UPI)</button>
    <button class="btn wallet-earn-btn" data-go="earn">Earn more</button></div></section>
   <h3 class="section-title">Earnings Summary</h3>
-  <div class="stats-grid wallet-summary"><div class="stat"><span>Total Earned</span><strong>${rs(w.totalEarned)}</strong></div>
-  <div class="stat"><span>Pending approval</span><strong>${rs(w.pendingApproval)}</strong>
-    <small class="stat-sub">${num(w.pendingCount)} submission${Number(w.pendingCount)===1?"":"s"} in review</small></div>
-  <div class="stat"><span>Withdrawn</span><strong>${rs(w.totalWithdrawn)}</strong>
-    <small class="stat-sub">${num(w.payoutsCompleted)} payouts completed</small></div>
-  <div class="stat"><span>Payouts</span><strong>${num(w.payoutsCompleted)}</strong>
-    <small class="stat-sub">${num(w.payoutsPending)} pending${w.kycVerified?" · KYC verified":""}</small></div></div>
+  <div class="stats-grid wallet-summary">${statCard("wallet","Total Earned",rs(w.totalEarned),"Approved mission earnings")}${statCard("clock","Pending approval",rs(w.pendingApproval),num(w.pendingCount)+" submission"+(Number(w.pendingCount)===1?"":"s")+" in review")}${statCard("download","Withdrawn",rs(w.totalWithdrawn),num(w.payoutsCompleted)+" payouts completed")}${statCard("check","Payouts",num(w.payoutsCompleted),num(w.payoutsPending)+" pending"+(w.kycVerified?" · KYC verified":""))}</div>
   <div class="card" id="withdrawCard" style="margin-top:16px"><h3>Withdraw to UPI</h3><form class="form" id="withdrawForm">
    <div class="field"><label>Amount (Rs, minimum ${num(minW)})</label><input name="amount" type="number" min="${minW}" max="${Number(w.withdrawableBalance||0)}" required></div>
    <div class="field"><label>UPI ID</label><input name="upi" required value="${esc(w.defaultUpiId||"")}" placeholder="yourname@okbank" pattern=".+@.+"></div>
@@ -667,10 +659,7 @@ function viewMyMissions(){
   const sum=state.cache.myMissionsSummary;
   return `${head("My missions","Accepted, submitted and approved","Track every mission and its review status.")}
   ${sum?`<div class="stats-grid home-stats" style="margin-bottom:16px">
-    <div class="stat"><span>In progress</span><strong>${num(sum.in_progress)}</strong></div>
-    <div class="stat"><span>Under review</span><strong>${num(sum.under_review)}</strong><small class="stat-sub">${rs(sum.pending_inr)} pending</small></div>
-    <div class="stat"><span>Approved</span><strong>${num(sum.approved)}</strong><small class="stat-sub">${rs(sum.earned_inr)} earned</small></div>
-    <div class="stat"><span>Total missions</span><strong>${num(sum.total)}</strong><small class="stat-sub">${num(sum.rejected)} rejected</small></div></div>`:""}
+    ${statCard("zap","In progress",num(sum.in_progress),"Accepted missions")}${statCard("clock","Under review",num(sum.under_review),rs(sum.pending_inr)+" pending")}${statCard("check","Approved",num(sum.approved),rs(sum.earned_inr)+" earned")}${statCard("briefcase","Total missions",num(sum.total),num(sum.rejected)+" rejected")}</div>`:""}
   ${tabs}
   <div class="list">${rows.length?rows.map(m=>`<div class="row-card"><div class="grow"><h3>${esc(m.title)}</h3>
     <p>${esc(m.business_name||m.business||"")} · ${rs(m.reward)} · ${esc(m.location||"")}</p>
@@ -715,7 +704,7 @@ function viewLeaderboard(){
 /* ---------- Profile (own + other users), settings ---------- */
 function profileHeader(u,stats,actions){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
-  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-4" alt="" class="cover-mark"></div>
+  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-5" alt="" class="cover-mark"></div>
   <div class="profile-head"><span class="ring profile-ring" style="width:96px;height:96px">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span>
   <div class="grow"><h1 style="margin:0;font:800 28px Syne,sans-serif">${esc(name)}${u.is_verified||u.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""}</h1>
   <div class="meta">${esc(u.bio||"PULSE contributor")}${u.city?" · "+esc(u.city):""}</div>
@@ -736,6 +725,8 @@ function viewProfile(){
     state.cache.me={user:{id:b.id,first_name:parts[0]||"",last_name:parts.slice(1).join(" "),profile_photo:b.avatar,bio:"PULSE contributor",followers_count:state.followerIds.length,following_count:state.following.length,posts_count:state.posts.filter(p=>isMine(p)).length},
       gritScore:{score:typeof b.gritScore==="object"?b.gritScore?.score:b.gritScore,stats:{posts:state.posts.filter(p=>isMine(p)).length}},_stale:true};
   }
+  if(state.cache.me===null&&state.me){const b=state.me;const nm=b.name||((b.user?.first_name||"")+" "+(b.user?.last_name||"")).trim()||"Member";const parts=nm.split(" ");
+    state.cache.me={user:{id:b.id||b.user?.id,first_name:parts[0]||"",last_name:parts.slice(1).join(" "),profile_photo:b.avatar||b.user?.avatar_url,bio:"PULSE contributor",followers_count:state.followerIds.length,following_count:state.following.length,posts_count:state.posts.filter(p=>isMine(p)).length},gritScore:{score:typeof b.gritScore==="object"?b.gritScore?.score:b.gritScore,stats:{posts:state.posts.filter(p=>isMine(p)).length}},_stale:true,_error:state.cacheErr.me}}
   const gate=cacheView("me","Loading your profile.");if(gate)return head("Profile","","")+gate;
   const me=state.cache.me;if(!me._stale)state.me=me;const u=me.user||{},g=me.gritScore||{};
   const myPosts=state.posts.filter(p=>isMine(p));
@@ -745,6 +736,7 @@ function viewProfile(){
      <button class="btn soft small" data-go="settings">Edit profile</button>
      <label class="btn ghost small file-btn">Change photo<input type="file" accept="image/*" data-avatar-upload hidden></label>
      <button class="btn ghost small" data-logout>Log out</button>`)}
+  ${me._error?`<div class="card profile-error"><p>Profile refresh failed: ${esc(me._error)}</p><button class="btn soft small" data-retry="me">Retry</button></div>`:""}
   <div class="card about-card"><h3>About</h3><p>${esc(u.bio||"PULSE contributor")}</p>
   <div class="chips">${u.city?`<span class="chip">${icon("pin")} ${esc(u.city)}</span>`:""}${asList(u.skills_offered).map(x=>`<span class="chip">Offers: ${esc(x)}</span>`).join("")}${asList(u.skills_needed).map(x=>`<span class="chip">Needs: ${esc(x)}</span>`).join("")}${u.created_at?`<span class="chip">Joined ${fmtDate(u.created_at)}</span>`:""}</div></div>
   <div class="tabs"><button class="active">${icon("grid")}Posts</button><button data-go="saved">${icon("bookmark")}Saved</button><button data-go="mymissions">${icon("wallet")}My missions</button><button data-go="gritscore">${icon("shield")}Proof</button></div>
@@ -754,6 +746,7 @@ function viewProfile(){
 }
 function viewUserProfile(){
   const id=state.profileUser;if(!id)return viewHome();
+  if(signedIn()&&String(id)===String(myId()))return viewProfile();
   load("user:"+id,`/pulse/users/${id}/profile`);
   const gate=cacheView("user:"+id,"Loading profile.");if(gate)return head("Profile","","")+gate;
   const d=state.cache["user:"+id]||{};const u=d.user||d;const st=d.stats||{};
@@ -771,7 +764,6 @@ function viewUserProfile(){
   <div class="card about-card"><h3>About</h3><p>${esc(u.bio||"PULSE contributor")}</p>
   <div class="chips">${u.city?`<span class="chip">${icon("pin")} ${esc(u.city)}</span>`:""}${st.missions_completed!==undefined?`<span class="chip">${num(st.missions_completed)} missions completed</span>`:""}${d.businessProfile?`<span class="chip">${esc(d.businessProfile.brand_name||"Business")}${d.businessProfile.verification_status?" · "+esc(d.businessProfile.verification_status):""}</span>`:""}</div></div>
   <div class="tabs"><button class="active">${icon("grid")}Posts</button></div>
-  ${incoming.length?`<h3 class="section-title">Follow requests</h3><div class="list">${incoming.map(u=>{const nm=u.name||"Member";return `<div class="row-card">${avatar(nm,u.avatar)}<div class="grow"><h3><button class="namelink" data-user="${u.id}">${esc(nm)}</button></h3><p class="meta">Wants to follow you${u.city?" · "+esc(u.city):""}</p></div><button class="btn small" data-follow-respond="${u.id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${u.id}:0">Reject</button></div>`}).join("")}</div>`:""}
   <h3 class="section-title">Recent contributions</h3>
   <div class="feed">${posts.length?posts.map(postCard).join(""):emptyState("No posts yet","This contributor has not posted yet.")}</div>`;
 }
@@ -1051,13 +1043,7 @@ function viewBusiness(){
   const tab=state.bizTab;
   const campsHtml=camps.length?`<h3 class="section-title">${tab==="campaigns"?"My campaigns":"Recent campaigns"}</h3><div class="list">`:"";
   return `${headHtml}${bizTabs()}
-  ${tab==="dashboard"?(dashGate||`<div class="stats-grid home-stats"><div class="stat"><span>Active Campaigns</span><strong>${num(ds.active_campaigns)}</strong>
-    <small class="stat-sub">${num(ds.total_campaigns)} total</small></div>
-  <div class="stat"><span>Total Submissions</span><strong>${num(ds.submissions)}</strong>
-    <small class="stat-sub">${num(ds.in_review)} in review</small></div>
-  <div class="stat"><span>Approved</span><strong>${num(ds.approved)}</strong></div>
-  <div class="stat"><span>Total Spend</span><strong>${rs(ds.total_spend_inr)}</strong>
-    <small class="stat-sub">Paid to approved contributors</small></div></div>
+  ${tab==="dashboard"?(dashGate||`<div class="stats-grid home-stats">${statCard("briefcase","Active Campaigns",num(ds.active_campaigns),num(ds.total_campaigns)+" total")}${statCard("users","Total Submissions",num(ds.submissions),num(ds.in_review)+" in review")}${statCard("check","Approved",num(ds.approved),"Verified submissions")}${statCard("wallet","Total Spend",rs(ds.total_spend_inr),"Paid to approved contributors")}</div>
   ${dash?.advancedLocked?lockedCard("Advanced analytics","Campaign performance charts and approval-rate insights are Business Pro features. Basic campaign numbers above stay free."):
   `<div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
   <section class="card biz-panel approval-panel"><h3>Approval Rate</h3>${bizDonutHtml(ds)}</section></div>
@@ -1222,7 +1208,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-4" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-5" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1353,7 +1339,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-4" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-5" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>

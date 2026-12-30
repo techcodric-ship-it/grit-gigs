@@ -345,7 +345,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-4"])
+      "Advanced targeting is Business Pro", "brand-yellow-5"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -361,5 +361,17 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     expect(js).not.toContain('<select name="category"');
     expect(js).toContain("No communities yet");
     expect(js).toContain("data-create-community");
+  });
+  it("profile never stuck loading: timeout, own-id route, no undefined incoming", () => {
+    const js = read("public/pulse/pulse.js");
+    expect(js).toContain("AbortController");
+    expect(js).toContain("Request timed out");
+    expect(js).toContain("String(id)===String(myId()))return viewProfile()");
+    const userProfile = js.slice(js.indexOf("function viewUserProfile"), js.indexOf("function viewSettings"));
+    expect(userProfile).not.toContain("incoming.length");
+    expect(js).toContain("profile-error");
+    expect(js).toContain("statCard(");
+    expect(js).toContain("earn-balance-grid");
+    expect(read("public/pulse/pulse.css")).toContain(".stat-ico");
   });
 });
