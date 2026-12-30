@@ -1444,3 +1444,95 @@ body{background:radial-gradient(900px 520px at 100% -10%,rgba(37,99,255,.14),tra
  .msg-person{padding:10px}.msg-person-btn{padding:9px 12px}
  .rank-row{padding:12px 14px;gap:10px}
 }
+
+/* ===== Super design fix: small hero, sidebar fit, campaign full width, all tabs rich ===== */
+html,body{overflow-x:clip}
+/* Hero: kutty (smaller), mascot fully visible, chips around mascot */
+.hero{min-height:0;padding:26px 32px;gap:10px;grid-template-columns:minmax(0,1.1fr) minmax(200px,.9fr)}
+.hero-eyebrow{font-size:13.5px;margin-bottom:7px}
+.hero h1{font-size:clamp(27px,3vw,36px);line-height:1.12}
+.hero-copy p{margin:11px 0 16px;font-size:14.5px;line-height:1.55;max-width:360px}
+.hero-btns .btn{min-height:44px;padding:10px 20px;font-size:14.5px}
+.hero-dots{margin-top:16px}
+.hero-art{min-height:0;padding:6px 34px 2px 44px}
+.hero-mascot{width:min(215px,100%);max-height:190px;object-fit:contain}
+.float-chip{width:42px;height:42px;border-radius:13px}
+.float-chip svg{width:20px;height:20px}
+.fc1{top:2px;left:8px}.fc3{top:52px;left:26px;bottom:auto}.fc2{top:auto;bottom:16px;left:2px;right:auto}
+/* Sidebar: no overflow/clipping, slim scrollbar, cards fit */
+.sidebar{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;padding:22px 14px 16px}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:99px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar>*{min-width:0;max-width:100%}
+#sideNav,#sideProfile{display:grid;gap:2px;min-width:0}
+#sideProfile{margin-top:14px}
+.side-login{width:100%;min-width:0;padding:15px 14px;gap:9px}
+.side-login strong{font-size:16px}
+.side-login .btn,.side-google,.side-login-btn{width:100%;max-width:100%;min-width:0;min-height:46px;padding:10px 12px;font-size:14px;white-space:nowrap;overflow:hidden}
+.side-google svg{flex:none}
+.create-mission{width:100%;min-width:0;margin-top:14px;padding:16px 14px}
+.create-mission h3{font-size:16px}
+.create-mission p{font-size:13px;margin-bottom:13px}
+.cm-btn{width:100%;min-width:0;min-height:46px;padding:11px 12px;font-size:14.5px;white-space:nowrap;overflow:hidden}
+/* Sidebar nav: richer groups/icons/active/badges */
+.nav-more-label{display:flex;align-items:center;gap:9px;margin:16px 12px 5px;color:rgba(255,255,255,.55);font-weight:800}
+.nav-more-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.28),transparent)}
+.sidebar .navitem{min-height:44px;padding:10px 12px;font-size:14.5px;gap:12px;border:1px solid transparent}
+.sidebar .navitem svg{width:20px;height:20px;padding:0}
+.sidebar .navitem:hover{border-color:rgba(255,255,255,.16)}
+.sidebar .navitem.active{border-color:rgba(255,255,255,.25)}
+.sidebar .nav-badge{margin-left:auto;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 7px;font-size:11.5px;box-shadow:0 5px 14px rgba(11,30,75,.35)}
+.biz-sub{display:grid;gap:2px;margin:4px 0 6px 20px;padding-left:12px;border-left:1px solid rgba(255,255,255,.22)}
+.biz-subitem{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 11px;border-radius:11px;color:rgba(255,255,255,.78);font-size:13.5px;font-weight:600;text-align:left;white-space:nowrap}
+.biz-subitem svg{width:17px;height:17px;flex:none}
+.biz-subitem:hover{background:rgba(37,99,255,.28);color:#FFFFFF}
+.biz-subitem.active{background:#2563FF;color:#FFFFFF;font-weight:800}
+/* Campaign page: full width, no right rail, clean heading, balanced form */
+.shell.shell-wide{grid-template-columns:minmax(0,1fr);max-width:1180px}
+.shell.shell-wide .rail.right{display:none}
+.crumbs{display:flex;align-items:center;gap:8px;margin:2px 0 14px;font-size:13.5px;color:#64748B}
+.crumbs button{color:#2563FF;font-weight:750;padding:0}
+.crumbs strong{color:#0B1E4B}
+.camp-head{gap:14px;margin-bottom:16px}
+.camp-head-icon{width:52px;height:52px;border-radius:15px}
+.camp-head h1{font:800 clamp(26px,3vw,33px)/1.12 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.camp-head p{font-size:14.5px}
+.camp-steps{padding:14px 18px;margin-bottom:16px}
+.camp-layout{grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+.camp-form-card{padding:24px}
+.camp-grid{gap:15px 16px;align-items:start}
+.camp-grid .field{min-width:0}
+.camp-grid .field label{display:flex;align-items:center;gap:5px;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camp-grid .field input,.camp-grid .field select{height:50px;min-height:50px}
+.type-pills{gap:7px;align-content:start;min-height:50px}
+.type-pill span{min-height:42px;padding:9px 13px;font-size:13.5px;white-space:nowrap}
+.camp-rail{gap:16px;align-content:start}
+.camp-hero{min-height:158px;padding:22px}
+.camp-hero h2{font-size:22px}
+.camp-mascot{height:132px;right:10px;bottom:-8px}
+.budget-card,.guide-card{padding:20px}
+.camp-actions{margin-top:20px}
+.camp-actions .btn{min-height:48px;white-space:nowrap}
+/* All tabs: richer cards, consistent spacing, hover lift */
+.card,.mini-card,.row-card,.post,.composer{border-radius:20px;border:1px solid #E8F1FF;box-shadow:0 10px 30px rgba(11,30,75,.06)}
+.row-card,.mission-card,.community-card,.cat-tile,.stat,.score-stat{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.row-card:hover,.mission-card:hover,.community-card:hover,.cat-tile:hover{transform:translateY(-2px);border-color:#2563FF;box-shadow:0 16px 36px rgba(37,99,255,.14)}
+.page-head h1,.page-head h2{letter-spacing:-.02em}
+.stat{position:relative;overflow:hidden;background:linear-gradient(160deg,#FFFFFF,#E8F1FF 150%)}
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#2563FF,#0B1E4B)}
+.mini-card{background:linear-gradient(170deg,#FFFFFF,#F7F9FC)}
+.rail-ico,.budget-ico{box-shadow:0 7px 16px rgba(37,99,255,.18)}
+.topbar{box-shadow:0 8px 26px rgba(11,30,75,.05)}
+@media(max-width:1180px){.camp-layout{grid-template-columns:minmax(0,1fr)}.camp-rail{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:760px){
+ .hero{padding:20px;grid-template-columns:minmax(0,1.15fr) minmax(105px,.85fr)}
+ .hero h1{font-size:25px}
+ .hero-art{padding:0}
+ .hero-mascot{width:118px;max-height:118px}
+ .camp-head h1{white-space:normal;font-size:26px}
+ .camp-grid{grid-template-columns:1fr}
+ .camp-form-card{padding:20px 16px}
+ .camp-actions .btn{flex:1}
+ .type-pill span{padding:9px 11px}
+}

@@ -1353,6 +1353,7 @@ function renderChrome(){
 function render(){
   renderChrome();
   document.querySelector(".shell")?.classList.toggle("shell-messages",state.view==="messages");
+  document.querySelector(".shell")?.classList.toggle("shell-wide",state.view==="createcampaign");
   $("#app").innerHTML=(views[state.view]||viewHome)();
   renderRight();
   const th=$("#msgThread");if(th)th.scrollTop=th.scrollHeight;
