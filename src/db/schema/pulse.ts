@@ -151,6 +151,9 @@ export const pulseFollowsTable = pgTable("pulse_follows", {
   id: uuid("id").primaryKey().defaultRandom(),
   followerId: uuid("follower_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   followeeId: uuid("followee_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("ACCEPTED"),
+  requestedAt: timestamp("requested_at").defaultNow().notNull(),
+  respondedAt: timestamp("responded_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => [uniqueIndex("pulse_follows_pair_uidx").on(t.followerId, t.followeeId)]);
 

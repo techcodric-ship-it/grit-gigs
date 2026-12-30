@@ -31,6 +31,11 @@ CREATE TABLE IF NOT EXISTS pulse_ledger (id UUID PRIMARY KEY DEFAULT gen_random_
 CREATE INDEX IF NOT EXISTS pulse_ledger_user_idx ON pulse_ledger(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS pulse_ledger_campaign_idx ON pulse_ledger(campaign_id, created_at DESC);
 CREATE TABLE IF NOT EXISTS pulse_follows (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), follower_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, followee_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(follower_id,followee_id), CHECK(follower_id<>followee_id));
+ALTER TABLE pulse_follows ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'ACCEPTED';
+ALTER TABLE pulse_follows ADD COLUMN IF NOT EXISTS requested_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE pulse_follows ADD COLUMN IF NOT EXISTS responded_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS pulse_follows_followee_status_idx ON pulse_follows(followee_id,status);
+CREATE INDEX IF NOT EXISTS pulse_follows_follower_status_idx ON pulse_follows(follower_id,status);
 CREATE TABLE IF NOT EXISTS pulse_saves (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, post_id UUID NOT NULL REFERENCES pulse_posts(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(user_id,post_id));
 CREATE TABLE IF NOT EXISTS pulse_reports (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), reporter_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_type TEXT NOT NULL, target_id TEXT NOT NULL, reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', resolution TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), resolved_at TIMESTAMPTZ);
 CREATE TABLE IF NOT EXISTS pulse_disputes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), submission_id UUID NOT NULL REFERENCES pulse_submissions(id) ON DELETE CASCADE, raised_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', resolution TEXT, refund_inr REAL NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), resolved_at TIMESTAMPTZ);

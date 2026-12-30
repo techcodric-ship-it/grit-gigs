@@ -1583,3 +1583,6 @@ html,body{overflow-x:clip}
 .poll-yours{display:inline-flex;align-items:center;gap:4px;font-style:normal;color:#2563FF;font-weight:750;font-size:12.5px;background:#E8F1FF;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
 .poll-yours svg{width:13px;height:13px}
 @media(max-width:560px){.poll-builder{padding:14px}.poll-count{display:none}.poll-actions{justify-content:flex-start}}
+
+/* Follow requests */
+.ntf-actions{display:flex;gap:8px;margin-top:10px}.ntf-actions .btn{min-height:38px;padding:0 18px}.is-follow-state{background:#E8F1FF;color:#0B1E4B}

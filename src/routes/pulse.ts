@@ -177,6 +177,12 @@ CREATE TABLE IF NOT EXISTS pulse_ledger (id UUID PRIMARY KEY DEFAULT gen_random_
 CREATE INDEX IF NOT EXISTS pulse_ledger_user_idx ON pulse_ledger(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS pulse_ledger_campaign_idx ON pulse_ledger(campaign_id, created_at DESC);
 CREATE TABLE IF NOT EXISTS pulse_follows (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), follower_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, followee_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(follower_id,followee_id), CHECK(follower_id<>followee_id));
+-- Follow requests: existing rows are ACCEPTED (default), new follows start PENDING.
+ALTER TABLE pulse_follows ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'ACCEPTED';
+ALTER TABLE pulse_follows ADD COLUMN IF NOT EXISTS requested_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE pulse_follows ADD COLUMN IF NOT EXISTS responded_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS pulse_follows_followee_status_idx ON pulse_follows(followee_id,status);
+CREATE INDEX IF NOT EXISTS pulse_follows_follower_status_idx ON pulse_follows(follower_id,status);
 CREATE TABLE IF NOT EXISTS pulse_saves (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, post_id UUID NOT NULL REFERENCES pulse_posts(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(user_id,post_id));
 CREATE TABLE IF NOT EXISTS pulse_reports (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), reporter_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, target_type TEXT NOT NULL, target_id TEXT NOT NULL, reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', resolution TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), resolved_at TIMESTAMPTZ);
 CREATE TABLE IF NOT EXISTS pulse_disputes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), submission_id UUID NOT NULL REFERENCES pulse_submissions(id) ON DELETE CASCADE, raised_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', resolution TEXT, refund_inr REAL NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), resolved_at TIMESTAMPTZ);
@@ -457,8 +463,10 @@ async function exploreData(userId: string | null, q = "") {
     ) a ORDER BY created_at DESC LIMIT 20`),
     // Explore > People tab: real contributors ranked by verified activity.
     pool.query(`SELECT u.id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.city,u.profile_photo AS avatar,u.bio,u.skills_offered,
-      (SELECT COUNT(*)::int FROM pulse_follows f WHERE f.followee_id=u.id) AS followers,
-      EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$1 AND f.followee_id=u.id) AS is_following,
+      (SELECT COUNT(*)::int FROM pulse_follows f WHERE f.followee_id=u.id AND f.status='ACCEPTED') AS followers,
+      EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$1 AND f.followee_id=u.id AND f.status='ACCEPTED') AS is_following,
+      (SELECT f.status FROM pulse_follows f WHERE f.follower_id=$1 AND f.followee_id=u.id) AS follow_status,
+      EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=u.id AND f.followee_id=$1 AND f.status='ACCEPTED') AS follows_me,
       COUNT(s.id) FILTER (WHERE s.status='APPROVED')::int AS approved, COUNT(s.id) FILTER (WHERE s.status='REJECTED')::int AS rejected,
       (SELECT COUNT(*)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.status='ACTIVE') AS posts,
       (SELECT COUNT(*)::int FROM pulse_comments c WHERE c.user_id=u.id) AS comments,
@@ -489,19 +497,21 @@ router.get("/pulse/bootstrap", optionalAuth, async (req: Request, res: Response)
   const last = page[page.length - 1];
   let me: unknown = null;
   if (req.user) {
-    const [w, joined, gs, unread, saved, following, savedMissions, savedCommunities] = await Promise.all([
+    const [w, joined, gs, unread, saved, following, followerRows, savedMissions, savedCommunities] = await Promise.all([
       pool.query(`SELECT balance,total_earned FROM freelance_wallets WHERE user_id=$1`, [req.user.id]),
       pool.query(`SELECT community_slug FROM pulse_community_members WHERE user_id=$1`, [req.user.id]),
       gritScoreFor(req.user.id),
       pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL) AS messages,(SELECT COUNT(*)::int FROM notifications WHERE user_id=$1 AND is_read=false) AS notifications`, [req.user.id]),
       pool.query(`SELECT post_id FROM pulse_saves WHERE user_id=$1`, [req.user.id]),
-      pool.query(`SELECT followee_id FROM pulse_follows WHERE follower_id=$1`, [req.user.id]),
+      pool.query(`SELECT followee_id,status FROM pulse_follows WHERE follower_id=$1`, [req.user.id]),
+      pool.query(`SELECT follower_id FROM pulse_follows WHERE followee_id=$1 AND status='ACCEPTED'`, [req.user.id]),
       pool.query(`SELECT mission_id FROM pulse_saved_missions WHERE user_id=$1`, [req.user.id]),
       pool.query(`SELECT community_slug FROM pulse_saved_communities WHERE user_id=$1`, [req.user.id]),
     ]);
     me = { id: req.user.id, name: `${req.user.firstName} ${req.user.lastName}`.trim(), role: req.user.role, avatar: req.user.profilePhoto, balance: w.rows[0]?.balance ?? 0, totalEarned: w.rows[0]?.total_earned ?? 0, gritScore: gs.score, joined: joined.rows.map((r: any) => r.community_slug),
       unreadMessages: unread.rows[0].messages, unreadNotifications: unread.rows[0].notifications,
-      savedPostIds: saved.rows.map((r: any) => r.post_id), followingIds: following.rows.map((r: any) => r.followee_id),
+      savedPostIds: saved.rows.map((r: any) => r.post_id), followingIds: following.rows.filter((r: any) => r.status === 'ACCEPTED').map((r: any) => r.followee_id),
+      requestedIds: following.rows.filter((r: any) => r.status === 'PENDING').map((r: any) => r.followee_id), followerIds: followerRows.rows.map((r: any) => r.follower_id),
       savedMissionIds: savedMissions.rows.map((r: any) => r.mission_id), savedCommunitySlugs: savedCommunities.rows.map((r: any) => r.community_slug) };
   }
   const meAny = me as any;
@@ -825,12 +835,15 @@ router.get("/pulse/leaderboard", optionalAuth, async (req: Request, res: Respons
     (SELECT COALESCE(SUM(like_count),0)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.created_at>=${since}) AS likes,
     (SELECT COALESCE(SUM(vote_score),0)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.created_at>=${since}) AS votes,
     (SELECT COUNT(*)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.status='ACTIVE' AND p.created_at>=${since}) AS posts,
-    (SELECT COUNT(*)::int FROM pulse_follows f WHERE f.followee_id=u.id) AS followers
+    (SELECT COUNT(*)::int FROM pulse_follows f WHERE f.followee_id=u.id AND f.status='ACCEPTED') AS followers,
+    EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$3 AND f.followee_id=u.id AND f.status='ACCEPTED') AS is_following,
+    (SELECT f.status FROM pulse_follows f WHERE f.follower_id=$3 AND f.followee_id=u.id) AS follow_status,
+    EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=u.id AND f.followee_id=$3 AND f.status='ACCEPTED') AS follows_me
     FROM users u LEFT JOIN pulse_submissions s ON s.user_id=u.id WHERE u.is_active=true
     AND ($1::text IS NULL OR lower(u.city)=lower($1))
-    AND ($2::uuid IS NULL OR u.id=$2 OR EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$2 AND f.followee_id=u.id))
+    AND ($2::uuid IS NULL OR u.id=$2 OR EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$2 AND f.followee_id=u.id AND f.status='ACCEPTED'))
     GROUP BY u.id,u.first_name,u.last_name,u.city,u.profile_photo`,
-    [scope==="city"?city:null, scope==="friends"?req.user!.id:null]);
+    [scope==="city"?city:null, scope==="friends"?req.user!.id:null, req.user?.id ?? null]);
   const rows=r.rows.map((x:any)=>({...x,gritScore:computeGritScore(x).score,is_me:req.user?x.id===req.user.id:false}))
     .sort((a:any,b:any)=>b.gritScore-a.gritScore||b.approved-a.approved||b.posts-a.posts)
     .map((x:any,i:number)=>({...x,rank:i+1}));
@@ -844,8 +857,17 @@ router.get("/pulse/notifications", authenticate, async (req: Request, res: Respo
   if (!(await guard(res))) return;
   const limit=parseLimit(req.query.limit,50);const offset=Math.max(0,Math.floor(Number(req.query.offset))||0);
   const r=await pool.query(`SELECT id,type,title,message,link_url,is_read,created_at FROM notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 500`,[req.user!.id]);
-  const rows=r.rows.map((n:any)=>({...n,link:n.link_url,target:n.link_url,category:notificationCategory(n.type)}))
-    .filter((n:any)=>filter==="all"||(filter==="unread"?!n.is_read:n.category===filter));
+  const mapped=await Promise.all(r.rows.map(async (n:any)=>{
+    const base={...n,link:n.link_url,target:n.link_url,category:notificationCategory(n.type)};
+    if(n.type==="PULSE_FOLLOW_REQUEST"){
+      const actorId=String(n.link_url||"").match(/user\/([0-9a-f-]{36})/i)?.[1] ?? null;
+      let pending=false;
+      if(actorId){const fr=await pool.query(`SELECT 1 FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2 AND status='PENDING'`,[actorId,req.user!.id]);pending=fr.rows.length>0;}
+      return {...base,actor_id:actorId,request_pending:pending};
+    }
+    return base;
+  }));
+  const rows=mapped.filter((n:any)=>filter==="all"||(filter==="unread"?!n.is_read:n.category===filter));
   ok(res,rows.slice(offset,offset+limit));
 });
 router.post("/pulse/notifications/read", authenticate, async (req: Request, res: Response) => {
@@ -1257,12 +1279,14 @@ router.post("/pulse/posts/:id/poll/vote", authenticate, async (req: Request, res
 // ---- My followers / following (real users, for New Message) ----
 async function followList(req: Request, res: Response, kind: "followers" | "following") {
   if (!(await guard(res))) return;
-  const join = kind === "followers" ? "f.follower_id=u.id AND f.followee_id=$1" : "f.followee_id=u.id AND f.follower_id=$1";
+  const join = kind === "followers" ? "f.follower_id=u.id AND f.followee_id=$1 AND f.status='ACCEPTED'" : "f.followee_id=u.id AND f.follower_id=$1 AND f.status='ACCEPTED'";
   const r = await pool.query(
     `SELECT u.id, TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')) AS name,
        u.profile_photo AS avatar, u.city, u.bio,
-       (SELECT COUNT(*)::int FROM pulse_follows ff WHERE ff.followee_id=u.id) AS followers_count,
-       EXISTS(SELECT 1 FROM pulse_follows ff WHERE ff.follower_id=$1 AND ff.followee_id=u.id) AS is_following,
+       (SELECT COUNT(*)::int FROM pulse_follows ff WHERE ff.followee_id=u.id AND ff.status='ACCEPTED') AS followers_count,
+       EXISTS(SELECT 1 FROM pulse_follows ff WHERE ff.follower_id=$1 AND ff.followee_id=u.id AND ff.status='ACCEPTED') AS is_following,
+       (SELECT ff.status FROM pulse_follows ff WHERE ff.follower_id=$1 AND ff.followee_id=u.id) AS follow_status,
+       EXISTS(SELECT 1 FROM pulse_follows ff WHERE ff.follower_id=u.id AND ff.followee_id=$1 AND ff.status='ACCEPTED') AS follows_me,
        f.created_at AS followed_at
      FROM pulse_follows f JOIN users u ON ${join}
      WHERE u.is_active=true ORDER BY f.created_at DESC LIMIT 100`, [req.user!.id]);
@@ -1272,17 +1296,63 @@ router.get("/pulse/me/followers", authenticate, (req, res) => followList(req, re
 router.get("/pulse/me/following", authenticate, (req, res) => followList(req, res, "following"));
 
 // ---- Follow + other-user profile ----
+// Follow = request. Accept panna dhaan follower. Follow-back-um request dhaan.
+export function nextFollowAction(current: string | null): "REQUEST" | "CANCEL" | "UNFOLLOW" {
+  if (current === "PENDING") return "CANCEL";
+  if (current === "ACCEPTED") return "UNFOLLOW";
+  return "REQUEST";
+}
 router.post("/pulse/users/:id/follow", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "User not found" });
   if (req.params.id === req.user!.id) return res.status(400).json({ success: false, message: "You cannot follow yourself" });
   const u = await pool.query(`SELECT id FROM users WHERE id=$1 AND is_active=true`, [req.params.id]);
   if (!u.rows[0]) return res.status(404).json({ success: false, message: "User not found" });
-  const ins = await pool.query(`INSERT INTO pulse_follows (follower_id,followee_id) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING id`, [req.user!.id, req.params.id]);
-  if (!ins.rows.length) await pool.query(`DELETE FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2`, [req.user!.id, req.params.id]);
-  const c = await pool.query(`SELECT COUNT(*)::int AS followers FROM pulse_follows WHERE followee_id=$1`, [req.params.id]);
-  if (ins.rows.length) await notify(String(req.params.id), "PULSE_FOLLOW", "New follower", `${req.user!.firstName} started following you on PULSE`, `/#user/${req.user!.id}`);
-  ok(res, { userId: req.params.id, following: ins.rows.length === 1, followers: c.rows[0].followers });
+  const cur = await pool.query(`SELECT status FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2`, [req.user!.id, req.params.id]);
+  const action = nextFollowAction(cur.rows[0]?.status ?? null);
+  let status: string | null = null;
+  if (action === "REQUEST") {
+    await pool.query(
+      `INSERT INTO pulse_follows (follower_id,followee_id,status,requested_at,responded_at) VALUES ($1,$2,'PENDING',now(),NULL)
+       ON CONFLICT (follower_id,followee_id) DO UPDATE SET status='PENDING',requested_at=now(),responded_at=NULL`,
+      [req.user!.id, req.params.id]);
+    status = "PENDING";
+    await notify(String(req.params.id), "PULSE_FOLLOW_REQUEST", "Follow request",
+      `${req.user!.firstName} wants to follow you on PULSE. Accept to let them follow you.`, `/#user/${req.user!.id}`);
+  } else {
+    await pool.query(`DELETE FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2`, [req.user!.id, req.params.id]);
+  }
+  const c = await pool.query(`SELECT COUNT(*)::int AS followers FROM pulse_follows WHERE followee_id=$1 AND status='ACCEPTED'`, [req.params.id]);
+  ok(res, { userId: req.params.id, status, following: status === "ACCEPTED", requested: status === "PENDING",
+    action: action === "REQUEST" ? "requested" : action === "CANCEL" ? "cancelled" : "unfollowed", followers: c.rows[0].followers });
+});
+router.post("/pulse/users/:id/follow/respond", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "User not found" });
+  const accept = req.body?.accept === true;
+  const cur = await pool.query(`SELECT id FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2 AND status='PENDING'`, [req.params.id, req.user!.id]);
+  if (!cur.rows[0]) return res.status(404).json({ success: false, message: "No pending follow request from this user" });
+  if (accept) {
+    await pool.query(`UPDATE pulse_follows SET status='ACCEPTED',responded_at=now() WHERE follower_id=$1 AND followee_id=$2`, [req.params.id, req.user!.id]);
+    await notify(String(req.params.id), "PULSE_FOLLOW_ACCEPTED", "Follow request accepted",
+      `${req.user!.firstName} accepted your follow request. You are now following them on PULSE.`, `/#user/${req.user!.id}`);
+  } else {
+    await pool.query(`DELETE FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2 AND status='PENDING'`, [req.params.id, req.user!.id]);
+  }
+  await pool.query(`UPDATE notifications SET is_read=true WHERE user_id=$1 AND type='PULSE_FOLLOW_REQUEST' AND link_url=$2`,
+    [req.user!.id, `/#user/${req.params.id}`]).catch(() => undefined);
+  const c = await pool.query(`SELECT COUNT(*)::int AS followers FROM pulse_follows WHERE followee_id=$1 AND status='ACCEPTED'`, [req.user!.id]);
+  const unread = await pool.query(`SELECT COUNT(*)::int AS n FROM notifications WHERE user_id=$1 AND is_read=false`, [req.user!.id]);
+  ok(res, { userId: req.params.id, accepted: accept, status: accept ? "ACCEPTED" : null, followers: c.rows[0].followers, unreadNotifications: unread.rows[0].n });
+});
+router.get("/pulse/me/follow-requests", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const cols = `u.id, TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')) AS name, u.profile_photo AS avatar, u.city, u.bio, f.requested_at`;
+  const [incoming, outgoing] = await Promise.all([
+    pool.query(`SELECT ${cols} FROM pulse_follows f JOIN users u ON u.id=f.follower_id WHERE f.followee_id=$1 AND f.status='PENDING' AND u.is_active=true ORDER BY f.requested_at DESC LIMIT 100`, [req.user!.id]),
+    pool.query(`SELECT ${cols} FROM pulse_follows f JOIN users u ON u.id=f.followee_id WHERE f.follower_id=$1 AND f.status='PENDING' AND u.is_active=true ORDER BY f.requested_at DESC LIMIT 100`, [req.user!.id]),
+  ]);
+  ok(res, { incoming: incoming.rows, outgoing: outgoing.rows });
 });
 router.get("/pulse/users/:id/profile", optionalAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -1297,12 +1367,15 @@ router.get("/pulse/users/:id/profile", optionalAuth, async (req: Request, res: R
     if (privacy.profileVisibility === "members" && !req.user) return res.status(401).json({ success: false, message: "Sign in to view this profile" });
   }
   const [stats, posts, gs, biz, contributions] = await Promise.all([
-    pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_follows WHERE followee_id=$1) followers,(SELECT COUNT(*)::int FROM pulse_follows WHERE follower_id=$1) following,
+    pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_follows WHERE followee_id=$1 AND status='ACCEPTED') followers,(SELECT COUNT(*)::int FROM pulse_follows WHERE follower_id=$1 AND status='ACCEPTED') following,
       (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=$1 AND status='ACTIVE') posts,(SELECT COUNT(*)::int FROM pulse_comments WHERE user_id=$1) comments,
       (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='APPROVED') missions_completed,
       (SELECT COUNT(*)::int FROM pulse_community_members WHERE user_id=$1) communities_joined,
       (SELECT COALESCE(SUM(like_count),0)+COALESCE(SUM(vote_score),0) FROM pulse_posts WHERE user_id=$1 AND status='ACTIVE')::int AS helpful_votes,
-      EXISTS(SELECT 1 FROM pulse_follows WHERE follower_id=$2 AND followee_id=$1) is_following`, [req.params.id, req.user?.id ?? null]),
+      EXISTS(SELECT 1 FROM pulse_follows WHERE follower_id=$2 AND followee_id=$1 AND status='ACCEPTED') is_following,
+      (SELECT status FROM pulse_follows WHERE follower_id=$2 AND followee_id=$1) follow_status,
+      EXISTS(SELECT 1 FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2 AND status='ACCEPTED') follows_me,
+      EXISTS(SELECT 1 FROM pulse_follows WHERE follower_id=$1 AND followee_id=$2 AND status='PENDING') incoming_request_pending`, [req.params.id, req.user?.id ?? null]),
     pool.query(`${POST_SELECT} WHERE p.user_id=$2 AND p.status='ACTIVE' ORDER BY p.created_at DESC LIMIT 30`, [req.user?.id ?? null, req.params.id]),
     gritScoreFor(String(req.params.id)),
     pool.query(`SELECT id,brand_name,description,website,city,logo_url,verification_status FROM pulse_business_profiles WHERE owner_user_id=$1`, [req.params.id]),
@@ -1314,7 +1387,7 @@ router.get("/pulse/users/:id/profile", optionalAuth, async (req: Request, res: R
   const { is_active: _ia, ...user } = u.rows[0];
   if (!isSelf && !privacy.showCity) user.city = null;
   ok(res, { user: { ...user, name: `${user.first_name} ${user.last_name}`.trim() }, stats: stats.rows[0],
-    isFollowing: stats.rows[0].is_following, followers: stats.rows[0].followers, following: stats.rows[0].following,
+    isFollowing: stats.rows[0].is_following, followStatus: stats.rows[0].follow_status ?? null, followsMe: stats.rows[0].follows_me, incomingRequestPending: stats.rows[0].incoming_request_pending, followers: stats.rows[0].followers, following: stats.rows[0].following,
     gritScore: (isSelf || privacy.showGritScore) ? gs : null, posts: posts.rows,
     recentContributions: contributions.rows, businessProfile: biz.rows[0] ?? null });
 });

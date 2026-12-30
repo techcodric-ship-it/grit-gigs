@@ -270,3 +270,33 @@ describe("PULSE zip-UI screen support", () => {
     for (const t of ["pulse_saved_missions", "pulse_saved_communities"]) expect(migration, t).toContain(t);
   });
 });
+
+describe("PULSE follow requests", () => {
+  it("follow is a request until accepted; follow-back is also a request", async () => {
+    const m = await import("./pulse");
+    expect(m.nextFollowAction(null)).toBe("REQUEST");
+    expect(m.nextFollowAction("PENDING")).toBe("CANCEL");
+    expect(m.nextFollowAction("ACCEPTED")).toBe("UNFOLLOW");
+    expect(m.nextFollowAction("REJECTED")).toBe("REQUEST");
+    const routes = read("src/routes/pulse.ts");
+    // New follow inserts PENDING + notifies target; no instant following.
+    expect(routes).toContain("'PENDING',now(),NULL");
+    expect(routes).toContain("PULSE_FOLLOW_REQUEST");
+    expect(routes).toContain("wants to follow you");
+    expect(routes).not.toContain("started following you on PULSE");
+    // Accept/reject + requests list endpoints.
+    expect(routes).toContain('"/pulse/users/:id/follow/respond"');
+    expect(routes).toContain('"/pulse/me/follow-requests"');
+    expect(routes).toContain("PULSE_FOLLOW_ACCEPTED");
+    expect(routes).toContain("No pending follow request from this user");
+    // Counts/lists are ACCEPTED only; existing rows default ACCEPTED.
+    expect(routes).toContain("status TEXT NOT NULL DEFAULT 'ACCEPTED'");
+    expect(routes).toContain("f.followee_id=u.id AND f.status='ACCEPTED'");
+    expect(routes).toContain("f.status='ACCEPTED'");
+    expect(read("migrations/migrate-pulse.sql")).toContain("pulse_follows ADD COLUMN IF NOT EXISTS status");
+    expect(read("src/db/schema/pulse.ts")).toContain('status: text("status")');
+    const js = read("public/pulse/pulse.js");
+    for (const s of ["Follow back", "Requested", "data-follow-respond", "Follow request sent", "request_pending"])
+      expect(js, s).toContain(s);
+  });
+});

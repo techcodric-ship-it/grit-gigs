@@ -59,7 +59,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   comments:{},openComments:{},savedPosts:null,profileUser:null,thread:null,
   missionFilter:{q:"",category:"",minReward:"",sort:""},missionsLoaded:false,
   bizTab:"dashboard",adminTab:"submissions",cache:{},cacheErr:{},loading:{},
-  following:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
+  following:[],requested:[],followerIds:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all"},
   commQuery:"",msgQuery:"",search:null,savedMissionIds:[],savedCommunitySlugs:[],
   homeStats:null,homePicks:null,homeSuggested:null,missionStats:null,walletTx:null};
@@ -67,6 +67,20 @@ const GRADS=["grad-a","grad-b","grad-c","grad-d","grad-e"];
 const gradFor=s=>GRADS[[...String(s||"p")].reduce((a,c)=>a+c.charCodeAt(0),0)%GRADS.length];
 const commOf=p=>state.communities.find(c=>c.slug===p.community||c.id===p.community_id||c.id===p.community)||null;
 const myId=()=>state.me?.user?.id||state.me?.id||null;
+function followStateOf(u){
+  const id=String(u?.id||"");
+  const st=u?.follow_status||u?.followStatus||null;
+  if(st==="ACCEPTED"||u?.is_following||u?.following||state.following.map(String).includes(id))return "ACCEPTED";
+  if(st==="PENDING"||state.requested.map(String).includes(id))return "PENDING";
+  return null;
+}
+function followsMe(u){return !!(u?.follows_me||u?.followsMe||state.followerIds.map(String).includes(String(u?.id||"")))}
+function followLabel(u){const s=followStateOf(u);return s==="ACCEPTED"?"Following":s==="PENDING"?"Requested":followsMe(u)?"Follow back":"Follow"}
+function followBtn(u,cls="btn soft small"){
+  if(!signedIn()||String(u.id)===String(myId()))return "";
+  const s=followStateOf(u);
+  return `<button class="${cls}${s?" is-follow-state":""}" data-follow="${u.id}" title="${s==="PENDING"?"Tap to cancel request":s==="ACCEPTED"?"Tap to unfollow":"Send follow request"}">${followLabel(u)}</button>`;
+}
 const isMine=p=>myId()&&String(p.author_id||p.user_id||p.authorId||"")===String(myId());
 function authorName(p){return p.author_name||p.author||p.user_name||(p.user&&p.user.name)||"Member"}
 function avatar(name,url,cls=""){
@@ -153,7 +167,7 @@ function postCard(p){
    <div class="menu-wrap"><button class="iconbtn" data-menu="${p.id}" aria-label="Post options" aria-haspopup="true">${icon("more")}</button>
    <div class="menu" id="menu-${p.id}" hidden>
      ${isMine(p)?`<button data-edit-post="${p.id}">${icon("edit")} Edit post</button><button data-delete-post="${p.id}">${icon("trash")} Delete post</button>`:""}
-     ${aid&&!isMine(p)?`<button data-user="${aid}">${icon("user")} View author</button><button data-follow="${aid}">${icon("users")} ${p.following_author?"Following author":"Follow author"}</button>`:""}
+     ${aid&&!isMine(p)?`<button data-user="${aid}">${icon("user")} View author</button><button data-follow="${aid}">${icon("users")} ${followLabel({id:aid,follow_status:p.author_follow_status,follows_me:p.author_follows_me})==="Follow"?"Follow author":followLabel({id:aid,follow_status:p.author_follow_status,follows_me:p.author_follows_me})+" author"}</button>`:""}
      <button data-save="${p.id}">${icon("bookmark")} ${saved?"Remove from saved":"Save post"}</button>
      ${!isMine(p)?`<button data-report="post:${p.id}">${icon("flag")} Report post</button>`:""}
    </div></div></div>
@@ -351,7 +365,7 @@ function userRow(u){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
   return `<div class="row-card">${avatar(name,u.avatar_url||u.profile_photo||u.avatar)}<div class="grow"><h3><button class="namelink" data-user="${u.id}">${esc(name)}</button></h3>
   <p class="meta">${[u.city?esc(u.city):"",Number(u.gritScore||u.grit_score||0)>300?"GritScore "+num(u.gritScore||u.grit_score):"New contributor",Number(u.followers_count||0)>0?num(u.followers_count)+" followers":""].filter(Boolean).join(" · ")}</p></div>
-  ${signedIn()&&String(u.id)!==String(myId())?`<button class="btn soft small" data-follow="${u.id}">${u.is_following||u.following?"Following":"Follow"}</button> <button class="btn ghost small" data-message-user="${u.id}">Message</button>`:""}</div>`;
+  ${signedIn()&&String(u.id)!==String(myId())?`${followBtn(u)} <button class="btn ghost small" data-message-user="${u.id}">Message</button>`:""}</div>`;
 }
 function viewCommunities(){
   const tab=state.tabs.communities;
@@ -675,7 +689,7 @@ function viewLeaderboard(){
     return `<div class="row-card rank-row${i<3?" rank-top":""}"><span class="rank-num rank-${i+1}">${i<3?icon("trophy"):num(x.rank||i+1)}${i<3?`<small>#${i+1}</small>`:""}</span>${avatar(name,x.avatar_url||x.avatar)}<div class="grow"><h3><button class="namelink" data-user="${x.id}">${esc(name)}</button>${x.is_me?" (you)":""}</h3>
     <p class="meta">${[x.city?esc(x.city):"",Number(x.approved||0)>0?num(x.approved)+" approved missions":"",Number(x.posts||0)>0?num(x.posts)+" posts":"",scoreLabel(x.gritScore??x.grit_score)==="Building score"?"Building score":"GritScore "+scoreLabel(x.gritScore??x.grit_score)].filter(Boolean).join(" · ")}</p></div>
     <strong class="rank-score">${scoreLabel(x.gritScore??x.grit_score)}</strong>
-    ${signedIn()&&String(x.id)!==String(myId())?`<button class="btn soft small" data-follow="${x.id}">${x.is_following||state.following.map(String).includes(String(x.id))?"Following":"Follow"}</button>`:""}</div>`}).join("")
+    ${followBtn(x)}</div>`}).join("")
     :emptyState(tab==="friends"?"No friends ranked yet":tab==="month"?"No activity this month yet":"No contributors here yet",
       tab==="friends"?"Follow contributors and they will be ranked here with you.":"Complete a mission or post something useful to appear here.",
       tab==="friends"?`<button class="btn" data-go="explore">Find people to follow</button>`:"")}</div>`;
@@ -700,6 +714,8 @@ function viewProfile(){
   load("me","/pulse/me");const gate=cacheView("me","Loading your profile.");if(gate)return head("Profile","","")+gate;
   const me=state.cache.me;state.me=me;const u=me.user||{},g=me.gritScore||{};
   const myPosts=state.posts.filter(p=>isMine(p));
+  load("followRequests","/pulse/me/follow-requests");
+  const fr=state.cache.followRequests||{};const incoming=asList(fr.incoming);
   return `${profileHeader(u,{posts:g.stats?.posts??u.posts_count,followers:u.followers_count,following:u.following_count,score:g.score},
     `<button class="btn small" data-go="gritscore">View GritScore</button>
      <button class="btn soft small" data-go="settings">Edit profile</button>
@@ -708,6 +724,7 @@ function viewProfile(){
   <div class="card about-card"><h3>About</h3><p>${esc(u.bio||"PULSE contributor")}</p>
   <div class="chips">${u.city?`<span class="chip">${icon("pin")} ${esc(u.city)}</span>`:""}${asList(u.skills_offered).map(x=>`<span class="chip">Offers: ${esc(x)}</span>`).join("")}${asList(u.skills_needed).map(x=>`<span class="chip">Needs: ${esc(x)}</span>`).join("")}${u.created_at?`<span class="chip">Joined ${fmtDate(u.created_at)}</span>`:""}</div></div>
   <div class="tabs"><button class="active">${icon("grid")}Posts</button><button data-go="saved">${icon("bookmark")}Saved</button><button data-go="mymissions">${icon("wallet")}My missions</button><button data-go="gritscore">${icon("shield")}Proof</button></div>
+  ${incoming.length?`<h3 class="section-title">Follow requests</h3><div class="list">${incoming.map(u=>{const nm=u.name||"Member";return `<div class="row-card">${avatar(nm,u.avatar)}<div class="grow"><h3><button class="namelink" data-user="${u.id}">${esc(nm)}</button></h3><p class="meta">Wants to follow you${u.city?" · "+esc(u.city):""}</p></div><button class="btn small" data-follow-respond="${u.id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${u.id}:0">Reject</button></div>`}).join("")}</div>`:""}
   <h3 class="section-title">Recent contributions</h3>
   <div class="feed">${myPosts.length?myPosts.map(postCard).join(""):emptyState("No posts in this feed yet","Your published posts will appear here.",`<button class="btn" data-go="create">Create post</button>`)}</div>`;
 }
@@ -717,11 +734,12 @@ function viewUserProfile(){
   const gate=cacheView("user:"+id,"Loading profile.");if(gate)return head("Profile","","")+gate;
   const d=state.cache["user:"+id]||{};const u=d.user||d;const st=d.stats||{};
   const posts=asList(d.posts);
-  const following=st.is_following||u.is_following||d.isFollowing||d.is_following;
+  const profUser={...u,id,follow_status:d.followStatus||st.follow_status,follows_me:d.followsMe||st.follows_me,is_following:st.is_following||d.isFollowing};
   return `<button class="linkbtn backlink" data-go="home">${icon("back")} Back</button>
   ${profileHeader(u,{posts:st.posts??u.posts_count??posts.length,followers:st.followers??d.followers??u.followers_count,following:st.following??d.following??u.following_count,score:d.gritScore?.score??u.gritScore??u.grit_score},
     signedIn()&&String(id)!==String(myId())
-      ?`<button class="btn small" data-follow="${id}">${following?"Following":"Follow"}</button>
+      ?`${followBtn(profUser,"btn small")}
+        ${d.incomingRequestPending||st.incoming_request_pending?`<button class="btn small" data-follow-respond="${id}:1">Accept request</button><button class="btn ghost small" data-follow-respond="${id}:0">Reject</button>`:""}
         <button class="btn soft small" data-message-user="${id}">Message</button>
         <button class="btn ghost small" data-report="user:${id}">Report</button>`
       :signedIn()?`<button class="btn soft small" data-go="settings">Edit profile</button>`
@@ -729,6 +747,7 @@ function viewUserProfile(){
   <div class="card about-card"><h3>About</h3><p>${esc(u.bio||"PULSE contributor")}</p>
   <div class="chips">${u.city?`<span class="chip">${icon("pin")} ${esc(u.city)}</span>`:""}${st.missions_completed!==undefined?`<span class="chip">${num(st.missions_completed)} missions completed</span>`:""}${d.businessProfile?`<span class="chip">${esc(d.businessProfile.brand_name||"Business")}${d.businessProfile.verification_status?" · "+esc(d.businessProfile.verification_status):""}</span>`:""}</div></div>
   <div class="tabs"><button class="active">${icon("grid")}Posts</button></div>
+  ${incoming.length?`<h3 class="section-title">Follow requests</h3><div class="list">${incoming.map(u=>{const nm=u.name||"Member";return `<div class="row-card">${avatar(nm,u.avatar)}<div class="grow"><h3><button class="namelink" data-user="${u.id}">${esc(nm)}</button></h3><p class="meta">Wants to follow you${u.city?" · "+esc(u.city):""}</p></div><button class="btn small" data-follow-respond="${u.id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${u.id}:0">Reject</button></div>`}).join("")}</div>`:""}
   <h3 class="section-title">Recent contributions</h3>
   <div class="feed">${posts.length?posts.map(postCard).join(""):emptyState("No posts yet","This contributor has not posted yet.")}</div>`;
 }
@@ -884,9 +903,10 @@ function viewNotifications(){
   ${tabs}
   <div class="act-head"><div class="act-title"><h4>Activity</h4>${unread?`<span class="act-chip">${unread} unread</span>`:""}</div>
   <button class="readall" data-notif-read>${icon("check")}<span>Mark all read</span></button></div>
-  ${rows.length?`<div class="ntf-card">${rows.map(n=>`<button class="ntf as-button ${n.is_read?"":"unread"}" data-notif='${esc(JSON.stringify({id:n.id||"",type:n.type||"",title:n.title||"",isRead:!!n.is_read,link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
-    <span class="ntf-ico">${icon("bell")}</span><span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
-    <span class="ntf-msg">${esc(n.message||n.body||"")}</span><span class="ntf-ago">${timeAgo(n.created_at)}</span></span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</button>`).join("")}</div>`
+  ${rows.length?`<div class="ntf-card">${rows.map(n=>`<div class="ntf as-button ${n.is_read?"":"unread"}" role="button" tabindex="0" data-notif='${esc(JSON.stringify({id:n.id||"",type:n.type||"",title:n.title||"",isRead:!!n.is_read,link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
+    <span class="ntf-ico">${icon(n.type==="PULSE_FOLLOW_REQUEST"?"users":"bell")}</span><span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
+    <span class="ntf-msg">${esc(n.message||n.body||"")}</span><span class="ntf-ago">${timeAgo(n.created_at)}</span>
+    ${n.type==="PULSE_FOLLOW_REQUEST"&&n.request_pending&&n.actor_id?`<span class="ntf-actions"><button class="btn small" data-follow-respond="${n.actor_id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${n.actor_id}:0">Reject</button></span>`:""}</span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</div>`).join("")}</div>`
     :emptyState(filter!=="all"?"Nothing in this tab yet":"No notifications yet",filter!=="all"?"Notifications of this kind will appear here.":"Approvals, replies and payment updates will appear here.")}`;
 }
 async function openNotification(n){
@@ -1452,6 +1472,8 @@ function applyBootstrap(d){
   if(d.stats&&!state.homeStats)state.homeStats=d.stats;
   if(d.me){state.me=d.me;state.joined=Array.isArray(d.me.joined)?d.me.joined:(d.me.user?.joined||state.joined);
     state.following=Array.isArray(d.me.followingIds)?d.me.followingIds:state.following;
+    state.requested=Array.isArray(d.me.requestedIds)?d.me.requestedIds:state.requested;
+    state.followerIds=Array.isArray(d.me.followerIds)?d.me.followerIds:state.followerIds;
     if(Array.isArray(d.me.savedMissionIds))state.savedMissionIds=d.me.savedMissionIds;
     if(Array.isArray(d.me.savedCommunitySlugs))state.savedCommunitySlugs=d.me.savedCommunitySlugs}
   const unread=d.unread||d.unreadCounts||d.counts||{};
@@ -1485,7 +1507,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -1641,16 +1663,30 @@ document.addEventListener("click",async e=>{
       if(p)p.saved_by_me=r?.saved??!p.saved_by_me;
       invalidatePrefix("saved:");render();toast(p&&p.saved_by_me?"Saved to your profile":"Removed from saved");
     }
+    else if(d.followRespond){
+      if(!requireAuth())return;
+      const[uid,v]=d.followRespond.split(":");
+      const r=await busy(t,()=>post(`/pulse/users/${uid}/follow/respond`,{accept:v==="1"}));
+      if(v==="1")state.followerIds=[...new Set([...state.followerIds,uid])];
+      if(r&&r.unreadNotifications!==undefined)state.unread.notifications=Number(r.unreadNotifications);
+      Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(n=>{if(String(n.actor_id)===String(uid)){n.request_pending=false;n.is_read=true}}));
+      if(state.cache.followRequests)state.cache.followRequests.incoming=asList(state.cache.followRequests.incoming).filter(u=>String(u.id)!==String(uid));
+      if(state.cache["user:"+uid]){state.cache["user:"+uid].incomingRequestPending=false;if(state.cache["user:"+uid].stats)state.cache["user:"+uid].stats.incoming_request_pending=false}
+      invalidate("followRequests");
+      render();toast(v==="1"?"Follow request accepted":"Follow request rejected");
+    }
     else if(d.follow){
       if(!requireAuth())return;
       const r=await busy(t,()=>post(`/pulse/users/${d.follow}/follow`,{}));
-      const following=r?.following??r?.is_following;
-      if(state.cache["user:"+d.follow]){const u=state.cache["user:"+d.follow].user||state.cache["user:"+d.follow];u.is_following=following??!u.is_following;
-        if(r?.followers!==undefined)u.followers_count=r.followers}
-      state.leaderboard.forEach(x=>{if(String(x.id)===String(d.follow))x.is_following=following??!x.is_following});
-      if(following===true)state.following=[...new Set([...state.following,d.follow])];
-      if(following===false)state.following=state.following.filter(x=>String(x)!==String(d.follow));
-      render();toast(following===false?"Unfollowed":"Following");
+      const status=r?.status??null;
+      const apply=u=>{if(!u)return;u.follow_status=status;u.is_following=status==="ACCEPTED";if(r?.followers!==undefined){u.followers_count=r.followers;u.followers=r.followers}};
+      if(state.cache["user:"+d.follow]){apply(state.cache["user:"+d.follow]);apply(state.cache["user:"+d.follow].user);
+        if(state.cache["user:"+d.follow].stats){state.cache["user:"+d.follow].stats.follow_status=status;state.cache["user:"+d.follow].stats.is_following=status==="ACCEPTED";if(r?.followers!==undefined)state.cache["user:"+d.follow].stats.followers=r.followers}}
+      state.leaderboard.forEach(x=>{if(String(x.id)===String(d.follow))apply(x)});
+      asList(state.explore?.people).forEach(x=>{if(String(x.id)===String(d.follow))apply(x)});
+      state.following=status==="ACCEPTED"?[...new Set([...state.following,d.follow])]:state.following.filter(x=>String(x)!==String(d.follow));
+      state.requested=status==="PENDING"?[...new Set([...state.requested,d.follow])]:state.requested.filter(x=>String(x)!==String(d.follow));
+      render();toast(status==="PENDING"?"Follow request sent":r?.action==="cancelled"?"Follow request cancelled":"Unfollowed");
     }
     else if(d.deletePost){
       if(!confirm("Delete this post? This cannot be undone."))return;
