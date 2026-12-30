@@ -178,6 +178,12 @@ app.use("/prep", (_req, res) => {
 app.use("/gritscore", makeGritScorePages(publicPath));
 app.get("/score/:slug", makeScorePage(publicPath));
 
+// PULSE is the live platform home.
+app.get("/", (_req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+  res.sendFile(path.join(publicPath, "pulse.html"));
+});
+
 app.use(express.static(publicPath, {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith(".html")) {
