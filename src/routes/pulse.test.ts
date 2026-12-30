@@ -345,7 +345,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-7"])
+      "Advanced targeting is Business Pro", "brand-yellow-8"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -377,7 +377,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   it("live search shows grouped results while typing in topbar and Explore", () => {
     const js = read("public/pulse/pulse.js");
     for (const s of ["liveSearch", "liveDropHtml", "exploreSearch", "exploreSearchBody",
-      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-7"])
+      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-8"])
       expect(js + read("public/pulse.html"), s).toContain(s);
     expect(js).toContain("},250);");
     expect(read("public/pulse/pulse.css")).toContain(".live-drop");
@@ -414,10 +414,43 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["MSG_REACTIONS", "Pulse Love", "reactionIcon", "openMsgMenu",
       "contextmenu", "pointerdown", "data-msg-reply", "data-msg-copy", "data-msg-forward",
       "data-msg-save", "Save / Download", "msgFile", "/pulse/uploads?purpose=message",
-      "brand-yellow-7"])
+      "brand-yellow-8"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     const css = read("public/pulse/pulse.css");
     for (const x of [".msg-menu", ".msg-reaction-bar", ".msg-media", ".msg-reply-bar", ".msg-attach-btn"])
+      expect(css, x).toContain(x);
+  });
+  it("reactions are colourful and icon buttons are clearly visible", () => {
+    const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
+    for (const x of ["reactionStyle", "--rc:", "--rc-soft:", "#FF2E63", "#7C3AED",
+      "#F97316", "#059669", "#EAB308", "#0284C7", "react-${r[0]}"])
+      expect(js, x).toContain(x);
+    for (const x of [".msg-reaction-btn{background:var(--rc-soft)",
+      ".msg-reaction-btn.mine{background:linear-gradient(135deg,var(--rc),var(--rc2))",
+      ".msg-reaction-chip.mine{background:linear-gradient(135deg,var(--rc),var(--rc2))",
+      ".msg-actions-btn{width:34px;height:34px;background:#111111;color:#FFC400",
+      "border:2px solid #FFC400;opacity:1", ".menu-wrap .iconbtn",
+      ".topactions [data-iconbtn]", ".modal-head .iconbtn{background:#111111"])
+      expect(css, x).toContain(x);
+  });
+  it("stat cards are clean premium with no side strip or glow blob", () => {
+    const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
+    expect(js).toContain('<div class="stat-top"><span class="stat-ico">');
+    for (const x of [".stat-top{", ".stat{position:relative;overflow:hidden;min-height:138px",
+      "border:1.5px solid #F0DFA8", "background-image:radial-gradient(rgba(217,164,0,.55)"])
+      expect(css, x).toContain(x);
+    expect(css).not.toContain("inset:0 auto 0 0;width:5px");
+    expect(css).not.toContain("left:0;top:0;bottom:0;width:5px");
+    expect(css).not.toContain("right:-26px;top:-26px");
+  });
+  it("hero is a 3-slide swipe carousel with real features, no fake numbers", () => {
+    const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
+    for (const x of ["HERO_SLIDES", "Communities", "Earn missions", "GritScore proof",
+      "initHeroCarousel", "data-hero-dot", "pointerdown", "pointermove", "pointerup",
+      "heroAuto", "prefers-reduced-motion", "ArrowRight"])
+      expect(js, x).toContain(x);
+    for (const x of [".hero-carousel", ".hero-track", ".hero-slide", ".hero-dot.on i",
+      "touch-action:pan-y"])
       expect(css, x).toContain(x);
   });
   it("cards are rich black/yellow, not plain boring white", () => {
