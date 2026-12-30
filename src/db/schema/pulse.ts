@@ -262,3 +262,11 @@ export const pulseSavedCommunitiesTable = pgTable("pulse_saved_communities", {
   communitySlug: text("community_slug").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => [uniqueIndex("pulse_saved_communities_user_slug_uidx").on(t.userId, t.communitySlug)]);
+
+// One-time fresh-start marker: its presence stops the 2026-12-31 reset from
+// ever running again and erasing real post-launch activity or earnings.
+export const pulsePlatformResetsTable = pgTable("pulse_platform_resets", {
+  id: text("id").primaryKey(),
+  summary: jsonb("summary").default({}).notNull(),
+  appliedAt: timestamp("applied_at").defaultNow().notNull(),
+});
