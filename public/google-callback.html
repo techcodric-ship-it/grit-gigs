@@ -3,7 +3,7 @@
 <head>
     <link rel="icon" href="/favicon.ico?v=11"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=11"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=11"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=11"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5"/>
 <meta charset="UTF-8"><title>Signing in...</title>
-<style>body{background:linear-gradient(135deg,#fbfaff,#f0eaff 55%,#e4d8ff);color:#17151d;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;font-family:Inter,system-ui,sans-serif;padding:20px;box-sizing:border-box}.card{background:rgba(255,255,255,.94);border:1px solid #e6defc;border-radius:22px;box-shadow:0 24px 60px rgba(53,28,120,.16);padding:34px 40px;text-align:center}.spinner{width:34px;height:34px;margin:0 auto;border:3px solid #e4d8ff;border-top-color:#6C3FE8;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}p{color:#6b6780;margin:16px 0 0;font-size:14.5px;font-weight:600}</style>
+<style>body{background:#F7F9FC;color:#0B1E4B;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;font-family:Inter,system-ui,sans-serif;padding:20px;box-sizing:border-box}.card{background:rgba(255,255,255,.94);border:1px solid #E8F1FF;border-radius:22px;box-shadow:0 24px 60px rgba(53,28,120,.16);padding:34px 40px;text-align:center}.spinner{width:34px;height:34px;margin:0 auto;border:3px solid #e4d8ff;border-top-color:#2563FF;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}p{color:#6b6780;margin:16px 0 0;font-size:14.5px;font-weight:600}</style>
 </head>
 <body>
 <div class="card"><div class="spinner"></div><p>Completing sign-in...</p></div>
@@ -25,7 +25,7 @@
     var retry = document.createElement('a');
     retry.href = '/?login=1';
     retry.textContent = 'Try again';
-    retry.style.cssText = 'display:inline-block;margin-top:14px;padding:11px 24px;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;border-radius:12px;text-decoration:none;font-weight:700;box-shadow:0 8px 20px rgba(108,63,232,.30);';
+    retry.style.cssText = 'display:inline-block;margin-top:14px;padding:11px 24px;background:#2563FF;color:#fff;border-radius:12px;text-decoration:none;font-weight:700;box-shadow:0 8px 20px rgba(108,63,232,.30);';
     wrap.appendChild(p);
     wrap.appendChild(retry);
     document.body.appendChild(wrap);
@@ -45,7 +45,7 @@
       localStorage.setItem('se_token', accessToken);
       localStorage.setItem('se_refresh', refreshToken);
       localStorage.setItem('se_user', JSON.stringify(user));
-      window.location.href = '/feed';
+      window.location.href = '/';
     } else {
       document.body.textContent = 'Error processing sign-in';
     }
