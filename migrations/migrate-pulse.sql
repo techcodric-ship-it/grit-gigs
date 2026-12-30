@@ -72,3 +72,147 @@ removed_posts AS (
   UPDATE pulse_posts SET status='REMOVED'
    WHERE community_slug IN (SELECT slug FROM target) AND status='ACTIVE' RETURNING 1)
 DELETE FROM pulse_communities WHERE slug IN (SELECT slug FROM target);
+
+-- Fresh start requested 2026-12-31: no fake/test platform data and every
+-- wallet starts again at Rs 0. This is deliberately one-time (marker row +
+-- advisory lock): later deploys/API calls must never erase real earnings.
+-- Real user accounts/profiles/auth, legacy barter/GritScore proof and PULSE
+-- settings are preserved. PULSE activity/content, business/mission/payment
+-- records, wallet history/withdrawals/transactions, exact legacy seed posts
+-- and demo+@example.invalid accounts are cleared.
+CREATE TABLE IF NOT EXISTS pulse_platform_resets (
+  id TEXT PRIMARY KEY,
+  summary JSONB NOT NULL DEFAULT '{}',
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS freelance_wallets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  balance NUMERIC(12,2) NOT NULL DEFAULT 0,
+  bonus_balance NUMERIC(12,2) NOT NULL DEFAULT 0,
+  total_earned NUMERIC(12,2) NOT NULL DEFAULT 0,
+  total_spent NUMERIC(12,2) NOT NULL DEFAULT 0,
+  total_withdrawn NUMERIC(12,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS bonus_balance NUMERIC(12,2) DEFAULT 0 NOT NULL;
+ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS total_earned NUMERIC(12,2) DEFAULT 0 NOT NULL;
+ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS total_spent NUMERIC(12,2) DEFAULT 0 NOT NULL;
+ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS total_withdrawn NUMERIC(12,2) DEFAULT 0 NOT NULL;
+ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now() NOT NULL;
+DO $$
+DECLARE
+  summary JSONB;
+  wallet_balance_before NUMERIC := 0;
+  wallet_rows_before BIGINT := 0;
+  withdrawal_rows_before BIGINT := 0;
+  transaction_rows_before BIGINT := 0;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtext('gritgigs-pulse-fresh-start-2026-12-31'));
+  IF EXISTS (SELECT 1 FROM pulse_platform_resets WHERE id='pulse-fresh-start-2026-12-31') THEN
+    RETURN;
+  END IF;
+
+  SELECT COALESCE(SUM(balance),0), COUNT(*) INTO wallet_balance_before, wallet_rows_before
+    FROM freelance_wallets;
+  IF to_regclass('public.withdrawal_requests') IS NOT NULL THEN
+    EXECUTE 'SELECT COUNT(*) FROM withdrawal_requests' INTO withdrawal_rows_before;
+  END IF;
+  IF to_regclass('public.transactions') IS NOT NULL THEN
+    EXECUTE 'SELECT COUNT(*) FROM transactions' INTO transaction_rows_before;
+  END IF;
+
+  summary := jsonb_build_object(
+    'real_users_preserved', (SELECT COUNT(*) FROM users WHERE email NOT LIKE 'demo+%@example.invalid'),
+    'demo_users_cleared', (SELECT COUNT(*) FROM users WHERE email LIKE 'demo+%@example.invalid'),
+    'communities_cleared', (SELECT COUNT(*) FROM pulse_communities),
+    'posts_cleared', (SELECT COUNT(*) FROM pulse_posts),
+    'missions_cleared', (SELECT COUNT(*) FROM pulse_missions),
+    'campaigns_cleared', (SELECT COUNT(*) FROM pulse_campaigns),
+    'pulse_ledger_cleared', (SELECT COUNT(*) FROM pulse_ledger),
+    'wallet_rows_before', wallet_rows_before,
+    'wallet_balance_before', wallet_balance_before,
+    'withdrawals_cleared', withdrawal_rows_before,
+    'transactions_cleared', transaction_rows_before,
+    'preserved', 'real users, profiles, auth, legacy barter/GritScore proof, PULSE settings'
+  );
+
+  -- Exact starter posts from scripts/seed-community.ts (fake wins, prices,
+  -- likes and comments attributed to the earliest real users), plus demo
+  -- marketplace posts. A real post with different text is never touched.
+  IF to_regclass('public.community_posts') IS NOT NULL THEN
+    EXECUTE $seed$
+      DELETE FROM community_posts WHERE content IN (
+        'Just closed my first ₹15,000 freelance logo project. 3 days of work, 1 happy client. If I can do it from my hostel room, so can you.',
+        'Logo + full brand kit for small businesses. 3 revisions, PNG + SVG + social media pack. DM to order.',
+        'I can teach spoken English and interview practice if you teach me Excel + Google Sheets for my gig work. 2 sessions, fully remote.',
+        'Biggest lesson after 6 months of gig work: never send your deliverable before payment. Escrow or upfront 50%. Saved me from 3 deadbeat clients already.',
+        'Cleared a full day of gig deliveries this week. ₹2,100 in one day. Not much, but it is mine. Building steady.',
+        'Content writing for websites + Instagram. ₹999 per blog post, SEO friendly, unlimited small edits. 3 days delivery.',
+        'Took a small loan to buy a second-hand laptop just for gig work. 2 months later, it has already paid itself off. Invest in your own hustle first.'
+      ) OR user_id IN (SELECT id FROM users WHERE email LIKE 'demo+%@example.invalid')
+    $seed$;
+  END IF;
+  IF to_regclass('public.barter_matches') IS NOT NULL THEN
+    EXECUTE $seed$
+      DELETE FROM barter_matches
+       WHERE user1_id IN (SELECT id FROM users WHERE email LIKE 'demo+%@example.invalid')
+          OR user2_id IN (SELECT id FROM users WHERE email LIKE 'demo+%@example.invalid')
+    $seed$;
+  END IF;
+
+  -- Clear all pre-launch PULSE activity in foreign-key order. Settings stay,
+  -- so a real user's preferences/UPI choice are not lost in the fresh start.
+  DELETE FROM pulse_disputes;
+  DELETE FROM pulse_reports;
+  DELETE FROM pulse_poll_votes;
+  DELETE FROM pulse_saves;
+  DELETE FROM pulse_post_likes;
+  DELETE FROM pulse_post_votes;
+  DELETE FROM pulse_comments;
+  DELETE FROM pulse_saved_missions;
+  DELETE FROM pulse_submissions;
+  DELETE FROM pulse_payments;
+  DELETE FROM pulse_campaigns;
+  DELETE FROM pulse_missions;
+  DELETE FROM pulse_posts;
+  DELETE FROM pulse_saved_communities;
+  DELETE FROM pulse_community_members;
+  DELETE FROM pulse_communities;
+  DELETE FROM pulse_messages;
+  DELETE FROM pulse_follows;
+  DELETE FROM pulse_subscriptions;
+  DELETE FROM pulse_business_team;
+  DELETE FROM pulse_business_profiles;
+  DELETE FROM pulse_uploads;
+  DELETE FROM pulse_ledger;
+  DELETE FROM pulse_audit_logs;
+
+  IF to_regclass('public.notifications') IS NOT NULL THEN
+    EXECUTE 'DELETE FROM notifications WHERE left(type,6)=''PULSE_''';
+  END IF;
+  IF to_regclass('public.withdrawal_requests') IS NOT NULL THEN
+    EXECUTE 'DELETE FROM withdrawal_requests';
+  END IF;
+  IF to_regclass('public.transactions') IS NOT NULL THEN
+    EXECUTE 'DELETE FROM transactions';
+  END IF;
+
+  -- Only fabricated demo accounts are removed; every real user stays.
+  DELETE FROM users WHERE email LIKE 'demo+%@example.invalid';
+
+  -- Every remaining real user gets an explicit Rs 0 wallet.
+  UPDATE freelance_wallets
+     SET balance=0, bonus_balance=0, total_earned=0, total_spent=0,
+         total_withdrawn=0, updated_at=now();
+  INSERT INTO freelance_wallets
+    (user_id,balance,bonus_balance,total_earned,total_spent,total_withdrawn,updated_at)
+  SELECT u.id,0,0,0,0,0,now() FROM users u
+   WHERE NOT EXISTS (SELECT 1 FROM freelance_wallets w WHERE w.user_id=u.id);
+
+  INSERT INTO pulse_audit_logs (actor_user_id,action,target_type,target_id,detail)
+  VALUES (NULL,'FRESH_START','platform','pulse-fresh-start-2026-12-31',summary);
+  INSERT INTO pulse_platform_resets (id,summary)
+  VALUES ('pulse-fresh-start-2026-12-31',summary);
+END $$;
