@@ -63,7 +63,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   bizTab:"dashboard",adminTab:"submissions",cache:{},cacheErr:{},cacheAt:{},loading:{},
   following:[],requested:[],followerIds:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all"},
-  commQuery:"",msgQuery:"",search:null,savedMissionIds:[],savedCommunitySlugs:[],
+  commQuery:"",msgQuery:"",exploreQuery:"",exploreSearch:null,followBackPrompt:null,search:null,savedMissionIds:[],savedCommunitySlugs:[],
   homeStats:null,homePicks:null,homeSuggested:null,missionStats:null,walletTx:null};
 const GRADS=["grad-a","grad-b","grad-c","grad-d","grad-e"];
 const gradFor=s=>GRADS[[...String(s||"p")].reduce((a,c)=>a+c.charCodeAt(0),0)%GRADS.length];
@@ -83,6 +83,16 @@ function followBtn(u,cls="btn soft small"){
   const s=followStateOf(u);
   return `<button class="${cls}${s?" is-follow-state":""}" data-follow="${u.id}" title="${s==="PENDING"?"Tap to cancel request":s==="ACCEPTED"?"Tap to unfollow":"Send follow request"}">${followLabel(u)}</button>`;
 }
+
+function followBackPromptHtml(){
+  const fp=state.followBackPrompt;if(!fp)return "";
+  if(followStateOf({id:fp.id}))return "";
+  return `<div class="card followback-prompt"><span class="live-ico">${icon("users")}</span>
+    <div class="grow"><strong>${esc(fp.name||"They")} now follow${fp.name?"s":""} you</strong>
+    <p class="meta">Follow back? They will need to accept your request.</p></div>
+    ${followBtn({id:fp.id,follows_me:true},"btn small")}
+    <button class="btn ghost small" data-followback-dismiss>Not now</button></div>`;
+}
 const isMine=p=>myId()&&String(p.author_id||p.user_id||p.authorId||"")===String(myId());
 function authorName(p){return p.author_name||p.author||p.user_name||(p.user&&p.user.name)||"Member"}
 function avatar(name,url,cls=""){
@@ -99,7 +109,7 @@ function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
 function statCard(ic,label,val,sub=""){return `<div class="stat"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-5" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-6" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -229,7 +239,7 @@ function heroHtml(){
  <button class="btn hero-ghost" data-go="communities">Join Communities</button>${signedIn()?"":googleBtn("hero-google")}</div>
  <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
  <div class="hero-art"><span class="float-chip fc1">${icon("users")}</span><span class="float-chip fc2">${icon("message")}</span><span class="float-chip fc3">${icon("briefcase")}</span>
- <img src="/pulse/logo-mark.png?v=brand-yellow-5" alt="" class="hero-mark"></div></section>`;
+ <img src="/pulse/logo-mark.png?v=brand-yellow-6" alt="" class="hero-mark"></div></section>`;
 }
 function composerHtml(){
  const u=state.me?.user||state.me||{};
@@ -325,8 +335,11 @@ function viewExplore(){
   const users=asList(ex.people).length?asList(ex.people):state.leaderboard;
   const tab=state.tabs.explore;
   const tabs=tabsHtml("explore",[["foryou","For you"],["posts","Posts"],["people","People"],["communities","r/Communities"],["missions","Missions"]]);
+  const searchBox=`<label class="searchbox explore-search">${icon("search")}<input id="exploreSearch" type="search" value="${esc(state.exploreQuery)}" placeholder="Search people, communities, missions, posts..." aria-label="Search Explore" autocomplete="off"></label>`;
+  if(state.exploreQuery.trim().length>=2)
+    return `${head("Explore","Discover what is real","Trending posts, communities and paid missions from the live platform.")}${tabs}${searchBox}<div id="exploreResults">${exploreSearchBody(tab)}</div>`;
   if(!posts.length&&!comms.length&&!miss.length&&!users.length)
-    return `${head("Explore","Discover what is real","Trending posts, communities and paid missions.")}${tabs}${state.explore===null?loadingState("Loading explore."):emptyState("Nothing to explore yet","Communities, posts and missions will appear here as people join.",signedIn()?`<button class="btn" data-go="create">Create the first post</button>`:`<button class="btn" data-auth="signup">Create free account</button>`)}`;
+    return `${head("Explore","Discover what is real","Trending posts, communities and paid missions.")}${tabs}${searchBox}<div id="exploreResults">${state.explore===null?loadingState("Loading explore."):emptyState("Nothing to explore yet","Communities, posts and missions will appear here as people join.",signedIn()?`<button class="btn" data-go="create">Create the first post</button>`:`<button class="btn" data-auth="signup">Create free account</button>`)}</div>`;
   const tiles=posts.slice(0,9).map((p,i)=>{
     const img=(Array.isArray(p.media)?p.media[0]:null);
     const url=typeof img==="string"?img:img?.url;
@@ -343,7 +356,7 @@ function viewExplore(){
   ${comms.length?`<h3 class="section-title">Suggested communities</h3><div class="list">${comms.slice(0,6).map(c=>communityRow(normCommunity(c))).join("")}</div>`:""}
   ${users.length?`<h3 class="section-title">People to follow</h3><div class="list">${users.slice(0,6).map(userRow).join("")}</div>`:""}
   ${miss.length?`<h3 class="section-title">Paid missions</h3><div class="list">${miss.slice(0,4).map(missionCard).join("")}</div>`:""}`;
-  return `${head("Explore","Discover what is real","Trending posts, communities and paid missions from the live platform.")}${tabs}${tab==="foryou"?foryou:sec[tab]}`;
+  return `${head("Explore","Discover what is real","Trending posts, communities and paid missions from the live platform.")}${tabs}${searchBox}<div id="exploreResults">${tab==="foryou"?foryou:sec[tab]}</div>`;
 }
 function normCommunity(c){return {id:c.id,slug:c.slug||String(c.name||"").replace(/^r\//,""),name:c.name||("r/"+c.slug),
   title:c.title||c.name||c.slug,members:c.members??c.member_count??0,description:c.description||"",
@@ -704,7 +717,7 @@ function viewLeaderboard(){
 /* ---------- Profile (own + other users), settings ---------- */
 function profileHeader(u,stats,actions){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
-  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-5" alt="" class="cover-mark"></div>
+  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-6" alt="" class="cover-mark"></div>
   <div class="profile-head"><span class="ring profile-ring" style="width:96px;height:96px">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span>
   <div class="grow"><h1 style="margin:0;font:800 28px Syne,sans-serif">${esc(name)}${u.is_verified||u.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""}</h1>
   <div class="meta">${esc(u.bio||"PULSE contributor")}${u.city?" · "+esc(u.city):""}</div>
@@ -736,6 +749,7 @@ function viewProfile(){
      <button class="btn soft small" data-go="settings">Edit profile</button>
      <label class="btn ghost small file-btn">Change photo<input type="file" accept="image/*" data-avatar-upload hidden></label>
      <button class="btn ghost small" data-logout>Log out</button>`)}
+  ${followBackPromptHtml()}
   ${me._error?`<div class="card profile-error"><p>Profile refresh failed: ${esc(me._error)}</p><button class="btn soft small" data-retry="me">Retry</button></div>`:""}
   <div class="card about-card"><h3>About</h3><p>${esc(u.bio||"PULSE contributor")}</p>
   <div class="chips">${u.city?`<span class="chip">${icon("pin")} ${esc(u.city)}</span>`:""}${asList(u.skills_offered).map(x=>`<span class="chip">Offers: ${esc(x)}</span>`).join("")}${asList(u.skills_needed).map(x=>`<span class="chip">Needs: ${esc(x)}</span>`).join("")}${u.created_at?`<span class="chip">Joined ${fmtDate(u.created_at)}</span>`:""}</div></div>
@@ -938,10 +952,12 @@ function viewNotifications(){
   ${tabs}
   <div class="act-head"><div class="act-title"><h4>Activity</h4>${unread?`<span class="act-chip">${unread} unread</span>`:""}</div>
   <button class="readall" data-notif-read>${icon("check")}<span>Mark all read</span></button></div>
+  ${followBackPromptHtml()}
   ${rows.length?`<div class="ntf-card">${rows.map(n=>`<div class="ntf as-button ${n.is_read?"":"unread"}" role="button" tabindex="0" data-notif='${esc(JSON.stringify({id:n.id||"",type:n.type||"",title:n.title||"",isRead:!!n.is_read,link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
     <span class="ntf-ico">${icon(n.type==="PULSE_FOLLOW_REQUEST"?"users":"bell")}</span><span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
     <span class="ntf-msg">${esc(n.message||n.body||"")}</span><span class="ntf-ago">${timeAgo(n.created_at)}</span>
-    ${n.type==="PULSE_FOLLOW_REQUEST"&&n.request_pending&&n.actor_id?`<span class="ntf-actions"><button class="btn small" data-follow-respond="${n.actor_id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${n.actor_id}:0">Reject</button></span>`:""}</span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</div>`).join("")}</div>`
+    ${n.type==="PULSE_FOLLOW_REQUEST"&&n.request_pending&&n.actor_id?`<span class="ntf-actions"><button class="btn small" data-follow-respond="${n.actor_id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${n.actor_id}:0">Reject</button></span>`
+    :n.type==="PULSE_FOLLOW_REQUEST"&&n.actor_id&&followsMe({id:n.actor_id})&&!followStateOf({id:n.actor_id})?`<span class="ntf-actions">${followBtn({id:n.actor_id,follows_me:true},"btn small")}</span>`:""}</span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</div>`).join("")}</div>`
     :emptyState(filter!=="all"?"Nothing in this tab yet":"No notifications yet",filter!=="all"?"Notifications of this kind will appear here.":"Approvals, replies and payment updates will appear here.")}`;
 }
 async function openNotification(n){
@@ -1208,7 +1224,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-5" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-6" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1339,7 +1355,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-5" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-6" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1583,7 +1599,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -1740,11 +1756,15 @@ document.addEventListener("click",async e=>{
       if(p)p.saved_by_me=r?.saved??!p.saved_by_me;
       invalidatePrefix("saved:");render();toast(p&&p.saved_by_me?"Saved to your profile":"Removed from saved");
     }
+    else if(t.hasAttribute("data-followback-dismiss")){state.followBackPrompt=null;render()}
     else if(d.followRespond){
       if(!requireAuth())return;
       const[uid,v]=d.followRespond.split(":");
+      const reqName=asList(state.cache.followRequests?.incoming).find(u=>String(u.id)===String(uid))?.name
+        ||state.cache["user:"+uid]?.user?.name||state.cache["user:"+uid]?.name||null;
       const r=await busy(t,()=>post(`/pulse/users/${uid}/follow/respond`,{accept:v==="1"}));
-      if(v==="1")state.followerIds=[...new Set([...state.followerIds,uid])];
+      if(v==="1"){state.followerIds=[...new Set([...state.followerIds,uid])];
+        state.followBackPrompt=followStateOf({id:uid})?null:{id:uid,name:reqName}}
       if(r&&r.unreadNotifications!==undefined)state.unread.notifications=Number(r.unreadNotifications);
       Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(n=>{if(String(n.actor_id)===String(uid)){n.request_pending=false;n.is_read=true}}));
       if(state.cache.followRequests)state.cache.followRequests.incoming=asList(state.cache.followRequests.incoming).filter(u=>String(u.id)!==String(uid));
@@ -1763,6 +1783,7 @@ document.addEventListener("click",async e=>{
       asList(state.explore?.people).forEach(x=>{if(String(x.id)===String(d.follow))apply(x)});
       state.following=status==="ACCEPTED"?[...new Set([...state.following,d.follow])]:state.following.filter(x=>String(x)!==String(d.follow));
       state.requested=status==="PENDING"?[...new Set([...state.requested,d.follow])]:state.requested.filter(x=>String(x)!==String(d.follow));
+      if(state.followBackPrompt&&String(state.followBackPrompt.id)===String(d.follow)&&status)state.followBackPrompt=null;
       render();toast(status==="PENDING"?"Follow request sent":r?.action==="cancelled"?"Follow request cancelled":"Unfollowed");
     }
     else if(d.deletePost){
@@ -2038,6 +2059,102 @@ async function runSearch(q,tab=state.tabs.search){
     state.view="search";render();
   }catch(err){toast("Search failed: "+err.message)}
 }
+
+/* ---------- Live search: results while typing ---------- */
+function exploreSearchBody(tab){
+  const r=state.exploreSearch;
+  if(!r||r.q!==state.exploreQuery.trim())return loadingState("Searching.");
+  const users=r.users.map(u=>userRow({...u,avatar_url:u.avatar_url||u.avatar})).join("");
+  const comms=r.communities.map(c=>communityRow(normCommunity(c))).join("");
+  const miss=r.missions.map(m=>missionCard(normMission(m))).join("");
+  const posts=r.posts.map(postRow).join("");
+  const empty=emptyState("No results","Nothing matched \""+esc(r.q)+"\" yet. Try another name or keyword.");
+  const sec=(t,html)=>html?`<h3 class="section-title">${t}</h3><div class="list">${html}</div>`:"";
+  if(tab==="people")return users?`<div class="list">${users}</div>`:empty;
+  if(tab==="communities")return comms?`<div class="list">${comms}</div>`:empty;
+  if(tab==="missions")return miss?`<div class="list">${miss}</div>`:empty;
+  if(tab==="posts")return posts?`<div class="list">${posts}</div>`:empty;
+  return sec("People",users)+sec("Communities",comms)+sec("Missions",miss)+sec("Posts",posts)||empty;
+}
+function postRow(p){return `<div class="row-card"><div class="grow"><h3>${esc(p.title)}</h3><p class="meta">r/${esc(String(p.community||"").replace(/^r\//,""))} - ${timeAgo(p.created_at)}</p></div><button class="btn soft small" data-open-post="${p.id}">Open</button></div>`}
+let liveSeq=0;const liveTimers={};
+function liveDrop(input){
+  const wrap=input.closest(".searchbox");if(!wrap)return null;
+  wrap.classList.add("search-wrap");
+  let drop=wrap.querySelector(".live-drop");
+  if(!drop){drop=document.createElement("div");drop.className="live-drop";drop.hidden=true;drop.setAttribute("role","listbox");wrap.appendChild(drop)}
+  return drop;
+}
+function closeLiveDrops(except){document.querySelectorAll(".live-drop").forEach(d=>{if(d!==except)d.hidden=true})}
+function liveItem(attr,id,iconName,title,sub){
+  return `<button type="button" class="live-item" role="option" ${attr}="${esc(id)}"><span class="live-ico">${icon(iconName)}</span><span class="grow"><strong>${esc(title)}</strong><small>${esc(sub||"")}</small></span></button>`;
+}
+function liveDropHtml(r,q){
+  const g=(t,items)=>items?`<div class="live-group">${t}</div>${items}`:"";
+  const html=
+    g("People",r.users.slice(0,4).map(u=>liveItem("data-user",u.id,"user",u.name||"Member",u.city||"New contributor")).join(""))+
+    g("Communities",r.communities.slice(0,4).map(c=>liveItem("data-community",c.slug,"users",c.title||c.name,"r/"+String(c.slug||"").replace(/^r\//,"")+" · "+num(c.members||0)+" members")).join(""))+
+    g("Missions",r.missions.slice(0,4).map(m=>liveItem("data-mission",m.id,"briefcase",m.title,(m.business||"Mission")+" · "+rs(m.reward||0))).join(""))+
+    g("Posts",r.posts.slice(0,4).map(p=>liveItem("data-open-post",p.id,"comment",p.title,"r/"+String(p.community||"").replace(/^r\//,""))).join(""));
+  return html||`<div class="live-empty">No results for "${esc(q)}" yet.</div>`;
+}
+async function fetchLive(q){
+  const r=await api("/pulse/search?type=all&limit=8&q="+encodeURIComponent(q));
+  return {q,users:asList(r.users||r.people),communities:asList(r.communities),missions:asList(r.missions),posts:asList(r.posts)};
+}
+function liveSearch(input,isExplore){
+  const q=input.value.trim(),drop=liveDrop(input),seq=++liveSeq;
+  clearTimeout(liveTimers[input.id]);
+  if(q.length<2){
+    if(drop){drop.hidden=q.length===0;drop.innerHTML=q?`<div class="live-empty">Type at least 2 characters.</div>`:""}
+    if(isExplore){state.exploreQuery=input.value;state.exploreSearch=null;
+      if(state.view==="explore"&&document.getElementById("exploreResults")){render();
+        const el=$("#exploreSearch");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}}
+    return;
+  }
+  if(drop){drop.hidden=false;drop.innerHTML=`<div class="live-empty live-loading">Searching...</div>`}
+  if(isExplore){state.exploreQuery=input.value;
+    const box=document.getElementById("exploreResults");if(box)box.innerHTML=loadingState("Searching.")}
+  liveTimers[input.id]=setTimeout(async()=>{
+    try{
+      const r=await fetchLive(q);
+      if(seq!==liveSeq||input.value.trim()!==q)return;
+      if(drop&&document.body.contains(drop)){drop.hidden=false;drop.innerHTML=liveDropHtml(r,q)}
+      if(isExplore){state.exploreSearch=r;
+        const box=document.getElementById("exploreResults");
+        if(box&&state.view==="explore")box.innerHTML=exploreSearchBody(state.tabs.explore)}
+    }catch(err){
+      if(seq!==liveSeq)return;
+      if(drop){drop.hidden=false;drop.innerHTML=`<div class="live-empty">Search failed. Try again.</div>`}
+      if(isExplore){const box=document.getElementById("exploreResults");
+        if(box)box.innerHTML=emptyState("Search failed","Please try again in a moment.")}
+    }
+  },250);
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest(".live-item")){closeLiveDrops();return}
+  if(!e.target.closest(".search-wrap"))closeLiveDrops();
+});
+document.addEventListener("keydown",e=>{
+  const input=e.target.closest?.("#globalSearch,#exploreSearch");if(!input)return;
+  const drop=liveDrop(input),items=drop&&!drop.hidden?[...drop.querySelectorAll(".live-item")]:[];
+  if(e.key==="Escape"){closeLiveDrops();input.blur();return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    if(!items.length)return;e.preventDefault();
+    const i=items.findIndex(x=>x.classList.contains("active"));
+    const n=e.key==="ArrowDown"?Math.min(items.length-1,i+1):Math.max(0,i-1);
+    items.forEach(x=>x.classList.remove("active"));items[n<0?0:n].classList.add("active");
+    items[n<0?0:n].scrollIntoView({block:"nearest"});return;
+  }
+  if(e.key==="Enter"){
+    e.preventDefault();
+    const active=items.find(x=>x.classList.contains("active"));
+    if(active){closeLiveDrops();active.click();return}
+    const q=input.value.trim();if(q.length<2)return;
+    closeLiveDrops();
+    if(input.id==="globalSearch")runSearch(q,"foryou");
+  }
+});
 let msgSearchTimer;
 document.addEventListener("input",e=>{
   if(e.target.name==="pollOption"){syncPollBuilder();return}
@@ -2055,10 +2172,9 @@ document.addEventListener("input",e=>{
   if(e.target.id==="commSearch"){const v=e.target.value;clearTimeout(commTimer);
     commTimer=setTimeout(()=>{state.commQuery=v;render();
       const el=$("#commSearch");if(el){el.focus();el.setSelectionRange(v.length,v.length)}},350);return}
+  if(e.target.id==="exploreSearch"){liveSearch(e.target,true);return}
   if(e.target.id!=="globalSearch")return;
-  const q=e.target.value.trim();clearTimeout(searchTimer);
-  if(q.length<2){if(state.view==="search")go("home");return}
-  searchTimer=setTimeout(()=>runSearch(q,state.view==="search"?state.tabs.search:"foryou"),350);
+  liveSearch(e.target,false);
 });
 
 document.addEventListener("keydown",e=>{

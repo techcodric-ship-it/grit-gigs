@@ -1741,7 +1741,7 @@ a{color:#111111}
 .searchbox svg,.msg-search svg{flex:none;align-self:center}
 .field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible{outline:none}
 
-/* Professional stat cards + earn balance grid (brand-yellow-5) */
+/* Professional stat cards + earn balance grid (brand-yellow-6) */
 .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .home-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stat{min-height:132px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid rgba(17,17,17,.08);border-radius:20px;background:linear-gradient(160deg,#FFFFFF,#FFF6DB 170%);box-shadow:0 10px 28px rgba(17,17,17,.06);transition:transform .18s,border-color .18s,box-shadow .18s}
@@ -1757,3 +1757,23 @@ a{color:#111111}
 .profile-error{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #FFC400;background:#FFF6DB;margin-bottom:16px}
 @media(max-width:900px){.home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.earn-balance-grid{grid-template-columns:1fr}.stat{min-height:118px;padding:16px}.stat strong{font-size:26px}}
+
+/* Live search dropdown */
+.search-wrap{position:relative}
+.explore-search{max-width:none;margin:0 0 18px}
+.live-drop{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:80;background:#FFFFFF;border:1px solid #FFC400;border-radius:16px;box-shadow:0 18px 44px rgba(17,17,17,.16);padding:8px;max-height:min(70vh,520px);overflow:auto;text-align:left}
+.live-drop[hidden]{display:none}
+.live-group{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748B;padding:10px 10px 5px}
+.live-item{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:11px;text-align:left;color:#111111}
+.live-item:hover,.live-item.active{background:#FFF6DB}
+.live-item .grow{display:grid;min-width:0}
+.live-item strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-item small{color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-ico{flex:none;width:36px;height:36px;border-radius:11px;background:#111111;color:#FFC400;display:grid;place-items:center}
+.live-ico svg{width:18px;height:18px}
+.live-empty{padding:16px 12px;color:#64748B;font-weight:600}
+.live-loading{color:#111111}
+
+.followback-prompt{display:flex;align-items:center;gap:13px;border:1px solid #FFC400;background:#FFF6DB;margin-bottom:16px}
+.followback-prompt .grow{flex:1;min-width:0}
+@media(max-width:520px){.followback-prompt{flex-wrap:wrap}}

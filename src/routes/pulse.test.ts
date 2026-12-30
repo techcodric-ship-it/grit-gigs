@@ -345,7 +345,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-5"])
+      "Advanced targeting is Business Pro", "brand-yellow-6"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -373,5 +373,16 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     expect(js).toContain("statCard(");
     expect(js).toContain("earn-balance-grid");
     expect(read("public/pulse/pulse.css")).toContain(".stat-ico");
+  });
+  it("live search shows grouped results while typing in topbar and Explore", () => {
+    const js = read("public/pulse/pulse.js");
+    for (const s of ["liveSearch", "liveDropHtml", "exploreSearch", "exploreSearchBody",
+      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-6"])
+      expect(js + read("public/pulse.html"), s).toContain(s);
+    expect(js).toContain("},250);");
+    expect(read("public/pulse/pulse.css")).toContain(".live-drop");
+    for (const s of ["followBackPrompt", "followBackPromptHtml", "Follow back?",
+      "data-followback-dismiss", "now follow"])
+      expect(js, s).toContain(s);
   });
 });
