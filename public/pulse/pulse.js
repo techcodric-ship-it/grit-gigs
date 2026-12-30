@@ -340,10 +340,10 @@ async function loadExplore(tab="foryou"){
 function communityRow(c){
   const joined=state.joined.includes(c.slug)||c.joined;
   const saved=isCommunitySaved(c);
-  return `<div class="row-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><h3>${esc(c.name)}</h3><p>${esc(c.description||"")}</p>
+  return `<div class="row-card community-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow community-copy"><h3>${esc(c.name)}</h3><p>${esc(c.description||"")}</p>
   <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.posts!==undefined?`<span class="chip">${num(c.posts)} posts</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
-  <div class="stack">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
-  <button class="linkbtn" data-community="${esc(c.slug)}">Open</button></div></div>`;
+  <div class="community-actions">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
+  <button class="btn ghost small" data-community="${esc(c.slug)}">Open</button></div></div>`;
 }
 function userRow(u){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
