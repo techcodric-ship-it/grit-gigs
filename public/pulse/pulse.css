@@ -2555,7 +2555,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-yellow-21) =====
+/* ===== Inter everywhere, long-name wrap (brand-yellow-22) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2569,7 +2569,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-yellow-21) =====
+/* ===== Join card spacing + premium avatar fallback (brand-yellow-22) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2595,7 +2595,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#FFC400}
 
 
-/* ===== Google label definitive fit (brand-yellow-21) =====
+/* ===== Google label definitive fit (brand-yellow-22) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2615,3 +2615,32 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   .btn.google-btn.auth-google,.btn.google-btn.invite-google{
     padding:0 8px;gap:6px;font-size:12.5px}
 }
+
+/* ===== Visible input borders (brand-yellow-22) =====
+   Auth Email/Password + every field: dark-gold border on warm bg,
+   black border + yellow ring on focus, readable placeholder. */
+.field input,.field textarea,.field select,
+.modal .field input,.modal .field textarea,.modal .field select,
+.modal-auth .field input,
+.comment-form input,.msg-composer textarea,.composer-input{
+  border:1.5px solid #B98A00;background:#FFFCF2;color:#111111;
+  box-shadow:inset 0 1px 2px rgba(17,17,17,.06)}
+.field input:hover,.field textarea:hover,.field select:hover,
+.modal-auth .field input:hover,.comment-form input:hover,
+.msg-composer textarea:hover,.composer-input:hover{border-color:#111111}
+.field input:focus,.field textarea:focus,.field select:focus,
+.modal .field input:focus,.modal .field textarea:focus,.modal .field select:focus,
+.modal-auth .field input:focus,.comment-form input:focus,
+.msg-composer textarea:focus,.composer-input:focus{
+  border-color:#111111;background:#FFFFFF;outline:0;
+  box-shadow:0 0 0 4px rgba(255,196,0,.45)}
+.field input::placeholder,.field textarea::placeholder,
+.modal-auth .field input::placeholder,.comment-form input::placeholder,
+.msg-composer textarea::placeholder,.searchbox input::placeholder,
+.msg-search input::placeholder{color:#4B5563;opacity:1}
+.searchbox,.msg-search{border:1.5px solid #B98A00;background:#FFFCF2}
+.searchbox:focus-within,.msg-search:focus-within{
+  border-color:#111111;background:#FFFFFF;
+  box-shadow:0 0 0 4px rgba(255,196,0,.45)}
+.field input:disabled,.field textarea:disabled,.field select:disabled{
+  border-color:#9A8A5A;background:#F3EFE2;color:#3F3F3F}
