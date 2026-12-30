@@ -107,9 +107,42 @@ function head(eyebrow,title,sub){return `<div class="page-head"><div class="eyeb
 function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll" role="tablist">${items.map(x=>
  `<button role="tab" aria-selected="${state.tabs[group]===x[0]}" class="${state.tabs[group]===x[0]?"active":""}" data-tab="${group}:${x[0]}">${x[1]}</button>`).join("")}</div>`}
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
-function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
+/* Branded loader: logo-mark in a rotating black/yellow pulse ring with
+   swap arrows orbiting, animated Loading dots. No plain clock. */
+function pulseLoader(label="Loading",cls=""){
+  const text=String(label||"Loading").replace(/\.+$/,"");
+  return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
+   <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
+   <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-10" alt=""></span>
+   <span class="pl-dot"></span></span>
+   <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
+}
+const skLine=(w="")=>`<span class="sk-line ${w}"></span>`;
+function skeletonHtml(kind){
+  if(kind==="profile")return `<div class="sk-card sk-profile"><span class="sk-cover"></span>
+    <span class="sk-avatar lg"></span>${skLine("w40 center")}${skLine("w60 center")}
+    <span class="sk-stats">${"<span class=\"sk-stat\"></span>".repeat(4)}</span></div>`;
+  if(kind==="feed")return `<div class="sk-feed">${`<div class="sk-card sk-post">
+    <span class="sk-head"><span class="sk-avatar"></span><span class="sk-lines">${skLine("w35")}${skLine("w20")}</span></span>
+    ${skLine("w80")}${skLine("")}${skLine("w60")}<span class="sk-media"></span>
+    <span class="sk-actions">${skLine("w15")}${skLine("w15")}${skLine("w15")}</span></div>`.repeat(2)}</div>`;
+  if(kind==="stats")return `<span class="sk-stats-grid">${"<span class=\"sk-card sk-statcard\"></span>".repeat(4)}</span>
+    <div class="sk-card sk-rows">${skLine("w50")}${skLine("")}${skLine("w70")}</div>`;
+  return `<div class="sk-list">${`<div class="sk-card sk-row"><span class="sk-avatar"></span>
+    <span class="sk-lines">${skLine("w45")}${skLine("w70")}</span><span class="sk-pill"></span></div>`.repeat(3)}</div>`;
+}
+function loadingState(label,kind="rows"){
+  return `<div class="loading-wrap" aria-busy="true">${pulseLoader(label)}
+   <div class="skel" aria-hidden="true">${skeletonHtml(kind)}</div></div>`;
+}
+function loadingKind(key){
+  if(key==="me"||String(key).startsWith("user:"))return "profile";
+  if(["wallet","gritscore","bizDash","bizBilling","meFull"].includes(key)||String(key).includes("mission"))return "stats";
+  return "rows";
+}
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-9" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-10" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -133,7 +166,7 @@ const isMissionSaved=m=>!!(m&&(m.saved_by_me||m.saved))||state.savedMissionIds.m
 const isCommunitySaved=c=>!!(c&&c.saved)||state.savedCommunitySlugs.includes(c?.slug);
 function saveBtn(kind,id,saved,label){return `<button class="btn ${saved?"":"ghost"} small save-toggle ${saved?"saved":""}" data-save-${kind}="${esc(id)}" aria-pressed="${!!saved}">${icon("bookmark")} ${saved?"Saved":label}</button>`}
 function cacheView(key,label){
-  if(state.cache[key]===undefined)return loadingState(label);
+  if(state.cache[key]===undefined)return loadingState(label,loadingKind(key));
   if(state.cache[key]===null)return emptyState("Could not load",state.cacheErr[key]||"Please try again.",`<button class="btn soft" data-retry="${key}">Try again</button>`);
   return null;
 }
@@ -198,7 +231,7 @@ function postCard(p){
    <span class="vote"><button class="up ${vote===1?"on":""}" data-vote="${p.id}:1" aria-label="Upvote">${icon("up")}</button><strong>${num(p.votes??p.vote_count??0)}</strong><button class="down ${vote===-1?"on":""}" data-vote="${p.id}:-1" aria-label="Downvote">${icon("down")}</button></span>
    <span class="spacer"></span></div>
   <button class="comments-link" data-toggle-comments="${p.id}">${open?"Hide comments":"View all "+num(p.comment_count??p.comments_count??0)+" comments"}</button>
-  ${open?`<div class="comment-list">${comments===undefined?`<p class="meta pad-x">Loading comments...</p>`:comments===null?`<p class="meta pad-x">Comments could not load. <button class="linkbtn" data-reload-comments="${p.id}">Retry</button></p>`:comments.length?comments.map(commentRow).join(""):`<p class="meta pad-x">No comments yet. Start the conversation.</p>`}</div>`:""}
+  ${open?`<div class="comment-list">${comments===undefined?`<div class="pad-x">${pulseLoader("Loading comments","pl-small pl-left")}</div>`:comments===null?`<p class="meta pad-x">Comments could not load. <button class="linkbtn" data-reload-comments="${p.id}">Retry</button></p>`:comments.length?comments.map(commentRow).join(""):`<p class="meta pad-x">No comments yet. Start the conversation.</p>`}</div>`:""}
   <form class="comment-form" data-comment-form="${p.id}">${avatar(state.me?.user?.first_name||"You",state.me?.user?.avatar_url,"sm")}<input name="text" placeholder="Add a comment..." aria-label="Add a comment" required maxlength="500"><button class="linkbtn">Post</button></form>
  </article>`;
 }
@@ -243,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-9" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-10" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -337,12 +370,12 @@ function viewHome(){
   const comm=state.community?state.communities.find(c=>c.slug===state.community):null;
   const banner=comm?communityBanner(comm):"";
   const top=comm?banner:`${heroHtml()}${homeStatsHtml()}${mobileHomeHtml()}${composerHtml()}`;
-  if(!state.feed.loaded&&!list.length)return `${top}${sortbar()}${loadingState("Loading the real PULSE feed.")}`;
+  if(!state.feed.loaded&&!list.length)return `${top}${sortbar()}${loadingState("Loading the real PULSE feed","feed")}`;
   const body=list.length?list.map(postCard).join("")
     :emptyState(state.community?"No posts here yet":"No posts yet",
       state.sort==="following"?"Posts from communities you joined and people you follow will appear here. Join a community to fill this feed.":signedIn()?"Be the first to share something useful.":"Real posts from the community will appear here. Log in to post the first one.",
       signedIn()?`<button class="btn" data-go="create">Create post</button>`:`<button class="btn" data-auth="signup">Create free account</button> <button class="btn soft" data-auth="login">Log in</button>`);
-  const more=state.feed.hasMore?`<div class="loadmore"><button class="btn ghost" data-load-more ${state.feed.loading?"disabled":""}>${state.feed.loading?"Loading...":"Load more posts"}</button></div>`:"";
+  const more=state.feed.hasMore?`<div class="loadmore"><button class="btn ghost" data-load-more ${state.feed.loading?"disabled":""}>${state.feed.loading?`Loading<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span>`:"Load more posts"}</button></div>`:"";
   const pickRows=state.homePicks?.length?state.homePicks:state.missions;
   const picks=!comm&&pickRows.length?`<h3 class="section-title">Mission picks for you</h3><div class="list">${pickRows.slice(0,3).map(missionCard).join("")}</div>
   <div class="toolbar" style="margin-top:12px"><button class="btn soft small" data-go="earn">View all missions</button></div>`:"";
@@ -399,7 +432,7 @@ function viewExplore(){
   if(state.exploreQuery.trim().length>=2)
     return `${head("Explore","Discover what is real","Trending posts, communities and paid missions from the live platform.")}${tabs}${searchBox}<div id="exploreResults">${exploreSearchBody(tab)}</div>`;
   if(!posts.length&&!comms.length&&!miss.length&&!users.length)
-    return `${head("Explore","Discover what is real","Trending posts, communities and paid missions.")}${tabs}${searchBox}<div id="exploreResults">${state.explore===null?loadingState("Loading explore."):emptyState("Nothing to explore yet","Communities, posts and missions will appear here as people join.",signedIn()?`<button class="btn" data-go="create">Create the first post</button>`:`<button class="btn" data-auth="signup">Create free account</button>`)}</div>`;
+    return `${head("Explore","Discover what is real","Trending posts, communities and paid missions.")}${tabs}${searchBox}<div id="exploreResults">${state.explore===null?loadingState("Loading explore","feed"):emptyState("Nothing to explore yet","Communities, posts and missions will appear here as people join.",signedIn()?`<button class="btn" data-go="create">Create the first post</button>`:`<button class="btn" data-auth="signup">Create free account</button>`)}</div>`;
   const tiles=posts.slice(0,9).map((p,i)=>{
     const img=(Array.isArray(p.media)?p.media[0]:null);
     const url=typeof img==="string"?img:img?.url;
@@ -785,7 +818,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-9" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-10" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -814,7 +847,7 @@ function profileAbout(u,chips=""){
 function profileListModal(kind,uid){
   if(!requireAuth())return;
   const title=kind==="followers"?"Followers":"Following";
-  modal(`${modalHead("Profile",title)}<div id="profileList" class="msg-people"><p class="meta follow-empty">Loading ${title.toLowerCase()}...</p></div>`,"modal-message");
+  modal(`${modalHead("Profile",title)}<div id="profileList" class="msg-people">${pulseLoader("Loading "+title.toLowerCase(),"pl-small")}</div>`,"modal-message");
   api(`/pulse/users/${uid}/${kind}`).then(r=>{
     const box=$("#profileList");if(!box)return;
     const users=asList(r.users||r);
@@ -1027,7 +1060,7 @@ function forwardModal(id){
     <p class="meta">Choose who receives this message.</p>
     <div class="msg-people" id="forwardList">${rows.length?rows.map(c=>`<div class="msg-person">${avatar(c.other_name||"Member",c.other_avatar)}
       <div class="grow"><strong>${esc(c.other_name||"Member")}</strong><span>Conversation</span></div>
-      <button class="btn small" data-forward-to="${id}:${c.other_id||c.user_id}">Forward</button></div>`).join(""):`<p class="meta follow-empty">Loading people...</p>`}</div>`,"modal-message");
+      <button class="btn small" data-forward-to="${id}:${c.other_id||c.user_id}">Forward</button></div>`).join(""):`<div class="sk-list" aria-label="Loading people">${`<div class="sk-card sk-row"><span class="sk-avatar"></span><span class="sk-lines">${skLine("w45")}${skLine("w70")}</span></div>`.repeat(3)}</div>`}</div>`,"modal-message");
   const fill=path=>api(path).then(r=>{
     const box=$("#forwardList");if(!box)return;
     const users=asList(r.users||r).filter(u=>String(u.id)!==String(myId())&&String(u.id)!==String(state.thread)&&!seen.has(String(u.id)));
@@ -1056,7 +1089,7 @@ function threadPane(){
     <button class="msg-new-btn" data-new-message>${icon("plus")} New message</button></div>`;
   load("thread:"+id,`/pulse/messages/${id}`);
   if(state.cache["thread:"+id]===undefined)
-    return `<div class="msg-empty"><span class="msg-empty-ico">${icon("clock")}</span><b>Loading conversation</b></div>`;
+    return `<div class="msg-empty">${pulseLoader("Loading conversation")}</div>`;
   if(state.cache["thread:"+id]===null)
     return `<div class="msg-empty"><span class="msg-empty-ico">${icon("message")}</span>
       <b>Could not load</b><p>${esc(state.cacheErr["thread:"+id]||"Please try again.")}</p>
@@ -1448,7 +1481,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-9" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-10" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1511,7 +1544,7 @@ function editCampaignModal(c){
   <p style="color:var(--muted)">Reward and paid budget cannot change after payment. Close the campaign to refund unused escrow.</p>`);
 }
 async function analyticsModal(id){
-  modal(`${modalHead("Campaign analytics","Loading analytics")}<p style="color:var(--muted)">Fetching real campaign numbers.</p>`);
+  modal(`${modalHead("Campaign analytics","")}${pulseLoader("Loading analytics")}<div class="skel" aria-hidden="true">${skeletonHtml("stats")}</div>`);
   try{
     const a=await api(`/pulse/campaigns/${id}/analytics`);
     const rows=Object.entries(a||{}).filter(([,v])=>["string","number"].includes(typeof v));
@@ -1579,7 +1612,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-9" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-10" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1608,8 +1641,8 @@ function newMessageModal(){
   <form class="people-search" id="peopleSearchForm"><div class="field"><label for="peopleQ">Search people</label>
   <input id="peopleQ" name="q" required minlength="2" placeholder="Type a name" autocomplete="off"></div><button class="btn people-search-btn">${icon("search")}<span>Search</span></button></form>
   <div id="peopleResults" class="people-results"></div>
-  <section class="follow-sec"><h3>${icon("users")} Your followers</h3><div id="followersList" class="msg-people"><p class="meta follow-empty">Loading your followers...</p></div></section>
-  <section class="follow-sec"><h3>${icon("user")} People you follow</h3><div id="followingList" class="msg-people"><p class="meta follow-empty">Loading...</p></div></section>`,"modal-message");
+  <section class="follow-sec"><h3>${icon("users")} Your followers</h3><div id="followersList" class="msg-people">${pulseLoader("Loading your followers","pl-small")}</div></section>
+  <section class="follow-sec"><h3>${icon("user")} People you follow</h3><div id="followingList" class="msg-people">${pulseLoader("Loading","pl-small")}</div></section>`,"modal-message");
   const fill=(id,path,empty,tag)=>{
     api(path).then(r=>{
       const box=$(id);if(!box)return;
@@ -2318,7 +2351,7 @@ async function runSearch(q,tab=state.tabs.search){
 /* ---------- Live search: results while typing ---------- */
 function exploreSearchBody(tab){
   const r=state.exploreSearch;
-  if(!r||r.q!==state.exploreQuery.trim())return loadingState("Searching.");
+  if(!r||r.q!==state.exploreQuery.trim())return loadingState("Searching","rows");
   const users=r.users.map(u=>userRow({...u,avatar_url:u.avatar_url||u.avatar})).join("");
   const comms=r.communities.map(c=>communityRow(normCommunity(c))).join("");
   const miss=r.missions.map(m=>missionCard(normMission(m))).join("");
@@ -2367,9 +2400,9 @@ function liveSearch(input,isExplore){
         const el=$("#exploreSearch");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}}
     return;
   }
-  if(drop){drop.hidden=false;drop.innerHTML=`<div class="live-empty live-loading">Searching...</div>`}
+  if(drop){drop.hidden=false;drop.innerHTML=`<div class="live-empty live-loading">${pulseLoader("Searching","pl-small")}</div>`}
   if(isExplore){state.exploreQuery=input.value;
-    const box=document.getElementById("exploreResults");if(box)box.innerHTML=loadingState("Searching.")}
+    const box=document.getElementById("exploreResults");if(box)box.innerHTML=loadingState("Searching","rows")}
   liveTimers[input.id]=setTimeout(async()=>{
     try{
       const r=await fetchLive(q);

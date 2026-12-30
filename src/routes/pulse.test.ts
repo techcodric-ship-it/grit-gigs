@@ -345,7 +345,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-9"])
+      "Advanced targeting is Business Pro", "brand-yellow-10"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -377,7 +377,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   it("live search shows grouped results while typing in topbar and Explore", () => {
     const js = read("public/pulse/pulse.js");
     for (const s of ["liveSearch", "liveDropHtml", "exploreSearch", "exploreSearchBody",
-      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-9"])
+      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-10"])
       expect(js + read("public/pulse.html"), s).toContain(s);
     expect(js).toContain("},250);");
     expect(read("public/pulse/pulse.css")).toContain(".live-drop");
@@ -414,7 +414,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["MSG_REACTIONS", "Pulse Love", "reactionIcon", "openMsgMenu",
       "contextmenu", "pointerdown", "data-msg-reply", "data-msg-copy", "data-msg-forward",
       "data-msg-save", "Save / Download", "msgFile", "/pulse/uploads?purpose=message",
-      "brand-yellow-9"])
+      "brand-yellow-10"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     const css = read("public/pulse/pulse.css");
     for (const x of [".msg-menu", ".msg-reaction-bar", ".msg-media", ".msg-reply-bar", ".msg-attach-btn"])
@@ -459,7 +459,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["profile-shell", "profile-avatar-wrap", "profile-name", "profile-meta",
       "profile-bio", "profile-actions", "profileTabs", "profileAbout", "profileListModal",
       "data-profile-list", "data-share-profile", "Edit profile", "Report",
-      'profile:"posts"', 'userprofile:"posts"', "brand-yellow-9"])
+      'profile:"posts"', 'userprofile:"posts"', "brand-yellow-10"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     for (const x of [".profile-cover{height:152px", ".profile-avatar-wrap{margin-top:-54px}",
       ".profile-ring{", ".profile-stats{grid-column:1/-1", "button.profile-stat:hover",
@@ -503,5 +503,28 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     const css = read("public/pulse/pulse.css");
     for (const x of [".post-card,.community-card,.mission-card", ".card::before", "cardIn", ".stat::after"])
       expect(css, x).toContain(x);
+  });
+  it("loading is branded animated loader + skeleton shimmer, no plain clock", () => {
+    const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
+    const html = read("public/pulse.html");
+    for (const x of ["pulseLoader", "pl-orbit", "pl-ring", "pl-arrows", "pl-core",
+      "pl-dots", "skeletonHtml", "loadingKind", 'loadingState("Loading the real PULSE feed","feed")',
+      'loadingState(label,loadingKind(key))', 'pulseLoader("Loading conversation")',
+      'pulseLoader("Searching","pl-small")', "brand-yellow-10"])
+      expect(js, x).toContain(x);
+    // Plain clock loading card is gone (clock icon only for Joined date).
+    expect(js).not.toContain('card empty">${icon("clock")}');
+    expect(js).not.toContain("Loading comments...</p>");
+    expect(js).not.toContain("Loading people...</p>");
+    for (const x of [".pulse-loader{", ".pl-ring{", "conic-gradient(from 0deg,#FFC400",
+      "@keyframes plSpin", "@keyframes plSpinRev", "@keyframes plPulse", "@keyframes plDot",
+      "@keyframes skShimmer", ".sk-card{", ".sk-profile", ".sk-feed", ".sk-stats-grid",
+      "@media(prefers-reduced-motion:reduce)"])
+      expect(css, x).toContain(x);
+    // First paint boot loader inside #app.
+    expect(html).toContain("boot-loading");
+    expect(html).toContain("Loading Grit&amp;Gigs PULSE");
+    expect(html).toContain("brand-yellow-10");
+    expect(html).not.toContain("brand-yellow-9");
   });
 });
