@@ -82,7 +82,7 @@ function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll
  `<button role="tab" aria-selected="${state.tabs[group]===x[0]}" class="${state.tabs[group]===x[0]?"active":""}" data-tab="${group}:${x[0]}">${x[1]}</button>`).join("")}</div>`}
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card"><h3>Welcome to Grit&Gigs PULSE</h3><p style="color:var(--muted)">Log in or create a free account to earn from missions, message people and build your GritScore.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button> ${googleBtn()}</div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -834,13 +834,15 @@ function viewNotifications(){
   const tabs=tabsHtml("notifications",[["all","All"],["missions","Missions"],["communities","Communities"],["account","Account"],["unread","Unread"]]);
   const gate=cacheView(key,"Loading notifications.");if(gate)return head("Notifications","","")+tabs+gate;
   const rows=asList(state.cache[key]?.notifications||state.cache[key]);
+  const unread=rows.filter(n=>!n.is_read).length;
   return `${head("Notifications","Approvals, replies and payments","Tap a notification to open what it is about.")}
   ${tabs}
-  <div class="toolbar"><button class="btn soft small" data-notif-read>Mark all read</button></div>
-  <div class="list">${rows.length?rows.map(n=>`<button class="row-card as-button ${n.is_read?"":"unread"}" data-notif='${esc(JSON.stringify({link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
-    ${avatar(n.title||"P",null)}<span class="grow"><strong>${esc(n.title||"Update")}${n.is_read?"":" (new)"}</strong>
-    <span class="meta block">${esc(n.message||n.body||"")}</span><span class="meta">${timeAgo(n.created_at)}</span></span></button>`).join("")
-    :emptyState(filter!=="all"?"Nothing in this tab yet":"No notifications yet",filter!=="all"?"Notifications of this kind will appear here.":"Approvals, replies and payment updates will appear here.")}</div>`;
+  <div class="act-head"><div class="act-title"><h4>Activity</h4>${unread?`<span class="act-chip">${unread} unread</span>`:""}</div>
+  <button class="readall" data-notif-read>${icon("check")}<span>Mark all read</span></button></div>
+  ${rows.length?`<div class="ntf-card">${rows.map(n=>`<button class="ntf as-button ${n.is_read?"":"unread"}" data-notif='${esc(JSON.stringify({link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
+    <span class="ntf-ico">${icon("bell")}</span><span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
+    <span class="ntf-msg">${esc(n.message||n.body||"")}</span><span class="ntf-ago">${timeAgo(n.created_at)}</span></span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</button>`).join("")}</div>`
+    :emptyState(filter!=="all"?"Nothing in this tab yet":"No notifications yet",filter!=="all"?"Notifications of this kind will appear here.":"Approvals, replies and payment updates will appear here.")}`;
 }
 function openNotification(n){
   const link=String(n.link||"");
@@ -870,11 +872,11 @@ function bizChartHtml(chart){
   const bars=chart.map((d,i)=>{
     const sub=Number(d.submissions||0),app=Number(d.approved||0);
     const sh=(sub/max)*(H-70),ah=(app/max)*(H-70),x=pad+i*bw;
-    return `<g><rect x="${x+6}" y="${H-44-sh}" width="${Math.max(8,bw/2-8)}" height="${sh}" rx="4" fill="#B9D2FF"></rect>
+    return `<g><rect x="${x+6}" y="${H-44-sh}" width="${Math.max(8,bw/2-8)}" height="${sh}" rx="4" fill="#E8F1FF"></rect>
     <rect x="${x+bw/2}" y="${H-44-ah}" width="${Math.max(8,bw/2-8)}" height="${ah}" rx="4" fill="#2563FF"></rect>
     <text x="${x+bw/2}" y="${H-44-Math.max(sh,ah)-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B1E4B">${sub}</text>
     <text x="${x+bw/2}" y="${H-22}" text-anchor="middle" font-size="12" fill="#64748B">${esc(d.day||"")}</text>
-    <text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="#94A3B8">${esc(String(d.date||"").slice(5))}</text></g>`;
+    <text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="#64748B">${esc(String(d.date||"").slice(5))}</text></g>`;
   }).join("");
   return `<div class="card biz-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Submissions and approvals per day, last 7 days" style="width:100%;height:auto;background:transparent">
   <line x1="${pad}" y1="${H-44}" x2="${W-pad}" y2="${H-44}" stroke="#E8F1FF" stroke-width="2"></line>${bars}</svg>
@@ -1036,7 +1038,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
