@@ -345,7 +345,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-10"])
+      "Advanced targeting is Business Pro", "brand-yellow-11"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -377,7 +377,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   it("live search shows grouped results while typing in topbar and Explore", () => {
     const js = read("public/pulse/pulse.js");
     for (const s of ["liveSearch", "liveDropHtml", "exploreSearch", "exploreSearchBody",
-      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-10"])
+      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-11"])
       expect(js + read("public/pulse.html"), s).toContain(s);
     expect(js).toContain("},250);");
     expect(read("public/pulse/pulse.css")).toContain(".live-drop");
@@ -414,7 +414,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["MSG_REACTIONS", "Pulse Love", "reactionIcon", "openMsgMenu",
       "contextmenu", "pointerdown", "data-msg-reply", "data-msg-copy", "data-msg-forward",
       "data-msg-save", "Save / Download", "msgFile", "/pulse/uploads?purpose=message",
-      "brand-yellow-10"])
+      "brand-yellow-11"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     const css = read("public/pulse/pulse.css");
     for (const x of [".msg-menu", ".msg-reaction-bar", ".msg-media", ".msg-reply-bar", ".msg-attach-btn"])
@@ -459,7 +459,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["profile-shell", "profile-avatar-wrap", "profile-name", "profile-meta",
       "profile-bio", "profile-actions", "profileTabs", "profileAbout", "profileListModal",
       "data-profile-list", "data-share-profile", "Edit profile", "Report",
-      'profile:"posts"', 'userprofile:"posts"', "brand-yellow-10"])
+      'profile:"posts"', 'userprofile:"posts"', "brand-yellow-11"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     for (const x of [".profile-cover{height:152px", ".profile-avatar-wrap{margin-top:-54px}",
       ".profile-ring{", ".profile-stats{grid-column:1/-1", "button.profile-stat:hover",
@@ -510,7 +510,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["pulseLoader", "pl-orbit", "pl-ring", "pl-arrows", "pl-core",
       "pl-dots", "skeletonHtml", "loadingKind", 'loadingState("Loading the real PULSE feed","feed")',
       'loadingState(label,loadingKind(key))', 'pulseLoader("Loading conversation")',
-      'pulseLoader("Searching","pl-small")', "brand-yellow-10"])
+      'pulseLoader("Searching","pl-small")', "brand-yellow-11"])
       expect(js, x).toContain(x);
     // Plain clock loading card is gone (clock icon only for Joined date).
     expect(js).not.toContain('card empty">${icon("clock")}');
@@ -524,7 +524,19 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     // First paint boot loader inside #app.
     expect(html).toContain("boot-loading");
     expect(html).toContain("Loading Grit&amp;Gigs PULSE");
-    expect(html).toContain("brand-yellow-10");
-    expect(html).not.toContain("brand-yellow-9");
+    expect(html).toContain("brand-yellow-11");
+    expect(html).not.toContain("brand-yellow-10");
+  });
+  it("contrast: no light text on light plan/billing cards", () => {
+    const css = read("public/pulse/pulse.css"); const html = read("public/pulse.html");
+    for (const x of [".card.locked-card .plan-option .plan-option-sub{",
+      "color:#2B2B2B;font-weight:600}",
+      ".plan-option .plan-list li,.card.locked-card .plan-option .plan-list li{",
+      ".pro-badge,.plan-option .pro-badge", "background:#FFC400;color:#111111;padding:5px 10px",
+      ".card.plan-card,.card.plan-card h3", ".plan-table thead th.plan-current{background:#FFC400;color:#111111}",
+      ".page-head .eyebrow,.flair,.act-chip,.status-pill,.textlink,.crumbs button,",
+      "color:#7C5700}", ".cat-chips button.active,.type-pill input:checked+span,"])
+      expect(css, x).toContain(x);
+    expect(html).toContain("brand-yellow-11");
   });
 });

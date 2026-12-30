@@ -2189,3 +2189,66 @@ button.profile-stat:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
   .sk-media,.sk-pill,.sk-stat,.sk-statcard{animation:none!important}
   .pl-dots i{opacity:1}
 }
+
+/* ===== Contrast audit: no light text on light bg (brand-yellow-11) ===== */
+/* Root cause: .card.locked-card p (light, for dark card) outranked
+   .plan-option-sub, so Free/Pro body text was light-yellow on white.
+   Plan options are light cards wherever they appear: force dark text. */
+.plan-option,.card.locked-card .plan-option,.card.plan-card .plan-option{
+  background:#FFFFFF;color:#111111}
+.plan-option.pro,.card.locked-card .plan-option.pro{
+  background:linear-gradient(160deg,#FFF6DB,#FFFFFF 78%);color:#111111}
+.plan-option h3,.plan-option h4,.plan-option strong,.plan-option p,
+.plan-option li,.plan-option span,.plan-option small,.plan-option .meta,
+.card.locked-card .plan-option h3,.card.locked-card .plan-option strong,
+.card.locked-card .plan-option p,.card.locked-card .plan-option li,
+.card.locked-card .plan-option span,.card.locked-card .plan-option small{
+  color:#111111}
+.plan-option .plan-option-sub,.card.locked-card .plan-option .plan-option-sub{
+  color:#2B2B2B;font-weight:600}
+.plan-option .plan-list li,.card.locked-card .plan-option .plan-list li{
+  color:#111111}
+.plan-option .plan-list svg{color:#7C5700}
+.plan-option-head strong,.card.locked-card .plan-option-head strong{color:#111111}
+/* Badges: always readable pairings. */
+.plan-current-tag{background:#111111;color:#FFC400}
+.pro-badge,.plan-option .pro-badge,.card.locked-card .plan-option .pro-badge{
+  background:#FFC400;color:#111111;padding:5px 10px;font-weight:850}
+/* Locked card itself stays dark with light text (outside plan options). */
+.card.locked-card .locked-top h3{color:#FFFFFF}
+.card.locked-card .locked-top p,.card.locked-card>.locked-note{color:#FFF6DB}
+/* Billing / comparison table / field locks: dark on light. */
+.card.plan-card,.card.plan-card h3,.card.plan-card p,.card.plan-card .meta,
+.plan-intro,.plan-table,.plan-table th,.plan-table td,.plan-table td strong{
+  color:#111111}
+.plan-table thead th{background:#111111;color:#FFFFFF}
+.plan-table thead th.plan-current{background:#FFC400;color:#111111}
+.plan-yes{color:#111111}.plan-no{color:#3F3F3F}
+.field-lock,.card.plan-card .field-lock{color:#2B2B2B;font-weight:700}
+.field input:disabled{color:#3F3F3F}
+/* Yellow (#FFC400) text/icons on white or light-yellow are faint:
+   darken to a readable dark gold on light surfaces. */
+.page-head .eyebrow,.flair,.act-chip,.status-pill,.textlink,.crumbs button,
+.camp-steps li.active strong,.budget-total strong,.reward,.mission .reward,
+.green,.tx-status,.msg-conv.unread .msg-conv-meta,.suggest>strong,
+.opp:hover strong,.upload-count,.camp-grid .field label em,
+.poll button span b,.poll-yours,.comments-link:hover,.menu button:hover,
+.post-actions .act:hover,.composer-actions>button:hover,.cat-chips button:hover,
+.feed-tabs button:hover,.sortbar button:hover,.btn.soft,.linkbtn{
+  color:#7C5700}
+.btn.soft:hover,.linkbtn:hover{background:#FFC400;color:#111111}
+.opp-icon,.trend-ico,.cat-ico,.set-ico,.am-icon,.rail-ico,.rail-empty-ico,
+.budget-ico,.mission-thumb,.empty svg,.msg-empty-ico,.composer-actions svg,
+.upload-btn svg,.budget-info svg,.guide-card li svg,.type-pill span svg,
+.follow-sec h3 svg,.poll-preview-title svg,.score-stats svg{
+  color:#7C5700}
+.score-stats svg{background:#FFC400;color:#111111}
+/* White text on yellow fills is faint: black text instead. */
+.cat-chips button.active,.type-pill input:checked+span,
+.type-pill input:checked+span svg,.camp-steps li.active>span,.st-approved,
+.save-toggle.saved,.feed-tabs button.active,.sortbar button.active,
+.tabs button.active,.poll-remove:hover{
+  color:#111111}
+.cat-chips button.active,.type-pill input:checked+span{background:#FFC400}
+/* Muted slate stays, but never lighter than #64748B on light bg. */
+.meta,.stat-sub,.stat-label,.profile-meta,.profile-stat span{color:#3F3F3F}
