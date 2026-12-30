@@ -9,13 +9,7 @@ CREATE TABLE IF NOT EXISTS pulse_comments (id UUID PRIMARY KEY DEFAULT gen_rando
 CREATE TABLE IF NOT EXISTS pulse_missions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_user_id UUID REFERENCES users(id) ON DELETE SET NULL, business_name TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', category TEXT NOT NULL DEFAULT 'research', reward_inr INT NOT NULL, slots INT NOT NULL DEFAULT 1, slots_filled INT NOT NULL DEFAULT 0, location TEXT NOT NULL DEFAULT 'Online', deadline TIMESTAMPTZ, status TEXT NOT NULL DEFAULT 'OPEN', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_submissions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), mission_id UUID NOT NULL REFERENCES pulse_missions(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, status TEXT NOT NULL DEFAULT 'ACCEPTED', evidence JSONB NOT NULL DEFAULT '{}', review_note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(mission_id,user_id));
 CREATE TABLE IF NOT EXISTS pulse_campaigns (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, mission_id UUID REFERENCES pulse_missions(id) ON DELETE SET NULL, name TEXT NOT NULL, budget_inr REAL NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'ACTIVE', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
-INSERT INTO pulse_communities (slug,name,title,description) VALUES
-('chennai','r/chennai','Chennai','Local prices, places, transport and real city information.'),
-('freelancers','r/freelancersindia','Freelancers India','Clients, portfolio proof, pricing and honest work stories.'),
-('students','r/studentsindia','Students India','Courses, internships, campus life and earning skills.'),
-('startups','r/indianstartups','Indian Startups','Founder lessons, product feedback and market research.'),
-('shopping','r/dealsindia','Deals India','Verified prices and availability from people on the ground.')
-ON CONFLICT (slug) DO NOTHING;
+-- No seeded communities: every community is created by a real user.
 
 CREATE TABLE IF NOT EXISTS pulse_messages (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, recipient_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, read_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_settings (user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, prefs JSONB NOT NULL DEFAULT '{}', updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
@@ -56,3 +50,25 @@ CREATE INDEX IF NOT EXISTS pulse_submissions_user_status_idx ON pulse_submission
 CREATE INDEX IF NOT EXISTS pulse_missions_status_category_idx ON pulse_missions(status,category);
 CREATE INDEX IF NOT EXISTS pulse_messages_pair_created_idx ON pulse_messages(sender_id,recipient_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS pulse_members_user_idx ON pulse_community_members(user_id);
+
+-- Communities are user-created only. Remove the exact placeholder rows that
+-- earlier builds seeded (creator_id IS NULL + exact slug/name/title/description),
+-- so a real community a user later creates with a similar name is never touched.
+WITH seed(slug,name,title,description) AS (VALUES
+  ('chennai','r/chennai','Chennai','Local prices, places, transport and real city information.'),
+  ('freelancers','r/freelancersindia','Freelancers India','Clients, portfolio proof, pricing and honest work stories.'),
+  ('students','r/studentsindia','Students India','Courses, internships, campus life and earning skills.'),
+  ('startups','r/indianstartups','Indian Startups','Founder lessons, product feedback and market research.'),
+  ('shopping','r/dealsindia','Deals India','Verified prices and availability from people on the ground.')),
+target AS (
+  SELECT c.slug FROM pulse_communities c JOIN seed s
+    ON c.slug=s.slug AND c.name=s.name AND c.title=s.title AND c.description=s.description
+   WHERE c.creator_id IS NULL),
+removed_saves AS (
+  DELETE FROM pulse_saved_communities WHERE community_slug IN (SELECT slug FROM target) RETURNING 1),
+removed_members AS (
+  DELETE FROM pulse_community_members WHERE community_slug IN (SELECT slug FROM target) RETURNING 1),
+removed_posts AS (
+  UPDATE pulse_posts SET status='REMOVED'
+   WHERE community_slug IN (SELECT slug FROM target) AND status='ACTIVE' RETURNING 1)
+DELETE FROM pulse_communities WHERE slug IN (SELECT slug FROM target);
