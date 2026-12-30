@@ -647,7 +647,7 @@ router.post("/auth/supabase/phone", async (req, res): Promise<void> => {
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-const GOOGLE_CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL || "http://localhost:5000/api/auth/google/callback";
+const GOOGLE_CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL || ((process.env.APP_URL || "https://www.gritandgigs.in").replace(/\/$/, "") + "/api/auth/google/callback");
 
 // Shared helper: find or create user from Google profile
 async function findOrCreateGoogleUser(email: string, fullName: string, photo: string | null, req: Request) {
