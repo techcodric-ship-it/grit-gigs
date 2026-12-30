@@ -178,8 +178,8 @@ app.use("/prep", (_req, res) => {
 app.use("/gritscore", makeGritScorePages(publicPath));
 app.get("/score/:slug", makeScorePage(publicPath));
 
-// PULSE is the live platform home.
-app.get("/", (_req, res) => {
+// PULSE is the live platform home (index page).
+app.get(["/", "/index.html", "/pulse", "/pulse.html"], (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   res.sendFile(path.join(publicPath, "pulse.html"));
 });
@@ -204,14 +204,14 @@ app.use((req, res, next) => {
   });
 });
 
-// SPA fallback — send index.html for any non-API route
+// SPA fallback — PULSE index for any non-API route
 app.use((req, res) => {
   if (req.path.startsWith("/api")) {
     res.status(404).json({ success: false, message: "Route not found" });
     return;
   }
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
-  res.sendFile(path.join(publicPath, "index.html"));
+  res.sendFile(path.join(publicPath, "pulse.html"));
 });
 
 // Global JSON error handler — must be last, after all routes
