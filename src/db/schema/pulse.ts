@@ -1,4 +1,4 @@
-import { pgTable, text, integer, real, timestamp, uuid, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, real, boolean, timestamp, uuid, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
 export const pulseCommunitiesTable = pgTable("pulse_communities", {
@@ -109,7 +109,17 @@ export const pulseMessagesTable = pgTable("pulse_messages", {
   senderId: uuid("sender_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   recipientId: uuid("recipient_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   body: text("body").notNull(),
+  replyToId: uuid("reply_to_id"),
+  attachment: jsonb("attachment"),
+  forwarded: boolean("forwarded").default(false).notNull(),
   readAt: timestamp("read_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const pulseMessageReactionsTable = pgTable("pulse_message_reactions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  messageId: uuid("message_id").notNull().references(() => pulseMessagesTable.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  reaction: text("reaction").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 export const pulseSettingsTable = pgTable("pulse_settings", {

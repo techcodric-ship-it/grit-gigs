@@ -345,7 +345,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-6"])
+      "Advanced targeting is Business Pro", "brand-yellow-7"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -377,12 +377,52 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   it("live search shows grouped results while typing in topbar and Explore", () => {
     const js = read("public/pulse/pulse.js");
     for (const s of ["liveSearch", "liveDropHtml", "exploreSearch", "exploreSearchBody",
-      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-6"])
+      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-7"])
       expect(js + read("public/pulse.html"), s).toContain(s);
     expect(js).toContain("},250);");
     expect(read("public/pulse/pulse.css")).toContain(".live-drop");
     for (const s of ["followBackPrompt", "followBackPromptHtml", "Follow back?",
       "data-followback-dismiss", "now follow"])
       expect(js, s).toContain(s);
+  });
+
+  it("messages: direct inbox, attachments, reply/copy/forward, custom reactions, save", async () => {
+    const m = await import("./pulse");
+    expect(m.MESSAGE_REACTIONS).toEqual(["love", "grit", "wow", "respect", "funny", "support"]);
+    expect(m.isMessageReaction("grit")).toBe(true);
+    expect(m.isMessageReaction("thumbsup")).toBe(false);
+    expect(m.validateMessageInput("", null)).toMatch(/required/);
+    expect(m.validateMessageInput("hi", null)).toBeNull();
+    expect(m.validateMessageInput("", { url: "/uploads/pulse-media/a.jpg", kind: "image" })).toBeNull();
+    expect(m.validateMessageInput("", { url: "javascript:alert(1)" })).toMatch(/valid uploaded/);
+    expect(m.normalizeMessageAttachment({ url: "/uploads/pulse-media/clip.mp4", originalName: "clip.mp4" }))
+      .toMatchObject({ kind: "video", name: "clip.mp4" });
+    expect(m.normalizeMessageAttachment({ url: "/uploads/pulse-media/doc.pdf", mimeType: "application/pdf" })?.kind).toBe("file");
+    const routes = read("src/routes/pulse.ts");
+    for (const x of ['"/pulse/messages/:id/react"', '"/pulse/messages/:id/forward"',
+      "pulse_message_reactions", "reply_to_id", "attachment JSONB", "forwarded BOOLEAN",
+      '"message"', "Reply message not found in this conversation", "messageForParticipant"])
+      expect(routes, x).toContain(x);
+    expect(read("migrations/migrate-pulse.sql")).toContain("pulse_message_reactions");
+    expect(read("src/db/schema/pulse.ts")).toContain("pulseMessageReactionsTable");
+    const js = read("public/pulse/pulse.js");
+    // Message buttons open the inbox thread directly; no send-message modal.
+    expect(js).toContain("function openThread(userId)");
+    expect(js).toContain("openThread(d.messageUser)");
+    expect(js).not.toContain("function messageModal");
+    expect(js).not.toContain('modalHead("Message","Send message")');
+    for (const x of ["MSG_REACTIONS", "Pulse Love", "reactionIcon", "openMsgMenu",
+      "contextmenu", "pointerdown", "data-msg-reply", "data-msg-copy", "data-msg-forward",
+      "data-msg-save", "Save / Download", "msgFile", "/pulse/uploads?purpose=message",
+      "brand-yellow-7"])
+      expect(js + read("public/pulse.html"), x).toContain(x);
+    const css = read("public/pulse/pulse.css");
+    for (const x of [".msg-menu", ".msg-reaction-bar", ".msg-media", ".msg-reply-bar", ".msg-attach-btn"])
+      expect(css, x).toContain(x);
+  });
+  it("cards are rich black/yellow, not plain boring white", () => {
+    const css = read("public/pulse/pulse.css");
+    for (const x of [".post-card,.community-card,.mission-card", ".card::before", "cardIn", ".stat::after"])
+      expect(css, x).toContain(x);
   });
 });

@@ -12,6 +12,11 @@ CREATE TABLE IF NOT EXISTS pulse_campaigns (id UUID PRIMARY KEY DEFAULT gen_rand
 -- No seeded communities: every community is created by a real user.
 
 CREATE TABLE IF NOT EXISTS pulse_messages (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, recipient_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, read_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+ALTER TABLE pulse_messages ADD COLUMN IF NOT EXISTS reply_to_id UUID REFERENCES pulse_messages(id) ON DELETE SET NULL;
+ALTER TABLE pulse_messages ADD COLUMN IF NOT EXISTS attachment JSONB;
+ALTER TABLE pulse_messages ADD COLUMN IF NOT EXISTS forwarded BOOLEAN NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS pulse_message_reactions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), message_id UUID NOT NULL REFERENCES pulse_messages(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, reaction TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(message_id,user_id));
+CREATE INDEX IF NOT EXISTS pulse_message_reactions_message_idx ON pulse_message_reactions(message_id);
 CREATE TABLE IF NOT EXISTS pulse_settings (user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, prefs JSONB NOT NULL DEFAULT '{}', updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_payments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), campaign_id UUID REFERENCES pulse_campaigns(id) ON DELETE CASCADE, mission_id UUID REFERENCES pulse_missions(id) ON DELETE CASCADE, business_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, amount_inr REAL NOT NULL, method TEXT NOT NULL, gateway_order_id TEXT, gateway_payment_id TEXT, status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS escrow_inr REAL NOT NULL DEFAULT 0;

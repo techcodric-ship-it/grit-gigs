@@ -4,7 +4,7 @@
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const P={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',compass:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5z',plus:'M12 5v14M5 12h14',wallet:'M3 7a2 2 0 0 1 2-2h13v3M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Zm13 7h.01',
-users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
+users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',paperclip:'M21 12.5 12.5 21a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4',reply:'M9 17 4 12l5-5M4 12h9a7 7 0 0 1 7 7v1',copy:'M8 8h12v12H8zM4 4h12v12',forward:'m15 17 5-5-5-5M20 12H11a7 7 0 0 0-7 7v1',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.home}"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0).toLocaleString("en-IN");
@@ -63,7 +63,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   bizTab:"dashboard",adminTab:"submissions",cache:{},cacheErr:{},cacheAt:{},loading:{},
   following:[],requested:[],followerIds:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all"},
-  commQuery:"",msgQuery:"",exploreQuery:"",exploreSearch:null,followBackPrompt:null,search:null,savedMissionIds:[],savedCommunitySlugs:[],
+  commQuery:"",msgQuery:"",msgReply:null,msgAttach:null,msgDraft:"",exploreQuery:"",exploreSearch:null,followBackPrompt:null,search:null,savedMissionIds:[],savedCommunitySlugs:[],
   homeStats:null,homePicks:null,homeSuggested:null,missionStats:null,walletTx:null};
 const GRADS=["grad-a","grad-b","grad-c","grad-d","grad-e"];
 const gradFor=s=>GRADS[[...String(s||"p")].reduce((a,c)=>a+c.charCodeAt(0),0)%GRADS.length];
@@ -109,7 +109,7 @@ function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
 function statCard(ic,label,val,sub=""){return `<div class="stat"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-6" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-7" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -239,7 +239,7 @@ function heroHtml(){
  <button class="btn hero-ghost" data-go="communities">Join Communities</button>${signedIn()?"":googleBtn("hero-google")}</div>
  <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
  <div class="hero-art"><span class="float-chip fc1">${icon("users")}</span><span class="float-chip fc2">${icon("message")}</span><span class="float-chip fc3">${icon("briefcase")}</span>
- <img src="/pulse/logo-mark.png?v=brand-yellow-6" alt="" class="hero-mark"></div></section>`;
+ <img src="/pulse/logo-mark.png?v=brand-yellow-7" alt="" class="hero-mark"></div></section>`;
 }
 function composerHtml(){
  const u=state.me?.user||state.me||{};
@@ -717,7 +717,7 @@ function viewLeaderboard(){
 /* ---------- Profile (own + other users), settings ---------- */
 function profileHeader(u,stats,actions){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
-  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-6" alt="" class="cover-mark"></div>
+  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-7" alt="" class="cover-mark"></div>
   <div class="profile-head"><span class="ring profile-ring" style="width:96px;height:96px">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span>
   <div class="grow"><h1 style="margin:0;font:800 28px Syne,sans-serif">${esc(name)}${u.is_verified||u.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""}</h1>
   <div class="meta">${esc(u.bio||"PULSE contributor")}${u.city?" · "+esc(u.city):""}</div>
@@ -844,7 +844,7 @@ function convRow(m){
   const name=m.other_name||m.name||"Member";
   const unread=Number(m.unread_count||m.unread||0);
   const mine=String(m.sender_id||"")===String(myId());
-  const last=(mine?"You: ":"")+(m.last_message||m.body||"");
+  const last=(mine?"You: ":"")+((m.last_message||m.body||"")||(m.attachment?(m.attachment.kind==="image"?"Photo":m.attachment.kind==="video"?"Video":"File: "+(m.attachment.name||"attachment")):""));
   const on=String(state.thread||"")===String(m.other_id);
   return `<button class="msg-conv${on?" on":""}${unread?" unread":""}" data-thread="${m.other_id}" aria-current="${on}">
     ${avatar(name,m.other_avatar||m.avatar_url,"msg-av-lg")}
@@ -852,6 +852,100 @@ function convRow(m){
     <span class="msg-conv-last">${esc(last)}</span></span>
     <span class="msg-conv-meta"><span>${esc(timeAgo(m.last_at||m.created_at))}</span>
     ${unread?`<span class="msg-badge">${num(unread)}</span>`:""}</span></button>`;
+}
+/* Custom PULSE reactions: original SVG marks in black/yellow, never emoji. */
+const MSG_REACTIONS=[
+ ["love","Pulse Love","M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7ZM7 12h2.4l1.3-2.4 1.8 4 1.2-1.6H17"],
+ ["grit","Grit","M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6zM13 7l-3.4 5H12l-1 4 3.6-5.2H12z"],
+ ["wow","Wow","M12 3l1.9 5.1L19 6.5l-3.4 4.2L19 15l-5.1-1.6L12 19l-1.9-5.6L5 15l3.4-4.3L5 6.5l5.1 1.6zM12 10.2h.01"],
+ ["respect","Respect","M12 3l2.2 4.6L19 8.3l-3.5 3.3.9 4.9L12 14.2l-4.4 2.3.9-4.9L5 8.3l4.8-.7zM8.5 20.5c2.3-1 4.7-1 7 0"],
+ ["funny","Funny","M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 10h.01M15.5 10h.01M8 14.5c1.2 1.8 2.6 2.6 4 2.6s2.8-.8 4-2.6M9 6.5c1-1 2-1.4 3-1.4"],
+ ["support","Support","M8.5 15.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20c1.8-1.6 4.2-2 7-1 2.8-1 5.2-.6 7 1"]];
+const reactionIcon=n=>{const r=MSG_REACTIONS.find(x=>x[0]===n)||MSG_REACTIONS[0];
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${r[2]}"/></svg>`};
+const reactionName=n=>(MSG_REACTIONS.find(x=>x[0]===n)||[])[1]||n;
+function msgAttachmentHtml(m){
+  const a=m.attachment;if(!a||!a.url)return "";
+  if(a.kind==="image")return `<button type="button" class="msg-media" data-msg-media="${m.id}" aria-label="Open photo"><img src="${esc(a.url)}" alt="${esc(a.name||"Photo")}" loading="lazy"></button>`;
+  if(a.kind==="video")return `<span class="msg-media video"><video src="${esc(a.url)}" controls preload="metadata" playsinline></video></span>`;
+  return `<span class="msg-file"><span class="msg-file-ico">${icon("book")}</span><span class="grow"><strong>${esc(a.name||"File")}</strong><small>${a.size?num(Math.round(a.size/1024))+" KB":"File"}</small></span><button type="button" class="msg-save-btn" data-msg-save="${m.id}" aria-label="Save file">${icon("download")}<span>Save</span></button></span>`;
+}
+function msgReactionsHtml(m){
+  const rows=asList(m.reactions);if(!rows.length)return "";
+  return `<span class="msg-reactions">${rows.map(r=>`<button type="button" class="msg-reaction-chip${r.mine?" mine":""}" data-msg-react="${m.id}:${r.reaction}" title="${esc(reactionName(r.reaction))}" aria-label="${esc(reactionName(r.reaction))} ${r.count}">${reactionIcon(r.reaction)}<b>${num(r.count)}</b></button>`).join("")}</span>`;
+}
+function findThreadMsg(id){
+  const d=state.cache["thread:"+state.thread]||{};
+  return asList(d.messages||d).find(m=>String(m.id)===String(id))||null;
+}
+function closeMsgMenu(){document.querySelector(".msg-menu")?.remove()}
+function openMsgMenu(id,x,y){
+  const m=findThreadMsg(id);if(!m)return;
+  closeMsgMenu();
+  const menu=document.createElement("div");menu.className="msg-menu";menu.setAttribute("role","menu");
+  menu.innerHTML=`<div class="msg-reaction-bar">${MSG_REACTIONS.map(r=>{
+      const mine=asList(m.reactions).some(x=>x.reaction===r[0]&&x.mine);
+      return `<button type="button" class="msg-reaction-btn${mine?" mine":""}" data-msg-react="${m.id}:${r[0]}" title="${r[1]}" aria-label="React ${r[1]}">${reactionIcon(r[0])}<span>${r[1].replace("Pulse ","")}</span></button>`}).join("")}</div>
+    <button type="button" data-msg-reply="${m.id}">${icon("reply")} Reply</button>
+    ${m.body?`<button type="button" data-msg-copy="${m.id}">${icon("copy")} Copy</button>`:""}
+    <button type="button" data-msg-forward="${m.id}">${icon("forward")} Forward</button>
+    ${m.attachment?.url?`<button type="button" data-msg-save="${m.id}">${icon("download")} Save</button>`:""}`;
+  document.body.appendChild(menu);
+  const w=menu.offsetWidth,h=menu.offsetHeight;
+  menu.style.left=Math.max(10,Math.min(x,innerWidth-w-10))+"px";
+  menu.style.top=Math.max(10,Math.min(y,innerHeight-h-10))+"px";
+  menu.querySelector(".msg-reaction-btn")?.focus();
+}
+async function saveMsgAttachment(m){
+  const a=m?.attachment;if(!a?.url)return;
+  try{
+    const r=await fetch(a.url);if(!r.ok)throw new Error("download failed");
+    const blob=await r.blob();const obj=URL.createObjectURL(blob);
+    const link=document.createElement("a");link.href=obj;link.download=a.name||"pulse-attachment";
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(obj),10000);toast("Saved");
+  }catch(e){window.open(a.url,"_blank","noopener")}
+}
+function msgMediaModal(m){
+  const a=m.attachment;if(!a)return;
+  modal(`${modalHead(a.kind==="video"?"Video":"Photo",a.name||"Attachment")}
+    <div class="msg-media-full">${a.kind==="video"?`<video src="${esc(a.url)}" controls autoplay playsinline></video>`:`<img src="${esc(a.url)}" alt="${esc(a.name||"Photo")}">`}</div>
+    <button class="btn msg-media-save" data-msg-save="${m.id}">${icon("download")} Save / Download</button>`,"modal-media");
+}
+async function reactToMsg(id,reaction){
+  const r=await post(`/pulse/messages/${id}/react`,{reaction});
+  const m=findThreadMsg(id);if(m)m.reactions=r.reactions||[];
+  closeMsgMenu();render();
+}
+function forwardModal(id){
+  const convs=asList(state.cache.messages?.conversations||state.cache.messages);
+  const seen=new Set();const rows=[];
+  convs.forEach(c=>{const oid=c.other_id||c.user_id;if(oid&&String(oid)!==String(state.thread)&&!seen.has(String(oid))){seen.add(String(oid));rows.push(c)}});
+  modal(`${modalHead("Forward","Forward message")}
+    <p class="meta">Choose who receives this message.</p>
+    <div class="msg-people" id="forwardList">${rows.length?rows.map(c=>`<div class="msg-person">${avatar(c.other_name||"Member",c.other_avatar)}
+      <div class="grow"><strong>${esc(c.other_name||"Member")}</strong><span>Conversation</span></div>
+      <button class="btn small" data-forward-to="${id}:${c.other_id||c.user_id}">Forward</button></div>`).join(""):`<p class="meta follow-empty">Loading people...</p>`}</div>`,"modal-message");
+  const fill=path=>api(path).then(r=>{
+    const box=$("#forwardList");if(!box)return;
+    const users=asList(r.users||r).filter(u=>String(u.id)!==String(myId())&&String(u.id)!==String(state.thread)&&!seen.has(String(u.id)));
+    users.forEach(u=>seen.add(String(u.id)));
+    if(users.length)box.insertAdjacentHTML("beforeend",users.map(u=>{
+      const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
+      return `<div class="msg-person">${avatar(name,u.avatar_url||u.profile_photo||u.avatar)}
+      <div class="grow"><strong>${esc(name)}</strong><span>PULSE member</span></div>
+      <button class="btn small" data-forward-to="${id}:${u.id}">Forward</button></div>`}).join(""));
+    if(!box.querySelector("[data-forward-to]"))box.innerHTML=`<p class="meta follow-empty">No one to forward to yet. Follow someone first.</p>`;
+  }).catch(()=>{});
+  fill("/pulse/me/followers");fill("/pulse/me/following");
+}
+function openThread(userId){
+  if(!requireAuth())return;
+  closeModal();closeMsgMenu();
+  state.thread=userId;state.view="messages";state.msgReply=null;state.msgAttach=null;state.msgDraft="";
+  invalidate("thread:"+userId);
+  render();window.scrollTo({top:0});
+  setTimeout(()=>document.querySelector(".msg-composer textarea")?.focus(),60);
 }
 function threadPane(){
   const id=state.thread;
@@ -876,10 +970,14 @@ function threadPane(){
     const sep=day&&day!==lastDay?`<div class="msg-date-sep">${esc(day)}</div>`:"";
     lastDay=day||lastDay;
     const read=mine&&(m.read_at||m.is_read);
+    const replyPreview=m.reply_to_id?`<span class="msg-quote"><strong>${String(m.reply_sender_id||"")===String(myId())?"You":esc(name)}</strong><span>${esc(m.reply_body||(m.reply_attachment?(m.reply_attachment.kind==="image"?"Photo":m.reply_attachment.kind==="video"?"Video":"File"):"Message"))}</span></span>`:"";
     return `${sep}<div class="msg-row${mine?" mine":""}">
       ${mine?"":avatar(name,other.avatar_url||other.avatar,"msg-av-sm")}
-      <div class="msg-bubble"><p>${esc(m.body||m.content||"")}</p>
-      <span class="msg-time">${esc(msgClock(m.created_at))}${read?`<span class="msg-ticks" aria-label="Read">${icon("check")}${icon("check")}</span>`:""}</span></div></div>`;
+      <div class="msg-bubble-wrap" data-msg-bubble="${m.id}">
+      <button type="button" class="msg-actions-btn" data-msg-actions="${m.id}" aria-label="Message actions">${icon("more")}</button>
+      <div class="msg-bubble">${m.forwarded?`<span class="msg-forwarded">${icon("forward")} Forwarded</span>`:""}${replyPreview}${msgAttachmentHtml(m)}${(m.body||m.content)?`<p>${esc(m.body||m.content||"")}</p>`:""}
+      <span class="msg-time">${esc(msgClock(m.created_at))}${read?`<span class="msg-ticks" aria-label="Read">${icon("check")}${icon("check")}</span>`:""}</span></div>
+      ${msgReactionsHtml(m)}</div></div>`;
   }).join("");
   return `<div class="msg-head">
       <button class="msg-back" data-close-thread aria-label="Back to conversations">${icon("back")}</button>
@@ -889,8 +987,15 @@ function threadPane(){
     <div class="msg-thread" id="msgThread">${rows.length?bubbles:
       `<div class="msg-empty inline"><span class="msg-empty-ico">${icon("message")}</span>
        <b>No messages yet</b><p>Say hello to ${esc(name)}.</p></div>`}</div>
+    ${state.msgReply?`<div class="msg-reply-bar"><span class="grow"><strong>Replying to ${esc(state.msgReply.name||"message")}</strong><span>${esc(state.msgReply.preview||"")}</span></span>
+      <button type="button" class="iconbtn" data-msg-reply-cancel aria-label="Cancel reply">${icon("x")}</button></div>`:""}
+    ${state.msgAttach?`<div class="msg-attach-bar">${state.msgAttach.kind==="image"?`<img src="${esc(state.msgAttach.url)}" alt="">`:`<span class="msg-file-ico">${icon(state.msgAttach.kind==="video"?"video":"book")}</span>`}
+      <span class="grow"><strong>${esc(state.msgAttach.name||"Attachment")}</strong><span>Ready to send</span></span>
+      <button type="button" class="iconbtn" data-msg-attach-remove aria-label="Remove attachment">${icon("x")}</button></div>`:""}
     <form class="msg-composer" data-msg-to="${id}">
-      <textarea name="body" required maxlength="2000" rows="1" placeholder="Message ${esc(name)}..." aria-label="Message"></textarea>
+      <label class="msg-attach-btn" aria-label="Attach image, video or file" title="Attach image, video or file">${icon("paperclip")}
+        <input type="file" id="msgFile" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,text/plain" hidden></label>
+      <textarea name="body" maxlength="2000" rows="1" placeholder="Message ${esc(name)}..." aria-label="Message">${esc(state.msgDraft||"")}</textarea>
       <button class="msg-send" aria-label="Send message">${icon("send")}</button></form>`;
 }
 function viewMessages(){
@@ -1224,7 +1329,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-6" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-7" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1355,7 +1460,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-6" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-7" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1395,12 +1500,6 @@ function newMessageModal(){
   };
   fill("#followersList","/pulse/me/followers","No followers yet. When someone follows you, they will appear here and you can message them.","Follows you");
   fill("#followingList","/pulse/me/following","You are not following anyone yet. Search above to find people.","You follow them");
-}
-function messageModal(userId){
-  if(!requireAuth())return;
-  modal(`${modalHead("Message","Send message")}
-  <form class="form" data-msg-to="${userId}"><div class="field"><textarea name="body" required rows="3" placeholder="Write a message"></textarea></div>
-  <button class="btn">Send</button></form>`);
 }
 
 /* ---------- Shell: nav, right rail, badges ---------- */
@@ -1596,10 +1695,11 @@ document.addEventListener("click",async e=>{
     w.querySelectorAll(".cselect-opt").forEach(o=>{o.classList.toggle("selected",o===csOpt);o.setAttribute("aria-selected",String(o===csOpt))});
     closeCSelects();w.querySelector("[data-cselect-btn]").focus();return}
   if(!e.target.closest("[data-cselect]"))closeCSelects();
+  if(!e.target.closest(".msg-menu,[data-msg-actions]"))closeMsgMenu();
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -1652,7 +1752,24 @@ document.addEventListener("click",async e=>{
     else if(d.notif){try{openNotification(JSON.parse(d.notif))}catch(err){toast("Could not open that notification")}}
     else if(d.mission)missionModal(d.mission);
     else if(d.submitMission)evidenceModal(d.submitMission);
-    else if(d.messageUser)messageModal(d.messageUser);
+    else if(d.messageUser)openThread(d.messageUser);
+    else if(d.msgActions){const r=t.getBoundingClientRect();openMsgMenu(d.msgActions,r.left,r.bottom+6)}
+    else if(d.msgReact){const[mid,reaction]=d.msgReact.split(":");await reactToMsg(mid,reaction)}
+    else if(d.msgReply){const m=findThreadMsg(d.msgReply);closeMsgMenu();
+      state.msgReply={id:d.msgReply,name:String(m?.sender_id||"")===String(myId())?"yourself":"message",
+        preview:m?.body||(m?.attachment?(m.attachment.kind==="image"?"Photo":m.attachment.kind==="video"?"Video":m.attachment.name||"File"):"")};
+      render();setTimeout(()=>document.querySelector(".msg-composer textarea")?.focus(),40)}
+    else if(t.hasAttribute("data-msg-reply-cancel")){state.msgReply=null;render()}
+    else if(t.hasAttribute("data-msg-attach-remove")){state.msgAttach=null;render()}
+    else if(d.msgCopy){const m=findThreadMsg(d.msgCopy);closeMsgMenu();
+      if(navigator.clipboard)await navigator.clipboard.writeText(m?.body||"");
+      else{const ta=document.createElement("textarea");ta.value=m?.body||"";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+      toast("Copied")}
+    else if(d.msgForward){closeMsgMenu();forwardModal(d.msgForward)}
+    else if(d.forwardTo){const[mid,to]=d.forwardTo.split(":");await busy(t,()=>post(`/pulse/messages/${mid}/forward`,{recipientIds:[to]}));
+      closeModal();invalidate("messages");render();toast("Forwarded")}
+    else if(d.msgSave){closeMsgMenu();await saveMsgAttachment(findThreadMsg(d.msgSave))}
+    else if(d.msgMedia){const m=findThreadMsg(d.msgMedia);if(m)msgMediaModal(m)}
     else if(d.report){const[type,id]=d.report.split(/:(.+)/);reportModal(type,id)}
     else if(d.dispute)disputeModal(d.dispute);
     else if(t.hasAttribute("data-create-community"))communityModal();
@@ -1862,6 +1979,16 @@ document.addEventListener("dblclick",async e=>{
   }catch(err){toast(err.message)}
 });
 document.addEventListener("change",async e=>{
+  if(e.target.id==="msgFile"&&e.target.files?.length){
+    const file=e.target.files[0];
+    try{toast("Uploading...");
+      const fd=new FormData();fd.append("file",file);
+      const d=await api("/pulse/uploads?purpose=message",{method:"POST",body:fd});
+      const up=(d.files||[])[0];if(!up)throw new Error("Upload finished but no file came back");
+      state.msgAttach={url:up.url||up.ref,kind:up.kind,name:up.originalName||file.name,mimeType:up.mimeType||file.type,size:up.size||file.size};
+      render();setTimeout(()=>document.querySelector(".msg-composer textarea")?.focus(),40);
+    }catch(err){toast(err.message)}
+    return}
   if(e.target.id==="pollToggle"){const b=document.getElementById("pollBody");if(b)b.hidden=!e.target.checked;return}
   const input=e.target.closest("[data-avatar-upload]");if(!input||!input.files?.length)return;
   try{
@@ -2022,10 +2149,12 @@ document.addEventListener("submit",async e=>{
   });
   if(f.dataset.msgTo)return run(async()=>{
     if(!requireAuth())return;
-    await post("/pulse/messages",{recipientId:f.dataset.msgTo,body:d.get("body")});
-    closeModal();invalidate("messages","thread:"+f.dataset.msgTo);
-    state.thread=f.dataset.msgTo;state.unread.messages=Math.max(0,state.unread.messages);
-    go("messages");toast("Message sent");
+    const body=String(d.get("body")||"").trim();
+    if(!body&&!state.msgAttach){toast("Write a message or attach a file");return}
+    await post("/pulse/messages",{recipientId:f.dataset.msgTo,body,attachment:state.msgAttach||undefined,replyToId:state.msgReply?.id||undefined});
+    state.msgReply=null;state.msgAttach=null;state.msgDraft="";
+    invalidate("messages","thread:"+f.dataset.msgTo);
+    state.thread=f.dataset.msgTo;state.view="messages";render();toast("Message sent");
   });
 });
 
@@ -2157,6 +2286,7 @@ document.addEventListener("keydown",e=>{
 });
 let msgSearchTimer;
 document.addEventListener("input",e=>{
+  if(e.target.closest?.(".msg-composer textarea")){state.msgDraft=e.target.value;return}
   if(e.target.name==="pollOption"){syncPollBuilder();return}
   if(e.target.closest&&e.target.closest("#campaignForm")){
     const f=e.target.form,reward=Number(f.reward.value||0),slots=Number(f.slots.value||0);
@@ -2181,6 +2311,27 @@ document.addEventListener("keydown",e=>{
   const ta=e.target.closest?.(".msg-composer textarea");if(!ta)return;
   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ta.form?.requestSubmit()}
 });
+
+
+/* Desktop right-click + mobile long-press on a bubble: custom menu at cursor. */
+document.addEventListener("contextmenu",e=>{
+  const b=e.target.closest?.("[data-msg-bubble]");if(!b)return;
+  e.preventDefault();openMsgMenu(b.dataset.msgBubble,e.clientX,e.clientY);
+});
+let msgPressTimer=null,msgPressAt=null;
+document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest?.("[data-msg-bubble]");
+  if(!b||e.pointerType==="mouse")return;
+  msgPressAt={x:e.clientX,y:e.clientY};
+  clearTimeout(msgPressTimer);
+  msgPressTimer=setTimeout(()=>{openMsgMenu(b.dataset.msgBubble,msgPressAt.x,msgPressAt.y);
+    if(navigator.vibrate)navigator.vibrate(12)},500);
+});
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(msgPressTimer)));
+document.addEventListener("pointermove",e=>{
+  if(msgPressAt&&Math.hypot(e.clientX-msgPressAt.x,e.clientY-msgPressAt.y)>12)clearTimeout(msgPressTimer);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMsgMenu()});
 
 /* ---------- Init ---------- */
 render();

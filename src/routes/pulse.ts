@@ -180,6 +180,34 @@ export function evidenceFileAllowed(f: unknown): boolean {
   return typeof f === "string" && (/^pulse-private:[0-9a-f-]{36}$/i.test(f) || /^\/uploads\/pulse\/[\w.\-]+$/.test(f) || /^https:\/\/[^\s]+$/.test(f));
 }
 
+// ---- Messages upgrade: attachments, reply, forward, custom reactions ----
+// Custom PULSE reactions (SVG icons in the frontend, never emoji characters).
+export const MESSAGE_REACTIONS = ["love", "grit", "wow", "respect", "funny", "support"] as const;
+export type MessageReaction = typeof MESSAGE_REACTIONS[number];
+export function isMessageReaction(v: unknown): v is MessageReaction {
+  return typeof v === "string" && (MESSAGE_REACTIONS as readonly string[]).includes(v);
+}
+export interface MessageAttachment { url: string; kind: "image" | "video" | "file"; name: string; mimeType: string; size: number }
+export function normalizeMessageAttachment(a: unknown): MessageAttachment | null {
+  if (!a || typeof a !== "object") return null;
+  const o = a as Record<string, unknown>;
+  const url = String(o.url ?? o.ref ?? "").trim();
+  if (!/^\/uploads\/pulse-media\/[\w.\-]+$/.test(url) && !/^https:\/\/[^\s]+$/.test(url)) return null;
+  const mimeType = String(o.mimeType ?? o.mime_type ?? "").slice(0, 100);
+  const kind = o.kind === "image" || o.kind === "video" || o.kind === "file" ? o.kind
+    : mimeType.startsWith("image/") || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(url) ? "image"
+    : mimeType.startsWith("video/") || /\.(mp4|webm|mov)(\?|$)/i.test(url) ? "video" : "file";
+  const size = Math.max(0, Math.floor(Number(o.size ?? o.size_bytes ?? 0)) || 0);
+  return { url, kind, name: String(o.name ?? o.originalName ?? o.original_name ?? "Attachment").slice(0, 255), mimeType, size };
+}
+export function validateMessageInput(body: unknown, attachment: unknown): string | null {
+  const text = String(body ?? "").trim();
+  if (text.length > 2000) return "Message is too long";
+  if (attachment != null && !normalizeMessageAttachment(attachment)) return "Attachment needs a valid uploaded file";
+  if (!text && !normalizeMessageAttachment(attachment)) return "Message or attachment is required";
+  return null;
+}
+
 const DDL = `
 CREATE TABLE IF NOT EXISTS pulse_communities (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_community_members (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), community_slug TEXT NOT NULL, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(community_slug,user_id));
@@ -192,6 +220,11 @@ CREATE TABLE IF NOT EXISTS pulse_submissions (id UUID PRIMARY KEY DEFAULT gen_ra
 CREATE TABLE IF NOT EXISTS pulse_campaigns (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, mission_id UUID REFERENCES pulse_missions(id) ON DELETE SET NULL, name TEXT NOT NULL, budget_inr REAL NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'ACTIVE', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 
 CREATE TABLE IF NOT EXISTS pulse_messages (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, recipient_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, read_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+ALTER TABLE pulse_messages ADD COLUMN IF NOT EXISTS reply_to_id UUID REFERENCES pulse_messages(id) ON DELETE SET NULL;
+ALTER TABLE pulse_messages ADD COLUMN IF NOT EXISTS attachment JSONB;
+ALTER TABLE pulse_messages ADD COLUMN IF NOT EXISTS forwarded BOOLEAN NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS pulse_message_reactions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), message_id UUID NOT NULL REFERENCES pulse_messages(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, reaction TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(message_id,user_id));
+CREATE INDEX IF NOT EXISTS pulse_message_reactions_message_idx ON pulse_message_reactions(message_id);
 CREATE TABLE IF NOT EXISTS pulse_settings (user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, prefs JSONB NOT NULL DEFAULT '{}', updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_payments (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), campaign_id UUID REFERENCES pulse_campaigns(id) ON DELETE CASCADE, mission_id UUID REFERENCES pulse_missions(id) ON DELETE CASCADE, business_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, amount_inr REAL NOT NULL, method TEXT NOT NULL, gateway_order_id TEXT, gateway_payment_id TEXT, status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS escrow_inr REAL NOT NULL DEFAULT 0;
@@ -940,7 +973,7 @@ router.get("/pulse/messages", authenticate, async (req: Request, res: Response) 
   const q=String(req.query.q??"").trim();
   const like=q?`%${q.replace(/[\\%_]/g,"\\$&")}%`:null;
   const r=await pool.query(`SELECT * FROM (
-    SELECT DISTINCT ON (other_id) m.id,m.body,m.created_at,m.read_at,m.sender_id,m.recipient_id,
+    SELECT DISTINCT ON (other_id) m.id,m.body,m.attachment,m.forwarded,m.created_at,m.read_at,m.sender_id,m.recipient_id,
     TRIM(CONCAT(u.first_name,' ',u.last_name)) AS other_name, u.profile_photo AS other_avatar,
     (SELECT COUNT(*)::int FROM pulse_messages um WHERE um.sender_id=(CASE WHEN m.sender_id=$1 THEN m.recipient_id ELSE m.sender_id END) AND um.recipient_id=$1 AND um.read_at IS NULL) AS unread_count,
     CASE WHEN m.sender_id=$1 THEN m.recipient_id ELSE m.sender_id END AS other_id
@@ -951,16 +984,69 @@ router.get("/pulse/messages", authenticate, async (req: Request, res: Response) 
   ORDER BY created_at DESC LIMIT $3`,[req.user!.id,like,parseLimit(req.query.limit,100)]);
   ok(res,r.rows);
 });
+const MSG_COLS="id,sender_id,recipient_id,body,attachment,reply_to_id,forwarded,read_at,created_at";
+async function messageForParticipant(messageId:string,userId:string){
+  const r=await pool.query(`SELECT ${MSG_COLS} FROM pulse_messages WHERE id=$1 AND (sender_id=$2 OR recipient_id=$2)`,[messageId,userId]);
+  return r.rows[0]??null;
+}
+async function reactionSummary(messageId:string,userId:string){
+  const r=await pool.query(`SELECT reaction,COUNT(*)::int AS count,BOOL_OR(user_id=$2) AS mine FROM pulse_message_reactions WHERE message_id=$1 GROUP BY reaction ORDER BY MIN(created_at)`,[messageId,userId]);
+  return r.rows.map((x:any)=>({reaction:x.reaction,count:Number(x.count),mine:!!x.mine}));
+}
 router.post("/pulse/messages", authenticate, async (req: Request, res: Response) => {
   const to=String(req.body?.recipientId??""); const body=String(req.body?.body??"").trim();
+  const attachment=normalizeMessageAttachment(req.body?.attachment);
   if(!isUuid(to)||to===req.user!.id) return res.status(400).json({success:false,message:"Valid recipient is required"});
-  if(!body||body.length>2000) return res.status(400).json({success:false,message:"Message is required"});
+  const invalid=validateMessageInput(body,req.body?.attachment);
+  if(invalid) return res.status(400).json({success:false,message:invalid});
+  const replyToId=req.body?.replyToId?String(req.body.replyToId):null;
+  if(replyToId&&!isUuid(replyToId)) return res.status(400).json({success:false,message:"Valid replyToId is required"});
   if (!(await guard(res))) return;
   const exists=await pool.query(`SELECT id FROM users WHERE id=$1 AND is_active=true`,[to]);
   if(!exists.rows[0]) return res.status(404).json({success:false,message:"User not found"});
-  const r=await pool.query(`INSERT INTO pulse_messages (sender_id,recipient_id,body) VALUES ($1,$2,$3) RETURNING id,body,created_at`,[req.user!.id,to,body]);
+  if(replyToId){
+    const parent=await pool.query(`SELECT id FROM pulse_messages WHERE id=$1 AND ((sender_id=$2 AND recipient_id=$3) OR (sender_id=$3 AND recipient_id=$2))`,[replyToId,req.user!.id,to]);
+    if(!parent.rows[0]) return res.status(404).json({success:false,message:"Reply message not found in this conversation"});
+  }
+  const r=await pool.query(`INSERT INTO pulse_messages (sender_id,recipient_id,body,attachment,reply_to_id) VALUES ($1,$2,$3,$4::jsonb,$5) RETURNING ${MSG_COLS}`,
+    [req.user!.id,to,body,attachment?JSON.stringify(attachment):null,replyToId]);
   await notify(to,"PULSE_MESSAGE","New PULSE message",`${req.user!.firstName} sent you a message`,"/#messages");
-  ok(res,r.rows[0]);
+  ok(res,{...r.rows[0],reactions:[]});
+});
+router.post("/pulse/messages/:id/react", authenticate, async (req: Request, res: Response) => {
+  if(!isUuid(req.params.id)) return res.status(404).json({success:false,message:"Message not found"});
+  const reaction=req.body?.reaction==null?null:String(req.body.reaction);
+  if(reaction!==null&&!isMessageReaction(reaction)) return res.status(400).json({success:false,message:`reaction must be one of ${MESSAGE_REACTIONS.join(", ")}`});
+  if (!(await guard(res))) return;
+  const msg=await messageForParticipant(String(req.params.id),req.user!.id);
+  if(!msg) return res.status(404).json({success:false,message:"Message not found"});
+  const cur=await pool.query(`SELECT reaction FROM pulse_message_reactions WHERE message_id=$1 AND user_id=$2`,[msg.id,req.user!.id]);
+  // Tap same reaction again (or send null) removes it; a different one replaces.
+  if(reaction===null||cur.rows[0]?.reaction===reaction)
+    await pool.query(`DELETE FROM pulse_message_reactions WHERE message_id=$1 AND user_id=$2`,[msg.id,req.user!.id]);
+  else
+    await pool.query(`INSERT INTO pulse_message_reactions (message_id,user_id,reaction) VALUES ($1,$2,$3) ON CONFLICT (message_id,user_id) DO UPDATE SET reaction=EXCLUDED.reaction,created_at=now()`,[msg.id,req.user!.id,reaction]);
+  ok(res,{messageId:msg.id,reactions:await reactionSummary(msg.id,req.user!.id)});
+});
+router.post("/pulse/messages/:id/forward", authenticate, async (req: Request, res: Response) => {
+  if(!isUuid(req.params.id)) return res.status(404).json({success:false,message:"Message not found"});
+  const raw:unknown[]=Array.isArray(req.body?.recipientIds)?req.body.recipientIds:[req.body?.recipientId];
+  const recipients:string[]=[...new Set(raw.map((x:unknown)=>String(x??"")).filter(Boolean))];
+  if(!recipients.length||recipients.length>10||recipients.some((id:string)=>!isUuid(id)||id===req.user!.id))
+    return res.status(400).json({success:false,message:"Choose 1-10 valid recipients to forward to"});
+  if (!(await guard(res))) return;
+  const msg=await messageForParticipant(String(req.params.id),req.user!.id);
+  if(!msg) return res.status(404).json({success:false,message:"Message not found"});
+  const users=await pool.query(`SELECT id FROM users WHERE id=ANY($1::uuid[]) AND is_active=true`,[recipients]);
+  if(users.rows.length!==recipients.length) return res.status(404).json({success:false,message:"A recipient was not found"});
+  const sent:any[]=[];
+  for(const to of recipients){
+    const r=await pool.query(`INSERT INTO pulse_messages (sender_id,recipient_id,body,attachment,forwarded) VALUES ($1,$2,$3,$4::jsonb,true) RETURNING ${MSG_COLS}`,
+      [req.user!.id,to,msg.body??"",msg.attachment?JSON.stringify(msg.attachment):null]);
+    sent.push(r.rows[0]);
+    await notify(to,"PULSE_MESSAGE","New PULSE message",`${req.user!.firstName} forwarded a message`,"/#messages");
+  }
+  ok(res,{forwarded:sent.length,messages:sent});
 });
 router.post("/pulse/messages/read", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -1115,8 +1201,8 @@ for (const d of [pulseMediaDir, pulsePrivateDir, pulseLegacyDir]) { try { fs.mkd
 const MIME_EXT: Record<string, string> = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif", "video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".mov", "application/pdf": ".pdf", "text/plain": ".txt" };
 const IMAGE_MIMES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 const VIDEO_MIMES = ["video/mp4", "video/webm", "video/quicktime"];
-function uploadMiddleware(purpose: "media" | "evidence" | "avatar") {
-  const allowed = purpose === "avatar" ? IMAGE_MIMES : purpose === "evidence" ? [...IMAGE_MIMES, ...VIDEO_MIMES, "application/pdf", "text/plain"] : [...IMAGE_MIMES, ...VIDEO_MIMES];
+function uploadMiddleware(purpose: "media" | "evidence" | "avatar" | "message") {
+  const allowed = purpose === "avatar" ? IMAGE_MIMES : purpose === "evidence" || purpose === "message" ? [...IMAGE_MIMES, ...VIDEO_MIMES, "application/pdf", "text/plain"] : [...IMAGE_MIMES, ...VIDEO_MIMES];
   const up = multer({
     storage: multer.diskStorage({
       destination: (_r, _f, cb) => cb(null, purpose === "evidence" ? pulsePrivateDir : pulseMediaDir),
@@ -1127,7 +1213,7 @@ function uploadMiddleware(purpose: "media" | "evidence" | "avatar") {
   });
   return (req: Request, res: Response, next: (e?: unknown) => void) =>
     up.fields([{ name: "files", maxCount: 5 }, { name: "file", maxCount: 1 }])(req, res, (e: unknown) =>
-      e ? res.status(400).json({ success: false, message: purpose === "avatar" ? "Avatar must be an image up to 10MB" : "Upload failed: image/video only (evidence also PDF/text), max 25MB per file, 5 files" }) : next());
+      e ? res.status(400).json({ success: false, message: purpose === "avatar" ? "Avatar must be an image up to 10MB" : "Upload failed: image/video only (message/evidence also PDF/text), max 25MB per file, 5 files" }) : next());
 }
 function uploadedFiles(req: Request): Express.Multer.File[] {
   const f = req.files as Record<string, Express.Multer.File[]> | undefined;
@@ -1148,7 +1234,7 @@ async function recordUploads(req: Request, purpose: string) {
   return { files: out };
 }
 router.post("/pulse/uploads", authenticate, (req: Request, res: Response, next: (e?: unknown) => void) => {
-  const purpose = ["evidence", "avatar"].includes(String(req.query.purpose)) ? String(req.query.purpose) as "evidence" | "avatar" : "media";
+  const purpose = ["evidence", "avatar", "message"].includes(String(req.query.purpose)) ? String(req.query.purpose) as "evidence" | "avatar" | "message" : "media";
   (req as any).pulsePurpose = purpose;
   uploadMiddleware(purpose)(req, res, next);
 }, async (req: Request, res: Response) => {
@@ -1628,8 +1714,13 @@ router.get("/pulse/messages/:userId", authenticate, async (req: Request, res: Re
   const other = await pool.query(`SELECT id,TRIM(CONCAT(first_name,' ',last_name)) AS name,profile_photo AS avatar FROM users WHERE id=$1 AND is_active=true`, [req.params.userId]);
   if (!other.rows[0]) return res.status(404).json({ success: false, message: "User not found" });
   const limit = parseLimit(req.query.limit, 200);
-  const r = await pool.query(`SELECT id,sender_id,recipient_id,body,read_at,created_at FROM pulse_messages
-    WHERE (sender_id=$1 AND recipient_id=$2) OR (sender_id=$2 AND recipient_id=$1) ORDER BY created_at DESC LIMIT $3`,
+  const r = await pool.query(`SELECT m.id,m.sender_id,m.recipient_id,m.body,m.attachment,m.reply_to_id,m.forwarded,m.read_at,m.created_at,
+      p.body AS reply_body,p.attachment AS reply_attachment,p.sender_id AS reply_sender_id,
+      COALESCE((SELECT json_agg(json_build_object('reaction',x.reaction,'count',x.count,'mine',x.mine) ORDER BY x.first_at)
+        FROM (SELECT reaction,COUNT(*)::int AS count,BOOL_OR(user_id=$1) AS mine,MIN(created_at) AS first_at
+              FROM pulse_message_reactions WHERE message_id=m.id GROUP BY reaction) x),'[]'::json) AS reactions
+    FROM pulse_messages m LEFT JOIN pulse_messages p ON p.id=m.reply_to_id
+    WHERE (m.sender_id=$1 AND m.recipient_id=$2) OR (m.sender_id=$2 AND m.recipient_id=$1) ORDER BY m.created_at DESC LIMIT $3`,
     [req.user!.id, req.params.userId, limit]);
   await pool.query(`UPDATE pulse_messages SET read_at=now() WHERE sender_id=$2 AND recipient_id=$1 AND read_at IS NULL`, [req.user!.id, req.params.userId]);
   ok(res, { other: other.rows[0], messages: r.rows.reverse() });
