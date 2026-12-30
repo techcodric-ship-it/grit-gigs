@@ -571,3 +571,58 @@ body{background:#F7F9FC}
  .profile-head{padding:18px}
  .bottomnav{box-shadow:0 -6px 24px rgba(11,30,75,.08)}
 }
+
+/* ===== Screenshot fix: Create Mission card, login modal, new message modal ===== */
+/* Create Mission: icon in its own row, button text on ONE line */
+.create-mission{padding:18px;border-radius:18px;background:linear-gradient(160deg,rgba(37,99,255,.28),rgba(37,99,255,.08));border:1px solid rgba(37,99,255,.55)}
+.cm-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cm-icon{position:static;width:42px;height:42px;flex:none;border-radius:12px;background:#2563FF;box-shadow:0 8px 18px rgba(37,99,255,.45)}
+.cm-icon svg{width:23px;height:23px}
+.create-mission h3{margin:0;font-size:17px;line-height:1.25;white-space:nowrap}
+.create-mission p{margin:0 0 16px;max-width:none;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.78)}
+.cm-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:9px;white-space:nowrap;min-height:48px;padding:12px 16px;border-radius:12px;font-size:15px;font-weight:750;line-height:1}
+.cm-btn span{white-space:nowrap}
+.cm-arrow{font-size:17px;line-height:1}
+/* Modals: clean card, heading never clipped (Inter, proper line-height) */
+.modal-back{background:rgba(11,30,75,.58);backdrop-filter:blur(5px);padding:18px}
+.modal{width:min(560px,100%);max-height:calc(100dvh - 36px);padding:28px;border-radius:24px;box-shadow:0 28px 70px rgba(11,30,75,.30);overflow-y:auto;overflow-x:hidden}
+.modal-auth{width:min(450px,100%)}
+.modal-message{width:min(520px,100%)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.modal-head .eyebrow{margin-bottom:6px}
+.modal-head h2{margin:0;font:800 27px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#0B1E4B;padding-top:2px}
+.modal-head .iconbtn{flex:none;width:38px;height:38px;border-radius:50%;background:#E8F1FF;color:#0B1E4B;display:grid;place-items:center}
+.modal-head .iconbtn:hover{background:#2563FF;color:#FFFFFF}
+.modal-head .iconbtn svg{width:19px;height:19px}
+.modal .form{gap:15px}
+.modal .field{gap:7px}
+.modal .field label{font-size:13.5px;font-weight:700;color:#0B1E4B}
+.modal .field input,.modal .field textarea,.modal .field select{min-height:50px;padding:13px 15px;border:1.5px solid #E8F1FF;border-radius:13px;background:#F7F9FC;font-size:15px}
+.modal .field input:focus,.modal .field textarea:focus,.modal .field select:focus{background:#FFFFFF;border-color:#2563FF;box-shadow:0 0 0 4px #E8F1FF}
+.modal .form>.btn{width:100%;min-height:52px;border-radius:13px;font-size:15.5px;font-weight:750}
+.modal p{line-height:1.55}
+/* Login / signup */
+.auth-google{width:100%;min-height:52px;border-radius:13px;font-size:15px;margin:0}
+.g-or{display:flex;align-items:center;gap:14px;margin:18px 0;color:#64748B;font-size:13px}
+.g-or:before,.g-or:after{content:"";flex:1;height:1px;background:#E8F1FF}
+.auth-submit{margin-top:3px}
+.auth-foot{display:flex;justify-content:flex-end;margin-top:14px}
+.auth-switch{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:20px;padding-top:18px;border-top:1px solid #E8F1FF;color:#64748B;font-size:14px}
+.textlink{padding:2px 0;color:#2563FF;font-weight:750;font-size:14px}
+.textlink:hover{text-decoration:underline}
+/* New message: search input + button on one row */
+.people-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.people-search .field{min-width:0}
+.people-search-btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:13px;font-weight:750;white-space:nowrap}
+.people-search-btn svg{width:18px;height:18px}
+.people-results{margin-top:18px;display:grid;gap:10px}
+.people-results .meta{margin:0;padding:16px;border:1px dashed #E8F1FF;border-radius:14px;background:#F7F9FC;text-align:center}
+/* Toast must never sit on top of a modal */
+#toast{z-index:70;bottom:26px;box-shadow:0 14px 34px rgba(11,30,75,.28)}
+@media(max-width:760px){
+ .modal-back{place-items:end center;padding:0}
+ .modal{width:100%;max-height:94dvh;border-radius:24px 24px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+ .modal-head h2{font-size:24px}
+ .people-search{grid-template-columns:minmax(0,1fr) auto}
+ .people-search-btn{padding:0 16px}
+}

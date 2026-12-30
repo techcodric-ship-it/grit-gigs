@@ -83,7 +83,7 @@ function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
 function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card"><h3>Welcome to Grit&Gigs PULSE</h3><p style="color:var(--muted)">Log in or create a free account to earn from missions, message people and build your GritScore.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button> ${googleBtn()}</div>`}
-function requireAuth(){if(signedIn())return true;authModal("login");toast("Log in to continue");return false}
+function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
 function load(key,path,force=false){
@@ -968,24 +968,24 @@ function adminRow(tab,r){
 }
 
 /* ---------- Modals: auth, report, dispute, edit, community, analytics ---------- */
-function modal(html){$("#modalRoot").innerHTML=`<div class="modal-back" data-close-back><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`}
+function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot").innerHTML=`<div class="modal-back" data-close-back><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`}
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or">or</div>
+  modal(`${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
     <div class="field"><label>Email</label><input name="email" type="email" required></div>
     <div class="field"><label>Phone</label><input name="phone" required placeholder="10 digit mobile"></div>
     <div class="field"><label>Password</label><input name="password" type="password" minlength="8" required></div>
-    <button class="btn">Create account</button></form><p>Already have an account? <button class="btn ghost small" data-auth="login">Log in</button></p>`
+    <button class="btn auth-submit">Create account</button></form><div class="auth-switch">Already have an account? <button class="textlink" data-auth="login">Log in</button></div>`
   :`<form class="form" id="loginForm">
     <div class="field"><label>Email</label><input name="email" type="email" required></div>
     <div class="field"><label>Password</label><input name="password" type="password" required></div>
-    <button class="btn">Log in</button></form>
-    <p><button class="btn ghost small" data-forgot>Forgot password?</button></p>
-    <p>New here? <button class="btn ghost small" data-auth="signup">Create account</button></p>`}`);
+    <button class="btn auth-submit">Log in</button></form>
+    <div class="auth-foot"><button class="textlink" data-forgot>Forgot password?</button></div>
+    <div class="auth-switch">New here? <button class="textlink" data-auth="signup">Create account</button></div>`}`,"modal-auth");
 }
 function reportModal(targetType,targetId){
   if(!requireAuth())return;
@@ -1084,9 +1084,9 @@ function campaignModal(){
 function newMessageModal(){
   if(!requireAuth())return;
   modal(`${modalHead("Messages","New message")}
-  <form class="form" id="peopleSearchForm"><div class="field"><label>Search people</label>
-  <input name="q" required minlength="2" placeholder="Type a name"></div><button class="btn">${icon("search")} Search</button></form>
-  <div id="peopleResults" style="margin-top:14px"><p class="meta">Search real PULSE members, then tap Message.</p></div>`);
+  <form class="people-search" id="peopleSearchForm"><div class="field"><label for="peopleQ">Search people</label>
+  <input id="peopleQ" name="q" required minlength="2" placeholder="Type a name" autocomplete="off"></div><button class="btn people-search-btn">${icon("search")}<span>Search</span></button></form>
+  <div id="peopleResults" class="people-results"><p class="meta">Search real PULSE members, then tap Message.</p></div>`,"modal-message");
 }
 function messageModal(userId){
   if(!requireAuth())return;
