@@ -2190,7 +2190,7 @@ button.profile-stat:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
   .pl-dots i{opacity:1}
 }
 
-/* ===== Contrast audit: no light text on light bg (brand-yellow-11) ===== */
+/* ===== Contrast audit: no light text on light bg (brand-yellow-12) ===== */
 /* Root cause: .card.locked-card p (light, for dark card) outranked
    .plan-option-sub, so Free/Pro body text was light-yellow on white.
    Plan options are light cards wherever they appear: force dark text. */
@@ -2252,3 +2252,28 @@ button.profile-stat:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
 .cat-chips button.active,.type-pill input:checked+span{background:#FFC400}
 /* Muted slate stays, but never lighter than #64748B on light bg. */
 .meta,.stat-sub,.stat-label,.profile-meta,.profile-stat span{color:#3F3F3F}
+
+/* ===== Custom dropdown everywhere, no native blue (brand-yellow-12) ===== */
+.cselect{z-index:5}
+.cselect.open{z-index:70}
+.cselect-btn{border:1.5px solid #E8D9A8;background:linear-gradient(180deg,#FFFFFF,#FFF9E8);box-shadow:0 4px 14px rgba(17,17,17,.05);transition:border-color .15s,box-shadow .15s}
+.cselect-btn:hover{border-color:#FFC400}
+.cselect-btn:focus-visible{outline:none;border-color:#111111;box-shadow:0 0 0 3px #FFC400}
+.cselect-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cselect-chev{flex:none;width:30px;height:30px;border-radius:10px;background:#111111;color:#FFC400;display:grid;place-items:center}
+.cselect-chev svg{width:16px;height:16px;transition:transform .18s}
+.cselect.open .cselect-btn{border-color:#111111;box-shadow:0 0 0 3px #FFC400;background:#FFFFFF}
+.cselect.open .cselect-chev{background:#FFC400;color:#111111}
+.cselect.open .cselect-chev svg{transform:rotate(180deg)}
+.cselect-menu{border:1.5px solid #111111;border-radius:18px;padding:7px;box-shadow:0 24px 54px rgba(17,17,17,.22);animation:cselectIn .16s ease;scrollbar-width:thin;scrollbar-color:#FFC400 #FFF6DB}
+@keyframes cselectIn{from{opacity:0;transform:translateY(-5px) scale(.99)}to{opacity:1;transform:none}}
+.cselect-opt{padding:12px 13px;border-radius:13px;font-weight:700}
+.cselect-opt-text{min-width:0}
+.cselect-opt small{color:#5B4A12;font-weight:600}
+.cselect-check{flex:none;width:26px;height:26px;border-radius:50%;background:#111111;color:#FFC400;display:grid;place-items:center;opacity:0;transform:scale(.7);transition:.15s}
+.cselect-check svg{width:15px;height:15px;opacity:1}
+.cselect-opt:hover,.cselect-opt:focus-visible{background:#FFF6DB;outline:none;box-shadow:inset 0 0 0 1.5px #FFC400}
+.cselect-opt.selected{background:linear-gradient(135deg,#FFC400,#FFD84D);color:#111111;box-shadow:0 6px 16px rgba(255,196,0,.35)}
+.cselect-opt.selected small{color:#111111}
+.cselect-opt.selected .cselect-check{opacity:1;transform:scale(1)}
+@media(prefers-reduced-motion:reduce){.cselect-menu{animation:none}.cselect-chev svg,.cselect-check{transition:none}}

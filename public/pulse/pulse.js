@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-11" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-12" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-11" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-12" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-11" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-12" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -522,10 +522,10 @@ function customSelect(name,options,selected="",emptyHtml=""){
   const cur=options.find(o=>String(o.value)===String(selected))||options[0]||null;
   return `<div class="cselect" data-cselect>
    <input type="hidden" name="${esc(name)}" value="${esc(cur?cur.value:"")}">
-   <button type="button" class="cselect-btn" data-cselect-btn aria-haspopup="listbox" aria-expanded="false">
-    <span class="cselect-label">${cur?esc(cur.label):"Select"}</span>${icon("down")}</button>
+   <button type="button" class="cselect-btn" data-cselect-btn aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(name)}: ${cur?esc(cur.label):"Select"}">
+    <span class="cselect-label">${cur?esc(cur.label):"Select"}</span><span class="cselect-chev">${icon("down")}</span></button>
    <div class="cselect-menu" role="listbox" hidden>
-    ${options.length?options.map(o=>`<button type="button" role="option" aria-selected="${cur&&String(o.value)===String(cur.value)}" class="cselect-opt${cur&&String(o.value)===String(cur.value)?" selected":""}" data-cselect-opt="${esc(o.value)}"><span>${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</span>${icon("check")}</button>`).join(""):emptyHtml}
+    ${options.length?options.map(o=>`<button type="button" role="option" aria-selected="${cur&&String(o.value)===String(cur.value)}" class="cselect-opt${cur&&String(o.value)===String(cur.value)?" selected":""}" data-cselect-opt="${esc(o.value)}" data-cselect-text="${esc(o.label)}"><span class="cselect-opt-text">${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</span><span class="cselect-check">${icon("check")}</span></button>`).join(""):emptyHtml}
    </div></div>`;
 }
 function communitySelect(selected=""){
@@ -624,9 +624,7 @@ function viewEarn(){
     <div class="field"><label>Search</label><input name="q" value="${esc(f.q)}" placeholder="Price check, app test, store..."></div>
     <div class="field"><label>Category</label><input name="category" value="${esc(f.category)}" placeholder="Any category"></div>
     <div class="field"><label>Minimum reward (Rs)</label><input name="minReward" type="number" min="0" value="${esc(f.minReward)}" placeholder="Any"></div>
-    <div class="field"><label>Sort</label><select name="sort">
-      ${[["","Recommended"],["reward_desc","Highest reward"],["reward_asc","Lowest reward"],["newest","Newest"],["deadline","Deadline soon"]].map(o=>`<option value="${o[0]}" ${f.sort===o[0]?"selected":""}>${o[1]}</option>`).join("")}
-    </select></div>
+    <div class="field"><label>Sort</label>${customSelect("sort",[["","Recommended"],["reward_desc","Highest reward"],["reward_asc","Lowest reward"],["newest","Newest"],["deadline","Deadline soon"]].map(o=>({value:o[0],label:o[1]})),f.sort)}</div>
     <div class="filter-actions"><button class="btn">Apply filters</button><button class="btn ghost" type="button" data-clear-mission-filter>Clear</button></div>
   </form></div>
   <div class="list">${state.missions.length?state.missions.map(missionCard).join("")
@@ -818,7 +816,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-11" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-12" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -946,8 +944,8 @@ function viewSettings(){
    <label><input type="checkbox" name="publicProfile" ${st.publicProfile!==false&&st.privacy?.profileVisibility!=="private"?"checked":""}> Public profile</label>
    <label><input type="checkbox" name="showCity" ${st.privacy?.showCity!==false?"checked":""}> Show my city on my profile</label>
    <label><input type="checkbox" name="showGritScore" ${st.privacy?.showGritScore!==false?"checked":""}> Show my GritScore on my profile</label>
-   <div class="field"><label>Language</label><select name="language">${[["en","English"],["hi","Hindi"],["ta","Tamil"],["te","Telugu"],["kn","Kannada"],["ml","Malayalam"],["mr","Marathi"],["bn","Bengali"]].map(([v,l])=>`<option value="${v}" ${(st.language||"en")===v?"selected":""}>${l}</option>`).join("")}</select></div>
-   <div class="field"><label>Appearance</label><select name="appearance"><option value="light" selected>Light theme</option></select></div>
+   <div class="field"><label>Language</label>${customSelect("language",[["en","English"],["hi","Hindi"],["ta","Tamil"],["te","Telugu"],["kn","Kannada"],["ml","Malayalam"],["mr","Marathi"],["bn","Bengali"]].map(([v,l])=>({value:v,label:l})),st.language||"en")}</div>
+   <div class="field"><label>Appearance</label>${customSelect("appearance",[{value:"light",label:"Light theme",sub:"Black and yellow PULSE"}], "light")}</div>
    <div class="field"><label>Default UPI ID for withdrawals</label><input name="upiId" value="${esc(st.payments?.upiId||"")}" placeholder="yourname@okbank"></div>
    <button class="btn">Save preferences</button></form>
    <div class="support-row"><span class="set-ico">${icon("help")}</span><div class="grow"><strong>${isProPlan()?"Priority support":"Standard support"}</strong>
@@ -1385,7 +1383,7 @@ function bizTeamView(){
     :`<p style="color:var(--muted)">No team members yet. Invite a teammate by email.</p>`}</div>
   <form class="form" id="teamForm" style="margin-top:16px">
    <div class="field"><label>Invite by email</label><input name="email" type="email" required placeholder="teammate@company.com"></div>
-   <div class="field"><label>Role</label><select name="role"><option value="MEMBER">Member</option><option value="ADMIN">Admin</option><option value="REVIEWER">Reviewer</option></select></div>
+   <div class="field"><label>Role</label>${customSelect("role",[{value:"MEMBER",label:"Member",sub:"View campaigns and submissions"},{value:"ADMIN",label:"Admin",sub:"Manage team, campaigns and billing"},{value:"REVIEWER",label:"Reviewer",sub:"Review and approve submissions"}],"MEMBER")}</div>
    <button class="btn" ${full?"disabled":""}>${full?"Team limit reached":"Add team member"}</button></form></div>`;
 }
 function bizBillingView(){
@@ -1481,7 +1479,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-11" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-12" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1500,10 +1498,7 @@ function reportModal(targetType,targetId){
   if(!requireAuth())return;
   modal(`${modalHead("Report","Report this "+targetType)}
   <form class="form" id="reportForm" data-target-type="${esc(targetType)}" data-target-id="${esc(targetId)}">
-   <div class="field"><label>Reason</label><select name="reason" required>
-    <option value="spam">Spam or scam</option><option value="fake">Fake information or evidence</option>
-    <option value="abuse">Abuse or harassment</option><option value="unsafe">Unsafe or illegal</option>
-    <option value="other">Other</option></select></div>
+   <div class="field"><label>Reason</label>${customSelect("reason",[{value:"spam",label:"Spam or scam"},{value:"fake",label:"Fake information or evidence"},{value:"abuse",label:"Abuse or harassment"},{value:"unsafe",label:"Unsafe or illegal"},{value:"other",label:"Other"}],"spam")}</div>
    <div class="field"><label>Details (optional)</label><textarea name="details" rows="3" placeholder="What should moderators know?"></textarea></div>
    <button class="btn">Send report</button></form>`);
 }
@@ -1558,8 +1553,8 @@ async function analyticsModal(id){
 function adminUserModal(id,role,status){
   modal(`${modalHead("Admin","Edit user")}
   <form class="form" id="adminUserForm" data-id="${id}">
-   <div class="field"><label>Role</label><select name="role">${["USER","MODERATOR","ADMIN"].map(r=>`<option ${r===role?"selected":""}>${r}</option>`).join("")}</select></div>
-   <div class="field"><label>Status</label><select name="status">${["ACTIVE","SUSPENDED","BANNED"].map(s=>`<option ${s===status?"selected":""}>${s}</option>`).join("")}</select></div>
+   <div class="field"><label>Role</label>${customSelect("role",[{value:"USER",label:"User"},{value:"MODERATOR",label:"Moderator"},{value:"ADMIN",label:"Admin"}],role)}</div>
+   <div class="field"><label>Status</label>${customSelect("status",[{value:"ACTIVE",label:"Active"},{value:"SUSPENDED",label:"Suspended"},{value:"BANNED",label:"Banned"}],status)}</div>
    <button class="btn">Save user</button></form>`);
 }
 function createMenuModal(){
@@ -1612,7 +1607,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-11" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-12" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1844,7 +1839,8 @@ document.addEventListener("click",async e=>{
   if(csBtn){const w=csBtn.closest("[data-cselect]");const menu=w.querySelector(".cselect-menu");const open=menu.hidden;closeCSelects(w);menu.hidden=!open;w.classList.toggle("open",open);csBtn.setAttribute("aria-expanded",String(open));if(open)menu.querySelector(".cselect-opt.selected,.cselect-opt")?.focus();return}
   const csOpt=e.target.closest("[data-cselect-opt]");
   if(csOpt){const w=csOpt.closest("[data-cselect]");w.querySelector("input[type=hidden]").value=csOpt.dataset.cselectOpt;
-    w.querySelector(".cselect-label").textContent=csOpt.querySelector("span").firstChild.textContent;
+    w.querySelector(".cselect-label").textContent=csOpt.dataset.cselectText||csOpt.textContent.trim();
+    w.querySelector("[data-cselect-btn]").setAttribute("aria-label",w.querySelector("input[type=hidden]").name+": "+(csOpt.dataset.cselectText||""));
     w.querySelectorAll(".cselect-opt").forEach(o=>{o.classList.toggle("selected",o===csOpt);o.setAttribute("aria-selected",String(o===csOpt))});
     closeCSelects();w.querySelector("[data-cselect-btn]").focus();return}
   if(!e.target.closest("[data-cselect]"))closeCSelects();
@@ -2495,9 +2491,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMsgMenu()});
 /* ---------- Init ---------- */
 render();
 document.addEventListener("keydown",e=>{
-  const w=e.target.closest?.("[data-cselect]");
-  if(e.key==="Escape"&&w){closeCSelects();w.querySelector("[data-cselect-btn]")?.focus()}
-  if(w&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();const opts=[...w.querySelectorAll(".cselect-opt")];if(!opts.length)return;
-    const i=opts.indexOf(document.activeElement);const n=e.key==="ArrowDown"?Math.min(opts.length-1,i+1):Math.max(0,i-1);opts[n<0?0:n].focus()}
+  const w=e.target.closest?.("[data-cselect]");if(!w)return;
+  const menu=w.querySelector(".cselect-menu"),btn=w.querySelector("[data-cselect-btn]");
+  const opts=[...w.querySelectorAll(".cselect-opt")];
+  if(e.key==="Escape"){closeCSelects();btn?.focus();return}
+  if(e.key==="Tab"){closeCSelects();return}
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&menu.hidden){e.preventDefault();btn.click();return}
+  if(!opts.length||menu.hidden)return;
+  const i=opts.indexOf(document.activeElement);
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
+    const n=e.key==="ArrowDown"?Math.min(opts.length-1,i+1):Math.max(0,i-1);opts[n<0?0:n].focus()}
+  else if(e.key==="Home"){e.preventDefault();opts[0].focus()}
+  else if(e.key==="End"){e.preventDefault();opts[opts.length-1].focus()}
+  else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    const hit=opts.find(o=>(o.dataset.cselectText||"").toLowerCase().startsWith(e.key.toLowerCase()));
+    if(hit)hit.focus()}
 });
 bootstrap().then(()=>{const q=new URLSearchParams(location.search);if(q.get("login")==="1"&&!signedIn())authModal("login");if(q.get("google_error"))toast("Google sign-in failed. Please try again.")});
