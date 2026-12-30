@@ -1254,6 +1254,23 @@ router.post("/pulse/posts/:id/poll/vote", authenticate, async (req: Request, res
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 
+// ---- My followers / following (real users, for New Message) ----
+async function followList(req: Request, res: Response, kind: "followers" | "following") {
+  if (!(await guard(res))) return;
+  const join = kind === "followers" ? "f.follower_id=u.id AND f.followee_id=$1" : "f.followee_id=u.id AND f.follower_id=$1";
+  const r = await pool.query(
+    `SELECT u.id, TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')) AS name,
+       u.profile_photo AS avatar, u.city, u.bio,
+       (SELECT COUNT(*)::int FROM pulse_follows ff WHERE ff.followee_id=u.id) AS followers_count,
+       EXISTS(SELECT 1 FROM pulse_follows ff WHERE ff.follower_id=$1 AND ff.followee_id=u.id) AS is_following,
+       f.created_at AS followed_at
+     FROM pulse_follows f JOIN users u ON ${join}
+     WHERE u.is_active=true ORDER BY f.created_at DESC LIMIT 100`, [req.user!.id]);
+  ok(res, { users: r.rows, count: r.rows.length });
+}
+router.get("/pulse/me/followers", authenticate, (req, res) => followList(req, res, "followers"));
+router.get("/pulse/me/following", authenticate, (req, res) => followList(req, res, "following"));
+
 // ---- Follow + other-user profile ----
 router.post("/pulse/users/:id/follow", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;

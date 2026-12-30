@@ -413,13 +413,18 @@ function viewAsk(){
 function viewCreate(){
   if(!signedIn())return needLogin("Create");
   return `${head("Create","Share something useful","Post information, ask a question, add photos or a video, or run a poll.")}
-  <div class="card"><form class="form" id="createForm">
-   <div class="field"><label>Title</label><input name="title" required maxlength="140" placeholder="Write a clear title"></div>
-   <div class="field"><label>Caption</label><textarea name="body" rows="4" placeholder="What should people know?"></textarea></div>
-   <div class="field"><label>Community</label><select name="community" required>${communityOptions(state.community||"")}</select></div>
-   <div class="field"><label>Photos or video</label><input name="mediaFiles" type="file" accept="image/*,video/*" multiple><p class="meta">Uploaded to PULSE and attached to your post.</p></div>
-   <div class="field"><label>Poll options (optional, one per line, 2 to 6)</label><textarea name="pollOptions" rows="3" placeholder="Option one&#10;Option two"></textarea></div>
-   <button class="btn">${icon("plus")} Publish post</button></form></div>`;
+  <div class="card share-card"><form class="form share-form" id="createForm">
+   <div class="field"><label for="shareTitle">Title</label><input id="shareTitle" name="title" required maxlength="140" placeholder="Write a clear title"></div>
+   <div class="field"><label for="shareBody">Caption</label><textarea id="shareBody" name="body" rows="4" placeholder="What should people know?"></textarea></div>
+   <div class="share-grid">
+    <div class="field"><label for="shareCommunity">Community</label><select id="shareCommunity" name="community" required>${communityOptions(state.community||"")}</select></div>
+    <div class="field"><label>Photos or video</label>
+     <label class="upload-btn">${icon("camera")}<span class="upload-label">Add photos or video</span><span class="upload-count" id="uploadCount"></span>
+     <input name="mediaFiles" type="file" accept="image/*,video/*" multiple hidden></label>
+     <p class="meta share-hint">Uploaded to PULSE and attached to your post.</p></div>
+   </div>
+   <div class="field"><label for="sharePoll">Poll options <span class="label-opt">optional, one per line, 2 to 6</span></label><textarea id="sharePoll" name="pollOptions" rows="3" placeholder="Option one&#10;Option two"></textarea></div>
+   <button class="btn share-publish">${icon("plus")} Publish post</button></form></div>`;
 }
 
 /* ---------- Missions, earn, wallet, score ---------- */
@@ -639,9 +644,9 @@ function viewLeaderboard(){
     :"Ranked by approved missions and community posts.";
   return `${head("Leaderboard","Top contributors on the platform.",sub)}
   ${tabs}
-  ${myIdx>=0?`<div class="card your-pos"><h3>Your position</h3><p><strong>#${num(rows[myIdx].rank||myIdx+1)}</strong> of ${num(rows.length)} contributors · GritScore ${num(rows[myIdx].gritScore??rows[myIdx].grit_score)}</p></div>`:""}
+  ${myIdx>=0?`<div class="card your-pos"><span class="your-pos-badge">${icon("trophy")}</span><div class="grow"><h3>Your position</h3><p><strong>#${num(rows[myIdx].rank||myIdx+1)}</strong> of ${num(rows.length)} contributors · GritScore ${num(rows[myIdx].gritScore??rows[myIdx].grit_score)}</p></div></div>`:""}
   <div class="list">${rows.length?rows.map((x,i)=>{const name=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
-    return `<div class="row-card rank-row${i<3?" rank-top":""}"><span class="rank-num">${i<3?icon("trophy"):num(x.rank||i+1)}</span>${avatar(name,x.avatar_url||x.avatar)}<div class="grow"><h3><button class="namelink" data-user="${x.id}">${esc(name)}</button>${x.is_me?" (you)":""}</h3>
+    return `<div class="row-card rank-row${i<3?" rank-top":""}"><span class="rank-num rank-${i+1}">${i<3?icon("trophy"):num(x.rank||i+1)}${i<3?`<small>#${i+1}</small>`:""}</span>${avatar(name,x.avatar_url||x.avatar)}<div class="grow"><h3><button class="namelink" data-user="${x.id}">${esc(name)}</button>${x.is_me?" (you)":""}</h3>
     <p class="meta">${[x.city?esc(x.city):"",Number(x.approved||0)>0?num(x.approved)+" approved missions":"",Number(x.posts||0)>0?num(x.posts)+" posts":"",scoreLabel(x.gritScore??x.grit_score)==="Building score"?"Building score":"GritScore "+scoreLabel(x.gritScore??x.grit_score)].filter(Boolean).join(" · ")}</p></div>
     <strong class="rank-score">${scoreLabel(x.gritScore??x.grit_score)}</strong>
     ${signedIn()&&String(x.id)!==String(myId())?`<button class="btn soft small" data-follow="${x.id}">${x.is_following||state.following.map(String).includes(String(x.id))?"Following":"Follow"}</button>`:""}</div>`}).join("")
@@ -1166,29 +1171,83 @@ function createMenuModal(){
    ${item('data-create-campaign',"briefcase","Business campaign","Get real insights from contributors")}
   </div>`);
 }
-function campaignModal(){
-  if(!requireAuth())return;
-  modal(`${modalHead("Business","Create campaign")}
-  <form class="form" id="campaignForm">
-   <div class="field"><label>Business name</label><input name="business" placeholder="Your brand"></div>
-   <div class="field"><label>Campaign title</label><input name="title" required placeholder="Competitor price check in your city"></div>
-   <div class="field"><label>Category</label><input name="category" placeholder="Price research, app testing..."></div>
-   <div class="field"><label>Reward per contributor (Rs)</label><input name="reward" type="number" min="10" required placeholder="300"></div>
-   <div class="field"><label>Contributors needed</label><input name="slots" type="number" min="1" required placeholder="20"></div>
-   <div class="field"><label>Location</label><input name="location" value="Online"></div>
-   <div class="field"><label>Deadline (optional)</label><input name="deadline" type="date"></div>
-   <div class="field"><label>Minimum GritScore (optional)</label><input name="minGritScore" type="number" min="0" max="900" placeholder="0"></div>
-   <div class="field"><label>Instructions</label><textarea name="desc" rows="3" required placeholder="Exactly what should contributors check and upload?"></textarea></div>
-   <div class="row-actions"><button class="btn" data-mode="pay">Create and pay</button>
-   <button class="btn soft" data-mode="draft">Save campaign draft</button></div></form>
-   <p style="color:var(--muted)">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>`);
+function campaignModal(){ if(!requireAuth())return; closeModal(); go("createcampaign"); }
+function viewCreateCampaign(){
+  if(!signedIn())return needLogin("For business");
+  const cats=["Price Research","App Testing","Survey","Store Audit","Customer Feedback","Market Research","Product Testing","Other"];
+  const types=[["Online","compass"],["Field (On-site)","pin"],["Survey","poll"],["App Testing","zap"]];
+  return `<nav class="crumbs"><button data-go="business">Business</button><span aria-hidden="true">&rsaquo;</span><strong>Create Campaign</strong></nav>
+  <div class="camp-head"><span class="camp-head-icon">${icon("briefcase")}</span><div><h1>Create Campaign</h1>
+  <p>Launch a research or data collection campaign and get real insights from our community.</p></div></div>
+  <ol class="camp-steps">
+   <li class="active"><span>1</span><div><strong>Campaign Details</strong><small>Basic information</small></div></li>
+   <li><span>2</span><div><strong>Requirements</strong><small>Tasks, evidence &amp; audience</small></div></li>
+   <li><span>3</span><div><strong>Budget &amp; Review</strong><small>Payment and publish</small></div></li>
+  </ol>
+  <form class="camp-layout" id="campaignForm">
+   <section class="card camp-form-card">
+    <h2>Campaign Details</h2><p class="camp-sub">Tell us about your campaign and what you want to achieve.</p>
+    <div class="camp-grid">
+     <div class="field"><label>Business / Organization Name <em>*</em></label><input name="business" placeholder="Your brand"></div>
+     <div class="field"><label>Campaign Title <em>*</em></label><input name="title" required placeholder="Competitor price check in your city"></div>
+     <div class="field"><label>Campaign Category <em>*</em></label><select name="category">${cats.map(c=>`<option>${c}</option>`).join("")}</select></div>
+     <div class="field"><label>Campaign Type <em>*</em></label><div class="type-pills">${types.map((t,i)=>`<label class="type-pill"><input type="radio" name="type" value="${t[0]}" ${i===0?"checked":""}><span>${icon(t[1])}${t[0]}</span></label>`).join("")}</div></div>
+     <div class="field"><label>Location / Coverage</label><input name="location" value="Online" placeholder="Online or city, area"></div>
+     <div class="field"><label>Target Audience <span class="label-opt">optional</span></label><input name="audience" placeholder="Students, freelancers, shoppers..."></div>
+     <div class="field"><label>Contributors Needed <em>*</em></label><input name="slots" type="number" min="1" required placeholder="20"></div>
+     <div class="field"><label>Reward per Contributor <em>*</em></label><input name="reward" type="number" min="10" required placeholder="300"></div>
+     <div class="field"><label>Deadline</label><input name="deadline" type="date"></div>
+     <div class="field"><label>Minimum GritScore <span class="label-opt">optional</span></label><input name="minGritScore" type="number" min="0" max="900" placeholder="0"></div>
+    </div>
+    <div class="field camp-objective"><label>Campaign Objective / Instructions <em>*</em></label>
+     <textarea name="desc" rows="4" maxlength="500" required placeholder="Exactly what should contributors check and upload?"></textarea>
+     <span class="char-count" id="campCount">0 / 500</span></div>
+    <div class="camp-actions"><button type="button" class="btn ghost" data-campaign-cancel>Cancel</button>
+     <span class="camp-actions-right"><button class="btn soft" data-mode="draft">Save campaign draft</button>
+     <button class="btn" data-mode="pay">Create and pay</button></span></div>
+    <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
+   </section>
+   <aside class="camp-rail">
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/mascot.png" alt="" class="camp-mascot"></section>
+    <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
+     <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
+     <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
+     <div class="budget-row"><span>Contributor rewards</span><strong id="bpSubtotal">—</strong></div>
+     <div class="budget-total"><span>Total Estimated Budget</span><strong id="bpTotal">—</strong></div>
+     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow. Contributors are paid only after you approve their evidence.</span></p>
+    </section>
+    <section class="card guide-card"><h3><span class="budget-ico">${icon("book")}</span>Campaign Setup Guide</h3>
+     <ul>${["Use a clear and specific title","Add detailed instructions and evidence needs","Set a fair reward and realistic deadline","Choose the right target audience","Review the total budget before publishing"].map(x=>`<li>${icon("check")}<span>${x}</span></li>`).join("")}</ul>
+    </section>
+   </aside>
+  </form>`;
+}
+function msgPersonRow(u,tag){
+  const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
+  const handle=u.handle||(u.email?"@"+String(u.email).split("@")[0]:"");
+  const meta=[handle,u.city||"",Number(u.followers_count||0)>0?num(u.followers_count)+" followers":""].filter(Boolean).join(" · ");
+  return `<div class="msg-person">${avatar(name,u.avatar_url||u.profile_photo||u.avatar)}
+   <div class="grow"><strong><button class="namelink" data-user="${u.id}">${esc(name)}</button></strong>
+   <span>${esc(meta||tag||"PULSE member")}</span></div>
+   <button class="btn small msg-person-btn" data-message-user="${u.id}">${icon("message")} Message</button></div>`;
 }
 function newMessageModal(){
   if(!requireAuth())return;
   modal(`${modalHead("Messages","New message")}
   <form class="people-search" id="peopleSearchForm"><div class="field"><label for="peopleQ">Search people</label>
   <input id="peopleQ" name="q" required minlength="2" placeholder="Type a name" autocomplete="off"></div><button class="btn people-search-btn">${icon("search")}<span>Search</span></button></form>
-  <div id="peopleResults" class="people-results"><p class="meta">Search real PULSE members, then tap Message.</p></div>`,"modal-message");
+  <div id="peopleResults" class="people-results"></div>
+  <section class="follow-sec"><h3>${icon("users")} Your followers</h3><div id="followersList" class="msg-people"><p class="meta follow-empty">Loading your followers...</p></div></section>
+  <section class="follow-sec"><h3>${icon("user")} People you follow</h3><div id="followingList" class="msg-people"><p class="meta follow-empty">Loading...</p></div></section>`,"modal-message");
+  const fill=(id,path,empty,tag)=>{
+    api(path).then(r=>{
+      const box=$(id);if(!box)return;
+      const users=asList(r.users||r).filter(u=>String(u.id)!==String(myId()));
+      box.innerHTML=users.length?users.map(u=>msgPersonRow(u,tag)).join(""):`<p class="meta follow-empty">${empty}</p>`;
+    }).catch(e=>{const box=$(id);if(box)box.innerHTML=`<p class="meta follow-empty">Could not load: ${esc(e.message)}</p>`});
+  };
+  fill("#followersList","/pulse/me/followers","No followers yet. When someone follows you, they will appear here and you can message them.","Follows you");
+  fill("#followingList","/pulse/me/following","You are not following anyone yet. Search above to find people.","You follow them");
 }
 function messageModal(userId){
   if(!requireAuth())return;
@@ -1206,7 +1265,7 @@ const navMore=[["ask","Ask","help"],["mymissions","My Missions","check"],["leade
 const bottom=[["home","Home","home"],["explore","Explore","compass"],["create","Create","plus"],["earn","Earn","zap"],["profile","Profile","user"]];
 const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:viewAsk,create:viewCreate,earn:viewEarn,
  wallet:viewWallet,gritscore:viewScore,profile:viewProfile,userprofile:viewUserProfile,saved:viewSaved,
- mymissions:viewMyMissions,leaderboard:viewLeaderboard,business:viewBusiness,messages:viewMessages,
+ mymissions:viewMyMissions,leaderboard:viewLeaderboard,business:viewBusiness,createcampaign:viewCreateCampaign,messages:viewMessages,
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){return Number(n)>0?`<span class="badge nav-badge">${num(n)}</span>`:""}
 function renderRight(){
@@ -1233,30 +1292,37 @@ function renderRight(){
    <p class="pc-note">Log in to see your real GritScore, missions and earnings here.</p>
    <button class="btn pc-btn" data-auth="login">Log in</button>
    <button class="btn soft pc-btn" data-auth="signup">Create free account</button>${googleBtn("pc-btn")}</section>`;
+  const railEmpty=(ic,text,btn)=>`<div class="rail-empty"><span class="rail-empty-ico">${icon(ic)}</span><p>${text}</p>${btn}</div>`;
   rail.innerHTML=`${profileCard}
-  <section class="mini-card opp-card"><div class="sec-head"><h3>Today's Missions</h3><button class="linkbtn" data-go="earn">See All</button></div>
+  <section class="mini-card opp-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("zap")}</span>Today's Missions</h3><button class="linkbtn" data-go="earn">See All</button></div>
    ${miss.length?miss.slice(0,3).map(raw=>{const m=raw.desc!==undefined?raw:normMission(raw);return `<button class="opp" data-mission="${m.id}"><span class="opp-icon">${icon("briefcase")}</span>
      <span class="grow"><strong>${esc(m.title)}</strong><span>${esc(m.place)} &middot; ${rs(m.reward)}</span></span><span class="am-chev">&rsaquo;</span></button>`}).join("")
-     :`<p>No live missions right now.</p>`}</section>
-  <section class="mini-card"><h3>Suggested communities</h3>
+     :railEmpty("briefcase","No live missions right now.",`<button class="btn soft small rail-cta" data-create-campaign>Create a campaign</button>`)}</section>
+  <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("users")}</span>Suggested communities</h3></div>
    ${comms.length?comms.slice(0,4).map(c=>`<div class="suggest">${avatar(c.title,c.avatar_url,"sm")}
      <div class="grow"><strong>${esc(c.name)}</strong><span>${membersLabel(c)}</span></div>
      ${signedIn()?`<button class="linkbtn" data-join="${esc(c.slug)}">${state.joined.includes(c.slug)?"Joined":"Join"}</button>`:`<button class="linkbtn" data-community="${esc(c.slug)}">Open</button>`}</div>`).join("")
-     :`<p>No communities yet. <button class="linkbtn" data-go="communities">Create the first</button></p>`}</section>
-  <section class="mini-card"><h3>Leaderboard</h3>
+     :railEmpty("users","No communities yet.",`<button class="btn soft small rail-cta" data-go="communities">Create the first</button>`)}</section>
+  <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("trophy")}</span>Leaderboard</h3></div>
    ${leaders.length?leaders.slice(0,3).map((x,i)=>{const n=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
-     return `<div class="suggest">${avatar(n,x.avatar_url,"sm")}<div class="grow"><strong><button class="namelink" data-user="${x.id}">${esc(n)}</button></strong><span>Rank ${i+1}</span></div><strong>${scoreLabel(x.gritScore??x.grit_score)}</strong></div>`}).join("")
-     :`<p>No ranked contributors yet. Complete a mission to appear here.</p>`}
-   <button class="linkbtn" data-go="leaderboard">See full leaderboard</button></section>`;
+     return `<div class="suggest rail-rank"><span class="rail-rank-num">${i+1}</span>${avatar(n,x.avatar_url,"sm")}<div class="grow"><strong><button class="namelink" data-user="${x.id}">${esc(n)}</button></strong><span>Rank ${i+1}</span></div><strong>${scoreLabel(x.gritScore??x.grit_score)}</strong></div>`}).join("")
+     :railEmpty("trophy","No ranked contributors yet. Complete a mission to appear here.","")}
+   <button class="btn soft small rail-cta" data-go="leaderboard">See full leaderboard</button></section>`;
 }
 function renderChrome(){
   $$("[data-icon]").forEach(e=>e.innerHTML=icon(e.dataset.icon));
   $$("[data-iconbtn]").forEach(e=>{const b=e.dataset.badge;e.innerHTML=icon(e.dataset.iconbtn)+(b?badgeHtml(state.unread[b]):"")});
   const isAdmin=state.me?.user?.role==="ADMIN";
   const more=isAdmin?[...navMore,["admin","Admin","shield"]]:navMore;
-  const navBtn=n=>`<button class="navitem ${state.view===n[0]?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}${
+  const bizSub=(state.view==="business"||state.view==="createcampaign")?`<div class="biz-sub">
+    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="campaigns"?"active":""}" data-biz-go="campaigns">${icon("grid")} Dashboard</button>
+    <button class="biz-subitem ${state.view==="createcampaign"?"active":""}" data-create-campaign>${icon("plus")} Create Campaign</button>
+    <button class="biz-subitem" data-biz-go="campaigns">${icon("briefcase")} My Campaigns</button>
+    <button class="biz-subitem" data-biz-go="campaigns">${icon("check")} Submissions</button>
+    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="billing"?"active":""}" data-biz-go="billing">${icon("chart")} Reports</button></div>`:"";
+  const navBtn=n=>`<button class="navitem ${state.view===n[0]||(n[0]==="business"&&state.view==="createcampaign")?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}${
     n[0]==="messages"?badgeHtml(state.unread.messages):n[0]==="notifications"?badgeHtml(state.unread.notifications):""}</button>`;
-  $("#sideNav").innerHTML=`<div class="nav-more-label">Main</div>`+nav.slice(0,3).map(navBtn).join("")+`<div class="nav-more-label">Earn &amp; proof</div>`+nav.slice(3,6).map(navBtn).join("")+`<div class="nav-more-label">Connect</div>`+nav.slice(6).map(navBtn).join("")+`<div class="nav-more-label">More</div>`+more.map(navBtn).join("");
+  $("#sideNav").innerHTML=`<div class="nav-more-label">Main</div>`+nav.slice(0,3).map(navBtn).join("")+`<div class="nav-more-label">Earn &amp; proof</div>`+nav.slice(3,6).map(navBtn).join("")+`<div class="nav-more-label">Connect</div>`+nav.slice(6).map(navBtn).join("")+`<div class="nav-more-label">More</div>`+more.map(n=>navBtn(n)+(n[0]==="business"?bizSub:"")).join("");
   const sp=$("#sideProfile");if(sp){const u2=state.me?.user||state.me||{};const nm=u2.name||((u2.first_name||"")+" "+(u2.last_name||"")).trim();
    sp.innerHTML=signedIn()&&state.me?`<button class="side-profile" data-go="profile">${avatar(nm||"Member",u2.avatar_url||u2.profile_photo||u2.avatar,"sm")}<span class="grow"><strong>${esc(nm||"Member")}</strong><span>${Number(state.me.gritScore?.score||0)>300?"GritScore "+num(state.me.gritScore.score):"Building your score"}</span></span><span aria-hidden="true">&rsaquo;</span></button>`
    :`<div class="side-login"><strong>Join PULSE free</strong><span>Earn from real missions.</span>${googleBtn("side-google")}<button class="btn small side-login-btn" data-auth="login">Log in</button></div>`}
@@ -1374,7 +1440,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -1384,6 +1450,8 @@ document.addEventListener("click",async e=>{
     else if(t.hasAttribute("data-wallet-withdraw")){document.getElementById("withdrawCard")?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('#withdrawForm input[name="amount"]')?.focus()}
     else if(t.hasAttribute("data-google"))googleSignIn();
     else if(t.hasAttribute("data-create-menu"))createMenuModal();
+    else if(t.hasAttribute("data-campaign-cancel"))go("business");
+    else if(d.bizGo){state.bizTab=d.bizGo;go("business")}
     else if(t.hasAttribute("data-create-campaign"))campaignModal();
     else if(t.hasAttribute("data-new-message"))newMessageModal();
     else if(d.tab){const[g,k]=d.tab.split(":");state.tabs[g]=k;render();
@@ -1714,11 +1782,12 @@ document.addEventListener("submit",async e=>{
   });
   if(f.id==="campaignForm")return run(async()=>{
     const draft=e.submitter?.dataset?.mode==="draft";
-    const r=await post("/pulse/campaigns",{title:d.get("title"),description:d.get("desc"),category:d.get("category")||undefined,
+    const extras=[d.get("type")?"Campaign type: "+d.get("type"):"",d.get("audience")?"Target audience: "+String(d.get("audience")).trim():""].filter(Boolean).join(". ");
+    const r=await post("/pulse/campaigns",{title:d.get("title"),description:String(d.get("desc")||"")+(extras?"\n\n"+extras+".":""),category:d.get("category")||undefined,
       reward:Number(d.get("reward")),slots:Number(d.get("slots")||1),location:d.get("location")||"Online",business:d.get("business")||undefined,
       ...(d.get("deadline")?{deadline:new Date(d.get("deadline")+"T23:59:59").toISOString()}:{}),
       ...(d.get("minGritScore")?{minGritScore:Number(d.get("minGritScore"))}:{})});
-    closeModal();state.bizTab="campaigns";invalidate("campaigns","bizDash");go("business");
+    state.bizTab="campaigns";invalidate("campaigns","bizDash");go("business");
     if(draft){toast("Campaign draft saved. Pay from Business to publish.");return}
     toast("Campaign created, complete payment to publish");
     if(r.campaignId||r.id)payCampaign(r.campaignId||r.id);
@@ -1728,8 +1797,8 @@ document.addEventListener("submit",async e=>{
     const r=await api("/pulse/search?type=people&q="+encodeURIComponent(q));
     const users=asList(r.users).filter(u=>String(u.id)!==String(myId()));
     const box=$("#peopleResults");
-    if(box)box.innerHTML=users.length?`<div class="list">${users.map(u=>userRow({...u,avatar_url:u.avatar_url||u.profile_photo})).join("")}</div>`
-      :`<p class="meta">No members matched that search.</p>`;
+    if(box)box.innerHTML=users.length?`<div class="msg-people">${users.map(u=>msgPersonRow({...u,avatar_url:u.avatar_url||u.profile_photo})).join("")}</div>`
+      :`<p class="meta follow-empty">No members matched that search.</p>`;
   });
   if(f.id==="editCampaignForm")return run(async()=>{
     await api(`/pulse/campaigns/${f.dataset.id}`,{method:"PATCH",body:JSON.stringify({
@@ -1806,6 +1875,14 @@ async function runSearch(q,tab=state.tabs.search){
 }
 let msgSearchTimer;
 document.addEventListener("input",e=>{
+  if(e.target.closest&&e.target.closest("#campaignForm")){
+    const f=e.target.form,reward=Number(f.reward.value||0),slots=Number(f.slots.value||0);
+    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+    set("bpReward",reward?rs(reward):"—");set("bpSlots",slots?num(slots):"—");
+    set("bpSubtotal",reward&&slots?rs(reward*slots):"—");set("bpTotal",reward&&slots?rs(reward*slots):"—");
+    set("campCount",String(f.desc.value||"").length+" / 500");return}
+  if(e.target.name==="mediaFiles"){const el=document.getElementById("uploadCount");
+    if(el)el.textContent=e.target.files.length?e.target.files.length+" file"+(e.target.files.length>1?"s":"")+" selected":"";return}
   if(e.target.id==="msgSearch"){const v=e.target.value;clearTimeout(msgSearchTimer);
     msgSearchTimer=setTimeout(()=>{state.msgQuery=v;render();
       const el=$("#msgSearch");if(el){el.focus();el.setSelectionRange(v.length,v.length)}},250);return}
