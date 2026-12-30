@@ -169,9 +169,9 @@ function stories(){
   if(!people.length&&!state.communities.length)return"";
   const items=people.slice(0,10).map(u=>{
     const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
-    return `<button class="story" data-user="${u.id}"><span class="ring">${avatar(name,u.avatar_url)}</span>${esc(String(name).split(" ")[0])}</button>`;
+    return `<button class="story" data-user="${u.id}"><span class="ring">${avatar(name,u.avatar_url)}</span><span class="story-name">${esc(String(name).split(" ")[0])}</span></button>`;
   }).join("");
-  const comms=state.communities.slice(0,6).map(c=>`<button class="story" data-community="${esc(c.slug)}"><span class="ring">${avatar(c.title,c.avatar_url)}</span>${esc(c.title)}</button>`).join("");
+  const comms=state.communities.slice(0,6).map(c=>`<button class="story" data-community="${esc(c.slug)}"><span class="ring">${avatar(c.title,c.avatar_url)}</span><span class="story-name">${esc(c.title)}</span></button>`).join("");
   return `<div class="stories">${items}${comms}</div>`;
 }
 function sortbar(){return `<div class="sortbar">${[["hot","Hot","flame"],["new","New","clock"],["top","Top","chart"],["following","Following","users"]].map(x=>`<button class="${state.sort===x[0]?"active":""}" data-sort="${x[0]}">${icon(x[2])}${x[1]}</button>`).join("")}</div>`}

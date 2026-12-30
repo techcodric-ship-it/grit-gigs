@@ -102,3 +102,100 @@ img,video{max-width:100%}
  .topbar .searchbox{min-width:0}
  .logo-img{max-width:34vw;object-fit:contain}
 }
+
+/* ===== Instagram-style index / home layout =====
+   Desktop: slim left sidebar, centred feed column, plain right rail.
+   Mobile: app top bar, stories row, full-bleed posts, bottom tab bar.
+   Blue palette only, transparent SVG icons, no emoji. */
+:root{--paper:#FFFFFF;--line:rgba(11,30,75,.14);--shadow:none;--radius:12px}
+body{background:#FFFFFF;font-size:14.5px}
+.topbar{height:64px;padding:0 max(20px,calc((100vw - 1300px)/2));gap:28px;background:#FFFFFF;border-bottom:1px solid var(--line);backdrop-filter:none}
+.logo-img{height:42px}
+.searchbox{max-width:430px;margin:0 auto 0 24px;background:#E8F1FF;border-radius:10px;padding:10px 14px}
+.searchbox:focus-within{background:#FFFFFF;border-color:#2563FF}
+.topactions{gap:2px;margin-left:auto}
+.topactions button{width:42px;height:42px}
+.topactions svg{width:25px;height:25px}
+.shell{max-width:1348px;grid-template-columns:250px minmax(0,600px) 332px;gap:46px;padding:0 24px 80px}
+.rail{top:64px}
+.rail.left{height:calc(100dvh - 64px);overflow-y:auto;scrollbar-width:none;border-right:1px solid var(--line);padding:22px 14px 28px 0;align-content:start}
+.rail.left::-webkit-scrollbar{display:none}
+.rail.right{padding-top:30px;gap:4px}
+.left nav{gap:2px}
+.navitem{gap:16px;padding:12px 12px;border-radius:10px;font-size:16px;font-weight:500;color:#0B1E4B}
+.navitem svg{width:25px;height:25px}
+.navitem:hover{background:#E8F1FF;box-shadow:none}
+.navitem.active{background:transparent;box-shadow:none;font-weight:800}
+.navitem.active svg{color:#2563FF;stroke-width:2.4}
+main{min-width:0;padding-top:26px}
+.mini-card{border:0;box-shadow:none;background:#F7F9FC;border-radius:16px;padding:16px}
+.mini-card h3{font-size:13px;color:#64748B;text-transform:uppercase;letter-spacing:.08em}
+.score-row{flex-wrap:nowrap;white-space:nowrap}
+.score-row strong{font:800 27px Inter,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.meter{height:6px;margin:8px 0}
+.right .mini-card{background:transparent;padding:10px 0 18px;border-radius:0}
+.right .mini-card h3{font-size:14px;text-transform:none;letter-spacing:0;color:#64748B;font-weight:700}
+.suggest{padding:7px 0;gap:12px}
+.suggest .avatar{width:44px;height:44px}
+.avatar{background:#E8F1FF;color:#0B1E4B}
+.grad-a,.grad-b,.grad-c,.grad-d{background:#E8F1FF;color:#0B1E4B}
+.grad-e{background:linear-gradient(135deg,#2563FF,#0B1E4B);color:#FFFFFF}
+.stories{gap:18px;padding:4px 2px 18px;border-bottom:1px solid var(--line)}
+.story{width:74px;min-width:74px;gap:7px;font-size:12px;color:#0B1E4B}
+.story-name{display:block;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{width:68px;height:68px;padding:3px;background:conic-gradient(from 210deg,#0B1E4B,#2563FF,#E8F1FF,#2563FF,#0B1E4B)}
+.ring .avatar{border:3px solid #FFFFFF;font-size:21px;background:#E8F1FF;color:#0B1E4B}
+.sortbar{background:transparent;border:0;border-radius:0;padding:0;margin:16px 0 6px;gap:22px}
+.sortbar button{padding:8px 2px;border-radius:0;color:#64748B;font-weight:600}
+.sortbar button.active{background:transparent;color:#0B1E4B;font-weight:800;box-shadow:inset 0 -2px #2563FF}
+.feed{gap:0}
+.post{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding-bottom:18px;margin-bottom:10px}
+.post-head{padding:12px 0 10px;gap:12px}
+.post-head .avatar{width:38px;height:38px}
+.post-body{padding:0 0 12px}
+.post-body h2{font-size:17px}
+.media,.media-real{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.post-actions{padding:8px 0 2px;gap:2px}
+.post-actions .iconbtn{width:40px;height:40px}
+.post-actions .iconbtn svg{width:25px;height:25px}
+.caption{padding:4px 0 2px}
+.comments-link{padding:4px 0 8px}
+.comment-row{padding:8px 0;border-top:0}
+.comment-form{padding:8px 0 0;border-top:0}
+.empty{border:0;box-shadow:none;background:transparent;padding:64px 20px}
+.empty svg{width:66px;height:66px;padding:16px;border:2px solid #0B1E4B;border-radius:50%;color:#0B1E4B;margin-bottom:14px}
+.empty h3{font-size:20px;margin:0 0 6px;color:#0B1E4B}
+.empty p{margin:0 0 18px}
+.card{box-shadow:none}
+.btn{border-radius:10px}
+.page-head h1{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em}
+@media(max-width:1180px){
+ .shell{grid-template-columns:76px minmax(0,600px);gap:36px;max-width:820px}
+ .right{display:none}
+ .rail.left{padding-right:10px}
+ .navitem{justify-content:center;padding:13px 0;font-size:0;gap:0}
+ .navitem .badge{display:none}
+ .rail.left .mini-card{display:none}
+ .searchbox{margin-left:0}
+}
+@media(max-width:760px){
+ .topbar{height:auto;flex-wrap:wrap;padding:8px 12px 10px;gap:6px 10px}
+ .logo-img{height:36px;max-width:46vw}
+ .topactions{margin-left:auto}
+ .topactions button{width:40px;height:40px}
+ .searchbox{order:3;flex:1 1 100%;max-width:none;margin:2px 0 0;padding:9px 13px}
+ .shell{display:block;padding:0 0 78px}
+ main{padding-top:12px;max-width:none}
+ .stories{padding:2px 12px 14px;gap:14px}
+ .story{width:68px;min-width:68px}
+ .ring{width:62px;height:62px}
+ .sortbar{margin:12px 12px 2px;gap:18px}
+ .page-head{margin-left:14px;margin-right:14px}
+ .post{padding:0 12px 16px;margin-bottom:8px}
+ .media,.media-real{margin:0 -12px;border-left:0;border-right:0;border-radius:0}
+ .card,.row-card{border-radius:0;border-left:0;border-right:0}
+ .empty{padding:48px 20px}
+ .bottomnav{padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bottomnav button{font-size:0;gap:0;padding:7px 0}
+ .bottomnav svg{width:26px;height:26px}
+}
