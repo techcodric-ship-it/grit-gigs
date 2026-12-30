@@ -46,6 +46,10 @@ CREATE TABLE IF NOT EXISTS pulse_reports (id UUID PRIMARY KEY DEFAULT gen_random
 CREATE TABLE IF NOT EXISTS pulse_disputes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), submission_id UUID NOT NULL REFERENCES pulse_submissions(id) ON DELETE CASCADE, raised_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', resolution TEXT, refund_inr REAL NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), resolved_at TIMESTAMPTZ);
 CREATE TABLE IF NOT EXISTS pulse_business_profiles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), owner_user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE, brand_name TEXT NOT NULL, brand_name_lower TEXT NOT NULL UNIQUE, description TEXT NOT NULL DEFAULT '', website TEXT, city TEXT, logo_url TEXT, verification_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_business_team (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_profile_id UUID NOT NULL REFERENCES pulse_business_profiles(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, role TEXT NOT NULL DEFAULT 'MEMBER', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(business_profile_id,user_id));
+CREATE TABLE IF NOT EXISTS pulse_business_team_invites (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_profile_id UUID NOT NULL REFERENCES pulse_business_profiles(id) ON DELETE CASCADE, email TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'MEMBER', token_hash TEXT NOT NULL UNIQUE, status TEXT NOT NULL DEFAULT 'PENDING', invited_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, accepted_user_id UUID REFERENCES users(id) ON DELETE SET NULL, expires_at TIMESTAMPTZ NOT NULL, last_sent_at TIMESTAMPTZ, responded_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX IF NOT EXISTS pulse_team_invites_pending_uidx ON pulse_business_team_invites(business_profile_id,lower(email)) WHERE status='PENDING';
+CREATE INDEX IF NOT EXISTS pulse_team_invites_business_status_idx ON pulse_business_team_invites(business_profile_id,status,expires_at);
+CREATE INDEX IF NOT EXISTS pulse_team_invites_email_status_idx ON pulse_business_team_invites(lower(email),status);
 CREATE TABLE IF NOT EXISTS pulse_subscriptions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_profile_id UUID REFERENCES pulse_business_profiles(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, plan TEXT NOT NULL, amount_inr REAL NOT NULL, status TEXT NOT NULL DEFAULT 'ACTIVE', starts_at TIMESTAMPTZ NOT NULL DEFAULT now(), expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_audit_logs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), actor_user_id UUID REFERENCES users(id) ON DELETE SET NULL, action TEXT NOT NULL, target_type TEXT, target_id TEXT, detail JSONB NOT NULL DEFAULT '{}', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS pulse_audit_created_idx ON pulse_audit_logs(created_at DESC);
@@ -193,6 +197,7 @@ BEGIN
   DELETE FROM pulse_messages;
   DELETE FROM pulse_follows;
   DELETE FROM pulse_subscriptions;
+  DELETE FROM pulse_business_team_invites;
   DELETE FROM pulse_business_team;
   DELETE FROM pulse_business_profiles;
   DELETE FROM pulse_uploads;

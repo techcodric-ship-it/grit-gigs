@@ -1,4 +1,5 @@
 import { pgTable, text, integer, real, boolean, timestamp, uuid, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { usersTable } from "./users";
 
 export const pulseCommunitiesTable = pgTable("pulse_communities", {
@@ -219,6 +220,25 @@ export const pulseBusinessTeamTable = pgTable("pulse_business_team", {
   role: text("role").default("MEMBER").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => [uniqueIndex("pulse_business_team_pair_uidx").on(t.businessProfileId, t.userId)]);
+
+export const pulseBusinessTeamInvitesTable = pgTable("pulse_business_team_invites", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  businessProfileId: uuid("business_profile_id").notNull().references(() => pulseBusinessProfilesTable.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+  role: text("role").default("MEMBER").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  status: text("status").default("PENDING").notNull(),
+  invitedBy: uuid("invited_by").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  acceptedUserId: uuid("accepted_user_id").references(() => usersTable.id, { onDelete: "set null" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  lastSentAt: timestamp("last_sent_at"),
+  respondedAt: timestamp("responded_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("pulse_team_invites_pending_uidx").on(t.businessProfileId, sql`lower(${t.email})`).where(sql`${t.status} = 'PENDING'`),
+  index("pulse_team_invites_business_status_idx").on(t.businessProfileId, t.status, t.expiresAt),
+]);
 
 export const pulseSubscriptionsTable = pgTable("pulse_subscriptions", {
   id: uuid("id").primaryKey().defaultRandom(),

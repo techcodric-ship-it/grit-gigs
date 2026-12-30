@@ -2277,3 +2277,62 @@ button.profile-stat:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
 .cselect-opt.selected small{color:#111111}
 .cselect-opt.selected .cselect-check{opacity:1;transform:scale(1)}
 @media(prefers-reduced-motion:reduce){.cselect-menu{animation:none}.cselect-chev svg,.cselect-check{transition:none}}
+
+/* Business team email invites: premium black/yellow */
+.team-shell{padding:26px;overflow:hidden}
+.team-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.team-head h3{font-size:23px;margin:4px 0 6px;color:#111111}
+.team-seat-ring{flex:0 0 auto;width:78px;height:78px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,#FFFFFF 58%,#FFF6DB 60%,#FFC400 100%);border:2px solid #111111;box-shadow:0 12px 28px rgba(255,196,0,.28)}
+.team-seat-ring strong{font:800 19px/1 Syne,Inter,sans-serif;color:#111111}
+.team-seat-ring small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C5700}
+.team-seat-bar{height:10px;border-radius:999px;background:#FFF6DB;border:1px solid #FFC400;overflow:hidden;margin:18px 0 24px}
+.team-seat-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#111111,#FFC400);transition:width .35s ease}
+.team-section-title{display:flex;align-items:center;gap:9px;margin:24px 0 12px;font-size:16px;color:#111111}
+.team-section-title svg{width:20px;height:20px;stroke:#111111;fill:none;stroke-width:2}
+.team-row{align-items:center}
+.team-row h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.team-role-chip{display:inline-flex;align-items:center;background:#111111;color:#FFC400;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.invite-pending{display:inline-flex;background:#FFF6DB;color:#7C5700;border:1px solid #FFC400;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.invite-row{background:linear-gradient(135deg,#FFFFFF,#FFF6DB);border-color:#FFC400}
+.invite-avatar{flex:0 0 auto;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#111111;color:#FFC400;box-shadow:0 10px 24px rgba(17,17,17,.18)}
+.invite-avatar svg{width:23px;height:23px;stroke:#FFC400;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.team-invite-form{margin-top:26px;padding:22px;border:1.5px solid #FFC400;border-radius:22px;background:linear-gradient(135deg,#FFF6DB,#FFFFFF 62%)}
+.team-invite-copy{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.team-invite-copy h4{margin:2px 0 4px;font-size:18px;color:#111111}
+.team-member-note{margin-top:20px;padding:14px 16px;border-radius:14px;background:#FFF6DB;color:#2B2B2B}
+.modal-invite{width:min(560px,100%);padding:0;overflow:hidden;border:2px solid #111111}
+.invite-hero{background:radial-gradient(circle at 88% 0,rgba(255,196,0,.48),transparent 42%),linear-gradient(135deg,#111111,#2B2B2B);padding:30px 34px 28px;text-align:left}
+.invite-hero img{display:block;width:215px;max-width:70%;height:auto;background:#FFFFFF;border-radius:16px;padding:8px 12px;margin-bottom:24px}
+.invite-hero .eyebrow{color:#FFC400}
+.invite-hero h2{margin:6px 0 8px;font:800 31px/1.15 Syne,Inter,sans-serif;letter-spacing:-.02em;color:#FFFFFF}
+.invite-hero p{margin:0;color:#FFF6DB;font-size:15px;line-height:1.65}
+.invite-hero p strong{color:#FFFFFF}
+.modal-invite .pulse-loader{margin:28px}
+.invite-role{display:flex;gap:15px;align-items:center;margin:24px 28px 0;padding:18px;border:1.5px solid #FFC400;border-radius:20px;background:linear-gradient(135deg,#FFF6DB,#FFFFFF)}
+.invite-role small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7C5700}
+.invite-role strong{display:block;font-size:20px;color:#111111;margin:2px 0}
+.invite-role p{margin:0;color:#2B2B2B;font-size:13.5px}
+.invite-meta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 28px 0}
+.invite-meta span{display:inline-flex;align-items:center;gap:7px;background:#FAFAF7;border:1px solid #FFF6DB;border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:700;color:#2B2B2B}
+.invite-meta svg{width:16px;height:16px;stroke:#7C5700;fill:none;stroke-width:2}
+.invite-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 28px 0}
+.invite-actions .btn{min-height:52px}
+.invite-google{width:calc(100% - 56px);margin:12px 28px 0;min-height:50px}
+.invite-note{margin:16px 28px 28px;text-align:center;color:#64748B;font-size:13.5px;line-height:1.6}
+.invite-note strong{color:#111111}
+.invite-main{width:calc(100% - 56px);margin:24px 28px 28px;min-height:52px}
+.invite-state{margin:24px 28px 0;padding:18px;border-radius:18px;background:#FFF6DB;border:1px solid #FFC400;color:#111111}
+.invite-state svg{width:24px;height:24px;stroke:#7C5700;fill:none;stroke-width:2.2;margin-bottom:8px}
+.invite-state strong{display:block;font-size:17px}
+.invite-state p{margin:6px 0 0;color:#2B2B2B;line-height:1.6}
+@media(max-width:640px){.team-shell{padding:20px 16px}.team-head{align-items:center}.team-head h3{font-size:20px}.team-seat-ring{width:66px;height:66px}
+ .invite-hero{padding:24px 22px}.invite-hero h2{font-size:26px}.invite-role,.invite-meta,.invite-actions,.invite-state{margin-left:18px;margin-right:18px}
+ .invite-actions{grid-template-columns:1fr}.invite-google,.invite-main{width:calc(100% - 36px);margin-left:18px;margin-right:18px}.invite-note{margin-left:18px;margin-right:18px}}
+
+/* Join PULSE free card alignment */
+.side-login{display:grid;gap:10px;padding:18px 16px;border-radius:20px}
+.side-login strong{line-height:1.2}
+.side-login span{line-height:1.45;margin-top:-4px}
+.side-login .side-google,.side-login .side-login-btn{width:100%;max-width:100%;min-width:0;height:48px;min-height:48px;padding:0 16px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:750;line-height:1;text-align:center;white-space:nowrap;box-sizing:border-box}
+.side-login .side-google svg{width:19px;height:19px;flex:0 0 19px;display:block}
+.side-login .side-login-btn{margin:0}

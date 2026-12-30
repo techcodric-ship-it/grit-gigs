@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-12" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-13" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-12" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-12" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-13" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -816,7 +816,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-12" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-13" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1367,24 +1367,93 @@ function bizProfileForm(b){
    <div class="field"><label>About</label><textarea name="description" rows="3">${esc(b.description||b.about||"")}</textarea></div>
    <button class="btn">Save business profile</button></form>`;
 }
+const TEAM_ROLE_COPY={MEMBER:["Member","View campaigns and submissions"],
+ REVIEWER:["Reviewer","Review and approve submissions"],
+ ADMIN:["Admin","Manage team, campaigns and billing"],OWNER:["Owner","Full business access"]};
+function teamRoleChip(role){const c=TEAM_ROLE_COPY[String(role||"MEMBER").toUpperCase()]||TEAM_ROLE_COPY.MEMBER;
+ return `<span class="team-role-chip">${esc(c[0])}</span>`}
 function bizTeamView(){
   bizPlan();
   load("bizTeam","/pulse/business/team");const gate=cacheView("bizTeam","Loading team.");if(gate)return gate;
-  const rows=asList(state.cache.bizTeam?.team||state.cache.bizTeam?.members||state.cache.bizTeam);
-  const extra=rows.filter(m=>String(m.role||"").toUpperCase()!=="OWNER").length;
-  const limit=Number(state.cache.bizTeam?.teamLimit||(isProPlan()?10:1));
-  const full=extra>=limit;
-  return `${full&&!isProPlan()?lockedCard("Multiple team members","Free includes 1 team member. Business Pro includes up to 10 team members."):""}
-  <div class="card"><h3>Team members <span class="pro-badge">${isProPlan()?"Business Pro":"Free"}</span></h3>
-  <p class="meta">${num(extra)} of ${num(limit)} team member${limit===1?"":"s"} used.</p>
-  <div class="list">${rows.length?rows.map(m=>{const name=m.name||((m.first_name||"")+" "+(m.last_name||"")).trim()||m.email||"Member";
-    return `<div class="row-card">${avatar(name,m.avatar_url)}<div class="grow"><h3>${esc(name)}</h3><p class="meta">${esc(m.email||"")} · ${esc(m.role||"MEMBER")}</p></div>
-    <button class="btn ghost small" data-remove-team="${m.user_id||m.id}">Remove</button></div>`}).join("")
-    :`<p style="color:var(--muted)">No team members yet. Invite a teammate by email.</p>`}</div>
-  <form class="form" id="teamForm" style="margin-top:16px">
-   <div class="field"><label>Invite by email</label><input name="email" type="email" required placeholder="teammate@company.com"></div>
-   <div class="field"><label>Role</label>${customSelect("role",[{value:"MEMBER",label:"Member",sub:"View campaigns and submissions"},{value:"ADMIN",label:"Admin",sub:"Manage team, campaigns and billing"},{value:"REVIEWER",label:"Reviewer",sub:"Review and approve submissions"}],"MEMBER")}</div>
-   <button class="btn" ${full?"disabled":""}>${full?"Team limit reached":"Add team member"}</button></form></div>`;
+  const data=state.cache.bizTeam||{};
+  const rows=asList(data.team||data.members||data);
+  const invites=asList(data.invites);
+  const members=rows.filter(m=>String(m.role||"").toUpperCase()!=="OWNER").length;
+  const limit=Number(data.teamLimit||(isProPlan()?10:1));
+  const used=Number(data.seatsUsed??(members+invites.length));
+  const full=used>=limit;
+  const isOwner=data.isOwner!==false;
+  return `${full&&!isProPlan()?lockedCard("Multiple team members","Free includes 1 team seat including pending invites. Business Pro includes up to 10 team members."):""}
+  <section class="card team-shell">
+   <div class="team-head"><div><div class="eyebrow">Business team</div>
+    <h3>Work together on PULSE <span class="pro-badge">${isProPlan()?"Business Pro":"Free"}</span></h3>
+    <p class="meta">${num(used)} of ${num(limit)} team seat${limit===1?"":"s"} used, including pending invites.</p></div>
+    <span class="team-seat-ring" aria-label="${num(used)} of ${num(limit)} seats used"><strong>${num(used)}/${num(limit)}</strong><small>seats</small></span></div>
+   <div class="team-seat-bar"><i style="width:${Math.min(100,limit?used/limit*100:0)}%"></i></div>
+   <h4 class="team-section-title">${icon("users")} Team members</h4>
+   <div class="list">${rows.length?rows.map(m=>{const name=m.name||((m.first_name||"")+" "+(m.last_name||"")).trim()||m.email||"Member";
+     const role=String(m.role||"MEMBER").toUpperCase();
+     return `<div class="row-card team-row">${avatar(name,m.avatar_url||m.avatar)}<div class="grow"><h3>${esc(name)} ${teamRoleChip(role)}</h3>
+      <p class="meta">${esc(m.email||"")} · ${esc((TEAM_ROLE_COPY[role]||TEAM_ROLE_COPY.MEMBER)[1])}</p></div>
+      ${isOwner&&role!=="OWNER"?`<button class="btn ghost small" data-remove-team="${m.user_id||m.id}">Remove</button>`:""}</div>`}).join("")
+     :`<p class="meta">No team members yet. Send an email invite below.</p>`}</div>
+   ${invites.length?`<h4 class="team-section-title">${icon("send")} Pending invites</h4>
+   <div class="list">${invites.map(i=>{const role=String(i.role||"MEMBER").toUpperCase();
+     return `<div class="row-card team-row invite-row"><span class="invite-avatar">${icon("send")}</span>
+      <div class="grow"><h3>${esc(i.email)} ${teamRoleChip(role)} <span class="invite-pending">Pending</span></h3>
+      <p class="meta">Invite emailed${i.lastSentAt?" "+timeAgo(i.lastSentAt):""} · expires ${fmtDate(i.expiresAt)} · they join only after accepting</p></div>
+      <div class="row-actions"><button class="btn soft small" data-resend-invite="${i.id}">Resend</button>
+      <button class="btn ghost small" data-cancel-invite="${i.id}">Cancel</button></div></div>`}).join("")}</div>`:""}
+   ${isOwner?`<form class="form team-invite-form" id="teamForm">
+    <div class="team-invite-copy"><span class="invite-avatar">${icon("plus")}</span><div>
+     <h4>Invite by email</h4><p class="meta">They get a secure Grit&amp;Gigs PULSE email and must accept before joining. Link expires in 7 days.</p></div></div>
+    <div class="field"><label>Teammate email</label><input name="email" type="email" required placeholder="teammate@company.com"></div>
+    <div class="field"><label>Role</label>${customSelect("role",[{value:"MEMBER",label:"Member",sub:"View campaigns and submissions"},{value:"ADMIN",label:"Admin",sub:"Manage team, campaigns and billing"},{value:"REVIEWER",label:"Reviewer",sub:"Review and approve submissions"}],"MEMBER")}</div>
+    <button class="btn" ${full?"disabled":""}>${full?"Team limit reached":"Send email invite"}</button></form>`
+   :`<p class="meta team-member-note">Only the business owner can invite or remove team members.</p>`}
+  </section>`;
+}
+let teamInviteToken=null;
+function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("pulse_team_invite")}catch(e){}
+ const q=new URLSearchParams(location.search);if(q.has("team_invite")){q.delete("team_invite");
+  history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}}
+async function openTeamInvite(token){
+  teamInviteToken=token;
+  try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE">
+    <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
+  try{
+    const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
+    const i=d.invite||{};const role=String(i.role||"MEMBER").toUpperCase();
+    const roleCopy=TEAM_ROLE_COPY[role]||TEAM_ROLE_COPY.MEMBER;
+    let actions="";
+    if(i.status!=="PENDING")actions=`<div class="invite-state">${icon("check")}<strong>This invite is ${esc(String(i.status).toLowerCase())}</strong>
+      <p>${i.status==="ACCEPTED"?"You can open the Business dashboard now.":"Ask the business owner to send a fresh invite if you still need access."}</p></div>
+      <button class="btn invite-main" data-invite-open-business>Open Business</button>`;
+    else if(!signedIn())actions=`<p class="invite-note">Sign in or create an account with <strong>${esc(i.email)}</strong>, then accept here.</p>
+      <div class="invite-actions"><button class="btn" data-auth="login" data-auth-email="${esc(i.email)}">Log in to accept</button>
+      <button class="btn soft" data-auth="signup" data-auth-email="${esc(i.email)}">Create account</button></div>${googleBtn("invite-google")}`;
+    else if(d.emailMatches===false)actions=`<div class="invite-state warn">${icon("lock")}<strong>Different account signed in</strong>
+      <p>This invite was sent to <strong>${esc(i.email)}</strong>, but you are signed in as ${esc(d.signedInEmail||"another account")}. Log out and sign in with the invited email.</p></div>
+      <button class="btn invite-main" data-logout>Log out and switch account</button>`;
+    else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
+      <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
+      <p class="invite-note">Nothing changes until you accept.</p>`;
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE">
+      <div class="eyebrow">Team invitation</div>
+      <h2>Join ${esc(i.brandName||"this business")}</h2>
+      <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
+     <div class="invite-role"><span class="invite-avatar">${icon("users")}</span><div class="grow">
+      <small>Your role</small><strong>${esc(roleCopy[0])}</strong><p>${esc(roleCopy[1])}</p></div>
+      ${teamRoleChip(role)}</div>
+     <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
+     ${actions}`,"modal-invite");
+  }catch(err){
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE">
+      <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
+      <p>${esc(err.message||"This invite link is invalid.")}</p></div>
+     <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
+  }
 }
 function bizBillingView(){
   load("bizBilling","/pulse/business/billing");const gate=cacheView("bizBilling","Loading billing.");if(gate)return gate;
@@ -1478,17 +1547,17 @@ function adminRow(tab,r){
 function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot").innerHTML=`<div class="modal-back" data-close-back><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`}
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
-function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-12" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+function authModal(mode,prefillEmail=""){
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
-    <div class="field"><label>Email</label><input name="email" type="email" required></div>
+    <div class="field"><label>Email</label><input name="email" type="email" required value="${esc(prefillEmail)}"></div>
     <div class="field"><label>Phone</label><input name="phone" required placeholder="10 digit mobile"></div>
     <div class="field"><label>Password</label><input name="password" type="password" minlength="8" required></div>
     <button class="btn auth-submit">Create account</button></form><div class="auth-switch">Already have an account? <button class="textlink" data-auth="login">Log in</button></div>`
   :`<form class="form" id="loginForm">
-    <div class="field"><label>Email</label><input name="email" type="email" required></div>
+    <div class="field"><label>Email</label><input name="email" type="email" required value="${esc(prefillEmail)}"></div>
     <div class="field"><label>Password</label><input name="password" type="password" required></div>
     <button class="btn auth-submit">Log in</button></form>
     <div class="auth-foot"><button class="textlink" data-forgot>Forgot password?</button></div>
@@ -1607,7 +1676,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-12" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-13" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1871,7 +1940,7 @@ document.addEventListener("click",async e=>{
       if(g==="search"&&state.search?.q)runSearch(state.search.q,k);
     }
     else if(d.go)go(d.go);
-    else if(d.auth)authModal(d.auth);
+    else if(d.auth)authModal(d.auth,d.authEmail||"");
     else if(t.hasAttribute("data-close"))closeModal();
     else if(d.menu){const m=$("#menu-"+CSS.escape(d.menu));if(m)m.hidden=!m.hidden}
     else if(d.sort){if(d.sort==="following"&&!requireAuth())return;state.sort=d.sort;state.feed.nextCursor=null;state.feed.offset=0;render();loadFeed(true)}
@@ -2091,6 +2160,23 @@ document.addEventListener("click",async e=>{
       toast(r?.refunded!==undefined?`Campaign closed. Refunded ${rs(r.refunded)}`:"Campaign closed");
     }
     else if(d.campaignCsv)await busy(t,()=>downloadCsv(`/pulse/campaigns/${d.campaignCsv}/report.csv`,"pulse-campaign-report.csv"));
+    else if(d.resendInvite){
+      const r=await busy(t,()=>post(`/pulse/business/team/invites/${d.resendInvite}/resend`,{}));
+      invalidate("bizTeam");render();toast(r?.message||"Invite resent");
+    }
+    else if(d.cancelInvite){
+      if(!confirm("Cancel this pending invite? The email link will stop working."))return;
+      await busy(t,()=>api(`/pulse/business/team/invites/${d.cancelInvite}`,{method:"DELETE"}));
+      invalidate("bizTeam");render();toast("Invite cancelled");
+    }
+    else if(d.teamInviteRespond){
+      if(!teamInviteToken)return;
+      const r=await busy(t,()=>post(`/pulse/business/team/invite/${encodeURIComponent(teamInviteToken)}/respond`,{action:d.teamInviteRespond}));
+      clearTeamInvite();invalidate("bizTeam","bizDash","bizProfile");
+      if(r?.accepted){state.bizTab="team";toast("Welcome to the team");go("business")}
+      else{closeModal();toast("Invite declined");render()}
+    }
+    else if(t.hasAttribute("data-invite-open-business")){clearTeamInvite();state.bizTab="team";go("business")}
     else if(d.removeTeam){
       if(!confirm("Remove this team member?"))return;
       await busy(t,()=>api(`/pulse/business/team/${d.removeTeam}`,{method:"DELETE"}));
@@ -2281,8 +2367,8 @@ document.addEventListener("submit",async e=>{
     invalidate("bizProfile");render();toast("Business profile saved");
   });
   if(f.id==="teamForm")return run(async()=>{
-    await post("/pulse/business/team",{email:d.get("email"),role:d.get("role")});
-    invalidate("bizTeam");render();toast("Team member added");
+    const r=await post("/pulse/business/team",{email:d.get("email"),role:d.get("role")});
+    invalidate("bizTeam");render();toast(r?.message||"Invite sent");
   });
   if(f.id==="profileForm")return run(async()=>{
     await api("/pulse/me/profile",{method:"PUT",body:JSON.stringify({firstName:d.get("firstName"),lastName:d.get("lastName"),city:d.get("city"),bio:d.get("bio")})});
@@ -2507,4 +2593,8 @@ document.addEventListener("keydown",e=>{
     const hit=opts.find(o=>(o.dataset.cselectText||"").toLowerCase().startsWith(e.key.toLowerCase()));
     if(hit)hit.focus()}
 });
-bootstrap().then(()=>{const q=new URLSearchParams(location.search);if(q.get("login")==="1"&&!signedIn())authModal("login");if(q.get("google_error"))toast("Google sign-in failed. Please try again.")});
+bootstrap().then(()=>{const q=new URLSearchParams(location.search);
+ const invite=q.get("team_invite")||(()=>{try{return sessionStorage.getItem("pulse_team_invite")}catch(e){return null}})();
+ if(invite)openTeamInvite(invite);
+ else if(q.get("login")==="1"&&!signedIn())authModal("login");
+ if(q.get("google_error"))toast("Google sign-in failed. Please try again.")});

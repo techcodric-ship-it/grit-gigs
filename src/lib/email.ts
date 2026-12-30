@@ -51,6 +51,8 @@ interface EmailOptions {
   subject: string;
   html: string;
   replyTo?: string;
+  /** Full standalone document (own layout) instead of the default shell. */
+  rawHtml?: boolean;
 }
 
 // Exact brand lockup: "Grit" black, "&Gigs" violet #6C3FE8, one word, one
@@ -171,7 +173,7 @@ export function adminEmailHtml(subject: string, message: string): string {
     </table>`;
 }
 
-async function sendResend({ to, subject, html, replyTo }: EmailOptions): Promise<boolean> {
+async function sendResend({ to, subject, html, replyTo, rawHtml }: EmailOptions): Promise<boolean> {
   if (!RESEND_API_KEY) {
     logger.warn({ to, subject }, "Email skipped — no RESEND_API_KEY set");
     return false;
@@ -183,7 +185,7 @@ async function sendResend({ to, subject, html, replyTo }: EmailOptions): Promise
   }
 
   try {
-    const body = { from: FROM_EMAIL, to, subject, html: layout(html) } as any;
+    const body = { from: FROM_EMAIL, to, subject, html: rawHtml ? html : layout(html) } as any;
     body.reply_to = replyTo || DEFAULT_REPLY_TO;
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -208,6 +210,95 @@ async function sendResend({ to, subject, html, replyTo }: EmailOptions): Promise
     logger.error({ err }, "Failed to send email via Resend");
     return false;
   }
+}
+
+const PULSE_ROLE_COPY: Record<string, { label: string; detail: string }> = {
+  MEMBER: { label: "Member", detail: "View campaigns and submissions" },
+  REVIEWER: { label: "Reviewer", detail: "Review and approve submissions" },
+  ADMIN: { label: "Admin", detail: "Manage team, campaigns and billing" },
+};
+
+/** Premium black/yellow PULSE team invite. Standalone email-safe document:
+ *  table layout, inline styles, logo image from the public site with a text
+ *  lockup fallback directly under it for clients that block images. */
+export function pulseTeamInviteEmailHtml(opts: {
+  brandName: string; inviterName: string; role: string;
+  inviteUrl: string; expiresAt: Date | string;
+}): string {
+  const role = PULSE_ROLE_COPY[String(opts.role || "MEMBER").toUpperCase()] || PULSE_ROLE_COPY.MEMBER;
+  const brand = htmlEscape(opts.brandName);
+  const inviter = htmlEscape(opts.inviterName || "A business owner");
+  const url = htmlEscape(opts.inviteUrl);
+  const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
+    day: "numeric", month: "long", year: "numeric",
+  });
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-13`;
+  const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
+  return `<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="light"/>
+  <title>You are invited to ${brand} on Grit&amp;Gigs PULSE</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAFAF7;">
+  <div style="display:none;max-height:0;overflow:hidden;">${inviter} invited you to join ${brand} on Grit&amp;Gigs PULSE as ${role.label}. Accept before ${expires}.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAFAF7;">
+    <tr><td align="center" style="padding:34px 14px 42px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;">
+        <tr><td align="center" style="padding:0 8px 22px;">
+          <img src="${logoUrl}" width="230" alt="Grit&amp;Gigs PULSE" style="display:block;width:230px;max-width:72%;height:auto;border:0;margin:0 auto;"/>
+          <div style="margin-top:8px;font-family:'Syne',${font};font-size:19px;font-weight:800;letter-spacing:-0.03em;color:#111111;">Grit&amp;Gigs <span style="background-color:#FFC400;border-radius:999px;padding:2px 10px;font-size:12px;letter-spacing:0.12em;vertical-align:2px;">PULSE</span></div>
+        </td></tr>
+        <tr><td style="background-color:#111111;border-radius:28px 28px 0 0;padding:38px 42px 30px;">
+          <div style="font-family:${font};font-size:11px;font-weight:800;letter-spacing:0.18em;color:#FFC400;">TEAM INVITATION</div>
+          <h1 style="margin:12px 0 10px;font-family:${font};font-size:30px;line-height:1.18;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">Join ${brand} on PULSE</h1>
+          <p style="margin:0;font-family:${font};font-size:15.5px;line-height:1.65;color:#FFF6DB;">${inviter} invited you to work together on real campaigns, submissions and research.</p>
+        </td></tr>
+        <tr><td style="background-color:#FFFFFF;border:1px solid #FFF6DB;border-top:0;border-radius:0 0 28px 28px;padding:30px 42px 36px;box-shadow:0 22px 50px rgba(17,17,17,0.10);">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFF6DB;border:1px solid #FFC400;border-radius:18px;">
+            <tr>
+              <td style="padding:18px 20px;font-family:${font};">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:#7C5700;">YOUR ROLE</div>
+                <div style="margin-top:4px;font-size:19px;font-weight:800;color:#111111;">${role.label}</div>
+                <div style="margin-top:2px;font-size:13.5px;color:#3F3F3F;">${role.detail}</div>
+              </td>
+              <td align="right" style="padding:18px 20px;font-family:${font};vertical-align:top;">
+                <span style="display:inline-block;background-color:#111111;color:#FFC400;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:0.08em;">PENDING</span>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:24px 0 8px;font-family:${font};font-size:15px;line-height:1.7;color:#2B2B2B;">Open the invitation, sign in with this email address, then accept. You will see ${brand} in your Business dashboard straight away.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:26px auto 8px;">
+            <tr><td align="center" bgcolor="#FFC400" style="border-radius:999px;background-color:#FFC400;box-shadow:0 12px 28px rgba(255,196,0,0.35);">
+              <a href="${url}" style="display:inline-block;padding:16px 36px;font-family:${font};font-size:16px;font-weight:800;line-height:1;color:#111111;text-decoration:none;border-radius:999px;">Accept invitation &rarr;</a>
+            </td></tr>
+          </table>
+          <p style="margin:18px 0 0;text-align:center;font-family:${font};font-size:13px;line-height:1.6;color:#64748B;">This secure link expires on <strong style="color:#111111;">${expires}</strong> and can be used once.<br/>Button not working? Paste this link into your browser:</p>
+          <p style="margin:8px 0 0;text-align:center;font-family:${font};font-size:12.5px;line-height:1.6;word-break:break-all;"><a href="${url}" style="color:#7C5700;font-weight:700;">${url}</a></p>
+          <p style="margin:24px 0 0;padding-top:18px;border-top:1px solid #FFF6DB;font-family:${font};font-size:12.5px;line-height:1.65;color:#64748B;">Not expecting this? You can decline from the invitation page or ignore this email. Nothing is added to your account until you accept.</p>
+        </td></tr>
+        <tr><td align="center" style="padding:24px 16px 0;font-family:${font};font-size:12.5px;line-height:1.65;color:#64748B;">
+          <strong style="color:#111111;">Grit&amp;Gigs PULSE</strong> &mdash; Know more. Do more. Earn more.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+export async function sendPulseTeamInviteEmail(to: string, opts: {
+  brandName: string; inviterName: string; role: string;
+  inviteUrl: string; expiresAt: Date | string;
+}): Promise<boolean> {
+  return sendResend({
+    to,
+    subject: `You are invited to join ${opts.brandName} on Grit&Gigs PULSE`,
+    html: pulseTeamInviteEmailHtml(opts),
+    rawHtml: true,
+  });
 }
 
 export async function sendWelcomeEmail(to: string, firstName: string): Promise<boolean> {

@@ -11,6 +11,7 @@ import { computeGritScore, verifyRazorpaySignature, notificationCategory, NOTIFI
   LEADERBOARD_SCOPES, SAVED_TYPES, SEARCH_TYPES, deriveSlots, ledgerTransaction, gritMetrics,
   validatePulseSettings, mergePulseSettings } from "../lib/pulse-core";
 import { barterBonusFor } from "../gritscore/score";
+import { sendPulseTeamInviteEmail } from "../lib/email";
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
   myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings };
 
@@ -83,6 +84,30 @@ export function publishLimitReached(tier: PlanTier, activeCount: number): boolea
 }
 export function teamLimitReached(tier: PlanTier, memberCount: number): boolean {
   return memberCount >= PLAN_LIMITS[tier].teamMembers;
+}
+
+export const TEAM_ROLES = ["MEMBER", "REVIEWER", "ADMIN"] as const;
+export const TEAM_INVITE_EXPIRY_DAYS = 7;
+export function normalizeTeamRole(v: unknown): string | null {
+  const role = String(v ?? "MEMBER").trim().toUpperCase();
+  return (TEAM_ROLES as readonly string[]).includes(role) ? role : null;
+}
+export function normalizeInviteEmail(v: unknown): string {
+  return String(v ?? "").trim().toLowerCase();
+}
+export function validateTeamInviteInput(b: Record<string, unknown>): string | null {
+  const email = normalizeInviteEmail(b.email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254)
+    return "Enter a valid teammate email address";
+  if (!normalizeTeamRole(b.role)) return "Role must be MEMBER, REVIEWER or ADMIN";
+  return null;
+}
+export function teamInviteTokenHash(token: unknown): string {
+  return crypto.createHash("sha256").update(String(token ?? "")).digest("hex");
+}
+export function teamInviteExpired(expiresAt: unknown, now = new Date()): boolean {
+  const t = new Date(String(expiresAt ?? "")).getTime();
+  return !Number.isFinite(t) || t <= now.getTime();
 }
 export function usesAdvancedTargeting(b: Record<string, unknown>): boolean {
   return Number(b.minGritScore ?? 0) > 0 || !!String(b.audience ?? "").trim();
@@ -262,6 +287,11 @@ CREATE TABLE IF NOT EXISTS pulse_reports (id UUID PRIMARY KEY DEFAULT gen_random
 CREATE TABLE IF NOT EXISTS pulse_disputes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), submission_id UUID NOT NULL REFERENCES pulse_submissions(id) ON DELETE CASCADE, raised_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'OPEN', resolution TEXT, refund_inr REAL NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), resolved_at TIMESTAMPTZ);
 CREATE TABLE IF NOT EXISTS pulse_business_profiles (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), owner_user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE, brand_name TEXT NOT NULL, brand_name_lower TEXT NOT NULL UNIQUE, description TEXT NOT NULL DEFAULT '', website TEXT, city TEXT, logo_url TEXT, verification_status TEXT NOT NULL DEFAULT 'PENDING', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_business_team (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_profile_id UUID NOT NULL REFERENCES pulse_business_profiles(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, role TEXT NOT NULL DEFAULT 'MEMBER', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(business_profile_id,user_id));
+
+CREATE TABLE IF NOT EXISTS pulse_business_team_invites (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_profile_id UUID NOT NULL REFERENCES pulse_business_profiles(id) ON DELETE CASCADE, email TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'MEMBER', token_hash TEXT NOT NULL UNIQUE, status TEXT NOT NULL DEFAULT 'PENDING', invited_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, accepted_user_id UUID REFERENCES users(id) ON DELETE SET NULL, expires_at TIMESTAMPTZ NOT NULL, last_sent_at TIMESTAMPTZ, responded_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX IF NOT EXISTS pulse_team_invites_pending_uidx ON pulse_business_team_invites(business_profile_id,lower(email)) WHERE status='PENDING';
+CREATE INDEX IF NOT EXISTS pulse_team_invites_business_status_idx ON pulse_business_team_invites(business_profile_id,status,expires_at);
+CREATE INDEX IF NOT EXISTS pulse_team_invites_email_status_idx ON pulse_business_team_invites(lower(email),status);
 CREATE TABLE IF NOT EXISTS pulse_subscriptions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), business_profile_id UUID REFERENCES pulse_business_profiles(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, plan TEXT NOT NULL, amount_inr REAL NOT NULL, status TEXT NOT NULL DEFAULT 'ACTIVE', starts_at TIMESTAMPTZ NOT NULL DEFAULT now(), expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_audit_logs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), actor_user_id UUID REFERENCES users(id) ON DELETE SET NULL, action TEXT NOT NULL, target_type TEXT, target_id TEXT, detail JSONB NOT NULL DEFAULT '{}', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS pulse_audit_created_idx ON pulse_audit_logs(created_at DESC);
@@ -412,6 +442,7 @@ BEGIN
   DELETE FROM pulse_messages;
   DELETE FROM pulse_follows;
   DELETE FROM pulse_subscriptions;
+  DELETE FROM pulse_business_team_invites;
   DELETE FROM pulse_business_team;
   DELETE FROM pulse_business_profiles;
   DELETE FROM pulse_uploads;
@@ -1820,42 +1851,178 @@ router.patch("/pulse/business/profile", authenticate, async (req: Request, res: 
     throw e;
   }
 });
+const TEAM_INVITE_SELECT = `SELECT i.id,i.business_profile_id,i.email,i.role,i.status,i.invited_by,i.accepted_user_id,
+  i.expires_at,i.last_sent_at,i.responded_at,i.created_at,i.updated_at,p.brand_name,p.owner_user_id,
+  TRIM(CONCAT(u.first_name,' ',u.last_name)) AS inviter_name
+  FROM pulse_business_team_invites i
+  JOIN pulse_business_profiles p ON p.id=i.business_profile_id
+  JOIN users u ON u.id=i.invited_by`;
+function inviteView(row: any) {
+  const expired = row.status === "PENDING" && teamInviteExpired(row.expires_at);
+  return { id: row.id, email: row.email, role: row.role,
+    status: expired ? "EXPIRED" : row.status, brandName: row.brand_name,
+    inviterName: row.inviter_name, expiresAt: row.expires_at,
+    lastSentAt: row.last_sent_at, createdAt: row.created_at };
+}
+async function sendTeamInviteMail(row: any, token: string): Promise<boolean> {
+  const appUrl = (process.env.APP_URL || "https://www.gritandgigs.in").replace(/\/+$/, "");
+  try {
+    return await sendPulseTeamInviteEmail(row.email, {
+      brandName: row.brand_name, inviterName: row.inviter_name || "A business owner",
+      role: row.role, inviteUrl: `${appUrl}/?team_invite=${encodeURIComponent(token)}`,
+      expiresAt: row.expires_at,
+    });
+  } catch (e) { logger.warn({ err: e }, "pulse team invite email"); return false; }
+}
+async function expireStaleTeamInvites(profileId?: string) {
+  if (profileId) await pool.query(`UPDATE pulse_business_team_invites SET status='EXPIRED',updated_at=now()
+    WHERE business_profile_id=$1 AND status='PENDING' AND expires_at<=now()`, [profileId]);
+}
 router.get("/pulse/business/team", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const profile = await myProfile(req.user!.id);
   const memberOf = profile ?? (await pool.query(`SELECT p.* FROM pulse_business_profiles p JOIN pulse_business_team t ON t.business_profile_id=p.id WHERE t.user_id=$1 LIMIT 1`, [req.user!.id])).rows[0];
   const plan = await businessPlan(memberOf?.owner_user_id ?? req.user!.id);
-  if (!memberOf) return ok(res, { profile: null, team: [], planTier: plan.tier, isPro: plan.isPro, teamLimit: plan.limits.teamMembers });
+  if (!memberOf) return ok(res, { profile: null, team: [], invites: [], isOwner: false, seatsUsed: 0, planTier: plan.tier, isPro: plan.isPro, teamLimit: plan.limits.teamMembers });
+  await expireStaleTeamInvites(memberOf.id);
   const r = await pool.query(`SELECT t.user_id,t.role,t.created_at,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.email,u.profile_photo AS avatar
     FROM pulse_business_team t JOIN users u ON u.id=t.user_id WHERE t.business_profile_id=$1 ORDER BY t.created_at`, [memberOf.id]);
   const owner = await pool.query(`SELECT id AS user_id,'OWNER' AS role,TRIM(CONCAT(first_name,' ',last_name)) AS name,email,profile_photo AS avatar FROM users WHERE id=$1`, [memberOf.owner_user_id]);
-  ok(res, { profile: memberOf, team: [...owner.rows, ...r.rows], planTier: plan.tier, isPro: plan.isPro, teamLimit: plan.limits.teamMembers });
+  const isOwner = memberOf.owner_user_id === req.user!.id;
+  const invites = isOwner
+    ? (await pool.query(`${TEAM_INVITE_SELECT} WHERE i.business_profile_id=$1 AND i.status='PENDING' ORDER BY i.created_at DESC`, [memberOf.id])).rows.map(inviteView)
+    : [];
+  ok(res, { profile: memberOf, team: [...owner.rows, ...r.rows], invites, isOwner,
+    seatsUsed: r.rows.length + invites.length,
+    planTier: plan.tier, isPro: plan.isPro, teamLimit: plan.limits.teamMembers });
 });
 router.post("/pulse/business/team", authenticate, async (req: Request, res: Response) => {
+  const err = validateTeamInviteInput(req.body ?? {});
+  if (err) return res.status(400).json({ success: false, message: err });
   if (!(await guard(res))) return;
   const profile = await myProfile(req.user!.id);
   if (!profile) return res.status(400).json({ success: false, message: "Create a business profile first", code: "BUSINESS_PROFILE_REQUIRED" });
-  const role = ["ADMIN", "MEMBER"].includes(String(req.body?.role ?? "MEMBER").toUpperCase()) ? String(req.body.role ?? "MEMBER").toUpperCase() : null;
-  if (!role) return res.status(400).json({ success: false, message: "Role must be ADMIN or MEMBER" });
-  let userId = isUuid(req.body?.userId) ? String(req.body.userId) : null;
-  if (!userId && req.body?.email) {
-    const u = await pool.query(`SELECT id FROM users WHERE lower(email)=lower($1) AND is_active=true`, [String(req.body.email).trim()]);
-    userId = u.rows[0]?.id ?? null;
+  const email = normalizeInviteEmail(req.body.email);
+  const role = normalizeTeamRole(req.body.role)!;
+  if (email === normalizeInviteEmail(req.user!.email))
+    return res.status(400).json({ success: false, message: "You are already the business owner" });
+  await expireStaleTeamInvites(profile.id);
+  const existingMember = await pool.query(`SELECT 1 FROM pulse_business_team t JOIN users u ON u.id=t.user_id
+    WHERE t.business_profile_id=$1 AND lower(u.email)=$2`, [profile.id, email]);
+  if (existingMember.rows[0])
+    return res.status(409).json({ success: false, code: "ALREADY_TEAM_MEMBER", message: "That person is already on your team" });
+  const duplicate = await pool.query(`SELECT id FROM pulse_business_team_invites
+    WHERE business_profile_id=$1 AND lower(email)=$2 AND status='PENDING'`, [profile.id, email]);
+  if (duplicate.rows[0])
+    return res.status(409).json({ success: false, code: "INVITE_PENDING", inviteId: duplicate.rows[0].id,
+      message: "An invite is already pending for that email. Resend or cancel it below." });
+  const plan = await businessPlan(req.user!.id);
+  const seats = await pool.query(`SELECT
+    (SELECT COUNT(*)::int FROM pulse_business_team WHERE business_profile_id=$1) +
+    (SELECT COUNT(*)::int FROM pulse_business_team_invites WHERE business_profile_id=$1 AND status='PENDING' AND expires_at>now()) AS n`, [profile.id]);
+  if (teamLimitReached(plan.tier, Number(seats.rows[0]?.n ?? 0)))
+    return res.status(403).json({ success: false, code: "PLAN_LIMIT",
+      message: `Your ${plan.isPro ? "Business Pro" : "Free"} plan allows ${plan.limits.teamMembers} team member${plan.limits.teamMembers === 1 ? "" : "s"} including pending invites. Upgrade to Business Pro in Business > Billing for multiple team members.` });
+  const token = crypto.randomBytes(32).toString("base64url");
+  let row: any;
+  try {
+    const inserted = await pool.query(`INSERT INTO pulse_business_team_invites
+      (business_profile_id,email,role,token_hash,invited_by,expires_at,last_sent_at)
+      VALUES ($1,$2,$3,$4,$5,now()+($6||' days')::interval,now()) RETURNING id`,
+      [profile.id, email, role, teamInviteTokenHash(token), req.user!.id, String(TEAM_INVITE_EXPIRY_DAYS)]);
+    row = (await pool.query(`${TEAM_INVITE_SELECT} WHERE i.id=$1`, [inserted.rows[0].id])).rows[0];
+  } catch (e: any) {
+    if (e?.code === "23505") return res.status(409).json({ success: false, code: "INVITE_PENDING",
+      message: "An invite is already pending for that email. Resend or cancel it below." });
+    throw e;
   }
-  if (!userId) return res.status(404).json({ success: false, message: "No active user found with that id or email" });
-  if (userId === req.user!.id) return res.status(400).json({ success: false, message: "You are already the business owner" });
-  const existingMember = await pool.query(`SELECT 1 FROM pulse_business_team WHERE business_profile_id=$1 AND user_id=$2`, [profile.id, userId]);
-  if (!existingMember.rows[0]) {
-    const plan = await businessPlan(req.user!.id);
-    const count = await pool.query(`SELECT COUNT(*)::int AS n FROM pulse_business_team WHERE business_profile_id=$1`, [profile.id]);
-    if (teamLimitReached(plan.tier, Number(count.rows[0]?.n ?? 0)))
-      return res.status(403).json({ success: false, code: "PLAN_LIMIT",
-        message: `Your ${plan.isPro ? "Business Pro" : "Free"} plan allows ${plan.limits.teamMembers} team member${plan.limits.teamMembers === 1 ? "" : "s"}. Upgrade to Business Pro in Business > Billing for multiple team members.` });
+  const emailSent = await sendTeamInviteMail(row, token);
+  ok(res, { invite: inviteView(row), emailSent,
+    message: emailSent ? `Invite emailed to ${email}` :
+      "Invite created, but the email could not be sent. Check the mail setup, then resend." });
+});
+router.post("/pulse/business/team/invites/:id/resend", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const profile = await myProfile(req.user!.id);
+  if (!profile || !isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Invite not found" });
+  await expireStaleTeamInvites(profile.id);
+  const token = crypto.randomBytes(32).toString("base64url");
+  const updated = await pool.query(`UPDATE pulse_business_team_invites
+    SET token_hash=$3,expires_at=now()+($4||' days')::interval,last_sent_at=now(),updated_at=now()
+    WHERE id=$1 AND business_profile_id=$2 AND status='PENDING' RETURNING id`,
+    [req.params.id, profile.id, teamInviteTokenHash(token), String(TEAM_INVITE_EXPIRY_DAYS)]);
+  if (!updated.rows[0]) return res.status(404).json({ success: false, message: "Pending invite not found" });
+  const row = (await pool.query(`${TEAM_INVITE_SELECT} WHERE i.id=$1`, [req.params.id])).rows[0];
+  const emailSent = await sendTeamInviteMail(row, token);
+  ok(res, { invite: inviteView(row), emailSent,
+    message: emailSent ? `Invite resent to ${row.email}` :
+      "Invite refreshed, but the email could not be sent. Check the mail setup, then resend." });
+});
+router.delete("/pulse/business/team/invites/:id", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const profile = await myProfile(req.user!.id);
+  if (!profile || !isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Invite not found" });
+  const r = await pool.query(`UPDATE pulse_business_team_invites SET status='CANCELLED',responded_at=now(),updated_at=now()
+    WHERE id=$1 AND business_profile_id=$2 AND status='PENDING' RETURNING id,email`, [req.params.id, profile.id]);
+  if (!r.rows[0]) return res.status(404).json({ success: false, message: "Pending invite not found" });
+  ok(res, { inviteId: r.rows[0].id, email: r.rows[0].email, cancelled: true });
+});
+router.get("/pulse/business/team/invite/:token", optionalAuth, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const token = String(req.params.token ?? "");
+  if (token.length < 20 || token.length > 200) return res.status(404).json({ success: false, message: "Invite link is invalid" });
+  const row = (await pool.query(`${TEAM_INVITE_SELECT} WHERE i.token_hash=$1`, [teamInviteTokenHash(token)])).rows[0];
+  if (!row) return res.status(404).json({ success: false, message: "Invite link is invalid or was replaced by a newer invite" });
+  if (row.status === "PENDING" && teamInviteExpired(row.expires_at)) {
+    await pool.query(`UPDATE pulse_business_team_invites SET status='EXPIRED',updated_at=now() WHERE id=$1 AND status='PENDING'`, [row.id]);
+    row.status = "EXPIRED";
   }
-  const r = await pool.query(`INSERT INTO pulse_business_team (business_profile_id,user_id,role) VALUES ($1,$2,$3)
-    ON CONFLICT (business_profile_id,user_id) DO UPDATE SET role=$3 RETURNING user_id,role,created_at`, [profile.id, userId, role]);
-  await notify(userId, "PULSE_TEAM", "Added to a business team", `You were added to ${profile.brand_name} on PULSE`, "/#business");
-  ok(res, r.rows[0]);
+  ok(res, { invite: inviteView(row), signedIn: !!req.user,
+    emailMatches: req.user ? normalizeInviteEmail(req.user.email) === normalizeInviteEmail(row.email) : null,
+    signedInEmail: req.user?.email ?? null });
+});
+router.post("/pulse/business/team/invite/:token/respond", authenticate, async (req: Request, res: Response) => {
+  const action = String(req.body?.action ?? "").toLowerCase();
+  if (!["accept", "decline"].includes(action))
+    return res.status(400).json({ success: false, message: "Action must be accept or decline" });
+  if (!(await guard(res))) return;
+  const token = String(req.params.token ?? "");
+  if (token.length < 20 || token.length > 200) return res.status(404).json({ success: false, message: "Invite link is invalid" });
+  const client = await pool.connect();
+  let result: any = null; let failure: { status: number; message: string; code?: string } | null = null;
+  try {
+    await client.query("BEGIN");
+    const row = (await client.query(`${TEAM_INVITE_SELECT} WHERE i.token_hash=$1 FOR UPDATE OF i`, [teamInviteTokenHash(token)])).rows[0];
+    if (!row) failure = { status: 404, message: "Invite link is invalid or was replaced by a newer invite" };
+    else if (normalizeInviteEmail(req.user!.email) !== normalizeInviteEmail(row.email))
+      failure = { status: 403, code: "INVITE_EMAIL_MISMATCH",
+        message: `This invite was sent to ${row.email}. Log out and sign in with that email to respond.` };
+    else if (row.status !== "PENDING")
+      failure = { status: 409, message: `This invite is already ${String(row.status).toLowerCase()}` };
+    else if (teamInviteExpired(row.expires_at)) {
+      await client.query(`UPDATE pulse_business_team_invites SET status='EXPIRED',updated_at=now() WHERE id=$1`, [row.id]);
+      failure = { status: 410, code: "INVITE_EXPIRED", message: "This invite has expired. Ask the business owner to resend it." };
+    } else if (action === "decline") {
+      await client.query(`UPDATE pulse_business_team_invites SET status='DECLINED',accepted_user_id=$2,responded_at=now(),updated_at=now() WHERE id=$1`,
+        [row.id, req.user!.id]);
+      result = { invite: { ...inviteView(row), status: "DECLINED" }, declined: true };
+    } else {
+      await client.query(`INSERT INTO pulse_business_team (business_profile_id,user_id,role) VALUES ($1,$2,$3)
+        ON CONFLICT (business_profile_id,user_id) DO UPDATE SET role=$3`,
+        [row.business_profile_id, req.user!.id, row.role]);
+      await client.query(`UPDATE pulse_business_team_invites SET status='ACCEPTED',accepted_user_id=$2,responded_at=now(),updated_at=now() WHERE id=$1`,
+        [row.id, req.user!.id]);
+      result = { invite: { ...inviteView(row), status: "ACCEPTED" }, accepted: true, ownerUserId: row.owner_user_id };
+    }
+    await client.query(failure && failure.code !== "INVITE_EXPIRED" ? "ROLLBACK" : "COMMIT");
+  } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+  if (failure) return res.status(failure.status).json({ success: false, code: failure.code, message: failure.message });
+  if (result?.accepted) {
+    await notify(result.ownerUserId, "PULSE_TEAM", "Team invite accepted",
+      `${req.user!.firstName} ${req.user!.lastName} joined ${result.invite.brandName} as ${result.invite.role}`, "/#business");
+    delete result.ownerUserId;
+  }
+  ok(res, result);
 });
 router.delete("/pulse/business/team/:userId", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
