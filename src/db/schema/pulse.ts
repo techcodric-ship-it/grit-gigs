@@ -8,6 +8,8 @@ export const pulseCommunitiesTable = pgTable("pulse_communities", {
   name: text("name").notNull(),
   title: text("title").notNull(),
   description: text("description").default("").notNull(),
+  category: text("category").default("").notNull(),
+  city: text("city"),
   creatorId: uuid("creator_id").references(() => usersTable.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-13" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-14" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-14" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-13" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-14" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -453,7 +453,7 @@ function viewExplore(){
 }
 function normCommunity(c){return {id:c.id,slug:c.slug||String(c.name||"").replace(/^r\//,""),name:c.name||("r/"+c.slug),
   title:c.title||c.name||c.slug,members:c.members??c.member_count??0,description:c.description||"",
-  category:c.category||"",avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,
+  category:c.category||"",city:c.city||"",avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,
   joined:!!c.joined,saved:!!c.saved,posts:c.posts,created_at:c.created_at||null}}
 const exploreLoaded={};
 let exploreLoading=false;
@@ -469,7 +469,7 @@ function communityRow(c){
   const joined=state.joined.includes(c.slug)||c.joined;
   const saved=isCommunitySaved(c);
   return `<div class="row-card community-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow community-copy"><h3>${esc(c.name)}</h3><p>${esc(c.description||"")}</p>
-  <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.posts!==undefined?`<span class="chip">${num(c.posts)} posts</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
+  <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.posts!==undefined?`<span class="chip">${num(c.posts)} posts</span>`:""}${c.city?`<span class="chip">${icon("pin")} ${esc(c.city)}</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
   <div class="community-actions">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
   <button class="btn ghost small" data-community="${esc(c.slug)}">Open</button></div></div>`;
 }
@@ -481,19 +481,28 @@ function userRow(u){
 }
 function viewCommunities(){
   const tab=state.tabs.communities;
-  if(tab==="joined"&&!signedIn())return `${head("Communities","Find your people","Join a community, ask freely, share verified information.")}${tabsHtml("communities",[["discover","All"],["joined","My Communities"],["popular","Popular"],["new","New"]])}<div class="card"><h3>Sign in to see joined communities</h3><p style="color:var(--muted)">Your joined communities live behind your Grit&Gigs account.</p><button class="btn" data-auth="login">Log in</button></div>`;
+  const tabs=tabsHtml("communities",[["discover","All"],["city","My City"],["joined","My Communities"],["popular","Popular"],["new","New"]]);
+  if((tab==="joined"||tab==="city")&&!signedIn())return `${head("Communities","Find your people","Join a community, ask freely, share verified information.")}${tabs}<div class="card"><h3>Sign in to see ${tab==="city"?"communities in your city":"joined communities"}</h3><p style="color:var(--muted)">Your communities live behind your Grit&Gigs account.</p><button class="btn" data-auth="login">Log in</button></div>`;
   const key=`communities:${tab}:${state.commQuery.trim().toLowerCase()}`;
   load(key,"/pulse/communities?tab="+tab+(state.commQuery.trim()?"&q="+encodeURIComponent(state.commQuery.trim()):""));
   const gate=cacheView(key,"Loading communities.");
-  const rows=gate?[]:asList(state.cache[key]).map(normCommunity);
+  const payload=gate?null:state.cache[key];
+  const rows=gate?[]:asList(payload).map(normCommunity);
+  const cityMissing=tab==="city"&&!!payload?.cityMissing;
+  const city=payload?.city||state.me?.city||state.me?.user?.city||"";
+  const empty=cityMissing
+    ?emptyState("Set your city first","Add your city to your profile and communities near you will show here.",`<button class="btn" data-go="settings">Set your city</button>`)
+    :tab==="city"
+      ?emptyState(`No ${city||"city"} communities yet`,`No community matches ${city||"your city"} yet. Create the first one for your city.`,`<button class="btn" data-create-community>Create community</button>`)
+      :emptyState(tab==="joined"?"No joined communities yet":tab==="new"?"No new communities yet":"No communities found",
+        tab==="joined"?"Join a community and it will wait for you here.":"Try another search, or create the first community for your city, skill or interest.",
+        `<button class="btn" data-create-community>Create community</button>`);
   return `${head("Communities","Find your people","Join a community, ask freely, share verified information.")}
   <div class="toolbar"><button class="btn" data-create-community>${icon("plus")} Create community</button>
   <label class="searchbox comm-search">${icon("search")}<input id="commSearch" type="search" value="${esc(state.commQuery)}" placeholder="Search communities" aria-label="Search communities"></label></div>
-  ${tabsHtml("communities",[["discover","All"],["joined","My Communities"],["popular","Popular"],["new","New"]])}
-  ${gate||`<div class="list">${rows.length?rows.map(communityRow).join("")
-    :emptyState(tab==="joined"?"No joined communities yet":tab==="new"?"No new communities yet":"No communities found",
-      tab==="joined"?"Join a community and it will wait for you here.":"Try another search, or create the first community for your city, skill or interest.",
-      `<button class="btn" data-create-community>Create community</button>`)}</div>`}`;
+  ${tabs}
+  ${tab==="city"&&city&&!gate?`<p class="meta city-filter-note">${icon("pin")} Showing communities for <strong>${esc(city)}</strong></p>`:""}
+  ${gate||`<div class="list">${rows.length?rows.map(communityRow).join(""):empty}</div>`}`;
 }
 function viewSaved(){
   if(!signedIn())return needLogin("Saved");
@@ -774,6 +783,45 @@ function viewMyMissions(){
     </div></div>`).join("")
     :emptyState(statusParam!=="all"?"Nothing in this tab yet":"No missions yet",statusParam!=="all"?"Missions with this status will appear here.":"Accept a paid mission and it will be tracked here.",`<button class="btn" data-go="earn">Browse paid missions</button>`)}</div>`;
 }
+function leaderboardScoreHtml(x){
+  const score=Number((x.gritScore??x.grit_score)||0);
+  if(score>300){
+    const pct=Math.max(4,Math.min(100,Math.round(((score-300)/600)*100)));
+    return `<div class="rank-score-panel scored" aria-label="GritScore ${num(score)} of 900">
+      <span class="rank-score-label">${icon("shield")} GritScore</span>
+      <span class="rank-score-value">${num(score)}<small>/900</small></span>
+      <span class="rank-score-track" aria-hidden="true"><i style="width:${pct}%"></i></span></div>`;
+  }
+  const approved=Number(x.approved||0),posts=Number(x.posts||0),comments=Number(x.comments||0);
+  const pct=Math.min(72,10+approved*18+posts*8+comments*3);
+  const caption=approved>0?"Approved work counted":posts>0?"Community activity counted":"Complete a mission to rise";
+  return `<div class="rank-score-panel building" aria-label="Building score. ${caption}">
+    <span class="rank-building-chip">${icon("shield")} Building score</span>
+    <span class="rank-score-track building-track" aria-hidden="true"><i style="width:${pct}%"></i></span>
+    <small>${caption}</small></div>`;
+}
+function leaderboardRowHtml(x,i){
+  const name=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
+  const rank=Number(x.rank||i+1);
+  const meta=[
+    x.city?`<span>${icon("pin")}${esc(x.city)}</span>`:"",
+    Number(x.approved||0)>0?`<span>${icon("check")}${num(x.approved)} approved mission${Number(x.approved)===1?"":"s"}</span>`:"",
+    Number(x.posts||0)>0?`<span>${icon("grid")}${num(x.posts)} post${Number(x.posts)===1?"":"s"}</span>`:"",
+    Number(x.followers||0)>0?`<span>${icon("users")}${num(x.followers)} follower${Number(x.followers)===1?"":"s"}</span>`:""
+  ].filter(Boolean).join("");
+  const medalLabel=rank===1?"Champion":rank===2?"Runner-up":rank===3?"Top 3":"Rank";
+  return `<article class="row-card rank-row${rank<=3?" rank-top rank-top-"+rank:""}${x.is_me?" rank-me":""}">
+    <span class="rank-medal rank-medal-${rank<=3?rank:"plain"}" aria-label="Rank ${rank}">
+      ${rank<=3?icon("trophy"):""}<strong>${num(rank)}</strong><small>${medalLabel}</small></span>
+    <span class="rank-avatar">${avatar(name,x.avatar_url||x.avatar)}${rank<=3?`<span class="rank-avatar-badge" aria-hidden="true">${icon("zap")}</span>`:""}</span>
+    <div class="rank-identity">
+      <h3><button class="namelink" data-user="${x.id}">${esc(name)}</button>${x.is_me?`<span class="rank-you">You</span>`:""}</h3>
+      <div class="rank-meta">${meta||`<span>${icon("zap")}New contributor</span><span>${icon("briefcase")}First mission pending</span>`}</div>
+    </div>
+    ${leaderboardScoreHtml(x)}
+    <div class="rank-actions">${followBtn(x,"btn soft small rank-follow")}</div>
+  </article>`;
+}
 function viewLeaderboard(){
   const tab=state.tabs.leaderboard;
   const params={overall:"period=overall&scope=overall",month:"period=month&scope=overall",
@@ -785,23 +833,23 @@ function viewLeaderboard(){
   load(key,"/pulse/leaderboard?"+params);
   const gate=cacheView(key,"Loading top contributors.");
   if(gate)return head("Leaderboard","Top contributors","")+tabs+gate;
-  const rows=asList(state.cache[key]);
+  const payload=state.cache[key];
+  const rows=asList(payload);
+  const cityMissing=tab==="city"&&!!payload?.cityMissing;
+  const city=payload?.city||state.me?.city||state.me?.user?.city||"";
   if(tab==="overall")state.leaderboard=rows;
   const myIdx=rows.findIndex(x=>x.is_me||String(x.id)===String(myId()));
   const sub=tab==="month"?"Ranked by activity since the first of this month."
-    :tab==="city"?"Contributors in your city, ranked by real activity."
+    :tab==="city"?(city?`Contributors in ${city}, ranked by real activity.`:"Contributors in your city, ranked by real activity.")
     :tab==="friends"?"You and the people you follow, ranked by real activity."
     :"Ranked by approved missions and community posts.";
   return `${head("Leaderboard","Top contributors on the platform.",sub)}
   ${tabs}
-  ${myIdx>=0?`<div class="card your-pos"><span class="your-pos-badge">${icon("trophy")}</span><div class="grow"><h3>Your position</h3><p><strong>#${num(rows[myIdx].rank||myIdx+1)}</strong> of ${num(rows.length)} contributors · GritScore ${num(rows[myIdx].gritScore??rows[myIdx].grit_score)}</p></div></div>`:""}
-  <div class="list">${rows.length?rows.map((x,i)=>{const name=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
-    return `<div class="row-card rank-row${i<3?" rank-top":""}"><span class="rank-num rank-${i+1}">${i<3?icon("trophy"):num(x.rank||i+1)}${i<3?`<small>#${i+1}</small>`:""}</span>${avatar(name,x.avatar_url||x.avatar)}<div class="grow"><h3><button class="namelink" data-user="${x.id}">${esc(name)}</button>${x.is_me?" (you)":""}</h3>
-    <p class="meta">${[x.city?esc(x.city):"",Number(x.approved||0)>0?num(x.approved)+" approved missions":"",Number(x.posts||0)>0?num(x.posts)+" posts":"",scoreLabel(x.gritScore??x.grit_score)==="Building score"?"Building score":"GritScore "+scoreLabel(x.gritScore??x.grit_score)].filter(Boolean).join(" · ")}</p></div>
-    <strong class="rank-score">${scoreLabel(x.gritScore??x.grit_score)}</strong>
-    ${followBtn(x)}</div>`}).join("")
-    :emptyState(tab==="friends"?"No friends ranked yet":tab==="month"?"No activity this month yet":"No contributors here yet",
-      tab==="friends"?"Follow contributors and they will be ranked here with you.":"Complete a mission or post something useful to appear here.",
+  ${myIdx>=0?`<div class="card your-pos"><span class="your-pos-badge">${icon("trophy")}</span><div class="grow"><h3>Your position</h3><p><strong>#${num(rows[myIdx].rank||myIdx+1)}</strong> of ${num(rows.length)} contributors</p></div>${leaderboardScoreHtml(rows[myIdx])}</div>`:""}
+  <div class="list leaderboard-list">${rows.length?rows.map((x,i)=>leaderboardRowHtml(x,i)).join("")
+    :cityMissing?emptyState("Set your city first","Add your city to your profile and contributors near you will be ranked here.",`<button class="btn" data-go="settings">Set your city</button>`)
+    :emptyState(tab==="friends"?"No friends ranked yet":tab==="month"?"No activity this month yet":tab==="city"?`No ${city||"city"} contributors yet`:"No contributors here yet",
+      tab==="friends"?"Follow contributors and they will be ranked here with you.":tab==="city"?`No contributor from ${city||"your city"} is ranked yet. Complete a mission or post something useful to appear here.`:"Complete a mission or post something useful to appear here.",
       tab==="friends"?`<button class="btn" data-go="explore">Find people to follow</button>`:"")}</div>`;
 }
 
@@ -816,7 +864,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-13" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-14" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1420,7 +1468,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-14" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1439,7 +1487,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-14" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1449,7 +1497,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-14" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1548,7 +1596,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-13" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-14" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1593,7 +1641,8 @@ function communityModal(existing=null){
   <form class="form" id="communityForm" data-id="${esc(c.id||"")}">
    <div class="field"><label>Community name</label><input name="title" required maxlength="60" value="${esc(c.title||"")}" placeholder="Example: Chennai Food Prices"></div>
    ${existing?"":`<div class="field"><label>Handle (r/...)</label><input name="slug" required maxlength="40" pattern="[a-z0-9_]+" placeholder="chennaifood"></div>`}
-   <div class="field"><label>Category</label><input name="category" value="${esc(c.category||"")}" placeholder="City, skills, students..."></div>
+   <div class="field"><label>Category</label><input name="category" value="${esc(c.category||"")}" placeholder="Skills, students, local prices..."></div>
+   <div class="field"><label>City</label><input name="city" value="${esc(c.city||state.me?.city||state.me?.user?.city||"")}" placeholder="Example: Chennai"></div>
    <div class="field"><label>Description</label><textarea name="description" rows="3" placeholder="What is this community for?">${esc(c.description||"")}</textarea></div>
    <button class="btn">${existing?"Save changes":"Create community"}</button></form>`);
 }
@@ -1676,7 +1725,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-13" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-14" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1767,7 +1816,7 @@ function renderRight(){
      :railEmpty("users","No communities yet.",`<button class="btn soft small rail-cta" data-go="communities">Create the first</button>`)}</section>
   <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("trophy")}</span>Leaderboard</h3></div>
    ${leaders.length?leaders.slice(0,3).map((x,i)=>{const n=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
-     return `<div class="suggest rail-rank"><span class="rail-rank-num">${i+1}</span>${avatar(n,x.avatar_url,"sm")}<div class="grow"><strong><button class="namelink" data-user="${x.id}">${esc(n)}</button></strong><span>Rank ${i+1}</span></div><strong>${scoreLabel(x.gritScore??x.grit_score)}</strong></div>`}).join("")
+     return `<div class="suggest rail-rank"><span class="rail-rank-num">${i+1}</span>${avatar(n,x.avatar_url,"sm")}<div class="grow"><strong><button class="namelink" data-user="${x.id}">${esc(n)}</button></strong><span>Rank ${i+1}</span></div><strong class="rail-rank-score${Number((x.gritScore??x.grit_score)||0)>300?" scored":" building"}">${scoreLabel(x.gritScore??x.grit_score)}</strong></div>`}).join("")
      :railEmpty("trophy","No ranked contributors yet. Complete a mission to appear here.","")}
    <button class="btn soft small rail-cta" data-go="leaderboard">See full leaderboard</button></section>`;
 }
@@ -1862,7 +1911,7 @@ function applyBootstrap(d){
   if(!d)return;
   if(Array.isArray(d.communities))state.communities=d.communities.map(c=>({
     id:c.id,slug:c.slug||String(c.name||"").replace(/^r\//,""),name:c.name||("r/"+c.slug),title:c.title||c.name||c.slug,
-    members:c.members??c.member_count??0,description:c.description||"",category:c.category||"",
+    members:c.members??c.member_count??0,description:c.description||"",category:c.category||"",city:c.city||"",
     avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null}));
   if(Array.isArray(d.posts)){state.posts=d.posts;state.feed.loaded=true;state.feed.offset=d.posts.length;
     state.feed.hasMore=d.postsHasMore??d.hasMore??d.has_more??false;state.feed.nextCursor=d.postsNextCursor??d.nextCursor??d.next_cursor??null}
@@ -2294,7 +2343,7 @@ document.addEventListener("submit",async e=>{
     closeModal();render();toast("Post updated");
   });
   if(f.id==="communityForm")return run(async()=>{
-    const payload={title:d.get("title"),category:d.get("category")||undefined,description:d.get("description")||""};
+    const payload={title:d.get("title"),category:d.get("category")||"",city:String(d.get("city")||"").trim(),description:d.get("description")||""};
     if(f.dataset.id){
       await api(`/pulse/communities/${encodeURIComponent(f.dataset.id)}`,{method:"PATCH",body:JSON.stringify(payload)});
       toast("Community updated");
@@ -2303,11 +2352,11 @@ document.addEventListener("submit",async e=>{
       const created=await post("/pulse/communities",payload);
       const c=created?.community||created;
       if(c&&(c.slug||payload.slug))state.communities=[{id:c.id,slug:c.slug||payload.slug,name:c.name||payload.name,
-        title:c.title||payload.title,members:c.members??1,description:c.description||payload.description,category:c.category||payload.category||""},...state.communities];
+        title:c.title||payload.title,members:c.members??1,description:c.description||payload.description,category:c.category||payload.category||"",city:c.city||payload.city||""},...state.communities];
       state.joined=[...new Set([...state.joined,payload.slug])];
       toast("Community created");
     }
-    closeModal();bootstrap();
+    closeModal();invalidatePrefix("communities:");bootstrap();
   });
   if(f.id==="reportForm")return run(async()=>{
     await post("/pulse/reports",{targetType:f.dataset.targetType,targetId:f.dataset.targetId,
@@ -2371,8 +2420,9 @@ document.addEventListener("submit",async e=>{
     invalidate("bizTeam");render();toast(r?.message||"Invite sent");
   });
   if(f.id==="profileForm")return run(async()=>{
-    await api("/pulse/me/profile",{method:"PUT",body:JSON.stringify({firstName:d.get("firstName"),lastName:d.get("lastName"),city:d.get("city"),bio:d.get("bio")})});
-    invalidate("me");render();toast("Profile saved");
+    const savedProfile=await api("/pulse/me/profile",{method:"PUT",body:JSON.stringify({firstName:d.get("firstName"),lastName:d.get("lastName"),city:d.get("city"),bio:d.get("bio")})});
+    if(state.me){state.me.city=savedProfile?.city||null;if(state.me.user)state.me.user.city=savedProfile?.city||null}
+    invalidate("me","meFull");invalidatePrefix("leaderboard:city");invalidatePrefix("communities:");render();toast("Profile saved");
   });
   if(f.id==="prefsForm")return run(async()=>{
     const saved=await api("/pulse/me/settings",{method:"PUT",body:JSON.stringify({

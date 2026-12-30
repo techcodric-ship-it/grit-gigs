@@ -54,7 +54,13 @@ export function myMissionStatuses(filter: unknown): string[] | null {
   }
 }
 
-export const COMMUNITY_TABS = ["discover", "joined", "popular", "new"] as const;
+export const COMMUNITY_TABS = ["discover", "city", "joined", "popular", "new"] as const;
+/** City names are user-typed (" chennai ", "New  Delhi"): trim, collapse
+ *  inner spaces, empty becomes null so My City never matches on blanks. */
+export function normalizeCity(v: unknown): string | null {
+  const city = String(v ?? "").trim().replace(/\s+/g, " ").slice(0, 100);
+  return city ? city : null;
+}
 export const EXPLORE_TABS = ["foryou", "posts", "people", "communities", "missions"] as const;
 export const ASK_SORTS = ["recent", "unanswered", "popular"] as const;
 export const LEADERBOARD_PERIODS = ["overall", "month"] as const;

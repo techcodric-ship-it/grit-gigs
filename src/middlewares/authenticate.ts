@@ -10,6 +10,11 @@ function _ggId(id: string): string {
   return 'G&G-' + id.replace(/-/g, '').slice(0, 8).toUpperCase();
 }
 
+/** Profile edits (city!) must not wait out the 30s auth cache. */
+export function invalidateUserCache(userId: string): void {
+  _userCache.delete(userId);
+}
+
 declare global {
   namespace Express {
     interface User {
