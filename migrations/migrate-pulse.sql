@@ -47,3 +47,12 @@ CREATE TABLE IF NOT EXISTS pulse_audit_logs (id UUID PRIMARY KEY DEFAULT gen_ran
 CREATE INDEX IF NOT EXISTS pulse_audit_created_idx ON pulse_audit_logs(created_at DESC);
 CREATE TABLE IF NOT EXISTS pulse_poll_votes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), post_id UUID NOT NULL REFERENCES pulse_posts(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, option_index INT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(post_id,user_id));
 CREATE TABLE IF NOT EXISTS pulse_uploads (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, original_name TEXT NOT NULL, stored_name TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INT NOT NULL DEFAULT 0, purpose TEXT NOT NULL DEFAULT 'media', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+
+-- Zip-UI screens: saved missions/communities + indexes for tab/filter queries
+CREATE TABLE IF NOT EXISTS pulse_saved_missions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, mission_id UUID NOT NULL REFERENCES pulse_missions(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(user_id,mission_id));
+CREATE TABLE IF NOT EXISTS pulse_saved_communities (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, community_slug TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(user_id,community_slug));
+CREATE INDEX IF NOT EXISTS pulse_posts_status_kind_created_idx ON pulse_posts(status,kind,created_at DESC);
+CREATE INDEX IF NOT EXISTS pulse_submissions_user_status_idx ON pulse_submissions(user_id,status);
+CREATE INDEX IF NOT EXISTS pulse_missions_status_category_idx ON pulse_missions(status,category);
+CREATE INDEX IF NOT EXISTS pulse_messages_pair_created_idx ON pulse_messages(sender_id,recipient_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS pulse_members_user_idx ON pulse_community_members(user_id);
