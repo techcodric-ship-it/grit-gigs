@@ -112,6 +112,15 @@ function safeDeliveryUrl(raw: string | null | undefined): string | null {
   return value;
 }
 
+export interface ChainCompletionRow {
+  chainId: string;
+  givesSkill: string;
+  receivesSkill: string;
+  deliveryLink: string | null;
+  completedAt: Date | null;
+  createdAt: Date;
+}
+
 export interface BuildBarterDraftsArgs {
   userId: string;
   matches: MatchRow[];
@@ -119,6 +128,7 @@ export interface BuildBarterDraftsArgs {
   deliveries: DeliveryRow[];
   reviews: ReviewRow[];
   communityOrders?: CommunityBarterOrderRow[];
+  chainCompletions?: ChainCompletionRow[];
   limit?: number;
 }
 
@@ -131,6 +141,7 @@ export function buildBarterDrafts({
   deliveries,
   reviews,
   communityOrders = [],
+  chainCompletions = [],
   limit = BARTER_EVIDENCE_CAP,
 }: BuildBarterDraftsArgs): BarterEvidenceDraft[] {
   const cap = Math.max(0, Math.min(Math.floor(limit), BARTER_EVIDENCE_CAP));
@@ -195,6 +206,25 @@ export function buildBarterDrafts({
       skills: skillsFrom(...order.skills),
       evidenceStatus: "ok",
       evidenceNote: "Both sides delivered this barter",
+    });
+  }
+
+  for (const chain of chainCompletions) {
+    const gives = cleanSkill(chain.givesSkill);
+    const receives = cleanSkill(chain.receivesSkill);
+    const date = ymd(chain.completedAt ?? chain.createdAt);
+    push({
+      sourceRef: `barter:chain:${chain.chainId}`,
+      evidenceType: "barter_completion",
+      title: `${gives || "A skill"} for ${receives || "a skill"}`.slice(0, 200),
+      description: `Completed a chain barter on Grit&Gigs: offered ${gives || "a skill"} and received ${receives || "a skill"}.`.slice(0, 500),
+      role: "Chain barter completion",
+      startDate: date,
+      endDate: date,
+      proofUrl: safeDeliveryUrl(chain.deliveryLink),
+      skills: skillsFrom(gives, receives),
+      evidenceStatus: "ok",
+      evidenceNote: "Chain barter completed on Grit&Gigs",
     });
   }
 

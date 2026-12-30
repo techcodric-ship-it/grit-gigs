@@ -1,0 +1,272 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync, existsSync } from "fs";
+import path from "path";
+
+const root = path.resolve(__dirname, "../..");
+const read = (f: string) => readFileSync(path.join(root, f), "utf8");
+
+describe("Grit&Gigs PULSE", () => {
+  it("uses only the approved blue palette, no purple, no emoji", () => {
+    const css = read("public/pulse/pulse.css");
+    const hexes = [...css.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toUpperCase());
+    // Zip palette (navy #0B1E4B, blue #2563FF, light #E8F1FF, bg #F5F7FC,
+    // slate #71809C) plus its derived shades; the hard rule is no purple.
+    for (const brand of ["#0B1E4B", "#2563FF"]) expect(hexes, brand).toContain(brand);
+    for (const h of hexes) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      let hue = 0;
+      if (d > 0) hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      hue = (hue * 60 + 360) % 360;
+      const saturated = max > 0 && d / max > 0.25;
+      expect(!(saturated && hue >= 250 && hue <= 330), `${h} hue ${Math.round(hue)}`).toBe(true);
+    }
+    const all = css + read("public/pulse/pulse.js") + read("public/pulse.html");
+    expect(all.toLowerCase()).not.toContain("violet");
+    expect(all.toLowerCase()).not.toContain("purple");
+    expect(all).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+  });
+
+  it("uses the approved PULSE logo in the header", () => {
+    expect(existsSync(path.join(root, "public/pulse/logo.png"))).toBe(true);
+    expect(read("public/pulse.html")).toContain("/pulse/logo.png");
+  });
+
+  it("never seeds fake communities and cleans the old placeholder rows", () => {
+    const routes = read("src/routes/pulse.ts");
+    const migration = read("migrations/migrate-pulse.sql");
+    const js = read("public/pulse/pulse.js");
+    const css = read("public/pulse/pulse.css");
+    for (const src of [routes, migration]) {
+      expect(src).not.toContain("INSERT INTO pulse_communities (slug,name,title,description) VALUES");
+      expect(src).toContain("DELETE FROM pulse_communities");
+      expect(src).toContain("creator_id IS NULL");
+      expect(src).toContain("r/dealsindia");
+    }
+    // Frontend renders only API communities; no hardcoded seed names.
+    for (const fake of ["r/dealsindia", "r/freelancersindia", "r/studentsindia", "r/indianstartups"])
+      expect(js).not.toContain(fake);
+    expect(js).toContain("community-card");
+    expect(js).toContain("community-actions");
+    expect(css).toContain(".community-actions{display:flex");
+    expect(css).toContain(".suggest>.avatar{color:#FFFFFF}");
+  });
+
+  it("fresh-starts once: fake/PULSE data and wallet money cleared, real users kept", () => {
+    const routes = read("src/routes/pulse.ts");
+    const migration = read("migrations/migrate-pulse.sql");
+    for (const src of [routes, migration]) {
+      expect(src).toContain("pulse-fresh-start-2026-12-31");
+      expect(src).toContain("pulse_platform_resets");
+      expect(src).toContain("pg_advisory_xact_lock");
+      expect(src).toContain("DELETE FROM pulse_communities;");
+      expect(src).toContain("DELETE FROM pulse_missions;");
+      expect(src).toContain("DELETE FROM pulse_ledger;");
+      expect(src).toContain("balance=0, bonus_balance=0, total_earned=0, total_spent=0");
+      expect(src).toContain("email LIKE 'demo+%@example.invalid'");
+      expect(src).toContain("Just closed my first ₹15,000 freelance logo project");
+      // The reset must never delete the real user base.
+      expect(src).not.toMatch(/DELETE FROM users\s*;/);
+      expect(src).not.toContain("DELETE FROM pulse_settings");
+    }
+    expect(read("src/db/schema/pulse.ts")).toContain("pulsePlatformResetsTable");
+  });
+
+  it("has a real backend wired into the API router", () => {
+    const routes = read("src/routes/pulse.ts");
+    for (const p of ["/pulse/bootstrap", "/pulse/posts", "/pulse/campaigns", "/pulse/missions/:id/accept", "/pulse/missions/:id/submit", "/pulse/wallet/withdraw", "/pulse/search"]) {
+      expect(routes).toContain(p);
+    }
+    expect(read("src/routes/index.ts")).toContain("pulseRouter");
+    expect(read("public/pulse/pulse.js")).toContain("/pulse/bootstrap");
+  });
+});
+
+import { computeGritScore, verifyRazorpaySignature } from "../lib/pulse-core";
+import crypto from "crypto";
+describe("PULSE complete platform", () => {
+  it("computes GritScore from real activity within 300-900", () => {
+    expect(computeGritScore({approved:0,rejected:0,posts:0,comments:0,likes:0,votes:0}).score).toBe(300);
+    expect(computeGritScore({approved:18,rejected:0,posts:10,comments:10,likes:10,votes:10}).score).toBeGreaterThan(700);
+    expect(computeGritScore({approved:100,rejected:0,posts:100,comments:100,likes:100,votes:100}).score).toBe(900);
+  });
+  it("verifies Razorpay signatures and rejects tampering", () => {
+    const sig = crypto.createHmac("sha256","secret").update("order_1|pay_1").digest("hex");
+    expect(verifyRazorpaySignature("order_1","pay_1",sig,"secret")).toBe(true);
+    expect(verifyRazorpaySignature("order_1","pay_2",sig,"secret")).toBe(false);
+  });
+  it("wires payment, auth UI, messages, admin and evidence upload", () => {
+    const routes = read("src/routes/pulse.ts"); const js = read("public/pulse/pulse.js");
+    for (const p of ["/pulse/campaigns/:id/pay","/pulse/payments/verify","/pulse/me","/pulse/messages","/pulse/notifications","/pulse/leaderboard","/pulse/my-missions","/pulse/business/campaigns","/pulse/admin/submissions","/pulse/evidence/upload","wallet_id,user_id,amount,upi_id"]) expect(routes).toContain(p);
+    for (const p of ["/auth/login","/auth/register","/auth/verify-signup","checkout.razorpay.com"]) expect(js).toContain(p);
+    expect(js.includes("/pulse/evidence/upload") || js.includes("/pulse/uploads")).toBe(true);
+    expect(js).not.toContain("742");
+  });
+});
+
+// ---- PULSE expansion: pure logic (dynamic import so DATABASE_URL can be set
+// before src/db loads; no connection is opened by importing the router) ----
+describe("PULSE expansion logic", () => {
+  it("validates polls, media, communities and reports", async () => {
+    process.env.DATABASE_URL = process.env.DATABASE_URL || "postgres://pulse:pulse@localhost:5432/pulse_test";
+    process.env.JWT_SECRET = process.env.JWT_SECRET || "pulse-test-secret-at-least-32-characters-long";
+    const m = await import("./pulse");
+    expect(m.validatePollInput(null)).toBeNull();
+    expect(m.validatePollInput({ options: ["Yes"] })).toMatch(/2-6/);
+    expect(m.validatePollInput({ options: ["Yes", "No"] })).toBeNull();
+    expect(m.normalizePoll({ question: "Best city?", options: [" Chennai ", "Madurai"] }))
+      .toEqual({ question: "Best city?", options: ["Chennai", "Madurai"], votes: [0, 0] });
+    expect(m.validateMediaInput([{ url: "/uploads/pulse-media/a.jpg" }])).toBeNull();
+    expect(m.validateMediaInput([{ url: "javascript:alert(1)" }])).toMatch(/valid uploaded url/);
+    expect(m.normalizeMedia(["/uploads/pulse-media/clip.mp4"])).toEqual([{ url: "/uploads/pulse-media/clip.mp4", kind: "video" }]);
+    expect(m.slugifyCommunity("Chennai Foodies!")).toBe("chennai-foodies");
+    expect(m.validateCommunityInput({ name: "ab" })).toMatch(/3-80/);
+    expect(m.validateCommunityInput({ name: "Chennai Foodies" })).toBeNull();
+    expect(m.validateReportInput({ targetType: "POST", targetId: "x", reason: "spam" })).toBeNull();
+    expect(m.validateReportInput({ targetType: "WIDGET", targetId: "x", reason: "spam" })).toMatch(/targetType/);
+  });
+
+  it("guards live Razorpay keys, prices subscriptions, verifies webhook HMAC", async () => {
+    const m = await import("./pulse");
+    expect(m.razorpayKeyBlocked("rzp_live_abc", "development")).toBe(true);
+    expect(m.razorpayKeyBlocked("rzp_live_abc", "production")).toBe(false);
+    expect(m.razorpayKeyBlocked("rzp_test_abc", "development")).toBe(false);
+    expect(m.razorpayKeyBlocked(undefined, "development")).toBe(false);
+    expect(m.subscriptionPrice("basic")).toBe(499);
+    expect(m.subscriptionPrice("PRO")).toBe(1499);
+    expect(m.subscriptionPrice("enterprise")).toBeNull();
+    const body = Buffer.from(JSON.stringify({ event: "payment.captured" }));
+    const sig = crypto.createHmac("sha256", "whsec").update(body).digest("hex");
+    expect(m.verifyWebhookHmac(body, sig, "whsec")).toBe(true);
+    expect(m.verifyWebhookHmac(body, sig, "wrong")).toBe(false);
+    expect(m.verifyWebhookHmac(body, "", "whsec")).toBe(false);
+  });
+
+  it("paginates with cursors, matches missions to skills, escapes CSV, gates evidence refs", async () => {
+    const m = await import("./pulse");
+    const id = "123e4567-e89b-12d3-a456-426614174000";
+    const cursor = m.encodeCursor("2026-12-31T00:00:00.000Z", id);
+    expect(m.decodeCursor(cursor)).toEqual({ c: "2026-12-31T00:00:00.000Z", i: id });
+    expect(m.decodeCursor("not-a-cursor")).toBeNull();
+    expect(m.parseLimit("500")).toBe(100);
+    expect(m.parseLimit("junk", 20)).toBe(20);
+    expect(m.missionMatchScore(["logo design", "video editing"], { title: "Design a logo for our cafe", category: "design" })).toBe(50);
+    expect(m.missionMatchScore([], { title: "anything" })).toBe(0);
+    expect(m.csvEscape('a,"b"')).toBe('"a,""b"""');
+    expect(m.csvEscape("plain")).toBe("plain");
+    expect(m.evidenceFileAllowed(`pulse-private:${id}`)).toBe(true);
+    expect(m.evidenceFileAllowed("/uploads/pulse/old.jpg")).toBe(true);
+    expect(m.evidenceFileAllowed("../../etc/passwd")).toBe(false);
+  });
+
+  it("wires every expansion endpoint and table", () => {
+    const routes = read("src/routes/pulse.ts");
+    for (const p of [
+      'router.patch("/pulse/posts/:id"', 'router.delete("/pulse/posts/:id"',
+      '"/pulse/posts/:id/save"', '"/pulse/saved"', '"/pulse/users/:id/follow"',
+      '"/pulse/users/:id/profile"', 'router.post("/pulse/communities"',
+      'router.patch("/pulse/communities/:id"', 'router.delete("/pulse/communities/:id"',
+      '"/pulse/communities/:id/leave"', '"/pulse/posts/:id/poll/vote"',
+      '"/pulse/reports"', 'router.get("/pulse/missions"', '"/pulse/explore"',
+      '"/pulse/uploads"', '"/pulse/me/avatar"', '"/pulse/evidence/:submissionId/:index"',
+      '"/pulse/business/profile"', 'router.patch("/pulse/campaigns/:id"',
+      '"/pulse/campaigns/:id/close"', '"/pulse/campaigns/:id/analytics"',
+      '"/pulse/campaigns/:id/report.csv"', '"/pulse/business/team"',
+      '"/pulse/business/billing"', '"/pulse/business/subscription"',
+      '"/pulse/admin/users"', '"/pulse/admin/businesses"', '"/pulse/admin/businesses/:id/verify"',
+      '"/pulse/admin/missions"', '"/pulse/admin/missions/:id/close"', '"/pulse/admin/payments"',
+      '"/pulse/admin/reports"', '"/pulse/admin/reports/:id/resolve"',
+      '"/pulse/admin/disputes"', '"/pulse/admin/disputes/:id/resolve"',
+      '"/pulse/admin/audit-logs"', 'router.post("/pulse/disputes"',
+      '"/pulse/messages/:userId"', '"/pulse/payments/razorpay/webhook"',
+      "pulse_ledger", "pulse_follows", "pulse_saves", "pulse_reports", "pulse_disputes",
+      "pulse_business_profiles", "pulse_business_team", "pulse_subscriptions",
+      "pulse_audit_logs", "pulse_poll_votes", "pulse_uploads", "brand_name_lower",
+      "RAZORPAY_WEBHOOK_SECRET", "rzp_live_",
+    ]) expect(routes, p).toContain(p);
+    const schema = read("src/db/schema/pulse.ts");
+    for (const t of ["pulseLedgerTable", "pulseFollowsTable", "pulseSavesTable", "pulseReportsTable",
+      "pulseDisputesTable", "pulseBusinessProfilesTable", "pulseBusinessTeamTable",
+      "pulseSubscriptionsTable", "pulseAuditLogsTable", "pulsePollVotesTable", "pulseUploadsTable"])
+      expect(schema, t).toContain(t);
+    const migration = read("migrations/migrate-pulse.sql");
+    for (const t of ["pulse_ledger", "pulse_business_profiles", "pulse_audit_logs", "pulse_poll_votes"])
+      expect(migration, t).toContain(t);
+    // Evidence must not be handed out as a public upload URL any more.
+    expect(routes).not.toContain("uploadToSupabase");
+    expect(routes).toContain("private-uploads");
+  });
+});
+
+// ---- Zip-UI screens: tab/filter/settings/metrics logic + endpoint wiring ----
+import { notificationCategory, missionTabFilter, myMissionStatuses, deriveSlots,
+  ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings } from "../lib/pulse-core";
+describe("PULSE zip-UI screen support", () => {
+  it("buckets notifications into screen tabs", () => {
+    expect(notificationCategory("PULSE_APPROVED")).toBe("missions");
+    expect(notificationCategory("PULSE_SUBMISSION")).toBe("missions");
+    expect(notificationCategory("PULSE_FOLLOW")).toBe("communities");
+    expect(notificationCategory("PULSE_BUSINESS_VERIFICATION")).toBe("account");
+    expect(notificationCategory("PULSE_MESSAGE")).toBe("messages");
+    expect(notificationCategory("SOMETHING_ELSE")).toBe("other");
+  });
+  it("maps Earn and My Missions tabs to real filters", () => {
+    expect(missionTabFilter("online")).toEqual({ location: "online", categories: null });
+    expect(missionTabFilter("field-tasks")?.location).toBe("field");
+    expect(missionTabFilter("surveys")?.categories).toContain("survey");
+    expect(missionTabFilter("app-testing")?.categories).toContain("app-testing");
+    expect(missionTabFilter("bogus")).toBeNull();
+    expect(myMissionStatuses("in-progress")).toEqual(["ACCEPTED"]);
+    expect(myMissionStatuses("submitted")).toEqual(["IN_REVIEW"]);
+    expect(myMissionStatuses("all")).toBeNull();
+    expect(myMissionStatuses("bogus")).toEqual(["__INVALID__"]);
+  });
+  it("derives campaign slots from reward + total budget without overspending", () => {
+    expect(deriveSlots(200, undefined, 10000)).toBe(50);
+    expect(deriveSlots(200, undefined, 1050)).toBe(5);
+    expect(deriveSlots(200, 3, 10000)).toBe(3);
+    expect(deriveSlots(200, undefined, 100)).toBeNull();
+    expect(deriveSlots(200, 0, undefined)).toBeNull();
+  });
+  it("labels wallet transactions honestly", () => {
+    expect(ledgerTransaction("MISSION_REWARD")).toEqual({ title: "Mission reward", status: "APPROVED" });
+    expect(ledgerTransaction("WITHDRAWAL", "COMPLETED").status).toBe("PAID");
+    expect(ledgerTransaction("WITHDRAWAL", "PENDING").status).toBe("PENDING");
+    expect(ledgerTransaction("CAMPAIGN_CLOSE_REFUND").status).toBe("COMPLETED");
+  });
+  it("computes GritScore metrics from counts, null when no data", () => {
+    expect(gritMetrics({ approved: 9, rejected: 1, cancelled: 0, inReview: 0, accepted: 0, approvedWithEvidence: 9 }))
+      .toEqual({ accuracy: 90, completion: 90, reliability: 100, evidenceQuality: 100 });
+    expect(gritMetrics({ approved: 0, rejected: 0, cancelled: 0, inReview: 0, accepted: 0, approvedWithEvidence: 0 }))
+      .toEqual({ accuracy: null, completion: null, reliability: null, evidenceQuality: null });
+  });
+  it("validates and merges settings, legacy flat keys included", () => {
+    expect(validatePulseSettings({ notifyMissions: false, theme: "dark" })).toBeNull();
+    expect(validatePulseSettings({ notifications: { missions: false }, privacy: { profileVisibility: "private" }, payments: { upiId: "amu@okhdfc" } })).toBeNull();
+    expect(validatePulseSettings({ hacker: true })).toMatch(/Unknown setting/);
+    expect(validatePulseSettings({ payments: { upiId: "not-upi" } })).toMatch(/UPI/);
+    expect(validatePulseSettings({ language: "xx" })).toMatch(/language/);
+    const merged = mergePulseSettings({ notifyMissions: false }, { privacy: { showCity: false } });
+    expect(merged.notifications.missions).toBe(false);
+    expect(merged.notifyMissions).toBe(false);
+    expect(merged.privacy.showCity).toBe(false);
+    expect(merged.privacy.profileVisibility).toBe("public");
+    expect(mergePulseSettings(null, { publicProfile: false }).privacy.profileVisibility).toBe("private");
+    expect(mergePulseSettings({ payments: { upiId: "amu@okhdfc" } }).payments.upiId).toBe("amu@okhdfc");
+  });
+  it("wires every zip-screen endpoint and saved tables", () => {
+    const routes = read("src/routes/pulse.ts");
+    for (const p of [
+      '"/pulse/home"', '"/pulse/wallet"', '"/pulse/wallet/transactions"', '"/pulse/me/gritscore"',
+      '"/pulse/me/settings"', '"/pulse/business/dashboard"', '"/pulse/my-missions/summary"',
+      '"/pulse/missions/:id/save"', '"/pulse/communities/:slug/save"',
+      "pulse_saved_missions", "pulse_saved_communities", "notificationCategory",
+      "missionTabFilter", "myMissionStatuses", "deriveSlots", "gritMetrics",
+      "validatePulseSettings", "mergePulseSettings", "DISTINCT ON (other_id)",
+    ]) expect(routes, p).toContain(p);
+    const schema = read("src/db/schema/pulse.ts");
+    for (const t of ["pulseSavedMissionsTable", "pulseSavedCommunitiesTable"]) expect(schema, t).toContain(t);
+    const migration = read("migrations/migrate-pulse.sql");
+    for (const t of ["pulse_saved_missions", "pulse_saved_communities"]) expect(migration, t).toContain(t);
+  });
+});

@@ -13,3 +13,6 @@ users-export.csv
 
 # local demo database (PGlite data dir)
 .demo-db/
+
+# PULSE private evidence (never commit)
+private-uploads/

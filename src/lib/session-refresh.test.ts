@@ -40,7 +40,7 @@ describe("automatic logoff regression", () => {
   });
 
   it("cache versions bumped so browsers load the fixed scripts", () => {
-    expect(read("public/feed.html")).toContain("feed-app.js?v=80");
+    expect(read("public/feed.html")).toContain("feed-app\.js\?v=80");
     expect(read("public/rate-calculator.html")).toContain("main.js?v=5");
     expect(read("public/gritscore/index.html")).toContain("se-auth.js?v=3");
   });
