@@ -14,10 +14,10 @@ describe("email layout", () => {
     expect(html).toContain("white-space:nowrap");
     expect(html).toContain('color:#17151d;">Grit<span style="color:#6C3FE8;">&amp;Gigs</span>');
     expect(html).not.toContain("#6C3DE0");
-    // Syne (website logo font) with a bold system-sans fallback for clients
+    // Inter (website logo font) with a bold system-sans fallback for clients
     // that block web fonts.
-    expect(html).toContain("font-family:'Syne',Inter,");
-    expect(html).toContain("fonts.googleapis.com/css2?family=Syne:wght@700;800");
+    expect(html).toContain("font-family:Inter,");
+    expect(html).toContain("fonts.googleapis.com/css2?family=Inter:wght@700;800");
   });
 
   it("shows the logo, white card and footer links", () => {
@@ -42,14 +42,14 @@ describe("adminEmailHtml", () => {
     expect(html).toContain('bgcolor="#6C3FE8"');
   });
 
-  it("eyebrow Grit&Gigs is the Syne header lockup, not uppercase", () => {
+  it("eyebrow Grit&Gigs is the Inter header lockup, not uppercase", () => {
     // Only the prefix is uppercase/tracked; the lockup keeps exact colours,
-    // Syne, mixed case and header letter-spacing.
+    // Inter, mixed case and header letter-spacing.
     expect(html).toContain(
       '<span style="letter-spacing:0.14em;text-transform:uppercase;">A message from</span> ' +
         '<span style="font-size:15px;text-transform:none;letter-spacing:-0.04em;">' +
         '<span style="white-space:nowrap;text-transform:none;' +
-        "font-family:'Syne',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;" +
+        "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;" +
         'font-weight:800;letter-spacing:-0.04em;color:#17151d;">Grit' +
         '<span style="color:#6C3FE8;">&amp;Gigs</span></span></span>',
     );

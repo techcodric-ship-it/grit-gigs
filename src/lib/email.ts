@@ -57,9 +57,9 @@ interface EmailOptions {
 
 // Exact brand lockup: "Grit" black, "&Gigs" violet #6C3FE8, one word, one
 // line (nowrap), same baseline as the logo. Never split or recolour.
-// Syne 800 like the website logo; clients that block web fonts fall back to
+// Inter 800 like the website logo; clients that block web fonts fall back to
 // a bold system sans.
-const BRAND_LOCKUP = `<span style="white-space:nowrap;text-transform:none;font-family:'Syne',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:800;letter-spacing:-0.04em;color:#17151d;">Grit<span style="color:#6C3FE8;">&amp;Gigs</span></span>`;
+const BRAND_LOCKUP = `<span style="white-space:nowrap;text-transform:none;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:800;letter-spacing:-0.04em;color:#17151d;">Grit<span style="color:#6C3FE8;">&amp;Gigs</span></span>`;
 
 export function layout(content: string): string {
   // Email-safe: table layout + inline styles (many clients strip <style>).
@@ -73,11 +73,11 @@ export function layout(content: string): string {
   <meta name="color-scheme" content="light"/>
   <meta name="supported-color-schemes" content="light"/>
   <title>Grit&amp;Gigs</title>
-  <!-- Syne for the brand lockup; unsupported clients ignore this and use the
+  <!-- Inter for the brand lockup; unsupported clients ignore this and use the
        bold system-sans fallback in the lockup's font stack. -->
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&amp;display=swap" rel="stylesheet"/>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap');
     body { margin:0 !important; padding:0 !important; background:#fbfaff; }
     img { border:0; height:auto; line-height:100%; outline:none; text-decoration:none; }
     table { border-collapse:collapse !important; }
@@ -159,7 +159,7 @@ export function adminEmailHtml(subject: string, message: string): string {
     .map((block) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#4b4657;">${htmlEscape(block).replace(/\n/g, "<br/>")}</p>`)
     .join("");
   // Eyebrow: only "A message from" is uppercase/tracked violet. The
-  // Grit&Gigs part is the exact Syne header lockup (Grit #17151d,
+  // Grit&Gigs part is the exact Inter header lockup (Grit #17151d,
   // &Gigs #6C3FE8, mixed case, -0.04em) — never uppercased or recoloured.
   return `<p style="margin:0 0 10px;font-size:11px;font-weight:800;color:#6C3FE8;"><span style="letter-spacing:0.14em;text-transform:uppercase;">A message from</span> <span style="font-size:15px;text-transform:none;letter-spacing:-0.04em;">${BRAND_LOCKUP}</span></p>
     <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#17151d;">${htmlEscape(subject.trim())}</h1>
@@ -232,7 +232,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-16`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-19`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -249,7 +249,7 @@ export function pulseTeamInviteEmailHtml(opts: {
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;">
         <tr><td align="center" style="padding:0 8px 22px;">
           <img src="${logoUrl}" width="230" alt="Grit&amp;Gigs PULSE" style="display:block;width:230px;max-width:72%;height:auto;border:0;margin:0 auto;"/>
-          <div style="margin-top:8px;font-family:'Syne',${font};font-size:19px;font-weight:800;letter-spacing:-0.03em;color:#111111;">Grit&amp;Gigs <span style="background-color:#FFC400;border-radius:999px;padding:2px 10px;font-size:12px;letter-spacing:0.12em;vertical-align:2px;">PULSE</span></div>
+          <div style="margin-top:8px;font-family:'Inter',${font};font-size:19px;font-weight:800;letter-spacing:-0.03em;color:#111111;">Grit&amp;Gigs <span style="background-color:#FFC400;border-radius:999px;padding:2px 10px;font-size:12px;letter-spacing:0.12em;vertical-align:2px;">PULSE</span></div>
         </td></tr>
         <tr><td style="background-color:#111111;border-radius:28px 28px 0 0;padding:38px 42px 30px;">
           <div style="font-family:${font};font-size:11px;font-weight:800;letter-spacing:0.18em;color:#FFC400;">TEAM INVITATION</div>
@@ -399,7 +399,7 @@ export async function sendWaitlistConfirmationEmail(to: string, firstName: strin
     html: `<h1>You're in. Spot #${position}.</h1>
       <p>Hey ${htmlEscape(name)},</p>
       <p>Thanks for joining the <strong>Grit&amp;Gigs</strong> waitlist — you're <strong>#${position}</strong> in line.</p>
-      <p>We're rebuilding the platform into a community where you can:</p>
+      <p>We're rebuilding the platform into a hub network where you can:</p>
       <table style="width:100%;margin-bottom:24px;">
         <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">📸 Share your daily grind in a living feed</td></tr>
         <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">😂 Trade skills &amp; barter with real people</td></tr>

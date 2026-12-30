@@ -4,7 +4,7 @@
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const P={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',compass:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5z',plus:'M12 5v14M5 12h14',wallet:'M3 7a2 2 0 0 1 2-2h13v3M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Zm13 7h.01',
-users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',paperclip:'M21 12.5 12.5 21a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4',reply:'M9 17 4 12l5-5M4 12h9a7 7 0 0 1 7 7v1',copy:'M8 8h12v12H8zM4 4h12v12',forward:'m15 17 5-5-5-5M20 12H11a7 7 0 0 0-7 7v1',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
+users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',paperclip:'M21 12.5 12.5 21a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4',reply:'M9 17 4 12l5-5M4 12h9a7 7 0 0 1 7 7v1',copy:'M8 8h12v12H8zM4 4h12v12',forward:'m15 17 5-5-5-5M20 12H11a7 7 0 0 0-7 7v1',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.home}"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0).toLocaleString("en-IN");
@@ -99,7 +99,7 @@ function avatar(name,url,cls=""){
   if(url)return `<span class="avatar ${cls}"><img src="${esc(url)}" alt="" loading="lazy"></span>`;
   return `<span class="avatar ${gradFor(name)} ${cls}">${esc(String(name||"P").trim()[0]?.toUpperCase()||"P")}</span>`;
 }
-const membersLabel=c=>Number((c?.members??c?.member_count)||0)>0?num(c.members??c.member_count)+" members":"New community";
+const membersLabel=c=>Number((c?.members??c?.member_count)||0)>0?num(c.members??c.member_count)+" members":"New hub";
 const scoreLabel=v=>Number(v||0)>300?num(v):"Building score";
 function googleBtn(cls=""){return `<button class="btn ghost google-btn ${cls}" data-google><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C33.5 42.6 43.6 36.9 43.6 20.1z"/></svg><span class="google-label">Continue with Google</span></button>`}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-16" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-19" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-19" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -203,7 +203,7 @@ function commentRow(c){
 }
 function postCard(p){
   const c=commOf(p);
-  const cname=c?c.name:(p.community?"r/"+String(p.community).replace(/^r\//,""):"PULSE");
+  const cname=c?String(c.name||"").replace(/^r\//,"h/"):(p.community?"h/"+String(p.community).replace(/^[rh]\//,""):"PULSE");
   const cslug=c?c.slug:p.community;
   const liked=!!(p.liked_by_me??p.likedByMe),saved=!!(p.saved_by_me??p.savedByMe??p.is_saved);
   const vote=p.my_vote||0,author=authorName(p),aid=p.author_id||p.user_id||p.authorId;
@@ -262,11 +262,11 @@ function stories(){
   if(!state.communities.length)return"";
   return `<div class="stories">${state.communities.slice(0,10).map(c=>`<button class="story" data-community="${esc(c.slug)}"><span class="ring">${avatar(c.title,c.avatar_url)}</span><span class="story-name">${esc(c.title)}</span></button>`).join("")}</div>`;
 }
-function sortbar(){return `<div class="sortbar feed-tabs">${[["hot","For You",""],["following","Following",""],["communities","Communities",""],["top","Trending","flame"]].map(x=>x[0]==="communities"
+function sortbar(){return `<div class="sortbar feed-tabs">${[["hot","For You",""],["following","Following",""],["communities","Hubs",""],["top","Trending","flame"]].map(x=>x[0]==="communities"
  ?`<button data-go="communities">${x[1]}</button>`
  :`<button class="${state.sort===x[0]?"active":""}" data-sort="${x[0]}">${x[2]?icon(x[2]):""}${x[1]}</button>`).join("")}</div>`}
 const HERO_SLIDES=[
- {eyebrow:"Communities",title:'Find your<br><span>people.</span>',copy:"Join communities, ask questions and discover useful information from real members.",cta:"Join Communities",go:"communities",ghost:"Explore",ghostGo:"explore",chips:["users","message","compass"]},
+ {eyebrow:"Hubs",title:'Find your<br><span>people.</span>',copy:"Join hubs, ask questions and discover useful information from real members.",cta:"Join Hubs",go:"communities",ghost:"Explore",ghostGo:"explore",chips:["users","message","compass"]},
  {eyebrow:"Earn missions",title:'Real tasks.<br><span>Real earnings.</span>',copy:"Complete paid real-world missions, submit evidence and get paid after approval.",cta:"Explore Missions",go:"earn",ghost:"My Missions",ghostGo:"mymissions",chips:["briefcase","zap","wallet"]},
  {eyebrow:"GritScore proof",title:'Proof,<br><span>not claims.</span>',copy:"Your GritScore turns completed missions and real activity into shareable proof.",cta:"View GritScore",go:"gritscore",ghost:"Leaderboard",ghostGo:"leaderboard",chips:["shield","chart","trophy"]}];
 function heroHtml(){
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-16" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-19" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -339,7 +339,7 @@ function composerHtml(){
  const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"You";
  const act=signedIn()?'data-go="create"':'data-auth="login"';
  return `<section class="composer"><div class="composer-top">${avatar(name,u.avatar_url||u.profile_photo||u.avatar)}
- <button class="composer-input" ${act}>What's happening in your community?</button></div>
+ <button class="composer-input" ${act}>What's happening in your hub?</button></div>
  <div class="composer-actions">
   <button ${act}>${icon("camera")} Photo</button><button ${act}>${icon("video")} Video</button>
   <button ${act}>${icon("poll")} Poll</button><button ${signedIn()?'data-go="ask"':'data-auth="login"'}>${icon("help")} Question</button>
@@ -350,7 +350,7 @@ function homeStatsHtml(){
  if(!st)return"";
  return `<div class="stats-grid home-stats" aria-label="Your PULSE numbers">
   ${statCard("briefcase","Open missions",num(st.openMissions),"Live paid missions")}
-  ${statCard("users","Communities joined",st.communitiesJoined===null||st.communitiesJoined===undefined?"—":num(st.communitiesJoined),signedIn()?"Your communities":"Log in to join")}
+  ${statCard("users","Hubs joined",st.communitiesJoined===null||st.communitiesJoined===undefined?"—":num(st.communitiesJoined),signedIn()?"Your hubs":"Log in to join")}
   ${statCard("wallet","Total earnings",st.totalEarnings===null||st.totalEarnings===undefined?"—":rs(st.totalEarnings),signedIn()?"From approved missions":"Log in to earn")}
   ${statCard("shield","GritScore",st.gritScore===null||st.gritScore===undefined?"—":num(st.gritScore),signedIn()?"Proof from real activity":"Log in for your score")}
  </div>`;
@@ -359,8 +359,8 @@ function mobileHomeHtml(){
  const comms=(state.homeSuggested?.length?state.homeSuggested:state.communities).slice(0,3);
  const miss=(state.homePicks?.length?state.homePicks:state.missions).slice(0,3);
  return `<nav class="shortcuts" aria-label="Shortcuts">
-  ${[["communities","Communities","users"],["earn","Earn","zap"],["wallet","Wallet","wallet"],["gritscore","GritScore","chart"]].map(x=>`<button data-go="${x[0]}">${icon(x[2])}<span>${x[1]}</span></button>`).join("")}</nav>
- ${comms.length?`<section class="mobile-sec"><div class="sec-head"><h2>Trending Communities</h2><button class="linkbtn" data-go="communities">See All</button></div>
+  ${[["communities","Hubs","users"],["earn","Earn","zap"],["wallet","Wallet","wallet"],["gritscore","GritScore","chart"]].map(x=>`<button data-go="${x[0]}">${icon(x[2])}<span>${x[1]}</span></button>`).join("")}</nav>
+ ${comms.length?`<section class="mobile-sec"><div class="sec-head"><h2>Trending Hubs</h2><button class="linkbtn" data-go="communities">See All</button></div>
   <div class="trend-row">${comms.map(c=>`<button class="trend-card" data-community="${esc(c.slug)}"><span class="trend-art">${avatar(c.title,c.avatar_url,"lg")}</span><strong>${esc(c.title)}</strong><span>${icon("users")} ${membersLabel(c)}</span></button>`).join("")}</div></section>`:""}
  ${miss.length?`<section class="mobile-sec"><div class="sec-head"><h2>Active Missions</h2><button class="linkbtn" data-go="earn">See All</button></div>
   ${miss.map(m=>`<button class="active-mission" data-mission="${m.id}"><span class="am-icon">${icon("zap")}</span><span class="grow"><strong>${esc(m.title)}</strong><span>${esc(m.place)} &middot; ${rs(m.reward)}${m.slots?" &middot; "+esc(m.slots):""}</span></span><span class="am-chev">&rsaquo;</span></button>`).join("")}</section>`:""}`;
@@ -373,14 +373,14 @@ function viewHome(){
   if(!state.feed.loaded&&!list.length)return `${top}${sortbar()}${loadingState("Loading the real PULSE feed","feed")}`;
   const body=list.length?list.map(postCard).join("")
     :emptyState(state.community?"No posts here yet":"No posts yet",
-      state.sort==="following"?"Posts from communities you joined and people you follow will appear here. Join a community to fill this feed.":signedIn()?"Be the first to share something useful.":"Real posts from the community will appear here. Log in to post the first one.",
+      state.sort==="following"?"Posts from hubs you joined and people you follow will appear here. Join a hub to fill this feed.":signedIn()?"Be the first to share something useful.":"Real posts from the hub will appear here. Log in to post the first one.",
       signedIn()?`<button class="btn" data-go="create">Create post</button>`:`<button class="btn" data-auth="signup">Create free account</button> <button class="btn soft" data-auth="login">Log in</button>`);
   const more=state.feed.hasMore?`<div class="loadmore"><button class="btn ghost" data-load-more ${state.feed.loading?"disabled":""}>${state.feed.loading?`Loading<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span>`:"Load more posts"}</button></div>`:"";
   const pickRows=state.homePicks?.length?state.homePicks:state.missions;
   const picks=!comm&&pickRows.length?`<h3 class="section-title">Mission picks for you</h3><div class="list">${pickRows.slice(0,3).map(missionCard).join("")}</div>
   <div class="toolbar" style="margin-top:12px"><button class="btn soft small" data-go="earn">View all missions</button></div>`:"";
   const err=state.feed.error&&list.length?`<div class="card"><p>${esc(state.feed.error)}</p><button class="btn soft small" data-load-more>Try again</button></div>`:"";
-  return `${top}${sortbar()}<h3 class="section-title">Community feed</h3><div class="feed">${body}</div>${err}${more}${picks}`;
+  return `${top}${sortbar()}<h3 class="section-title">Hub feed</h3><div class="feed">${body}</div>${err}${more}${picks}`;
 }
 function communityBanner(c){
   const joined=state.joined.includes(c.slug);
@@ -388,7 +388,7 @@ function communityBanner(c){
   return `<div class="card comm-banner">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><h2>${esc(c.name)}</h2><p>${esc(c.description||"")}</p>
   <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
   <div class="stack">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>
-  ${saveBtn("community",c.slug,isCommunitySaved(c),"Save community")}
+  ${saveBtn("community",c.slug,isCommunitySaved(c),"Save hub")}
   ${joined?`<button class="btn ghost small" data-leave-community="${esc(c.id||c.slug)}">Leave</button>`:""}
   ${owner?`<button class="btn ghost small" data-edit-community="${esc(c.id||c.slug)}">Edit</button><button class="btn ghost small" data-delete-community="${esc(c.id||c.slug)}">Delete</button>`:""}
   <button class="btn ghost small" data-report="community:${esc(c.id||c.slug)}">Report</button>`:`<button class="btn small" data-auth="login">Log in to join</button>`}</div></div>`;
@@ -418,7 +418,7 @@ async function loadFeed(reset=false){
   state.feed.loading=false;state.feed.loaded=true;render();
 }
 
-/* ---------- Explore, communities, saved, ask ---------- */
+/* ---------- Explore, hubs, saved, ask ---------- */
 function viewExplore(){
   loadExplore(state.tabs.explore);
   const ex=state.explore||{};
@@ -427,31 +427,31 @@ function viewExplore(){
   const miss=asList(ex.missions).length?asList(ex.missions):state.missions;
   const users=asList(ex.people).length?asList(ex.people):state.leaderboard;
   const tab=state.tabs.explore;
-  const tabs=tabsHtml("explore",[["foryou","For you"],["posts","Posts"],["people","People"],["communities","r/Communities"],["missions","Missions"]]);
-  const searchBox=`<label class="searchbox explore-search">${icon("search")}<input id="exploreSearch" type="search" value="${esc(state.exploreQuery)}" placeholder="Search people, communities, missions, posts..." aria-label="Search Explore" autocomplete="off"></label>`;
+  const tabs=tabsHtml("explore",[["foryou","For you"],["posts","Posts"],["people","People"],["communities","h/Hubs"],["missions","Missions"]]);
+  const searchBox=`<label class="searchbox explore-search">${icon("search")}<input id="exploreSearch" type="search" value="${esc(state.exploreQuery)}" placeholder="Search people, hubs, missions, posts..." aria-label="Search Explore" autocomplete="off"></label>`;
   if(state.exploreQuery.trim().length>=2)
-    return `${head("Explore","Discover what is real","Trending posts, communities and paid missions from the live platform.")}${tabs}${searchBox}<div id="exploreResults">${exploreSearchBody(tab)}</div>`;
+    return `${head("Explore","Discover what is real","Trending posts, hubs and paid missions from the live platform.")}${tabs}${searchBox}<div id="exploreResults">${exploreSearchBody(tab)}</div>`;
   if(!posts.length&&!comms.length&&!miss.length&&!users.length)
-    return `${head("Explore","Discover what is real","Trending posts, communities and paid missions.")}${tabs}${searchBox}<div id="exploreResults">${state.explore===null?loadingState("Loading explore","feed"):emptyState("Nothing to explore yet","Communities, posts and missions will appear here as people join.",signedIn()?`<button class="btn" data-go="create">Create the first post</button>`:`<button class="btn" data-auth="signup">Create free account</button>`)}</div>`;
+    return `${head("Explore","Discover what is real","Trending posts, hubs and paid missions.")}${tabs}${searchBox}<div id="exploreResults">${state.explore===null?loadingState("Loading explore","feed"):emptyState("Nothing to explore yet","Hubs, posts and missions will appear here as people join.",signedIn()?`<button class="btn" data-go="create">Create the first post</button>`:`<button class="btn" data-auth="signup">Create free account</button>`)}</div>`;
   const tiles=posts.slice(0,9).map((p,i)=>{
     const img=(Array.isArray(p.media)?p.media[0]:null);
     const url=typeof img==="string"?img:img?.url;
-    return `<button class="tile ${GRADS[i%GRADS.length].replace("grad","media")}" data-open-post="${p.id}">${url?`<img src="${esc(url)}" alt="" loading="lazy">`:""}<small>${esc(commOf(p)?.name||("r/"+(p.community||"pulse")))}</small><strong>${esc(p.title)}</strong></button>`;
+    return `<button class="tile ${GRADS[i%GRADS.length].replace("grad","media")}" data-open-post="${p.id}">${url?`<img src="${esc(url)}" alt="" loading="lazy">`:""}<small>${esc(String(commOf(p)?.name||"").replace(/^r\//,"h/")||("h/"+(p.community||"pulse")))}</small><strong>${esc(p.title)}</strong></button>`;
   }).join("");
   const sec={
     posts:posts.length?`<h3 class="section-title">Trending discussions</h3><div class="feed">${posts.map(postCard).join("")}</div>`:emptyState("No posts yet","Trending posts will appear here."),
     people:users.length?`<h3 class="section-title">People to follow</h3><div class="list">${users.slice(0,12).map(userRow).join("")}</div>`:emptyState("No people yet","Contributors will appear here as they join."),
-    communities:comms.length?`<div class="list">${comms.map(c=>communityRow(normCommunity(c))).join("")}</div>`:emptyState("No communities yet","Create the first community.",`<button class="btn" data-create-community>Create community</button>`),
+    communities:comms.length?`<div class="list">${comms.map(c=>communityRow(normCommunity(c))).join("")}</div>`:emptyState("No hubs yet","Create the first hub.",`<button class="btn" data-create-community>Create hub</button>`),
     missions:miss.length?`<div class="list">${miss.map(missionCard).join("")}</div>`:emptyState("No live missions","Paid missions will appear here when businesses publish them.",`<button class="btn" data-go="earn">Open Earn</button>`)};
   const catTiles=`<div class="cat-grid">${[["Technology","zap"],["Education","book"],["Business","briefcase"],["Career","chart"],["Shopping","wallet"],["Lifestyle","heart"],["Local","pin"],["Hobbies","compass"]].map(c=>`<button class="cat-tile" data-explore-cat="${c[0]}"><span class="cat-ico">${icon(c[1])}</span>${c[0]}</button>`).join("")}</div>`;
-  const trending=posts.length?`<h3 class="section-title">Trending in PULSE</h3><div class="trend-list">${posts.slice(0,4).map(post=>`<button class="trend-item" data-open-post="${post.id}"><span class="trend-ico">${icon("flame")}</span><span class="grow"><strong>${esc(post.title)}</strong><span>${esc(commOf(post)?.name||("r/"+(post.community||"pulse")))} · ${timeAgo(post.created_at)}</span></span><span class="am-chev">&rsaquo;</span></button>`).join("")}</div>`:"";
+  const trending=posts.length?`<h3 class="section-title">Trending in PULSE</h3><div class="trend-list">${posts.slice(0,4).map(post=>`<button class="trend-item" data-open-post="${post.id}"><span class="trend-ico">${icon("flame")}</span><span class="grow"><strong>${esc(post.title)}</strong><span>${esc(String(commOf(post)?.name||"").replace(/^r\//,"h/")||("h/"+(post.community||"pulse")))} · ${timeAgo(post.created_at)}</span></span><span class="am-chev">&rsaquo;</span></button>`).join("")}</div>`:"";
   const foryou=`${catTiles}${trending}${stories()}${tiles?`<div class="grid3">${tiles}</div>`:""}
-  ${comms.length?`<h3 class="section-title">Suggested communities</h3><div class="list">${comms.slice(0,6).map(c=>communityRow(normCommunity(c))).join("")}</div>`:""}
+  ${comms.length?`<h3 class="section-title">Suggested hubs</h3><div class="list">${comms.slice(0,6).map(c=>communityRow(normCommunity(c))).join("")}</div>`:""}
   ${users.length?`<h3 class="section-title">People to follow</h3><div class="list">${users.slice(0,6).map(userRow).join("")}</div>`:""}
   ${miss.length?`<h3 class="section-title">Paid missions</h3><div class="list">${miss.slice(0,4).map(missionCard).join("")}</div>`:""}`;
-  return `${head("Explore","Discover what is real","Trending posts, communities and paid missions from the live platform.")}${tabs}${searchBox}<div id="exploreResults">${tab==="foryou"?foryou:sec[tab]}</div>`;
+  return `${head("Explore","Discover what is real","Trending posts, hubs and paid missions from the live platform.")}${tabs}${searchBox}<div id="exploreResults">${tab==="foryou"?foryou:sec[tab]}</div>`;
 }
-function normCommunity(c){return {id:c.id,slug:c.slug||String(c.name||"").replace(/^r\//,""),name:c.name||("r/"+c.slug),
+function normCommunity(c){return {id:c.id,slug:c.slug||String(c.name||"").replace(/^[rh]\//,""),name:String(c.name||("h/"+c.slug)).replace(/^r\//,"h/"),
   title:c.title||c.name||c.slug,members:c.members??c.member_count??0,description:c.description||"",
   category:c.category||"",city:c.city||"",avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,
   joined:!!c.joined,saved:!!c.saved,posts:c.posts,created_at:c.created_at||null}}
@@ -481,27 +481,27 @@ function userRow(u){
 }
 function viewCommunities(){
   const tab=state.tabs.communities;
-  const tabs=tabsHtml("communities",[["discover","All"],["city","My City"],["joined","My Communities"],["popular","Popular"],["new","New"]]);
-  if((tab==="joined"||tab==="city")&&!signedIn())return `${head("Communities","Find your people","Join a community, ask freely, share verified information.")}${tabs}<div class="card"><h3>Sign in to see ${tab==="city"?"communities in your city":"joined communities"}</h3><p style="color:var(--muted)">Your communities live behind your Grit&Gigs account.</p><button class="btn" data-auth="login">Log in</button></div>`;
+  const tabs=tabsHtml("communities",[["discover","All"],["city","My City"],["joined","My Hubs"],["popular","Popular"],["new","New"]]);
+  if((tab==="joined"||tab==="city")&&!signedIn())return `${head("Hubs","Find your people","Join a hub, ask freely, share verified information.")}${tabs}<div class="card"><h3>Sign in to see ${tab==="city"?"hubs in your city":"joined hubs"}</h3><p style="color:var(--muted)">Your hubs live behind your Grit&Gigs account.</p><button class="btn" data-auth="login">Log in</button></div>`;
   const key=`communities:${tab}:${state.commQuery.trim().toLowerCase()}`;
   load(key,"/pulse/communities?tab="+tab+(state.commQuery.trim()?"&q="+encodeURIComponent(state.commQuery.trim()):""));
-  const gate=cacheView(key,"Loading communities.");
+  const gate=cacheView(key,"Loading hubs.");
   const payload=gate?null:state.cache[key];
   const rows=gate?[]:asList(payload).map(normCommunity);
   const cityMissing=tab==="city"&&!!payload?.cityMissing;
   const city=payload?.city||state.me?.city||state.me?.user?.city||"";
   const empty=cityMissing
-    ?emptyState("Set your city first","Add your city to your profile and communities near you will show here.",`<button class="btn" data-go="settings">Set your city</button>`)
+    ?emptyState("Set your city first","Add your city to your profile and hubs near you will show here.",`<button class="btn" data-go="settings">Set your city</button>`)
     :tab==="city"
-      ?emptyState(`No ${city||"city"} communities yet`,`No community matches ${city||"your city"} yet. Create the first one for your city.`,`<button class="btn" data-create-community>Create community</button>`)
-      :emptyState(tab==="joined"?"No joined communities yet":tab==="new"?"No new communities yet":"No communities found",
-        tab==="joined"?"Join a community and it will wait for you here.":"Try another search, or create the first community for your city, skill or interest.",
-        `<button class="btn" data-create-community>Create community</button>`);
-  return `${head("Communities","Find your people","Join a community, ask freely, share verified information.")}
-  <div class="toolbar"><button class="btn" data-create-community>${icon("plus")} Create community</button>
-  <label class="searchbox comm-search">${icon("search")}<input id="commSearch" type="search" value="${esc(state.commQuery)}" placeholder="Search communities" aria-label="Search communities"></label></div>
+      ?emptyState(`No ${city||"city"} hubs yet`,`No hub matches ${city||"your city"} yet. Create the first one for your city.`,`<button class="btn" data-create-community>Create hub</button>`)
+      :emptyState(tab==="joined"?"No joined hubs yet":tab==="new"?"No new hubs yet":"No hubs found",
+        tab==="joined"?"Join a hub and it will wait for you here.":"Try another search, or create the first hub for your city, skill or interest.",
+        `<button class="btn" data-create-community>Create hub</button>`);
+  return `${head("Hubs","Find your people","Join a hub, ask freely, share verified information.")}
+  <div class="toolbar"><button class="btn" data-create-community>${icon("plus")} Create hub</button>
+  <label class="searchbox comm-search">${icon("search")}<input id="commSearch" type="search" value="${esc(state.commQuery)}" placeholder="Search hubs" aria-label="Search hubs"></label></div>
   ${tabs}
-  ${tab==="city"&&city&&!gate?`<p class="meta city-filter-note">${icon("pin")} Showing communities for <strong>${esc(city)}</strong></p>`:""}
+  ${tab==="city"&&city&&!gate?`<p class="meta city-filter-note">${icon("pin")} Showing hubs for <strong>${esc(city)}</strong></p>`:""}
   ${gate||`<div class="list">${rows.length?rows.map(communityRow).join(""):empty}</div>`}`;
 }
 function viewSaved(){
@@ -509,7 +509,7 @@ function viewSaved(){
   const tab=state.tabs.saved;
   const key="saved:"+tab;
   load(key,"/pulse/saved?type="+tab);
-  const tabs=tabsHtml("saved",[["all","All saved"],["posts","Posts"],["missions","Missions"],["communities","Communities"]]);
+  const tabs=tabsHtml("saved",[["all","All saved"],["posts","Posts"],["missions","Missions"],["communities","Hubs"]]);
   const gate=cacheView(key,"Loading your saved content.");if(gate)return head("Saved","Your saved content","")+tabs+gate;
   const d=state.cache[key]||{};
   const posts=asList(d.posts),missions=asList(d.missions),comms=asList(d.communities).map(normCommunity);
@@ -517,10 +517,10 @@ function viewSaved(){
     :emptyState("No saved posts yet","Tap the bookmark on any post and it will wait for you here.",`<button class="btn" data-go="explore">Explore posts</button>`);
   const missHtml=missions.length?`<h3 class="section-title">Saved missions</h3><div class="list">${missions.map(missionCard).join("")}</div>`
     :emptyState("No saved missions yet","Tap Save on any mission and it will wait for you here.",`<button class="btn" data-go="earn">Browse missions</button>`);
-  const commHtml=comms.length?`<h3 class="section-title">Saved communities</h3><div class="list">${comms.map(communityRow).join("")}</div>`
-    :emptyState("No saved communities yet","Tap Save on any community and it will wait for you here.",`<button class="btn" data-go="communities">Discover communities</button>`);
+  const commHtml=comms.length?`<h3 class="section-title">Saved hubs</h3><div class="list">${comms.map(communityRow).join("")}</div>`
+    :emptyState("No saved hubs yet","Tap Save on any hub and it will wait for you here.",`<button class="btn" data-go="communities">Discover hubs</button>`);
   const allHtml=(posts.length?postsHtml:"")+(missions.length?missHtml:"")+(comms.length?commHtml:"")
-    ||emptyState("Nothing saved yet","Save a post, mission or community and it will wait for you here.",`<button class="btn" data-go="explore">Explore PULSE</button>`);
+    ||emptyState("Nothing saved yet","Save a post, mission or hub and it will wait for you here.",`<button class="btn" data-go="explore">Explore PULSE</button>`);
   return `${head("Saved","Your saved content","Everything you bookmarked, from your account.")}
   ${tabs}
   ${tab==="posts"?postsHtml:tab==="communities"?commHtml:tab==="missions"?missHtml:allHtml}`;
@@ -539,7 +539,7 @@ function customSelect(name,options,selected="",emptyHtml=""){
 }
 function communitySelect(selected=""){
   return customSelect("community",state.communities.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),selected,
-   `<div class="cselect-empty">${icon("users")}<b>No communities yet</b><span>Create the first community to post in.</span><button type="button" class="btn small" data-create-community>Create community</button></div>`);
+   `<div class="cselect-empty">${icon("users")}<b>No hubs yet</b><span>Create the first hub to post in.</span><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
 function closeCSelects(except=null){$$("[data-cselect]").forEach(w=>{if(w!==except){w.classList.remove("open");const m=w.querySelector(".cselect-menu");if(m)m.hidden=true;w.querySelector("[data-cselect-btn]")?.setAttribute("aria-expanded","false")}})}
 function viewAsk(){
@@ -547,16 +547,16 @@ function viewAsk(){
   load(key,"/pulse/posts?kind=QUESTION&sort="+state.tabs.ask+"&limit=30");
   const gate=cacheView(key,"Loading questions.");
   const shown=gate?[]:asList(state.cache[key]?.posts||state.cache[key]);
-  return `${head("Ask PULSE","Ask the Community","Questions go to people who actually know the place, price or skill.")}
+  return `${head("Ask PULSE","Ask the Hub","Questions go to people who actually know the place, price or skill.")}
   <div class="cat-chips ask-cats">${["Tech","Career","Education","Business","Local","Shopping"].map(c=>`<button type="button" data-ask-cat="${c}">${c}</button>`).join("")}</div>
   ${signedIn()?`<div class="card ask-card" style="margin-bottom:16px"><form class="form" id="askForm">
     <div class="field"><label>Your question</label><input name="title" required maxlength="140" placeholder="Example: Best laptop service centre in Anna Nagar?"></div>
     <div class="field"><label>Details</label><textarea name="body" rows="3" placeholder="Add budget, area, deadline or what you already tried."></textarea></div>
-    <div class="field"><label>Community</label>${communitySelect(state.community||"")}</div>
+    <div class="field"><label>Hub</label>${communitySelect(state.community||"")}</div>
     <button class="btn">Post question</button></form></div>`
-  :`<div class="card" style="margin-bottom:16px"><p>Log in to ask the community.</p><button class="btn" data-auth="login">Log in</button></div>`}
+  :`<div class="card" style="margin-bottom:16px"><p>Log in to ask the hub.</p><button class="btn" data-auth="login">Log in</button></div>`}
   ${tabsHtml("ask",[["recent","Recent"],["unanswered","Unanswered"],["popular","Popular"]])}
-  ${gate||`<div class="feed">${shown.length?shown.map(postCard).join(""):emptyState(state.tabs.ask==="unanswered"?"No unanswered questions":"No questions yet","Questions from the community will appear here.")}</div>`}`;
+  ${gate||`<div class="feed">${shown.length?shown.map(postCard).join(""):emptyState(state.tabs.ask==="unanswered"?"No unanswered questions":"No questions yet","Questions from the hub will appear here.")}</div>`}`;
 }
 
 function syncPollBuilder(){
@@ -582,7 +582,7 @@ function viewCreate(){
    <div class="field"><label for="shareTitle">Title</label><input id="shareTitle" name="title" required maxlength="140" placeholder="Write a clear title"></div>
    <div class="field"><label for="shareBody">Caption</label><textarea id="shareBody" name="body" rows="4" placeholder="What should people know?"></textarea></div>
    <div class="share-grid">
-    <div class="field"><label>Community</label>${communitySelect(state.community||"")}</div>
+    <div class="field"><label>Hub</label>${communitySelect(state.community||"")}</div>
     <div class="field"><label>Photos or video</label>
      <label class="upload-btn">${icon("camera")}<span class="upload-label">Add photos or video</span><span class="upload-count" id="uploadCount"></span>
      <input name="mediaFiles" type="file" accept="image/*,video/*" multiple hidden></label>
@@ -757,7 +757,7 @@ function viewScore(){
   <div class="card" style="margin-top:16px"><h3>How to improve your score</h3>
   <div class="steps"><div><span class="statico">${icon("zap")}</span><strong>Complete missions</strong><p>Approved evidence is the strongest proof.</p><button class="linkbtn" data-go="earn">Browse missions</button></div>
   <div><span class="statico">${icon("edit")}</span><strong>Post useful information</strong><p>Real posts, comments and votes build trust.</p><button class="linkbtn" data-go="create">Create post</button></div>
-  <div><span class="statico">${icon("users")}</span><strong>Help your community</strong><p>Answer questions from people near you.</p><button class="linkbtn" data-go="ask">Answer questions</button></div></div>
+  <div><span class="statico">${icon("users")}</span><strong>Help your hub</strong><p>Answer questions from people near you.</p><button class="linkbtn" data-go="ask">Answer questions</button></div></div>
   <p style="color:var(--muted)">Rejected or fake evidence reduces your score.</p></div>`;
 }
 function viewMyMissions(){
@@ -794,7 +794,7 @@ function leaderboardScoreHtml(x){
   }
   const approved=Number(x.approved||0),posts=Number(x.posts||0),comments=Number(x.comments||0);
   const pct=Math.min(72,10+approved*18+posts*8+comments*3);
-  const caption=approved>0?"Approved work counted":posts>0?"Community activity counted":"Complete a mission to rise";
+  const caption=approved>0?"Approved work counted":posts>0?"Hub activity counted":"Complete a mission to rise";
   return `<div class="rank-score-panel building" aria-label="Building score. ${caption}">
     <span class="rank-building-chip">${icon("shield")} Building score</span>
     <span class="rank-score-track building-track" aria-hidden="true"><i style="width:${pct}%"></i></span>
@@ -842,7 +842,7 @@ function viewLeaderboard(){
   const sub=tab==="month"?"Ranked by activity since the first of this month."
     :tab==="city"?(city?`Contributors in ${city}, ranked by real activity.`:"Contributors in your city, ranked by real activity.")
     :tab==="friends"?"You and the people you follow, ranked by real activity."
-    :"Ranked by approved missions and community posts.";
+    :"Ranked by approved missions and hub posts.";
   return `${head("Leaderboard","Top contributors on the platform.",sub)}
   ${tabs}
   ${myIdx>=0?`<div class="card your-pos"><span class="your-pos-badge">${icon("trophy")}</span><div class="grow"><h3>Your position</h3><p><strong>#${num(rows[myIdx].rank||myIdx+1)}</strong> of ${num(rows.length)} contributors</p></div>${leaderboardScoreHtml(rows[myIdx])}</div>`:""}
@@ -864,7 +864,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-16" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-19" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -990,7 +990,7 @@ function viewSettings(){
   <div class="card" id="set-notifications" style="margin-top:16px"><h3>Preferences &amp; support</h3><span id="set-language"></span><span id="set-payments"></span><span id="set-help"></span><form class="form" id="prefsForm">
    <div class="pref-group"><div class="pref-group-head"><span class="pref-group-ico">${icon("bell")}</span><div><strong>Notifications</strong><span>Choose what PULSE tells you about.</span></div></div>
    ${prefToggle("notifyMissions","briefcase","Mission updates","New paid missions, approvals and payouts.",(nt.missions??st.notifyMissions)!==false)}
-   ${prefToggle("notifyCommunities","users","Community updates","Posts and activity from communities you joined.",(nt.communities??st.notifyCommunities)!==false)}
+   ${prefToggle("notifyCommunities","users","Hub updates","Posts and activity from hubs you joined.",(nt.communities??st.notifyCommunities)!==false)}
    ${prefToggle("notifyMessages","message","Messages","When someone sends you a message.",(nt.messages??st.notifyMessages)!==false)}
    ${prefToggle("notifyAccount","wallet","Account & payments","Wallet, withdrawals and account security.",(nt.account??st.notifyAccount)!==false)}</div>
    <div class="pref-group"><div class="pref-group-head"><span class="pref-group-ico">${icon("shield")}</span><div><strong>Privacy</strong><span>Control what other people can see.</span></div></div>
@@ -1004,7 +1004,7 @@ function viewSettings(){
    <div class="support-row"><span class="set-ico">${icon("help")}</span><div class="grow"><strong>${isProPlan()?"Priority support":"Standard support"}</strong>
    <span class="meta block">${isProPlan()?"Business Pro priority support is active on your account.":"Priority support is included with Business Pro."}</span></div>
    ${isProPlan()?`<span class="pro-badge">Business Pro</span>`:`<button class="btn soft small" data-upgrade>Upgrade</button>`}</div>
-   <div class="row-actions" id="set-about"><button class="btn soft small" data-go="ask">Ask the community</button>
+   <div class="row-actions" id="set-about"><button class="btn soft small" data-go="ask">Ask the hub</button>
    <button class="btn ghost small" data-go="notifications">Notifications</button></div></div>
   ${u.role==="ADMIN"?`<div class="card" style="margin-top:16px"><h3>Admin</h3><p style="color:var(--muted)">Review submissions, users, businesses, payments, reports and disputes.</p><button class="btn ghost" data-go="admin">Open admin</button></div>`:""}`;
 }
@@ -1234,7 +1234,7 @@ function viewNotifications(){
   const filter=state.tabs.notifications;
   const key="notifications:"+filter;
   load(key,"/pulse/notifications?filter="+filter);
-  const tabs=tabsHtml("notifications",[["all","All"],["missions","Missions"],["communities","Communities"],["account","Account"],["unread","Unread"]]);
+  const tabs=tabsHtml("notifications",[["all","All"],["missions","Missions"],["communities","Hubs"],["account","Account"],["unread","Unread"]]);
   const gate=cacheView(key,"Loading notifications.");if(gate)return head("Notifications","","")+tabs+gate;
   const rows=asList(state.cache[key]?.notifications||state.cache[key]);
   if(!Number(state.unread.notifications||0))rows.forEach(n=>n.is_read=true);
@@ -1355,7 +1355,7 @@ function bizDonutHtml(ds){
 }
 function viewBusiness(){
   if(!signedIn())return needLogin("For business");
-  const headHtml=head("Business","Business Dashboard","Run research campaigns, get real insights from the community.");
+  const headHtml=head("Business","Business Dashboard","Run research campaigns, get real insights from the hub.");
   if(state.bizTab==="profile")return headHtml+bizTabs()+bizProfileView();
   if(state.bizTab==="team")return headHtml+bizTabs()+bizTeamView();
   if(state.bizTab==="billing")return headHtml+bizTabs()+bizBillingView();
@@ -1473,7 +1473,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-19" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1492,7 +1492,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-19" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1502,7 +1502,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-19" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1596,12 +1596,12 @@ function adminRow(tab,r){
     ${r.details?`<p>${esc(typeof r.details==="string"?r.details:JSON.stringify(r.details))}</p>`:""}</div></div>`;
 }
 
-/* ---------- Modals: auth, report, dispute, edit, community, analytics ---------- */
+/* ---------- Modals: auth, report, dispute, edit, hub, analytics ---------- */
 function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot").innerHTML=`<div class="modal-back" data-close-back><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`}
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-19" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1642,14 +1642,14 @@ function editPostModal(p){
 function communityModal(existing=null){
   if(!requireAuth())return;
   const c=existing||{};
-  modal(`${modalHead(existing?"Edit community":"New community",existing?"Edit community":"Create community")}
+  modal(`${modalHead(existing?"Edit hub":"New hub",existing?"Edit hub":"Create hub")}
   <form class="form" id="communityForm" data-id="${esc(c.id||"")}">
-   <div class="field"><label>Community name</label><input name="title" required maxlength="60" value="${esc(c.title||"")}" placeholder="Example: Chennai Food Prices"></div>
-   ${existing?"":`<div class="field"><label>Handle (r/...)</label><input name="slug" required maxlength="40" pattern="[a-z0-9_]+" placeholder="chennaifood"></div>`}
+   <div class="field"><label>Hub name</label><input name="title" required maxlength="60" value="${esc(c.title||"")}" placeholder="Example: Chennai Food Prices"></div>
+   ${existing?"":`<div class="field"><label>Handle (h/...)</label><input name="slug" required maxlength="40" pattern="[a-z0-9_]+" placeholder="chennaifood"></div>`}
    <div class="field"><label>Category</label><input name="category" value="${esc(c.category||"")}" placeholder="Skills, students, local prices..."></div>
    <div class="field"><label>City</label><input name="city" value="${esc(c.city||state.me?.city||state.me?.user?.city||"")}" placeholder="Example: Chennai"></div>
-   <div class="field"><label>Description</label><textarea name="description" rows="3" placeholder="What is this community for?">${esc(c.description||"")}</textarea></div>
-   <button class="btn">${existing?"Save changes":"Create community"}</button></form>`);
+   <div class="field"><label>Description</label><textarea name="description" rows="3" placeholder="What is this hub for?">${esc(c.description||"")}</textarea></div>
+   <button class="btn">${existing?"Save changes":"Create hub"}</button></form>`);
 }
 function editCampaignModal(c){
   modal(`${modalHead("Campaign","Edit campaign")}
@@ -1686,8 +1686,8 @@ function createMenuModal(){
   modal(`${modalHead("Create","What would you like to create?")}
   <div class="create-list">
    ${item('data-go="create"',"edit","Create post","Share information, photos, video or a poll")}
-   ${item('data-go="ask"',"help","Ask a question","Get real answers from the community")}
-   ${item('data-create-community',"users","Create community","Start a city, skill or interest community")}
+   ${item('data-go="ask"',"help","Ask a question","Get real answers from the hub")}
+   ${item('data-create-community',"users","Create hub","Start a city, skill or interest hub")}
    ${item('data-go="earn"',"zap","Find a mission","Accept a paid mission and earn")}
    ${item('data-create-campaign',"briefcase","Business campaign","Get real insights from contributors")}
   </div>`);
@@ -1700,7 +1700,7 @@ function viewCreateCampaign(){
   const types=[["Online","compass"],["Field (On-site)","pin"],["Survey","poll"],["App Testing","zap"]];
   return `<nav class="crumbs"><button data-go="business">Business</button><span aria-hidden="true">&rsaquo;</span><strong>Create Campaign</strong></nav>
   <div class="camp-head"><span class="camp-head-icon">${icon("briefcase")}</span><div><h1>Create Campaign</h1>
-  <p>Launch a research or data collection campaign and get real insights from our community.</p></div></div>
+  <p>Launch a research or data collection campaign and get real insights from our hub.</p></div></div>
   <ol class="camp-steps">
    <li class="active"><span>1</span><div><strong>Campaign Details</strong><small>Basic information</small></div></li>
    <li><span>2</span><div><strong>Requirements</strong><small>Tasks, evidence &amp; audience</small></div></li>
@@ -1730,7 +1730,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-16" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-19" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1773,7 +1773,7 @@ function newMessageModal(){
 }
 
 /* ---------- Shell: nav, right rail, badges ---------- */
-const nav=[["home","Home","home"],["explore","Explore","compass"],["communities","Communities","users"],
+const nav=[["home","Home","home"],["explore","Explore","compass"],["communities","Hubs","users"],
  ["earn","Earn (Missions)","zap"],["wallet","Wallet","wallet"],["gritscore","GritScore","chart"],
  ["messages","Messages","message"],["notifications","Notifications","bell"],["saved","Saved","bookmark"]];
 const navMore=[["ask","Ask","help"],["mymissions","My Missions","check"],["leaderboard","Leaderboard","trophy"],
@@ -1814,11 +1814,11 @@ function renderRight(){
    ${miss.length?miss.slice(0,3).map(raw=>{const m=raw.desc!==undefined?raw:normMission(raw);return `<button class="opp" data-mission="${m.id}"><span class="opp-icon">${icon("briefcase")}</span>
      <span class="grow"><strong>${esc(m.title)}</strong><span>${esc(m.place)} &middot; ${rs(m.reward)}</span></span><span class="am-chev">&rsaquo;</span></button>`}).join("")
      :railEmpty("briefcase","No live missions right now.",`<button class="btn soft small rail-cta" data-create-campaign>Create a campaign</button>`)}</section>
-  <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("users")}</span>Suggested communities</h3></div>
+  <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("users")}</span>Suggested hubs</h3></div>
    ${comms.length?comms.slice(0,4).map(c=>`<div class="suggest">${avatar(c.title,c.avatar_url,"sm")}
      <div class="grow"><strong>${esc(c.name)}</strong><span>${membersLabel(c)}</span></div>
      ${signedIn()?`<button class="linkbtn" data-join="${esc(c.slug)}">${state.joined.includes(c.slug)?"Joined":"Join"}</button>`:`<button class="linkbtn" data-community="${esc(c.slug)}">Open</button>`}</div>`).join("")
-     :railEmpty("users","No communities yet.",`<button class="btn soft small rail-cta" data-go="communities">Create the first</button>`)}</section>
+     :railEmpty("users","No hubs yet.",`<button class="btn soft small rail-cta" data-go="communities">Create the first</button>`)}</section>
   <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("trophy")}</span>Leaderboard</h3></div>
    ${leaders.length?leaders.slice(0,3).map((x,i)=>{const n=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
      return `<div class="suggest rail-rank"><span class="rail-rank-num">${i+1}</span>${avatar(n,x.avatar_url,"sm")}<div class="grow"><strong><button class="namelink" data-user="${x.id}">${esc(n)}</button></strong><span>Rank ${i+1}</span></div><strong class="rail-rank-score${Number((x.gritScore??x.grit_score)||0)>300?" scored":" building"}">${scoreLabel(x.gritScore??x.grit_score)}</strong></div>`}).join("")
@@ -1915,7 +1915,7 @@ window.addEventListener("message",e=>{
 function applyBootstrap(d){
   if(!d)return;
   if(Array.isArray(d.communities))state.communities=d.communities.map(c=>({
-    id:c.id,slug:c.slug||String(c.name||"").replace(/^r\//,""),name:c.name||("r/"+c.slug),title:c.title||c.name||c.slug,
+    id:c.id,slug:c.slug||String(c.name||"").replace(/^[rh]\//,""),name:String(c.name||("h/"+c.slug)).replace(/^r\//,"h/"),title:c.title||c.name||c.slug,
     members:c.members??c.member_count??0,description:c.description||"",category:c.category||"",city:c.city||"",
     avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null}));
   if(Array.isArray(d.posts)){state.posts=d.posts;state.feed.loaded=true;state.feed.offset=d.posts.length;
@@ -2075,20 +2075,20 @@ document.addEventListener("click",async e=>{
       state.joined=joined?state.joined.filter(x=>x!==d.join):[...state.joined,d.join];
       const c=state.communities.find(x=>x.slug===d.join);
       if(c)c.members=Number(c.members||0)+(joined?-1:1);
-      invalidatePrefix("communities:");render();toast(joined?"Left community":"Community joined");
+      invalidatePrefix("communities:");render();toast(joined?"Left hub":"Hub joined");
     }
     else if(d.leaveCommunity){
-      if(!confirm("Leave this community?"))return;
+      if(!confirm("Leave this hub?"))return;
       await busy(t,()=>post(`/pulse/communities/${encodeURIComponent(d.leaveCommunity)}/leave`,{}));
       const c=state.communities.find(x=>String(x.id||x.slug)===String(d.leaveCommunity));
       if(c)state.joined=state.joined.filter(x=>x!==c.slug);
-      render();toast("Left community");
+      render();toast("Left hub");
     }
     else if(d.deleteCommunity){
-      if(!confirm("Delete this community? This cannot be undone."))return;
+      if(!confirm("Delete this hub? This cannot be undone."))return;
       await busy(t,()=>api(`/pulse/communities/${encodeURIComponent(d.deleteCommunity)}`,{method:"DELETE"}));
       state.communities=state.communities.filter(x=>String(x.id||x.slug)!==String(d.deleteCommunity));
-      state.community=null;go("communities");toast("Community deleted");
+      state.community=null;go("communities");toast("Hub deleted");
     }
     else if(d.like){
       if(!requireAuth())return;
@@ -2134,7 +2134,7 @@ document.addEventListener("click",async e=>{
       state.communities.forEach(c=>{if(c.slug===d.saveCommunity)c.saved=saved});
       (state.homeSuggested||[]).forEach(c=>{if(c.slug===d.saveCommunity)c.saved=saved});
       invalidatePrefix("saved:");invalidatePrefix("communities:");render();
-      toast(saved?"Community saved":"Removed from saved");
+      toast(saved?"Hub saved":"Removed from saved");
     }
     else if(t.hasAttribute("data-wallet-more")){
       const cur=state.walletTx||asList(state.cache.wallet?.transactions);
@@ -2351,15 +2351,15 @@ document.addEventListener("submit",async e=>{
     const payload={title:d.get("title"),category:d.get("category")||"",city:String(d.get("city")||"").trim(),description:d.get("description")||""};
     if(f.dataset.id){
       await api(`/pulse/communities/${encodeURIComponent(f.dataset.id)}`,{method:"PATCH",body:JSON.stringify(payload)});
-      toast("Community updated");
+      toast("Hub updated");
     }else{
-      payload.slug=String(d.get("slug")||"").trim().toLowerCase();payload.name="r/"+payload.slug;
+      payload.slug=String(d.get("slug")||"").trim().toLowerCase();payload.name="h/"+payload.slug;
       const created=await post("/pulse/communities",payload);
       const c=created?.community||created;
       if(c&&(c.slug||payload.slug))state.communities=[{id:c.id,slug:c.slug||payload.slug,name:c.name||payload.name,
         title:c.title||payload.title,members:c.members??1,description:c.description||payload.description,category:c.category||payload.category||"",city:c.city||payload.city||""},...state.communities];
       state.joined=[...new Set([...state.joined,payload.slug])];
-      toast("Community created");
+      toast("Hub created");
     }
     closeModal();invalidatePrefix("communities:");bootstrap();
   });
@@ -2461,13 +2461,13 @@ function viewSearch(){
   const users=r.users.map(u=>userRow({...u,avatar_url:u.avatar_url||u.profile_photo})).join("");
   const comms=r.communities.map(c=>communityRow(normCommunity(c))).join("");
   const miss=r.missions.map(m=>missionCard(normMission(m))).join("");
-  const posts=r.posts.map(p=>`<div class="row-card"><div class="grow"><h3>${esc(p.title)}</h3><p class="meta">r/${esc(String(p.community||"").replace(/^r\//,""))} - ${timeAgo(p.created_at)}</p></div>
+  const posts=r.posts.map(p=>`<div class="row-card"><div class="grow"><h3>${esc(p.title)}</h3><p class="meta">h/${esc(String(p.community||"").replace(/^[rh]\//,""))} - ${timeAgo(p.created_at)}</p></div>
     <button class="btn soft small" data-open-post="${p.id}">Open</button></div>`).join("");
   const empty=emptyState("No results","Nothing matched that search yet.");
   const body=tab==="people"?(users||empty):tab==="communities"?(comms||empty):tab==="missions"?(miss||empty)
     :tab==="posts"?(posts||empty):(users+comms+miss+posts||empty);
-  return `${head("Search","Results for "+r.q,"People, communities, missions and posts from the real platform.")}
-  ${tabsHtml("search",[["foryou","For you"],["posts","Posts"],["people","People"],["communities","r/Communities"],["missions","Missions"]])}
+  return `${head("Search","Results for "+r.q,"People, hubs, missions and posts from the real platform.")}
+  ${tabsHtml("search",[["foryou","For you"],["posts","Posts"],["people","People"],["communities","h/Hubs"],["missions","Missions"]])}
   <div class="list">${body}</div>`;
 }
 let searchTimer=null,commTimer=null;
@@ -2499,9 +2499,9 @@ function exploreSearchBody(tab){
   if(tab==="communities")return comms?`<div class="list">${comms}</div>`:empty;
   if(tab==="missions")return miss?`<div class="list">${miss}</div>`:empty;
   if(tab==="posts")return posts?`<div class="list">${posts}</div>`:empty;
-  return sec("People",users)+sec("Communities",comms)+sec("Missions",miss)+sec("Posts",posts)||empty;
+  return sec("People",users)+sec("Hubs",comms)+sec("Missions",miss)+sec("Posts",posts)||empty;
 }
-function postRow(p){return `<div class="row-card"><div class="grow"><h3>${esc(p.title)}</h3><p class="meta">r/${esc(String(p.community||"").replace(/^r\//,""))} - ${timeAgo(p.created_at)}</p></div><button class="btn soft small" data-open-post="${p.id}">Open</button></div>`}
+function postRow(p){return `<div class="row-card"><div class="grow"><h3>${esc(p.title)}</h3><p class="meta">h/${esc(String(p.community||"").replace(/^[rh]\//,""))} - ${timeAgo(p.created_at)}</p></div><button class="btn soft small" data-open-post="${p.id}">Open</button></div>`}
 let liveSeq=0;const liveTimers={};
 function liveDrop(input){
   const wrap=input.closest(".searchbox");if(!wrap)return null;
@@ -2518,9 +2518,9 @@ function liveDropHtml(r,q){
   const g=(t,items)=>items?`<div class="live-group">${t}</div>${items}`:"";
   const html=
     g("People",r.users.slice(0,4).map(u=>liveItem("data-user",u.id,"user",u.name||"Member",u.city||"New contributor")).join(""))+
-    g("Communities",r.communities.slice(0,4).map(c=>liveItem("data-community",c.slug,"users",c.title||c.name,"r/"+String(c.slug||"").replace(/^r\//,"")+" · "+num(c.members||0)+" members")).join(""))+
+    g("Hubs",r.communities.slice(0,4).map(c=>liveItem("data-community",c.slug,"users",c.title||c.name,"h/"+String(c.slug||"").replace(/^[rh]\//,"")+" · "+num(c.members||0)+" members")).join(""))+
     g("Missions",r.missions.slice(0,4).map(m=>liveItem("data-mission",m.id,"briefcase",m.title,(m.business||"Mission")+" · "+rs(m.reward||0))).join(""))+
-    g("Posts",r.posts.slice(0,4).map(p=>liveItem("data-open-post",p.id,"comment",p.title,"r/"+String(p.community||"").replace(/^r\//,""))).join(""));
+    g("Posts",r.posts.slice(0,4).map(p=>liveItem("data-open-post",p.id,"comment",p.title,"h/"+String(p.community||"").replace(/^[rh]\//,""))).join(""));
   return html||`<div class="live-empty">No results for "${esc(q)}" yet.</div>`;
 }
 async function fetchLive(q){

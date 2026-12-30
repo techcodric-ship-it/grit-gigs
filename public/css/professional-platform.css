@@ -20,7 +20,7 @@ body { background: var(--pro-bg) !important; color: var(--pro-text) !important; 
 header, .site-header { background: rgba(255,255,255,.96) !important; border-bottom: 1px solid var(--pro-line) !important; }
 .wrap { max-width: 1120px !important; }
 .bar { height: 68px; }
-.nav-logo { font-family: Syne, Inter, sans-serif !important; font-weight: 800; letter-spacing: -0.03em; }
+.nav-logo { font-family: Inter, sans-serif !important; font-weight: 800; letter-spacing: -0.03em; }
 .nav-logo-mark { width: 32px; height: 32px; border-radius: 8px !important; background: #fff !important; border: 1px solid var(--pro-line) !important; }
 .nav-logo-mark img { width: 24px; height: 24px; }
 .logo-purple { color: var(--pro-accent) !important; }
@@ -36,7 +36,7 @@ header, .site-header { background: rgba(255,255,255,.96) !important; border-bott
 
 .hero { min-height: 520px !important; border-bottom: 1px solid var(--pro-line) !important; background: var(--pro-surface) !important; }
 .hero-grid { gap: 56px !important; }
-.hero h1 { max-width: 720px; font-family: Syne, Inter, sans-serif !important; letter-spacing: -0.045em !important; line-height: 1.06 !important; }
+.hero h1 { max-width: 720px; font-family: Inter, sans-serif !important; letter-spacing: -0.045em !important; line-height: 1.06 !important; }
 .hero h1 .purple, .hero h1 span { color: var(--pro-accent) !important; }
 .hero-copy .lead { max-width: 590px; color: var(--pro-muted) !important; }
 .hero-badge { border-radius: 999px !important; color: var(--pro-accent-dark) !important; background: var(--pro-accent-soft) !important; }
@@ -58,7 +58,7 @@ header, .site-header { background: rgba(255,255,255,.96) !important; border-bott
 
 section.block, .hook, .strip, .landing-section { background: transparent !important; border-bottom: 1px solid var(--pro-line); }
 section.block.alt, .how { background: #fff !important; }
-.block h2, .hook h2, .how h2, .pricing h2 { letter-spacing: -0.035em !important; font-family: Syne, Inter, sans-serif !important; }
+.block h2, .hook h2, .how h2, .pricing h2 { letter-spacing: -0.035em !important; font-family: Inter, sans-serif !important; }
 .block-sub, .lead, .hook-sub, .pricing-sub { color: var(--pro-muted) !important; }
 .feature-card, .use-card, .price-card, .blog-card, .step-card, .social-proof, .quote, .pricing-card, .cta {
   border-radius: 8px !important; border: 1px solid var(--pro-line) !important; box-shadow: none !important; background: #fff !important;
@@ -89,7 +89,7 @@ footer a:hover { color: var(--pro-accent) !important; }
 header .nav-logo, footer .nav-logo { display: inline-flex !important; align-items: center !important; gap: 10px !important; height: 44px !important; line-height: 44px !important; text-decoration: none !important; }
 header .nav-logo-mark, footer .nav-logo-mark { flex: 0 0 44px !important; box-sizing: border-box !important; width: 44px !important; min-width: 44px !important; height: 44px !important; padding: 0 !important; margin: 0 !important; border-radius: 12px !important; background: #fff !important; border: 1px solid rgba(0,0,0,.12) !important; box-shadow: 0 1px 2px rgba(0,0,0,.03) !important; display: flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; }
 header .nav-logo-mark img, footer .nav-logo-mark img { width: 32px !important; height: 32px !important; max-width: 32px !important; max-height: 32px !important; object-fit: contain !important; display: block !important; margin: 0 !important; }
-.nav-logo-text { display: inline-flex !important; align-items: center !important; height: 44px !important; line-height: 44px !important; font-family: Syne, Inter, sans-serif !important; font-size: 1.1rem !important; font-weight: 800 !important; letter-spacing: -0.04em !important; white-space: nowrap !important; }
+.nav-logo-text { display: inline-flex !important; align-items: center !important; height: 44px !important; line-height: 44px !important; font-family: Inter, sans-serif !important; font-size: 1.1rem !important; font-weight: 800 !important; letter-spacing: -0.04em !important; white-space: nowrap !important; }
 .nav-logo-text .logo-text-black { color: #0a0a0f !important; }
 .nav-logo-text .logo-text-blue { color: #6c3fe8 !important; margin-left: 3px !important; }
 .block.soon { background: #fff !important; color: var(--pro-text) !important; }

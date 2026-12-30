@@ -29,7 +29,7 @@ export function validatePostInput(b: Record<string, unknown>): string | null {
   if (!b.title || String(b.title).trim().length < 3) return "Title is required";
   if (String(b.title).length > 140) return "Title is too long";
   if (b.body && String(b.body).length > 5000) return "Body is too long";
-  if (!b.community || !/^[a-z0-9-]{2,40}$/.test(String(b.community))) return "Valid community is required";
+  if (!b.community || !/^[a-z0-9-]{2,40}$/.test(String(b.community))) return "Valid hub is required";
   return null;
 }
 export function validateMissionInput(b: Record<string, unknown>): string | null {
@@ -126,7 +126,7 @@ export function slugifyCommunity(name: unknown): string {
 }
 export function validateCommunityInput(b: Record<string, unknown>): string | null {
   const name = String(b.name ?? b.title ?? "").trim();
-  if (name.length < 3 || name.length > 80) return "Community name must be 3-80 characters";
+  if (name.length < 3 || name.length > 80) return "Hub name must be 3-80 characters";
   if (b.description && String(b.description).length > 1000) return "Description is too long";
   if (b.slug && !/^[a-z0-9-]{2,40}$/.test(String(b.slug))) return "Slug must be lowercase letters, numbers and hyphens";
   if (b.category != null && String(b.category).trim().length > 60) return "Category is too long";
@@ -671,7 +671,7 @@ router.post("/pulse/posts", authenticate, async (req: Request, res: Response) =>
   if (err) return res.status(400).json({ success: false, message: err });
   if (!(await guard(res))) return;
   const comm=await pool.query(`SELECT slug FROM pulse_communities WHERE slug=$1`,[req.body.community]);
-  if(!comm.rows[0]) return res.status(404).json({ success: false, message: "Community not found" });
+  if(!comm.rows[0]) return res.status(404).json({ success: false, message: "Hub not found" });
   const r = await pool.query(
     `INSERT INTO pulse_posts (community_slug,user_id,kind,title,body,flair,media,poll) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,community_slug AS community,kind,title,body,flair,media,poll,created_at`,
     [req.body.community, req.user!.id, req.body.poll ? "POLL" : req.body.kind === "QUESTION" ? "QUESTION" : "POST", String(req.body.title).trim(), String(req.body.body ?? ""), req.body.flair ?? null, JSON.stringify(normalizeMedia(req.body.media)), req.body.poll ? JSON.stringify(normalizePoll(req.body.poll)) : null],
@@ -736,7 +736,7 @@ router.post("/pulse/posts/:id/comments", authenticate, async (req: Request, res:
 router.post("/pulse/communities/:slug/join", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const comm=await pool.query(`SELECT slug FROM pulse_communities WHERE slug=$1`,[req.params.slug]);
-  if(!comm.rows[0]) return res.status(404).json({ success: false, message: "Community not found" });
+  if(!comm.rows[0]) return res.status(404).json({ success: false, message: "Hub not found" });
   const ins = await pool.query(`INSERT INTO pulse_community_members (community_slug,user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING id`, [req.params.slug, req.user!.id]);
   if (!ins.rows.length) await pool.query(`DELETE FROM pulse_community_members WHERE community_slug=$1 AND user_id=$2`, [req.params.slug, req.user!.id]);
   ok(res, { slug: req.params.slug, joined: ins.rows.length === 1 });
@@ -1441,7 +1441,7 @@ router.post("/pulse/missions/:id/save", authenticate, async (req: Request, res: 
 router.post("/pulse/communities/:slug/save", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const c = await findCommunity(String(req.params.slug));
-  if (!c) return res.status(404).json({ success: false, message: "Community not found" });
+  if (!c) return res.status(404).json({ success: false, message: "Hub not found" });
   const ins = await pool.query(`INSERT INTO pulse_saved_communities (user_id,community_slug) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING id`, [req.user!.id, c.slug]);
   if (!ins.rows.length) await pool.query(`DELETE FROM pulse_saved_communities WHERE user_id=$1 AND community_slug=$2`, [req.user!.id, c.slug]);
   ok(res, { slug: c.slug, saved: ins.rows.length === 1 });
@@ -1598,8 +1598,8 @@ async function findCommunity(idOrSlug: string) {
 router.get("/pulse/communities", optionalAuth, async (req: Request, res: Response) => {
   const tab = String(req.query.tab ?? "discover").toLowerCase();
   if (!(COMMUNITY_TABS as readonly string[]).includes(tab)) return res.status(400).json({ success: false, message: `tab must be one of ${COMMUNITY_TABS.join(", ")}` });
-  if (tab === "joined" && !req.user) return res.status(401).json({ success: false, message: "Sign in to see your joined communities" });
-  if (tab === "city" && !req.user) return res.status(401).json({ success: false, message: "Sign in to see communities in your city" });
+  if (tab === "joined" && !req.user) return res.status(401).json({ success: false, message: "Sign in to see your joined hubs" });
+  if (tab === "city" && !req.user) return res.status(401).json({ success: false, message: "Sign in to see hubs in your city" });
   if (!(await guard(res))) return;
   const city = tab === "city" ? normalizeCity(req.user?.city) : null;
   // No city on the profile is an honest empty state, not an error.
@@ -1630,27 +1630,27 @@ router.post("/pulse/communities", authenticate, async (req: Request, res: Respon
   if (!(await guard(res))) return;
   const name = String(req.body.name ?? req.body.title).trim();
   const slug = slugifyCommunity(req.body.slug ?? name);
-  if (slug.length < 2) return res.status(400).json({ success: false, message: "Community name needs at least 2 letters or numbers" });
+  if (slug.length < 2) return res.status(400).json({ success: false, message: "Hub name needs at least 2 letters or numbers" });
   const title = String(req.body.title ?? name).trim().slice(0, 80);
   const category = String(req.body.category ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
   const city = normalizeCity(req.body.city ?? req.user!.city);
   try {
     const r = await pool.query(`INSERT INTO pulse_communities (slug,name,title,description,category,city,creator_id) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id,slug,name,title,description,category,city,creator_id,created_at`,
-      [slug, name.startsWith("r/") ? name : `r/${slug}`, title, String(req.body.description ?? "").slice(0, 1000), category, city, req.user!.id]);
+      [slug, `h/${slug}`, title, String(req.body.description ?? "").slice(0, 1000), category, city, req.user!.id]);
     await pool.query(`INSERT INTO pulse_community_members (community_slug,user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [slug, req.user!.id]);
     ok(res, { ...r.rows[0], members: 1, joined: true });
   } catch (e: any) {
-    if (e?.code === "23505") return res.status(409).json({ success: false, message: "A community with that name already exists" });
+    if (e?.code === "23505") return res.status(409).json({ success: false, message: "A hub with that name already exists" });
     throw e;
   }
 });
 router.patch("/pulse/communities/:id", authenticate, async (req: Request, res: Response) => {
-  const err = validateCommunityInput({ title: req.body?.title ?? "Community", description: req.body?.description, category: req.body?.category, city: req.body?.city });
+  const err = validateCommunityInput({ title: req.body?.title ?? "Hub", description: req.body?.description, category: req.body?.category, city: req.body?.city });
   if (err) return res.status(400).json({ success: false, message: err });
   if (!(await guard(res))) return;
   const c = await findCommunity(String(req.params.id));
-  if (!c) return res.status(404).json({ success: false, message: "Community not found" });
-  if (c.creator_id !== req.user!.id && req.user!.role !== "ADMIN") return res.status(403).json({ success: false, message: "Only the community creator or an admin can edit it" });
+  if (!c) return res.status(404).json({ success: false, message: "Hub not found" });
+  if (c.creator_id !== req.user!.id && req.user!.role !== "ADMIN") return res.status(403).json({ success: false, message: "Only the hub creator or an admin can edit it" });
   const title = req.body?.title != null ? String(req.body.title).trim() : c.title;
   const description = req.body?.description != null ? String(req.body.description) : c.description;
   const category = req.body?.category != null ? String(req.body.category).trim().replace(/\s+/g, " ").slice(0, 60) : (c.category ?? "");
@@ -1663,8 +1663,8 @@ router.patch("/pulse/communities/:id", authenticate, async (req: Request, res: R
 router.delete("/pulse/communities/:id", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const c = await findCommunity(String(req.params.id));
-  if (!c) return res.status(404).json({ success: false, message: "Community not found" });
-  if (c.creator_id !== req.user!.id && req.user!.role !== "ADMIN") return res.status(403).json({ success: false, message: "Only the community creator or an admin can delete it" });
+  if (!c) return res.status(404).json({ success: false, message: "Hub not found" });
+  if (c.creator_id !== req.user!.id && req.user!.role !== "ADMIN") return res.status(403).json({ success: false, message: "Only the hub creator or an admin can delete it" });
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -1679,7 +1679,7 @@ router.delete("/pulse/communities/:id", authenticate, async (req: Request, res: 
 router.post("/pulse/communities/:id/leave", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const c = await findCommunity(String(req.params.id));
-  if (!c) return res.status(404).json({ success: false, message: "Community not found" });
+  if (!c) return res.status(404).json({ success: false, message: "Hub not found" });
   await pool.query(`DELETE FROM pulse_community_members WHERE community_slug=$1 AND user_id=$2`, [c.slug, req.user!.id]);
   ok(res, { slug: c.slug, joined: false });
 });
@@ -1693,7 +1693,7 @@ router.post("/pulse/reports", authenticate, async (req: Request, res: Response) 
   const targetId = String(req.body.targetId).trim();
   const table: Record<string, string> = { POST: "pulse_posts", COMMENT: "pulse_comments", USER: "users", MISSION: "pulse_missions" };
   if (targetType === "COMMUNITY") {
-    if (!(await findCommunity(targetId))) return res.status(404).json({ success: false, message: "Community not found" });
+    if (!(await findCommunity(targetId))) return res.status(404).json({ success: false, message: "Hub not found" });
   } else {
     if (!isUuid(targetId)) return res.status(400).json({ success: false, message: "targetId must be a valid id" });
     const t = await pool.query(`SELECT id FROM ${table[targetType]} WHERE id=$1`, [targetId]);

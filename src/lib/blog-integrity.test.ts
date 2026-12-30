@@ -189,7 +189,7 @@ describe("blog premium design", () => {
       expect(html, f).toContain("gg-progress");
     }
     const css = readFileSync(resolve(PUBLIC, "css/blog.css"), "utf8");
-    expect(css).toContain("Syne");
+    expect(css).toContain("Inter");
     expect(css).toContain("#6C3FE8");
     expect(css).toContain(".blog-card");
     expect(css).toContain("prefers-reduced-motion");

@@ -30,10 +30,10 @@
   }
 
   function ensureCss() {
-    if (!document.querySelector('link[href*="Syne"]')) {
+    if (!document.querySelector('link[href*="Inter"]')) {
       var fl = document.createElement('link');
       fl.rel = 'stylesheet';
-      fl.href = 'https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap';
+      fl.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
       document.head.appendChild(fl);
     }
     if (el('gritObCss')) return;
@@ -44,13 +44,13 @@
       '#gritOb.open{display:flex}' +
       '#gritOb .bd{position:absolute;inset:0;background:rgba(24,16,48,.52);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
       '#gritOb .card{position:relative;background:#fff;color:#17151D;border:1px solid #EEE7FF;border-radius:22px;width:560px;max-width:100%;max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 28px 70px rgba(53,28,120,.30);padding:24px 26px 18px}' +
-      '#gritOb .brand{font-family:Syne,sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:-.04em;text-align:center;line-height:1.1;margin-bottom:2px}' +
+      '#gritOb .brand{font-family:Inter,sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:-.04em;text-align:center;line-height:1.1;margin-bottom:2px}' +
       '#gritOb .brand span{color:#0A0A0F}' +
       '#gritOb .brand span+span{color:#6C3FE8}' +
       '#gritOb .prog{height:5px;background:#EDE7FB;border-radius:99px;margin:12px 0 8px;overflow:hidden}' +
       '#gritOb .prog i{display:block;height:100%;background:linear-gradient(90deg,#6C3FE8,#8B5CF6);border-radius:99px;transition:width .25s}' +
       '#gritOb .steplbl{font-size:12px;color:#6B6780;text-align:center;margin-bottom:14px}' +
-      '#gritOb h3{margin:0 0 4px;font-size:20px;line-height:1.25;font-family:Syne,sans-serif;letter-spacing:-.02em;color:#0A0A0F}' +
+      '#gritOb h3{margin:0 0 4px;font-size:20px;line-height:1.25;font-family:Inter,sans-serif;letter-spacing:-.02em;color:#0A0A0F}' +
       '#gritOb .sub{margin:0 0 16px;font-size:13.5px;color:#6B6780;line-height:1.5}' +
       '#gritOb .fld{margin-bottom:14px}' +
       '#gritOb label{display:block;font-size:12px;font-weight:700;color:#3D3658;margin-bottom:6px}' +
@@ -80,7 +80,7 @@
       '#gritOb .add:hover{border-color:#6C3FE8;color:#6C3FE8;background:#F4F0FF}' +
       '#gritOb .sample{border:1px solid #EDE7FB;background:#FBFAFF;border-radius:16px;padding:14px;margin-bottom:10px;position:relative}' +
       '#gritOb .sample .del{position:absolute;top:10px;right:10px;height:32px;width:32px;min-width:32px}' +
-      '#gritOb .sample h4{margin:0 0 10px;font-size:13px;color:#3D3658;font-family:Syne,sans-serif;letter-spacing:-.01em}' +
+      '#gritOb .sample h4{margin:0 0 10px;font-size:13px;color:#3D3658;font-family:Inter,sans-serif;letter-spacing:-.01em}' +
       '#gritOb .err{min-height:18px;font-size:12.5px;color:#E11D48;text-align:center;margin-top:4px}' +
       '#gritOb .ok{color:#0F7A5A}' +
       '#gritOb .drop{border:1.5px dashed #D9CCFF;background:#FBFAFF;border-radius:16px;padding:20px 16px;text-align:center;cursor:pointer;font-family:inherit}' +

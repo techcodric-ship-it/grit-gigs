@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Admin Panel — Grit&amp;Gigs</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 .adm-skel{padding:8px 2px}.adm-skel span{display:block;height:14px;border-radius:7px;margin:0 0 12px;background:linear-gradient(100deg,#ece8fa 40%,#f8f5ff 50%,#e2d9fb 60%);background-size:200% 100%;animation:admShimmer 1.3s ease-in-out infinite}@keyframes admShimmer{from{background-position:180% 0}to{background-position:-80% 0}}@media(prefers-reduced-motion:reduce){.adm-skel span{animation:none}}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -25,15 +25,15 @@
   font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 }
 html,body{height:100%;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
-h1,h2,h3,h4{font-family:'Syne',sans-serif;letter-spacing:-.02em;}
+h1,h2,h3,h4{font-family:'Inter',sans-serif;letter-spacing:-.02em;}
 a{text-decoration:none;color:inherit;}
 #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0A0A0F 0%,#1C1C2E 100%);position:relative;overflow:hidden;}
 #loginScreen::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:rgba(108,63,232,.15);top:-100px;right:-100px;}
 #loginScreen::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(232,160,32,.06);bottom:-80px;left:-80px;}
 .login-card{background:var(--white);border-radius:var(--rxl);padding:40px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative;z-index:1;margin:16px;}
 .login-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
-.login-logo .lm{width:auto;min-width:44px;height:44px;padding:0 8px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:0 1px 2px rgba(0,0,0,.03);display:flex;align-items:center;justify-content:center;gap:1px;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.04em;}
-.login-logo .lt{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:-.04em;color:#0A0A0F;}
+.login-logo .lm{width:auto;min-width:44px;height:44px;padding:0 8px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:0 1px 2px rgba(0,0,0,.03);display:flex;align-items:center;justify-content:center;gap:1px;font-family:'Inter',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.04em;}
+.login-logo .lt{font-family:'Inter',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:-.04em;color:#0A0A0F;}
 .login-title{font-size:1.4rem;margin-bottom:2px;}
 .login-sub{font-size:.8rem;color:var(--muted);margin-bottom:22px;line-height:1.5;}
 .login-divider{height:1px;background:var(--bd);margin:18px 0;}
@@ -58,8 +58,8 @@ a{text-decoration:none;color:inherit;}
 /* ── SIDEBAR ── */
 .sb{width:var(--fw);flex-shrink:0;background:var(--ink2);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
 .sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:9px;}
-.lm2{width:auto;min-width:32px;padding:0 6px;height:32px;border-radius:8px;background:white;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:12px;color:#0A0A0F;}
-.lt2{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;color:#fff;}
+.lm2{width:auto;min-width:32px;padding:0 6px;height:32px;border-radius:8px;background:white;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:800;font-size:12px;color:#0A0A0F;}
+.lt2{font-family:'Inter',sans-serif;font-weight:700;font-size:.9rem;color:#fff;}
 .sb-nav{flex:1;padding:10px 8px;overflow-y:auto;}
 .ns{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.2);padding:10px 10px 4px;}
 .ni{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:var(--r);font-size:.82rem;font-weight:500;color:rgba(255,255,255,0.5);cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left;margin-bottom:1px;text-decoration:none;}
@@ -72,12 +72,12 @@ a{text-decoration:none;color:inherit;}
 .ni.danger:hover{background:rgba(255,50,50,.1);color:#ff6b6b;}
 .sb-foot{padding:10px 8px;border-top:1px solid rgba(255,255,255,.06);}
 .uc{display:flex;align-items:center;gap:8px;padding:8px 10px;}
-.av{width:28px;height:28px;border-radius:50%;background:var(--vl);color:var(--violet);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:9px;font-weight:700;flex-shrink:0;}
+.av{width:28px;height:28px;border-radius:50%;background:var(--vl);color:var(--violet);display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-size:9px;font-weight:700;flex-shrink:0;}
 .un{font-size:.78rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
 /* ── TOPBAR ── */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(244,243,239,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;}
-.topbar-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;}
+.topbar-title{font-family:'Inter',sans-serif;font-size:.95rem;font-weight:700;}
 .main{margin-left:var(--fw);flex:1;min-height:100vh;display:flex;flex-direction:column;}
 .pb{flex:1;padding:22px 26px;}
 
@@ -109,7 +109,7 @@ a{text-decoration:none;color:inherit;}
 .card{background:var(--white);border-radius:var(--rl);border:1px solid var(--bd);padding:20px;transition:box-shadow .2s;}
 .card:hover{box-shadow:var(--sh);}
 .card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
-.card-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;color:var(--ink);}
+.card-title{font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;color:var(--ink);}
 
 /* ── STAT GRID ── */
 .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
@@ -117,7 +117,7 @@ a{text-decoration:none;color:inherit;}
 .sc:hover{box-shadow:var(--shm);}
 .sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--violet),#A78BFA);border-radius:var(--rl) var(--rl) 0 0;}
 .sl{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:9px;}
-.sv{font-family:'Syne',sans-serif;font-size:1.85rem;font-weight:800;color:var(--ink);line-height:1;}
+.sv{font-family:'Inter',sans-serif;font-size:1.85rem;font-weight:800;color:var(--ink);line-height:1;}
 
 /* ── TABLES ── */
 .tbl{width:100%;border-collapse:collapse;}
@@ -138,9 +138,9 @@ a{text-decoration:none;color:inherit;}
 .user-header-card::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(108,63,232,.2);top:-60px;right:-40px;}
 .user-header-card::after{content:'';position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(232,160,32,.08);bottom:-30px;left:-20px;}
 .uhc-content{position:relative;z-index:1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-.uhc-av{width:48px;height:48px;border-radius:50%;background:var(--vl);color:var(--violet);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;flex-shrink:0;}
+.uhc-av{width:48px;height:48px;border-radius:50%;background:var(--vl);color:var(--violet);display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-size:16px;font-weight:700;flex-shrink:0;}
 .uhc-info{flex:1;min-width:0;}
-.uhc-name{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;}
+.uhc-name{font-family:'Inter',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;}
 .uhc-email{font-size:.78rem;color:rgba(255,255,255,.5);margin-top:2px;}
 .uhc-badges{display:flex;gap:6px;flex-wrap:wrap;}
 
@@ -166,14 +166,14 @@ a{text-decoration:none;color:inherit;}
 .ig .igv{font-size:.82rem;font-weight:600;color:var(--ink);word-break:break-all;}
 .stat-mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0;}
 .smc{background:var(--white);border-radius:var(--r);padding:10px;text-align:center;border:1px solid var(--bd);}
-.smc .n{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--ink);}
+.smc .n{font-family:'Inter',sans-serif;font-size:1.2rem;font-weight:800;color:var(--ink);}
 .smc .l{font-size:.65rem;color:var(--muted);margin-top:2px;}
 
 /* ── MISC ── */
 .ps{display:none;}.ps.active{display:block;}
 .empty{text-align:center;padding:40px 16px;}
 .empty-icon{font-size:36px;margin-bottom:10px;opacity:.5;}
-.empty-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.empty-title{font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;color:var(--ink);margin-bottom:4px;}
 .empty-sub{font-size:.76rem;color:var(--muted);}
 .action-bar{display:flex;gap:6px;flex-wrap:wrap;}
 .pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;}
@@ -181,7 +181,7 @@ a{text-decoration:none;color:inherit;}
 .wallet-card-mini{background:linear-gradient(135deg,var(--ink2) 60%,#2D1F6E);border-radius:var(--rm);padding:16px;color:#fff;position:relative;overflow:hidden;}
 .wallet-card-mini::before{content:'';position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(108,63,232,.25);top:-30px;right:-20px;}
 .wallet-card-mini .wlbl{font-size:.6rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;position:relative;z-index:1;}
-.wallet-card-mini .wval{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;position:relative;z-index:1;}
+.wallet-card-mini .wval{font-family:'Inter',sans-serif;font-size:1.4rem;font-weight:800;position:relative;z-index:1;}
 
 /* ── MOBILE TOGGLE ── */
 .mob-toggle{display:none;position:fixed;top:11px;left:11px;z-index:200;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7C4DFF,#6C3FE8);box-shadow:0 8px 20px rgba(108,63,232,.32);border:none;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
@@ -393,7 +393,7 @@ select.fi{width:auto}
     </button>
   </nav>
   <div class="sb-foot" style="border-top:1px solid var(--bd);padding:10px 14px;display:flex;align-items:center;gap:8px;">
-    <div id="adminAvatar" onclick="document.getElementById('adminPhotoInput').click()" title="Change profile photo" style="width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;gap:0;font-family:'Syne',sans-serif;font-weight:800;font-size:10px;color:#0A0A0F;flex-shrink:0;letter-spacing:-.3px;cursor:pointer;overflow:hidden;position:relative;"><span style="color:#0A0A0F;">G</span><span style="color:#7C3AED;">&amp;G</span></div>
+    <div id="adminAvatar" onclick="document.getElementById('adminPhotoInput').click()" title="Change profile photo" style="width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;gap:0;font-family:'Inter',sans-serif;font-weight:800;font-size:10px;color:#0A0A0F;flex-shrink:0;letter-spacing:-.3px;cursor:pointer;overflow:hidden;position:relative;"><span style="color:#0A0A0F;">G</span><span style="color:#7C3AED;">&amp;G</span></div>
     <input type="file" id="adminPhotoInput" accept="image/*" style="display:none;" onchange="uploadAdminPhoto(this)"/>
     <div style="min-width:0;">
       <div style="font-weight:600;font-size:.78rem;">Grit&Gigs Admin</div>
@@ -420,10 +420,10 @@ select.fi{width:auto}
     <h1 style="font-size:1.55rem;color:#fff;margin:0 0 6px;">Everything happening, in one screen</h1>
     <p style="font-size:.82rem;color:rgba(255,255,255,.78);margin:0;">Live counts from the database — skill barter, GritScore cards, payments and moderation queues. Nothing here is estimated.</p>
     <div id="overviewPulse" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;">
-      <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="users">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">Members</div></div>
-      <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="gsProActive">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">GritScore Pro live</div></div>
-      <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="gsScans">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">Scorecards</div></div>
-      <div style="min-width:110px;"><div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="kycPending">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">KYC waiting</div></div>
+      <div style="min-width:110px;"><div style="font-family:'Inter',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="users">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">Members</div></div>
+      <div style="min-width:110px;"><div style="font-family:'Inter',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="gsProActive">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">GritScore Pro live</div></div>
+      <div style="min-width:110px;"><div style="font-family:'Inter',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="gsScans">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">Scorecards</div></div>
+      <div style="min-width:110px;"><div style="font-family:'Inter',sans-serif;font-weight:800;font-size:1.7rem;line-height:1;" data-pulse="kycPending">—</div><div style="font-size:.66rem;color:rgba(255,255,255,.65);margin-top:3px;text-transform:uppercase;letter-spacing:.08em;">KYC waiting</div></div>
     </div>
   </div>
   <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">

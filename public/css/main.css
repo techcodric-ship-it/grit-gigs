@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* ═══════════════════════════════════════════════════════════
    GRIT&GIGS — Clean UI Design System
@@ -37,7 +37,7 @@
   --radius-lg: 18px;
   --radius-xl: 26px;
   --radius-pill: 100px;
-  --font-display: 'Syne', sans-serif;
+  --font-display: 'Inter', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -410,7 +410,7 @@ strong { color: var(--ink); font-weight: 600; }
 .footer-bottom p { font-size: .8rem; color: #85818e; }
 
 /* ── FOOTER LOGO — Grit black, &Gigs violet, one word (as index) ── */
-.footer .nav-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; letter-spacing: 0; }
+.footer .nav-logo { display: flex; align-items: center; gap: 9px; text-decoration: none; font-family: 'Inter', sans-serif; font-weight: 800; font-size: 1.1rem; letter-spacing: 0; }
 .footer .nav-logo-text { display: flex; align-items: center; }
 .footer .logo-text-black { color: #17151d; }
 .footer .logo-text-blue { color: #6C3FE8; margin-left: 0; }

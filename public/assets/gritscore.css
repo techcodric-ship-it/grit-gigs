@@ -6,7 +6,7 @@
    /gritscore/admin, /gritscore/referee and the public /score/:slug page.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   --gs-bg: #FFFFFF;
@@ -88,7 +88,7 @@ a:hover { text-decoration: underline; }
 }
 .gs-brand:hover { text-decoration: none; }
 /* Exact same logo as home/feed .topnav: single-box 32px mark (the SVG owns
-   the white box, no bordered tile around it), 10px gap, Syne 800 wordmark
+   the white box, no bordered tile around it), 10px gap, Inter 800 wordmark
    with black "Grit" and violet "&Gigs". */
 .gs-brand-mark {
   flex: 0 0 auto;
@@ -100,7 +100,7 @@ a:hover { text-decoration: underline; }
 .gs-brand-mark img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; display: block; }
 .gs-brand-mark svg { width: 18px; height: 18px; stroke: var(--gs-accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .gs-brand-text {
-  font-family: 'Syne', var(--gs-font-display);
+  font-family: 'Inter', var(--gs-font-display);
   font-weight: 800;
   font-size: 1.1rem;
   letter-spacing: -0.04em;
@@ -127,7 +127,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   border-radius: 99px;
   background: #6C3FE8;
   color: #fff;
-  font-family: 'Syne', var(--gs-font-display);
+  font-family: 'Inter', var(--gs-font-display);
   font-size: 8px;
   font-weight: 700;
   line-height: 14px;

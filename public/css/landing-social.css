@@ -23,7 +23,7 @@ main .hero-grid {
 main .hero-copy, main .hero-grid > div:first-child { max-width: 590px; }
 main .hero h1 {
   max-width: 590px !important;
-  font-family: Syne, Inter, sans-serif !important;
+  font-family: Inter, sans-serif !important;
   font-size: clamp(3rem, 5.4vw, 5rem) !important;
   line-height: .98 !important;
   letter-spacing: -.055em !important;
@@ -59,7 +59,7 @@ main .exchange-preview {
 }
 main .xp-top { border-bottom: 1px solid #F0EBFA; }
 main .xp-brand-mark { border-radius: 8px !important; background: #6C3FE8 !important; }
-main .xp-title { font-family: Syne, Inter, sans-serif !important; letter-spacing: -.035em !important; }
+main .xp-title { font-family: Inter, sans-serif !important; letter-spacing: -.035em !important; }
 main .xp-side { border-radius: 8px !important; }
 
 main .strip { background: #fff !important; border-color: #E7E1F0 !important; }
@@ -73,7 +73,7 @@ main .hook {
 }
 main .hook .wrap { max-width: 1120px !important; }
 main .hook-kicker { border-radius: 999px !important; }
-main .hook h2 { font-family: Syne, Inter, sans-serif !important; letter-spacing: -.04em !important; }
+main .hook h2 { font-family: Inter, sans-serif !important; letter-spacing: -.04em !important; }
 main .hook-lead { max-width: 760px; color: #6B6780 !important; }
 main .hook-mini { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 main .hook-mini div { border-radius: 8px !important; background: #FAF8FD !important; border: 1px solid #EDE7FB !important; color: #17151D !important; }
@@ -92,7 +92,7 @@ main section.block:nth-of-type(even) { background: #fff !important; }
 main section.block.soon { background: linear-gradient(180deg,#fff,#F7F3FF) !important; }
 main .sec-head { max-width: 760px !important; }
 main .sec-head h2, main .block h2, main .how h2, main .hook h2, main .cta h2 {
-  font-family: Syne, Inter, sans-serif !important;
+  font-family: Inter, sans-serif !important;
   letter-spacing: -.04em !important;
   color: #17151D !important;
 }
@@ -115,7 +115,7 @@ main .feat li, main .price li, main .use-card ul li { color: #4A4660 !important;
 main .split { align-items: center !important; }
 main .sp-media img { border-radius: 8px !important; box-shadow: 0 16px 40px rgba(53,28,120,.09) !important; }
 main .sp-badge { border-radius: 999px !important; }
-main .sp-body h2 { font-family: Syne, Inter, sans-serif !important; letter-spacing: -.035em !important; }
+main .sp-body h2 { font-family: Inter, sans-serif !important; letter-spacing: -.035em !important; }
 main .sp-link { border-bottom-color: #6C3FE8 !important; }
 
 main section.block.soon h2, main section.block.soon li { color: #17151D !important; }

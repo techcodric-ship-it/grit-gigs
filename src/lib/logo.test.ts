@@ -20,7 +20,7 @@ describe("single-box Grit&Gigs logo", () => {
     expect(svg).not.toMatch(/stroke=/);
   });
 
-  it("keeps Syne ExtraBold G&G glyphs in the brand colours", () => {
+  it("keeps ExtraBold G&G glyphs in the brand colours", () => {
     const svg = read("logo.svg");
     expect(svg).toMatch(/scale\(0\.6077 1\)/);
     expect(svg).toMatch(/fill="#0A0A0F"/);
@@ -86,7 +86,7 @@ describe("single-box Grit&Gigs logo", () => {
     expect(page).toMatch(/pcard-score-caption">Evidence score</);
     expect(page).toMatch(/gg-pricing-arc/);
     expect(css).toMatch(/\.pcard-score \{[^}]*backdrop-filter:blur\(7px\)/);
-    expect(css).toMatch(/\.pcard-score-main b \{ font:800 30px\/1 'Syne'/);
+    expect(css).toMatch(/\.pcard-score-main b \{ font:800 30px\/1 'Inter'/);
     expect(page).not.toMatch(/<small>of 900<\/small>/);
   });
 
