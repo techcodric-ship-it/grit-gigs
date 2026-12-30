@@ -2555,7 +2555,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-yellow-19) =====
+/* ===== Inter everywhere, long-name wrap (brand-yellow-20) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2568,3 +2568,28 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .profile-name{font-size:clamp(24px,3vw,30px);line-height:1.16;font-weight:800;
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
+
+/* ===== Join card spacing + premium avatar fallback (brand-yellow-20) =====
+   Google/Log in buttons sit inside the Join card with clear breathing
+   room on every side — never touching the card border. */
+.side-login{padding:18px;gap:11px;box-sizing:border-box}
+.side-login .btn.google-btn.side-google,.side-login .side-login-btn{
+  width:calc(100% - 4px);max-width:calc(100% - 4px);margin:0 2px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center}
+.side-login .btn.google-btn.side-google{padding-left:10px;padding-right:10px;gap:8px}
+/* Avatar fallback: dark premium disc, bold yellow letter, yellow ring.
+   Applies to every letter fallback (grad-a..e, top bar, rings, rows);
+   photo avatars keep their image untouched. */
+.avatar.grad-a,.avatar.grad-b,.avatar.grad-c,.avatar.grad-d,.avatar.grad-e,
+#topAvatar.grad-a,.ring .avatar,.suggest>.avatar,.profile-ring .avatar.lg,
+.rank-avatar .avatar,.community-card .avatar,.row-card .avatar{
+  background:radial-gradient(circle at 50% 40%,#2B2B2B 0%,#111111 62%,#FFC400 150%);
+  color:#FFC400;font-weight:800;letter-spacing:0;
+  text-shadow:0 1px 6px rgba(0,0,0,.45);
+  box-shadow:inset 0 0 0 2px rgba(255,196,0,.55),0 0 0 2px #FFFFFF,0 6px 16px rgba(17,17,17,.18)}
+.avatar.grad-b{background:radial-gradient(circle at 35% 30%,#2B2B2B 0%,#111111 60%,#FFC400 145%)}
+.avatar.grad-c{background:radial-gradient(circle at 65% 30%,#2B2B2B 0%,#111111 60%,#FFC400 145%)}
+.avatar.grad-d{background:radial-gradient(circle at 50% 65%,#2B2B2B 0%,#111111 60%,#FFC400 145%)}
+.avatar.grad-e{background:radial-gradient(circle at 30% 65%,#2B2B2B 0%,#111111 60%,#FFC400 145%)}
+.avatar:has(img){background:#111111;color:transparent;text-shadow:none}
+#topAvatar{color:#FFC400}
