@@ -58,7 +58,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   feed:{hasMore:false,nextCursor:null,offset:0,loading:false,loaded:false,error:null},
   comments:{},openComments:{},savedPosts:null,profileUser:null,thread:null,
   missionFilter:{q:"",category:"",minReward:"",sort:""},missionsLoaded:false,
-  bizTab:"dashboard",adminTab:"submissions",cache:{},cacheErr:{},loading:{},
+  bizTab:"dashboard",adminTab:"submissions",cache:{},cacheErr:{},cacheAt:{},loading:{},
   following:[],requested:[],followerIds:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all"},
   commQuery:"",msgQuery:"",search:null,savedMissionIds:[],savedCommunitySlugs:[],
@@ -96,15 +96,17 @@ function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll
  `<button role="tab" aria-selected="${state.tabs[group]===x[0]}" class="${state.tabs[group]===x[0]?"active":""}" data-tab="${group}:${x[0]}">${x[1]}</button>`).join("")}</div>`}
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-3" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-4" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
 function load(key,path,force=false){
   if(state.loading[key])return;
-  if(state.cache[key]!==undefined&&!force)return;
+  // Stale-while-revalidate: cached data renders instantly; refresh in the
+  // background only when older than 60s (or forced).
+  if(state.cache[key]!==undefined&&state.cache[key]!==null&&!force&&Date.now()-(state.cacheAt[key]||0)<60000)return;
   state.loading[key]=true;
-  api(path).then(d=>{state.cache[key]=d;delete state.cacheErr[key];if(key==="me"&&d){state.me=d;
+  api(path).then(d=>{state.cache[key]=d;state.cacheAt[key]=Date.now();delete state.cacheErr[key];if(key==="me"&&d){state.me=d;
       if(d.unreadNotifications!==undefined)state.unread.notifications=Number(d.unreadNotifications);
       if(d.unreadMessages!==undefined)state.unread.messages=Number(d.unreadMessages)}
       if(key.startsWith("notifications:")&&state.view==="notifications"){asList(d?.notifications||d).forEach(r=>r.is_read=true);markAllNotificationsRead()}
@@ -112,7 +114,7 @@ function load(key,path,force=false){
     .catch(e=>{state.cacheErr[key]=e.message;if(state.cache[key]===undefined)state.cache[key]=null})
     .finally(()=>{state.loading[key]=false;render()});
 }
-function invalidate(...keys){keys.forEach(k=>{delete state.cache[k];delete state.cacheErr[k]})}
+function invalidate(...keys){keys.forEach(k=>{delete state.cache[k];delete state.cacheErr[k];delete state.cacheAt[k]})}
 function invalidatePrefix(prefix){Object.keys(state.cache).concat(Object.keys(state.cacheErr)).forEach(k=>{if(k.startsWith(prefix)){delete state.cache[k];delete state.cacheErr[k]}})}
 const isMissionSaved=m=>!!(m&&(m.saved_by_me||m.saved))||state.savedMissionIds.map(String).includes(String(m?.id));
 const isCommunitySaved=c=>!!(c&&c.saved)||state.savedCommunitySlugs.includes(c?.slug);
@@ -224,7 +226,7 @@ function heroHtml(){
  <button class="btn hero-ghost" data-go="communities">Join Communities</button>${signedIn()?"":googleBtn("hero-google")}</div>
  <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
  <div class="hero-art"><span class="float-chip fc1">${icon("users")}</span><span class="float-chip fc2">${icon("message")}</span><span class="float-chip fc3">${icon("briefcase")}</span>
- <img src="/pulse/logo-mark.png?v=brand-yellow-3" alt="" class="hero-mark"></div></section>`;
+ <img src="/pulse/logo-mark.png?v=brand-yellow-4" alt="" class="hero-mark"></div></section>`;
 }
 function composerHtml(){
  const u=state.me?.user||state.me||{};
@@ -406,10 +408,23 @@ function viewSaved(){
   ${tabs}
   ${tab==="posts"?postsHtml:tab==="communities"?commHtml:tab==="missions"?missHtml:allHtml}`;
 }
-function communityOptions(selected=""){
-  if(!state.communities.length)return `<option value="">No communities yet</option>`;
-  return state.communities.map(c=>`<option value="${esc(c.slug)}" ${c.slug===selected?"selected":""}>${esc(c.name)}</option>`).join("");
+/* Custom dropdown (black/yellow) replacing native selects in Share/Ask/Campaign.
+   Hidden input keeps the same name/value, so form payloads are unchanged. */
+function customSelect(name,options,selected="",emptyHtml=""){
+  const cur=options.find(o=>String(o.value)===String(selected))||options[0]||null;
+  return `<div class="cselect" data-cselect>
+   <input type="hidden" name="${esc(name)}" value="${esc(cur?cur.value:"")}">
+   <button type="button" class="cselect-btn" data-cselect-btn aria-haspopup="listbox" aria-expanded="false">
+    <span class="cselect-label">${cur?esc(cur.label):"Select"}</span>${icon("down")}</button>
+   <div class="cselect-menu" role="listbox" hidden>
+    ${options.length?options.map(o=>`<button type="button" role="option" aria-selected="${cur&&String(o.value)===String(cur.value)}" class="cselect-opt${cur&&String(o.value)===String(cur.value)?" selected":""}" data-cselect-opt="${esc(o.value)}"><span>${esc(o.label)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</span>${icon("check")}</button>`).join(""):emptyHtml}
+   </div></div>`;
 }
+function communitySelect(selected=""){
+  return customSelect("community",state.communities.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),selected,
+   `<div class="cselect-empty">${icon("users")}<b>No communities yet</b><span>Create the first community to post in.</span><button type="button" class="btn small" data-create-community>Create community</button></div>`);
+}
+function closeCSelects(except=null){$$("[data-cselect]").forEach(w=>{if(w!==except){w.classList.remove("open");const m=w.querySelector(".cselect-menu");if(m)m.hidden=true;w.querySelector("[data-cselect-btn]")?.setAttribute("aria-expanded","false")}})}
 function viewAsk(){
   const key="ask:"+state.tabs.ask;
   load(key,"/pulse/posts?kind=QUESTION&sort="+state.tabs.ask+"&limit=30");
@@ -420,7 +435,7 @@ function viewAsk(){
   ${signedIn()?`<div class="card ask-card" style="margin-bottom:16px"><form class="form" id="askForm">
     <div class="field"><label>Your question</label><input name="title" required maxlength="140" placeholder="Example: Best laptop service centre in Anna Nagar?"></div>
     <div class="field"><label>Details</label><textarea name="body" rows="3" placeholder="Add budget, area, deadline or what you already tried."></textarea></div>
-    <div class="field"><label>Community</label><select name="community" required>${communityOptions(state.community||"")}</select></div>
+    <div class="field"><label>Community</label>${communitySelect(state.community||"")}</div>
     <button class="btn">Post question</button></form></div>`
   :`<div class="card" style="margin-bottom:16px"><p>Log in to ask the community.</p><button class="btn" data-auth="login">Log in</button></div>`}
   ${tabsHtml("ask",[["recent","Recent"],["unanswered","Unanswered"],["popular","Popular"]])}
@@ -450,7 +465,7 @@ function viewCreate(){
    <div class="field"><label for="shareTitle">Title</label><input id="shareTitle" name="title" required maxlength="140" placeholder="Write a clear title"></div>
    <div class="field"><label for="shareBody">Caption</label><textarea id="shareBody" name="body" rows="4" placeholder="What should people know?"></textarea></div>
    <div class="share-grid">
-    <div class="field"><label for="shareCommunity">Community</label><select id="shareCommunity" name="community" required>${communityOptions(state.community||"")}</select></div>
+    <div class="field"><label>Community</label>${communitySelect(state.community||"")}</div>
     <div class="field"><label>Photos or video</label>
      <label class="upload-btn">${icon("camera")}<span class="upload-label">Add photos or video</span><span class="upload-count" id="uploadCount"></span>
      <input name="mediaFiles" type="file" accept="image/*,video/*" multiple hidden></label>
@@ -700,7 +715,7 @@ function viewLeaderboard(){
 /* ---------- Profile (own + other users), settings ---------- */
 function profileHeader(u,stats,actions){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
-  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-3" alt="" class="cover-mark"></div>
+  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png?v=brand-yellow-4" alt="" class="cover-mark"></div>
   <div class="profile-head"><span class="ring profile-ring" style="width:96px;height:96px">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span>
   <div class="grow"><h1 style="margin:0;font:800 28px Syne,sans-serif">${esc(name)}${u.is_verified||u.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""}</h1>
   <div class="meta">${esc(u.bio||"PULSE contributor")}${u.city?" · "+esc(u.city):""}</div>
@@ -713,10 +728,17 @@ function profileHeader(u,stats,actions){
 }
 function viewProfile(){
   if(!signedIn())return needLogin("Profile");
-  load("me","/pulse/me");const gate=cacheView("me","Loading your profile.");if(gate)return head("Profile","","")+gate;
-  const me=state.cache.me;state.me=me;const u=me.user||{},g=me.gritScore||{};
+  // Lite payload + follow requests in parallel; render instantly from the
+  // bootstrap identity while fresh data loads (no full-page Loading card).
+  load("me","/pulse/me?lite=1");load("followRequests","/pulse/me/follow-requests");
+  if(state.cache.me===undefined&&state.me){
+    const b=state.me;const nm=b.name||"Member";const parts=nm.split(" ");
+    state.cache.me={user:{id:b.id,first_name:parts[0]||"",last_name:parts.slice(1).join(" "),profile_photo:b.avatar,bio:"PULSE contributor",followers_count:state.followerIds.length,following_count:state.following.length,posts_count:state.posts.filter(p=>isMine(p)).length},
+      gritScore:{score:typeof b.gritScore==="object"?b.gritScore?.score:b.gritScore,stats:{posts:state.posts.filter(p=>isMine(p)).length}},_stale:true};
+  }
+  const gate=cacheView("me","Loading your profile.");if(gate)return head("Profile","","")+gate;
+  const me=state.cache.me;if(!me._stale)state.me=me;const u=me.user||{},g=me.gritScore||{};
   const myPosts=state.posts.filter(p=>isMine(p));
-  load("followRequests","/pulse/me/follow-requests");
   const fr=state.cache.followRequests||{};const incoming=asList(fr.incoming);
   return `${profileHeader(u,{posts:g.stats?.posts??u.posts_count,followers:u.followers_count,following:u.following_count,score:g.score},
     `<button class="btn small" data-go="gritscore">View GritScore</button>
@@ -755,9 +777,9 @@ function viewUserProfile(){
 }
 function viewSettings(){
   if(!signedIn())return needLogin("Settings");
-  load("me","/pulse/me");load("settings","/pulse/me/settings");bizPlan();
-  const gate=cacheView("me","Loading settings.");if(gate)return head("Settings","Your account","")+gate;
-  const me=state.cache.me;state.me=me;const u=me.user||{};
+  load("meFull","/pulse/me");load("settings","/pulse/me/settings");bizPlan();
+  const gate=cacheView("meFull","Loading settings.");if(gate)return head("Settings","Your account","")+gate;
+  const me=state.cache.meFull;const u=me.user||{};
   const st=state.cache.settings||me.settings||{};const nt=st.notifications||{};
   return `${head("Settings","Manage your account, privacy and preferences.","Light theme is on. Privacy and notifications are in your control.")}
   <nav class="settings-menu" aria-label="Settings sections">
@@ -1200,7 +1222,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-3" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-4" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1313,7 +1335,7 @@ function viewCreateCampaign(){
     <div class="camp-grid">
      <div class="field"><label>Business / Organization Name <em>*</em></label><input name="business" placeholder="Your brand"></div>
      <div class="field"><label>Campaign Title <em>*</em></label><input name="title" required placeholder="Competitor price check in your city"></div>
-     <div class="field"><label>Campaign Category <em>*</em></label><select name="category">${cats.map(c=>`<option>${c}</option>`).join("")}</select></div>
+     <div class="field"><label>Campaign Category <em>*</em></label>${customSelect("category",cats.map(c=>({value:c,label:c})),cats[0])}</div>
      <div class="field"><label>Campaign Type <em>*</em></label><div class="type-pills">${types.map((t,i)=>`<label class="type-pill"><input type="radio" name="type" value="${t[0]}" ${i===0?"checked":""}><span>${icon(t[1])}${t[0]}</span></label>`).join("")}</div></div>
      <div class="field"><label>Location / Coverage</label><input name="location" value="Online" placeholder="Online or city, area"></div>
      <div class="field"><label>Target Audience <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="audience" placeholder="Students, freelancers, shoppers..." ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro. <button type="button" class="linkbtn" data-upgrade>Upgrade</button></small>`:""}</div>
@@ -1331,7 +1353,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-3" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-4" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1555,15 +1577,23 @@ async function bootstrap(){
   render();
   loadHome();
   loadExplore(state.tabs.explore);
-  if(signedIn()&&!state.me)load("me","/pulse/me");
+  if(signedIn())(window.requestIdleCallback||setTimeout)(()=>load("me","/pulse/me?lite=1"),800);
   if(!state.leaderboard.length)load("leaderboard:overall","/pulse/leaderboard?period=overall&scope=overall");
   /* Fresh paginated feed replaces bootstrap slice when the endpoint answers. */
   loadFeed(true);
 }
 
 /* ---------- Actions: API first, UI updates only on success ---------- */
-async function refreshMe(){invalidate("me");load("me","/pulse/me",true)}
+async function refreshMe(){invalidate("me");load("me","/pulse/me?lite=1",true)}
 document.addEventListener("click",async e=>{
+  const csBtn=e.target.closest("[data-cselect-btn]");
+  if(csBtn){const w=csBtn.closest("[data-cselect]");const menu=w.querySelector(".cselect-menu");const open=menu.hidden;closeCSelects(w);menu.hidden=!open;w.classList.toggle("open",open);csBtn.setAttribute("aria-expanded",String(open));if(open)menu.querySelector(".cselect-opt.selected,.cselect-opt")?.focus();return}
+  const csOpt=e.target.closest("[data-cselect-opt]");
+  if(csOpt){const w=csOpt.closest("[data-cselect]");w.querySelector("input[type=hidden]").value=csOpt.dataset.cselectOpt;
+    w.querySelector(".cselect-label").textContent=csOpt.querySelector("span").firstChild.textContent;
+    w.querySelectorAll(".cselect-opt").forEach(o=>{o.classList.toggle("selected",o===csOpt);o.setAttribute("aria-selected",String(o===csOpt))});
+    closeCSelects();w.querySelector("[data-cselect-btn]").focus();return}
+  if(!e.target.closest("[data-cselect]"))closeCSelects();
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
@@ -2052,4 +2082,10 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- Init ---------- */
 render();
+document.addEventListener("keydown",e=>{
+  const w=e.target.closest?.("[data-cselect]");
+  if(e.key==="Escape"&&w){closeCSelects();w.querySelector("[data-cselect-btn]")?.focus()}
+  if(w&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();const opts=[...w.querySelectorAll(".cselect-opt")];if(!opts.length)return;
+    const i=opts.indexOf(document.activeElement);const n=e.key==="ArrowDown"?Math.min(opts.length-1,i+1):Math.max(0,i-1);opts[n<0?0:n].focus()}
+});
 bootstrap().then(()=>{const q=new URLSearchParams(location.search);if(q.get("login")==="1"&&!signedIn())authModal("login");if(q.get("google_error"))toast("Google sign-in failed. Please try again.")});

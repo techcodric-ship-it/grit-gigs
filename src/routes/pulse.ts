@@ -242,6 +242,10 @@ CREATE INDEX IF NOT EXISTS pulse_submissions_user_status_idx ON pulse_submission
 CREATE INDEX IF NOT EXISTS pulse_missions_status_category_idx ON pulse_missions(status,category);
 CREATE INDEX IF NOT EXISTS pulse_messages_pair_created_idx ON pulse_messages(sender_id,recipient_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS pulse_members_user_idx ON pulse_community_members(user_id);
+CREATE INDEX IF NOT EXISTS pulse_posts_user_status_created_idx ON pulse_posts(user_id,status,created_at DESC);
+CREATE INDEX IF NOT EXISTS pulse_comments_user_idx ON pulse_comments(user_id);
+CREATE INDEX IF NOT EXISTS pulse_messages_recipient_unread_idx ON pulse_messages(recipient_id) WHERE read_at IS NULL;
+CREATE INDEX IF NOT EXISTS notifications_user_unread_idx ON notifications(user_id) WHERE is_read=false;
 
 -- Communities are user-created only. Remove the exact placeholder rows that
 -- earlier builds seeded (creator_id IS NULL + exact slug/name/title/description),
@@ -471,17 +475,15 @@ async function gritScoreFor(userId: string, db: Db = pool as unknown as Db) {
    (SELECT COALESCE(SUM(like_count),0)::int FROM pulse_posts WHERE user_id=$1) likes,
    (SELECT COALESCE(SUM(vote_score),0)::int FROM pulse_posts WHERE user_id=$1) votes`, [userId]);
   const pulse = computeGritScore(r.rows[0]);
-  let legacyScanScore: number | null = null, bartersCompleted = 0, reviewsReceived = 0;
-  try {
-    const scan = await db.query(`SELECT score FROM gritscore_scans WHERE user_id=$1 AND score IS NOT NULL ORDER BY updated_at DESC LIMIT 1`, [userId]);
-    legacyScanScore = scan.rows[0]?.score ?? null;
-  } catch { /* legacy table absent in some environments */ }
-  try {
-    const b = await db.query(`SELECT
+  // Legacy lookups in parallel (was 2 extra sequential round-trips per call).
+  const [scan, b] = await Promise.all([
+    db.query(`SELECT score FROM gritscore_scans WHERE user_id=$1 AND score IS NOT NULL ORDER BY updated_at DESC LIMIT 1`, [userId]).catch(() => null),
+    db.query(`SELECT
       (SELECT COUNT(*)::int FROM barter_matches WHERE status='COMPLETED' AND (user1_id=$1 OR user2_id=$1)) barters,
-      (SELECT COUNT(*)::int FROM reviews WHERE reviewee_id=$1) reviews`, [userId]);
-    bartersCompleted = b.rows[0]?.barters ?? 0; reviewsReceived = b.rows[0]?.reviews ?? 0;
-  } catch { /* legacy tables absent */ }
+      (SELECT COUNT(*)::int FROM reviews WHERE reviewee_id=$1) reviews`, [userId]).catch(() => null),
+  ]);
+  const legacyScanScore: number | null = scan?.rows[0]?.score ?? null;
+  const bartersCompleted = b?.rows[0]?.barters ?? 0, reviewsReceived = b?.rows[0]?.reviews ?? 0;
   const bonus = barterBonusFor(bartersCompleted, reviewsReceived);
   const score = Math.max(300, Math.min(900, Math.max(legacyScanScore ?? 0, pulse.score + bonus)));
   return { score, breakdown: pulse.breakdown, stats: r.rows[0],
@@ -816,16 +818,25 @@ router.get("/pulse/search", optionalAuth, async (req: Request, res: Response) =>
 // ---- Profile, settings, GritScore, wallet ----
 router.get("/pulse/me", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const [u,w,set,gs,wd] = await Promise.all([
-    pool.query(`SELECT id,email,first_name,last_name,profile_photo,bio,city,skills_offered,skills_needed,role,created_at FROM users WHERE id=$1`,[req.user!.id]),
-    pool.query(`SELECT balance,total_earned,total_withdrawn FROM freelance_wallets WHERE user_id=$1`,[req.user!.id]),
-    pool.query(`SELECT prefs FROM pulse_settings WHERE user_id=$1`,[req.user!.id]),
+  // ?lite=1 = profile screen: user + score + counts only. The full payload
+  // (wallet, withdrawals, 50-row ledger, settings) made Profile wait on data
+  // it never renders. Everything runs in parallel (was 3 sequential awaits).
+  const lite = req.query.lite === "1" || req.query.lite === "true";
+  const empty = Promise.resolve({ rows: [] as any[] });
+  const [u,w,set,gs,wd,pending,unread,ledgerRows] = await Promise.all([
+    pool.query(`SELECT id,email,first_name,last_name,profile_photo,bio,city,skills_offered,skills_needed,role,created_at,
+      (SELECT COUNT(*)::int FROM pulse_follows WHERE followee_id=users.id AND status='ACCEPTED') AS followers_count,
+      (SELECT COUNT(*)::int FROM pulse_follows WHERE follower_id=users.id AND status='ACCEPTED') AS following_count,
+      (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=users.id AND status='ACTIVE') AS posts_count
+      FROM users WHERE id=$1`,[req.user!.id]),
+    lite ? empty : pool.query(`SELECT balance,total_earned,total_withdrawn FROM freelance_wallets WHERE user_id=$1`,[req.user!.id]),
+    lite ? empty : pool.query(`SELECT prefs FROM pulse_settings WHERE user_id=$1`,[req.user!.id]),
     gritScoreFor(req.user!.id),
-    pool.query(`SELECT id,amount,upi_id,status,created_at FROM withdrawal_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20`,[req.user!.id]),
+    lite ? empty : pool.query(`SELECT id,amount,upi_id,status,created_at FROM withdrawal_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20`,[req.user!.id]),
+    lite ? Promise.resolve({rows:[{amt:0}]}) : pool.query(`SELECT COALESCE(SUM(m.reward_inr),0)::int AS amt FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND s.status='IN_REVIEW'`,[req.user!.id]),
+    pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL) AS messages,(SELECT COUNT(*)::int FROM notifications WHERE user_id=$1 AND is_read=false) AS notifications`,[req.user!.id]),
+    lite ? empty : pool.query(`SELECT id,kind,amount_inr,method,reference,note,campaign_id,mission_id,created_at FROM pulse_ledger WHERE user_id=$1 ORDER BY created_at DESC LIMIT 50`,[req.user!.id]),
   ]);
-  const pending=await pool.query(`SELECT COALESCE(SUM(m.reward_inr),0)::int AS amt FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND s.status='IN_REVIEW'`,[req.user!.id]);
-  const unread=await pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL) AS messages,(SELECT COUNT(*)::int FROM notifications WHERE user_id=$1 AND is_read=false) AS notifications`,[req.user!.id]);
-  const ledgerRows=await pool.query(`SELECT id,kind,amount_inr,method,reference,note,campaign_id,mission_id,created_at FROM pulse_ledger WHERE user_id=$1 ORDER BY created_at DESC LIMIT 50`,[req.user!.id]);
   ok(res,{unreadMessages:unread.rows[0].messages,unreadNotifications:unread.rows[0].notifications,ledger:ledgerRows.rows,user:u.rows[0],wallet:{balance:Number(w.rows[0]?.balance??0),totalEarned:Number(w.rows[0]?.total_earned??0),totalWithdrawn:Number(w.rows[0]?.total_withdrawn??0),pendingReview:pending.rows[0].amt,withdrawals:wd.rows},settings:mergePulseSettings(set.rows[0]?.prefs),gritScore:gs});
 });
 router.put("/pulse/me/profile", authenticate, async (req: Request, res: Response) => {
@@ -2027,13 +2038,16 @@ router.get("/pulse/me/gritscore", authenticate, async (req: Request, res: Respon
       (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='REJECTED' AND updated_at>now()-interval '30 days') AS rejected,
       (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=$1 AND status='ACTIVE' AND created_at>now()-interval '30 days') AS posts,
       (SELECT COUNT(*)::int FROM pulse_comments WHERE user_id=$1 AND created_at>now()-interval '30 days') AS comments`, [req.user!.id]),
-    pool.query(`SELECT u.id,
-      COUNT(s.id) FILTER (WHERE s.status='APPROVED')::int AS approved, COUNT(s.id) FILTER (WHERE s.status='REJECTED')::int AS rejected,
-      (SELECT COUNT(*)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.status='ACTIVE') AS posts,
-      (SELECT COUNT(*)::int FROM pulse_comments c WHERE c.user_id=u.id) AS comments,
-      (SELECT COALESCE(SUM(like_count),0)::int FROM pulse_posts p WHERE p.user_id=u.id) AS likes,
-      (SELECT COALESCE(SUM(vote_score),0)::int FROM pulse_posts p WHERE p.user_id=u.id) AS votes
-      FROM users u LEFT JOIN pulse_submissions s ON s.user_id=u.id WHERE u.is_active=true GROUP BY u.id`),
+    // Rank: one aggregated pass per table joined once, instead of 4 correlated
+    // subqueries re-run for every one of the ~647 users.
+    pool.query(`SELECT u.id,COALESCE(s.approved,0) AS approved,COALESCE(s.rejected,0) AS rejected,
+      COALESCE(p.posts,0) AS posts,COALESCE(c.comments,0) AS comments,
+      COALESCE(p.likes,0) AS likes,COALESCE(p.votes,0) AS votes
+      FROM users u
+      LEFT JOIN (SELECT user_id,COUNT(*) FILTER (WHERE status='APPROVED')::int AS approved,COUNT(*) FILTER (WHERE status='REJECTED')::int AS rejected FROM pulse_submissions GROUP BY user_id) s ON s.user_id=u.id
+      LEFT JOIN (SELECT user_id,COUNT(*) FILTER (WHERE status='ACTIVE')::int AS posts,COALESCE(SUM(like_count),0)::int AS likes,COALESCE(SUM(vote_score),0)::int AS votes FROM pulse_posts GROUP BY user_id) p ON p.user_id=u.id
+      LEFT JOIN (SELECT user_id,COUNT(*)::int AS comments FROM pulse_comments GROUP BY user_id) c ON c.user_id=u.id
+      WHERE u.is_active=true`),
   ]);
   const myPulseScore = computeGritScore(gs.stats).score;
   const scores = rankRows.rows.map((x: any) => computeGritScore(x).score);

@@ -345,7 +345,21 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-3"])
+      "Advanced targeting is Business Pro", "brand-yellow-4"])
       expect(js + read("public/pulse.html"), s).toContain(s);
+  });
+  it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
+    const routes = read("src/routes/pulse.ts"); const js = read("public/pulse/pulse.js");
+    expect(routes).toContain('req.query.lite');
+    expect(routes).toContain("followers_count");
+    expect(routes).toContain("pulse_posts_user_status_created_idx");
+    expect(js).toContain("/pulse/me?lite=1");
+    expect(js).toContain("requestIdleCallback");
+    expect(js).toContain("customSelect");
+    expect(js).toContain("communitySelect");
+    expect(js).not.toContain('<select name="community"');
+    expect(js).not.toContain('<select name="category"');
+    expect(js).toContain("No communities yet");
+    expect(js).toContain("data-create-community");
   });
 });

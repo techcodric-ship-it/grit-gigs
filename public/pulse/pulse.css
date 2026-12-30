@@ -1714,3 +1714,29 @@ a{color:#111111}
 .field input:disabled{background:#FAFAF7;color:#64748B}
 .support-row{display:flex;gap:12px;align-items:center;background:#FFF6DB;border-radius:16px;padding:14px;margin:16px 0}
 @media(max-width:640px){.locked-card{flex-wrap:wrap}.locked-card .btn{width:100%}}
+
+/* Custom dropdown black/yellow */
+.cselect{position:relative}
+.cselect-btn{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;border:1.5px solid rgba(17,17,17,.14);border-radius:14px;background:#FFFFFF;color:#111111;font:600 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.cselect-btn svg{width:18px;height:18px;flex:none;transition:transform .18s}
+.cselect.open .cselect-btn{border-color:#FFC400;box-shadow:0 0 0 3px #FFF6DB}
+.cselect.open .cselect-btn svg{transform:rotate(180deg)}
+.cselect-menu{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:#FFFFFF;border:1.5px solid rgba(17,17,17,.1);border-radius:16px;box-shadow:0 18px 44px rgba(17,17,17,.16);padding:6px;max-height:280px;overflow:auto}
+.cselect-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#111111;font:600 14.5px Inter,sans-serif;cursor:pointer;text-align:left}
+.cselect-opt small{display:block;color:#64748B;font-weight:500;font-size:12.5px;margin-top:1px}
+.cselect-opt svg{width:17px;height:17px;flex:none;opacity:0}
+.cselect-opt:hover,.cselect-opt:focus-visible{background:#FFF6DB;outline:none}
+.cselect-opt.selected{background:#FFC400;color:#111111}
+.cselect-opt.selected small{color:#111111}
+.cselect-opt.selected svg{opacity:1}
+.cselect-empty{display:grid;justify-items:center;gap:6px;padding:20px 14px;text-align:center;color:#111111}
+.cselect-empty svg{width:26px;height:26px}
+.cselect-empty span{color:#64748B;font-size:13.5px}
+
+/* Search inputs: single clean border, no double yellow outline */
+.searchbox,.msg-search{border:1.5px solid rgba(17,17,17,.12);background:#FAFAF7;box-shadow:none}
+.searchbox:focus-within,.msg-search:focus-within{background:#FFFFFF;border-color:#FFC400;box-shadow:0 0 0 3px rgba(255,196,0,.18)}
+.searchbox input,.msg-search input{border:0;outline:none;box-shadow:none;background:transparent}
+.searchbox input:focus,.searchbox input:focus-visible,.msg-search input:focus,.msg-search input:focus-visible{outline:none;box-shadow:none;border:0}
+.searchbox svg,.msg-search svg{flex:none;align-self:center}
+.field input:focus-visible,.field textarea:focus-visible,.field select:focus-visible{outline:none}
