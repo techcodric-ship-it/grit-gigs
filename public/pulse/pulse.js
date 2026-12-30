@@ -58,7 +58,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   feed:{hasMore:false,nextCursor:null,offset:0,loading:false,loaded:false,error:null},
   comments:{},openComments:{},savedPosts:null,profileUser:null,thread:null,
   missionFilter:{q:"",category:"",minReward:"",sort:""},missionsLoaded:false,
-  bizTab:"campaigns",adminTab:"submissions",cache:{},cacheErr:{},loading:{},
+  bizTab:"dashboard",adminTab:"submissions",cache:{},cacheErr:{},loading:{},
   following:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all"},
   commQuery:"",msgQuery:"",search:null,savedMissionIds:[],savedCommunitySlugs:[],
@@ -119,7 +119,7 @@ function pollHtml(p){
     const label=typeof o==="string"?o:(o.text||o.label||"Option "+(i+1));
     const v=Number((typeof o==="object"?o.votes:votes[i])||0);
     const pct=total?Math.round(v/total*100):0;
-    return `<button data-poll-vote="${p.id}:${i}" class="${mine===i?"voted":""}" aria-pressed="${mine===i}"><i style="transform:scaleX(${mine===null||mine===undefined?0:pct/100})"></i><span>${esc(label)}${mine===i?" (your vote)":""}<b>${mine===null||mine===undefined?"":pct+"% · "+num(v)}</b></span></button>`;
+    return `<button data-poll-vote="${p.id}:${i}" class="${mine===i?"voted":""}" aria-pressed="${mine===i}"><i style="transform:scaleX(${mine===null||mine===undefined?0:pct/100})"></i><span>${esc(label)}${mine===i?` <em class="poll-yours">${icon("check")} Your vote</em>`:""}<b>${mine===null||mine===undefined?"":pct+"% · "+num(v)}</b></span></button>`;
   }).join("")}<p class="meta">${num(total)} votes</p></div>`;
 }
 function mediaHtml(p){
@@ -410,6 +410,23 @@ function viewAsk(){
   ${tabsHtml("ask",[["recent","Recent"],["unanswered","Unanswered"],["popular","Popular"]])}
   ${gate||`<div class="feed">${shown.length?shown.map(postCard).join(""):emptyState(state.tabs.ask==="unanswered"?"No unanswered questions":"No questions yet","Questions from the community will appear here.")}</div>`}`;
 }
+
+function syncPollBuilder(){
+  const rows=document.getElementById("pollRows");if(!rows)return;
+  [...rows.children].forEach((row,i)=>{row.querySelector(".poll-num").textContent=i+1;
+    const inp=row.querySelector("input");inp.placeholder="Option "+(i+1);
+    row.querySelector(".poll-count").textContent=inp.value.length+"/60";
+    let rm=row.querySelector("[data-poll-remove]");
+    if(rows.children.length>2&&!rm){rm=document.createElement("button");rm.type="button";rm.className="poll-remove";rm.dataset.pollRemove="";rm.setAttribute("aria-label","Remove option");rm.innerHTML=icon("x");row.appendChild(rm)}
+    if(rows.children.length<=2&&rm)rm.remove();});
+  const add=document.querySelector("[data-poll-add]");if(add)add.disabled=rows.children.length>=6;
+  const hint=document.getElementById("pollHint");
+  if(hint)hint.textContent=rows.children.length>=6?"Maximum 6 options":rows.children.length+" options · add up to "+(6-rows.children.length)+" more";
+  const vals=[...rows.querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean);
+  const prev=document.getElementById("pollPreview"),pr=document.getElementById("pollPreviewRows");
+  if(prev&&pr){prev.hidden=vals.length<2;
+    pr.innerHTML=vals.map(v=>`<div class="poll-preview-row"><span>${esc(v)}</span><i></i></div>`).join("");}
+}
 function viewCreate(){
   if(!signedIn())return needLogin("Create");
   return `${head("Create","Share something useful","Post information, ask a question, add photos or a video, or run a poll.")}
@@ -423,7 +440,16 @@ function viewCreate(){
      <input name="mediaFiles" type="file" accept="image/*,video/*" multiple hidden></label>
      <p class="meta share-hint">Uploaded to PULSE and attached to your post.</p></div>
    </div>
-   <div class="field"><label for="sharePoll">Poll options <span class="label-opt">optional, one per line, 2 to 6</span></label><textarea id="sharePoll" name="pollOptions" rows="3" placeholder="Option one&#10;Option two"></textarea></div>
+   <div class="poll-builder" id="pollBuilder">
+    <div class="poll-head"><span class="poll-head-icon">${icon("poll")}</span>
+     <span class="poll-head-text"><b>Add a poll</b><small>Let people vote. 2 to 6 options.</small></span>
+     <label class="poll-switch"><input type="checkbox" id="pollToggle" checked><span></span></label></div>
+    <div class="poll-body" id="pollBody">
+     <div class="poll-rows" id="pollRows">${[1,2].map(n=>`<div class="poll-row"><span class="poll-num">${n}</span><input name="pollOption" maxlength="60" placeholder="Option ${n}" autocomplete="off"><span class="poll-count">0/60</span></div>`).join("")}</div>
+     <div class="poll-actions"><button type="button" class="poll-add" data-poll-add>${icon("plus")} Add option</button><span class="poll-hint" id="pollHint">2 options · add up to 4 more</span></div>
+     <div class="poll-preview" id="pollPreview" hidden><p class="poll-preview-title">${icon("chart")} Live preview</p><div id="pollPreviewRows"></div></div>
+    </div>
+   </div>
    <button class="btn share-publish">${icon("plus")} Publish post</button></form></div>`;
 }
 
@@ -858,13 +884,25 @@ function viewNotifications(){
   ${tabs}
   <div class="act-head"><div class="act-title"><h4>Activity</h4>${unread?`<span class="act-chip">${unread} unread</span>`:""}</div>
   <button class="readall" data-notif-read>${icon("check")}<span>Mark all read</span></button></div>
-  ${rows.length?`<div class="ntf-card">${rows.map(n=>`<button class="ntf as-button ${n.is_read?"":"unread"}" data-notif='${esc(JSON.stringify({link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
+  ${rows.length?`<div class="ntf-card">${rows.map(n=>`<button class="ntf as-button ${n.is_read?"":"unread"}" data-notif='${esc(JSON.stringify({id:n.id||"",type:n.type||"",title:n.title||"",isRead:!!n.is_read,link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
     <span class="ntf-ico">${icon("bell")}</span><span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
     <span class="ntf-msg">${esc(n.message||n.body||"")}</span><span class="ntf-ago">${timeAgo(n.created_at)}</span></span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</button>`).join("")}</div>`
     :emptyState(filter!=="all"?"Nothing in this tab yet":"No notifications yet",filter!=="all"?"Notifications of this kind will appear here.":"Approvals, replies and payment updates will appear here.")}`;
 }
-function openNotification(n){
+async function openNotification(n){
+  if(n.id&&!n.isRead){
+    Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>{
+      const rows=asList(state.cache[k]?.notifications||state.cache[k]);
+      rows.forEach(r=>{if(String(r.id)===String(n.id))r.is_read=true});});
+    state.unread.notifications=Math.max(0,Number(state.unread.notifications||0)-1);
+    render();
+    try{const r=await post("/pulse/notifications/read",{id:n.id});
+      if(r&&r.unreadNotifications!==undefined)state.unread.notifications=Number(r.unreadNotifications);
+    }catch(err){/* keep optimistic UI; next bootstrap resyncs */}
+  }
   const link=String(n.link||"");
+  const ntype=String(n.type||"").toUpperCase();
+  if(ntype==="WELCOME"||/welcome/i.test(String(n.title||""))){go("profile");toast("Complete your profile to get started");return}
   const type=String(n.targetType||"").toLowerCase(),id=n.targetId;
   if(type==="post"&&id){go("home");setTimeout(()=>{const el=document.querySelector(`[data-post="${CSS.escape(String(id))}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});else toast("That post is not in the current feed. Search for it above.")},80);return}
   if(type==="mission"||type==="submission"){go("mymissions");return}
@@ -876,12 +914,12 @@ function openNotification(n){
     if(m){go(m[1]);return}
     if(/^https?:\/\//.test(link)&&link.includes(location.host)){location.href=link;return}
   }
-  toast("Nothing to open for this notification");
+  go("profile");
 }
 
 /* ---------- Business: campaigns, profile, team, billing ---------- */
 function bizTabs(){
-  return `<div class="sortbar tabs-scroll">${[["campaigns","Campaigns"],["profile","Business profile"],["team","Team"],["billing","Billing"]].map(t=>
+  return `<div class="sortbar tabs-scroll">${[["dashboard","Dashboard"],["campaigns","My Campaigns"],["submissions","Submissions"],["reports","Reports"],["profile","Business profile"],["team","Team"],["billing","Billing"]].map(t=>
     `<button class="${state.bizTab===t[0]?"active":""}" data-biz-tab="${t[0]}">${t[1]}</button>`).join("")}</div>`;
 }
 function bizChartHtml(chart){
@@ -933,8 +971,10 @@ function viewBusiness(){
   const camps=asList(state.cache.campaigns),subs=asList(state.cache.bizSubs);
   const dash=state.cache.bizDash,ds=dash?.stats||{};
   const dashGate=cacheView("bizDash","Loading dashboard numbers.");
+  const tab=state.bizTab;
+  const campsHtml=camps.length?`<h3 class="section-title">${tab==="campaigns"?"My campaigns":"Recent campaigns"}</h3><div class="list">`:"";
   return `${headHtml}${bizTabs()}
-  ${dashGate||`<div class="stats-grid home-stats"><div class="stat"><span>Active Campaigns</span><strong>${num(ds.active_campaigns)}</strong>
+  ${tab==="dashboard"?(dashGate||`<div class="stats-grid home-stats"><div class="stat"><span>Active Campaigns</span><strong>${num(ds.active_campaigns)}</strong>
     <small class="stat-sub">${num(ds.total_campaigns)} total</small></div>
   <div class="stat"><span>Total Submissions</span><strong>${num(ds.submissions)}</strong>
     <small class="stat-sub">${num(ds.in_review)} in review</small></div>
@@ -943,9 +983,13 @@ function viewBusiness(){
     <small class="stat-sub">Paid to approved contributors</small></div></div>
   <div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
   <section class="card biz-panel approval-panel"><h3>Approval Rate</h3>${bizDonutHtml(ds)}</section></div>
-  <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}`}
-  <div class="toolbar" style="margin-top:16px"><button class="btn" data-create-campaign>${icon("plus")} Create campaign</button></div>
-  ${camps.length?`<h3 class="section-title">Recent campaigns</h3><div class="list">${camps.map(c=>`<div class="row-card"><div class="grow">
+  <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}`):""}
+  ${tab==="reports"?(dashGate||`<div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
+  <section class="card biz-panel approval-panel"><h3>Approval Rate</h3>${bizDonutHtml(ds)}</section></div>
+  <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}
+  ${camps.length?`<h3 class="section-title">Campaign reports</h3><div class="list">${camps.map(c=>`<div class="row-card"><div class="grow"><h3>${esc(c.name||c.title)}</h3><p class="meta">${num(c.submissions)} submissions · ${num(c.approved)} approved · spend ${rs(c.budget_inr)}</p><div class="row-actions"><button class="btn ghost small" data-campaign-analytics="${c.id}">Analytics</button><button class="btn ghost small" data-campaign-csv="${c.id}">${icon("download")} CSV report</button></div></div></div>`).join("")}</div>`:emptyState("No reports yet","Create a campaign and submissions will appear in reports here.")}`):""}
+  ${tab==="dashboard"||tab==="campaigns"?`<div class="toolbar" style="margin-top:16px"><button class="btn" data-create-campaign>${icon("plus")} Create campaign</button></div>
+  ${camps.length?campsHtml+`${camps.map(c=>`<div class="row-card"><div class="grow">
     <h3>${esc(c.name||c.title)}</h3>
     <p class="meta">${rs(c.budget_inr)} · ${esc(c.payment_status||"")} · ${esc(c.status||"")} · escrow ${rs(c.escrow_inr)} · ${num(c.submissions)} submissions, ${num(c.approved)} approved</p>
     <div class="row-actions">
@@ -954,8 +998,8 @@ function viewBusiness(){
     <button class="btn ghost small" data-campaign-analytics="${c.id}">Analytics</button>
     <button class="btn ghost small" data-campaign-csv="${c.id}">${icon("download")} CSV report</button>
     ${c.status!=="CLOSED"?`<button class="btn ghost small" data-close-campaign="${c.id}">Close and refund unused escrow</button>`:""}
-    </div></div></div>`).join("")}</div>`:`<div style="margin-top:16px">${emptyState("No campaigns yet","Create your first research campaign.",`<button class="btn" data-create-campaign>Create campaign</button>`)}</div>`}
-  ${subs.length?`<h3 class="section-title">Submissions</h3><div class="list">${subs.map(submissionRow).join("")}</div>`:""}`;
+    </div></div></div>`).join("")}</div>`:`<div style="margin-top:16px">${emptyState("No campaigns yet","Create your first research campaign.",`<button class="btn" data-create-campaign>Create campaign</button>`)}</div>`}`:""}
+  ${tab==="submissions"?(subs.length?`<h3 class="section-title">Submissions</h3><div class="list">${subs.map(submissionRow).join("")}</div>`:emptyState("No submissions yet","When contributors submit evidence for your campaigns, it will appear here for review.")):""}`;
 }
 function submissionRow(s){
   return `<div class="row-card"><div class="grow"><h3>${esc(s.title)}</h3>
@@ -1315,11 +1359,11 @@ function renderChrome(){
   const isAdmin=state.me?.user?.role==="ADMIN";
   const more=isAdmin?[...navMore,["admin","Admin","shield"]]:navMore;
   const bizSub=(state.view==="business"||state.view==="createcampaign")?`<div class="biz-sub">
-    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="campaigns"?"active":""}" data-biz-go="campaigns">${icon("grid")} Dashboard</button>
+    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="dashboard"?"active":""}" data-biz-go="dashboard">${icon("grid")} Dashboard</button>
     <button class="biz-subitem ${state.view==="createcampaign"?"active":""}" data-create-campaign>${icon("plus")} Create Campaign</button>
-    <button class="biz-subitem" data-biz-go="campaigns">${icon("briefcase")} My Campaigns</button>
-    <button class="biz-subitem" data-biz-go="campaigns">${icon("check")} Submissions</button>
-    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="billing"?"active":""}" data-biz-go="billing">${icon("chart")} Reports</button></div>`:"";
+    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="campaigns"?"active":""}" data-biz-go="campaigns">${icon("briefcase")} My Campaigns</button>
+    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="submissions"?"active":""}" data-biz-go="submissions">${icon("check")} Submissions</button>
+    <button class="biz-subitem ${state.view==="business"&&state.bizTab==="reports"?"active":""}" data-biz-go="reports">${icon("chart")} Reports</button></div>`:"";
   const navBtn=n=>`<button class="navitem ${state.view===n[0]||(n[0]==="business"&&state.view==="createcampaign")?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}${
     n[0]==="messages"?badgeHtml(state.unread.messages):n[0]==="notifications"?badgeHtml(state.unread.notifications):""}</button>`;
   $("#sideNav").innerHTML=`<div class="nav-more-label">Main</div>`+nav.slice(0,3).map(navBtn).join("")+`<div class="nav-more-label">Earn &amp; proof</div>`+nav.slice(3,6).map(navBtn).join("")+`<div class="nav-more-label">Connect</div>`+nav.slice(6).map(navBtn).join("")+`<div class="nav-more-label">More</div>`+more.map(n=>navBtn(n)+(n[0]==="business"?bizSub:"")).join("");
@@ -1441,11 +1485,13 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove]");
   if(!t)return;
   const d=t.dataset;
   try{
-    if(d.exploreCat){state.commQuery=d.exploreCat;state.tabs.communities="discover";go("communities")}
+    if(t.hasAttribute("data-poll-add")){const rows=document.getElementById("pollRows");if(rows&&rows.children.length<6){const n=rows.children.length+1;const div=document.createElement("div");div.className="poll-row";div.innerHTML=`<span class="poll-num">${n}</span><input name="pollOption" maxlength="60" placeholder="Option ${n}" autocomplete="off"><span class="poll-count">0/60</span><button type="button" class="poll-remove" data-poll-remove aria-label="Remove option">${icon("x")}</button>`;rows.appendChild(div);div.querySelector("input").focus();syncPollBuilder()}}
+    else if(t.hasAttribute("data-poll-remove")){t.closest(".poll-row")?.remove();syncPollBuilder()}
+    else if(d.exploreCat){state.commQuery=d.exploreCat;state.tabs.communities="discover";go("communities")}
     else if(d.askCat){const inp=document.querySelector('#askForm input[name="title"]');if(inp){inp.value=d.askCat+": "+inp.value.replace(/^[A-Za-z ]+: /,"");inp.focus()}else toast("Log in to ask about "+d.askCat)}
     else if(d.settingsGo){document.getElementById(d.settingsGo)?.scrollIntoView({behavior:"smooth",block:"start"})}
     else if(t.hasAttribute("data-wallet-withdraw")){document.getElementById("withdrawCard")?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('#withdrawForm input[name="amount"]')?.focus()}
@@ -1619,7 +1665,9 @@ document.addEventListener("click",async e=>{
     }
     else if(t.hasAttribute("data-notif-read")){
       await busy(t,()=>post("/pulse/notifications/read",{}));
-      state.unread.notifications=0;invalidatePrefix("notifications:");render();toast("All notifications marked read");
+      state.unread.notifications=0;
+      Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(r=>r.is_read=true));
+      render();toast("All notifications marked read");
     }
     else if(d.evidence)await openAuthed(d.evidence);
     else if(d.payCampaign)await payCampaign(d.payCampaign);
@@ -1680,6 +1728,7 @@ document.addEventListener("dblclick",async e=>{
   }catch(err){toast(err.message)}
 });
 document.addEventListener("change",async e=>{
+  if(e.target.id==="pollToggle"){const b=document.getElementById("pollBody");if(b)b.hidden=!e.target.checked;return}
   const input=e.target.closest("[data-avatar-upload]");if(!input||!input.files?.length)return;
   try{
     toast("Uploading photo...");
@@ -1727,7 +1776,8 @@ document.addEventListener("submit",async e=>{
     let media=[];
     const files=f.querySelector('input[name="mediaFiles"]')?.files;
     if(files&&files.length){toast("Uploading media...");for(const file of files)media.push({url:await uploadFile(file),type:file.type.startsWith("video")?"video":"image"})}
-    const pollOptions=String(d.get("pollOptions")||"").split("\n").map(s=>s.trim()).filter(Boolean);
+    const pollOn=document.getElementById("pollToggle")?.checked;
+    const pollOptions=pollOn?[...f.querySelectorAll('input[name="pollOption"]')].map(i=>i.value.trim()).filter(Boolean):[];
     if(pollOptions.length===1)throw new Error("A poll needs at least 2 options");
     const created=await post("/pulse/posts",{title:d.get("title"),body:d.get("body")||"",community:d.get("community"),
       kind:f.id==="askForm"?"QUESTION":"POST",...(media.length?{media}:{}),...(pollOptions.length?{poll:{question:String(d.get("title")||""),options:pollOptions}}:{})});
@@ -1788,7 +1838,7 @@ document.addEventListener("submit",async e=>{
       reward:Number(d.get("reward")),slots:Number(d.get("slots")||1),location:d.get("location")||"Online",business:d.get("business")||undefined,
       ...(d.get("deadline")?{deadline:new Date(d.get("deadline")+"T23:59:59").toISOString()}:{}),
       ...(d.get("minGritScore")?{minGritScore:Number(d.get("minGritScore"))}:{})});
-    state.bizTab="campaigns";invalidate("campaigns","bizDash");go("business");
+    state.bizTab="dashboard";invalidate("campaigns","bizDash","bizSubs");go("business");
     if(draft){toast("Campaign draft saved. Pay from Business to publish.");return}
     toast("Campaign created, complete payment to publish");
     if(r.campaignId||r.id)payCampaign(r.campaignId||r.id);
@@ -1876,6 +1926,7 @@ async function runSearch(q,tab=state.tabs.search){
 }
 let msgSearchTimer;
 document.addEventListener("input",e=>{
+  if(e.target.name==="pollOption"){syncPollBuilder();return}
   if(e.target.closest&&e.target.closest("#campaignForm")){
     const f=e.target.form,reward=Number(f.reward.value||0),slots=Number(f.slots.value||0);
     const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};

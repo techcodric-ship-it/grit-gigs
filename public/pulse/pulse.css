@@ -1536,3 +1536,50 @@ html,body{overflow-x:clip}
  .camp-actions .btn{flex:1}
  .type-pill span{padding:9px 11px}
 }
+
+/* Poll builder + feed poll polish */
+.poll-builder{border:1.5px solid #E8F1FF;border-radius:20px;padding:16px;background:linear-gradient(180deg,#FFFFFF,#F7F9FC)}
+.poll-head{display:flex;align-items:center;gap:12px}
+.poll-head-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#0B1E4B,#2563FF);color:#fff}
+.poll-head-icon svg{width:21px;height:21px}
+.poll-head-text{flex:1;display:grid;gap:1px;min-width:0}
+.poll-head-text b{color:#0B1E4B;font-size:15px}
+.poll-head-text small{color:#64748B;font-size:12.5px}
+.poll-switch{position:relative;flex:0 0 auto;cursor:pointer}
+.poll-switch input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.poll-switch span{display:block;width:50px;height:28px;border-radius:999px;background:#E8F1FF;transition:.2s;position:relative}
+.poll-switch span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(11,30,75,.25);transition:.2s}
+.poll-switch input:checked+span{background:linear-gradient(90deg,#0B1E4B,#2563FF)}
+.poll-switch input:checked+span::after{transform:translateX(22px)}
+.poll-body{margin-top:14px;display:grid;gap:12px}
+.poll-body[hidden]{display:none}
+.poll-rows{display:grid;gap:10px}
+.poll-row{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #E8F1FF;border-radius:16px;padding:6px 8px 6px 6px;transition:.15s}
+.poll-row:focus-within{border-color:#2563FF;box-shadow:0 0 0 4px #E8F1FF}
+.poll-num{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:12px;background:#E8F1FF;color:#2563FF;font-weight:800;font-size:14px}
+.poll-row input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;padding:8px 2px!important;font-size:15px;color:#0B1E4B;box-shadow:none!important}
+.poll-count{color:#64748B;font-size:11.5px;font-weight:600;flex:0 0 auto}
+.poll-remove{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border:0;border-radius:10px;background:#E8F1FF;color:#0B1E4B;cursor:pointer}
+.poll-remove:hover{background:#2563FF;color:#fff}
+.poll-remove svg{width:15px;height:15px}
+.poll-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.poll-add{display:inline-flex;align-items:center;gap:7px;border:1.5px dashed #2563FF;background:#fff;color:#2563FF;font-weight:750;font-size:14px;padding:10px 16px;border-radius:999px;cursor:pointer;transition:.15s}
+.poll-add:hover:not(:disabled){background:#E8F1FF}
+.poll-add:disabled{opacity:.45;cursor:not-allowed}
+.poll-add svg{width:16px;height:16px}
+.poll-hint{color:#64748B;font-size:12.5px;font-weight:600}
+.poll-preview{border-top:1px solid #E8F1FF;padding-top:12px}
+.poll-preview[hidden]{display:none}
+.poll-preview-title{display:flex;align-items:center;gap:7px;color:#0B1E4B;font-weight:750;font-size:13px;margin:0 0 10px}
+.poll-preview-title svg{width:16px;height:16px;color:#2563FF}
+.poll-preview-row{display:grid;gap:6px;margin-bottom:10px}
+.poll-preview-row span{color:#0B1E4B;font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.poll-preview-row i{display:block;height:10px;border-radius:999px;background:linear-gradient(90deg,#2563FF,#E8F1FF)}
+.poll button{border-radius:16px;padding:13px 16px;min-height:52px;transition:.15s}
+.poll button i{background:linear-gradient(90deg,#E8F1FF,#E8F1FF);border-radius:16px}
+.poll button span{align-items:center;gap:10px}
+.poll button span b{color:#2563FF;white-space:nowrap}
+.poll button.voted{border-color:#2563FF;background:#fff;box-shadow:0 0 0 3px #E8F1FF}
+.poll-yours{display:inline-flex;align-items:center;gap:4px;font-style:normal;color:#2563FF;font-weight:750;font-size:12.5px;background:#E8F1FF;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.poll-yours svg{width:13px;height:13px}
+@media(max-width:560px){.poll-builder{padding:14px}.poll-count{display:none}.poll-actions{justify-content:flex-start}}
