@@ -440,3 +440,134 @@ body{background:#F5F7FC;color:#17233F}
 .chart-legend .sw.dark{background:#2563FF}
 .loadmore{display:grid;place-items:center;margin:16px 0}
 @media(max-width:760px){.home-stats{grid-template-columns:1fr 1fr;padding:0}}
+
+/* ===== Best design pass: fix screenshots + every tab =====
+   Fixes: Create/Log in oval buttons, clipped avatar circles, sidebar gap.
+   Palette navy #0B1E4B / electric #2563FF / light #E8F1FF / slate #64748B. */
+:root{--paper:#F7F9FC;--line:#E8F1FF;--shadow:0 10px 30px rgba(11,30,75,.07)}
+body{background:#F7F9FC}
+/* --- Topbar: buttons are pills in a row, never ovals --- */
+.topbar{height:68px;gap:16px}
+.topactions{display:flex;align-items:center;gap:8px;flex:none}
+.topactions>button{flex:none}
+.topactions .top-create,.topactions .top-login,.topactions .top-google{display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:7px;width:auto!important;height:40px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;line-height:1}
+.topactions .top-create svg{width:16px;height:16px}
+.topactions .top-google{background:#FFFFFF;border:1px solid #E8F1FF;color:#0B1E4B;box-shadow:0 2px 10px rgba(11,30,75,.06)}
+.topactions .top-google:hover{background:#E8F1FF}
+.g-mark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#E8F1FF;color:#2563FF;font-weight:800;font-size:13px}
+.topactions [data-iconbtn]{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#FFFFFF;border:1px solid #E8F1FF;color:#0B1E4B}
+.topactions [data-iconbtn]:hover{background:#E8F1FF}
+.topactions [data-iconbtn] svg{width:21px;height:21px}
+.topactions .badge{top:-4px;right:-4px;min-width:18px;height:18px;display:grid;place-items:center;border:2px solid #FFFFFF}
+#topAvatar{width:42px;height:42px;padding:0;border-radius:50%;overflow:hidden;position:relative;border:2px solid #E8F1FF;display:grid;place-items:center}
+#topAvatar[hidden],#topChev[hidden],.topactions .top-login[hidden],.topactions .top-google[hidden]{display:none!important}
+#topAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.chev{width:26px;height:42px;display:grid;place-items:center}
+/* --- Avatars: always a full circle, letter dead-centre --- */
+.avatar{display:grid!important;place-items:center;border-radius:50%;overflow:hidden;flex:none;line-height:1;text-align:center}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.grad-a{background:linear-gradient(145deg,#2563FF,#0B1E4B);color:#FFFFFF}
+.grad-b{background:linear-gradient(145deg,#0B1E4B,#2563FF);color:#FFFFFF}
+.grad-c{background:linear-gradient(145deg,#2563FF,#2563FF);color:#FFFFFF}
+.grad-d{background:linear-gradient(145deg,#0B1E4B,#0B1E4B);color:#FFFFFF}
+.grad-e{background:linear-gradient(145deg,#2563FF,#0B1E4B);color:#FFFFFF}
+.suggest{display:flex;align-items:center;gap:12px;padding:9px 0}
+.suggest>.avatar{width:44px;height:44px;font-size:17px}
+.suggest .grow{min-width:0}
+.suggest .grow strong,.suggest .grow>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggest .grow>span{color:#64748B;font-size:12.5px}
+.suggest>strong{color:#2563FF;white-space:nowrap}
+.linkbtn{flex:none;padding:7px 14px;border-radius:999px;background:#E8F1FF;color:#2563FF}
+.linkbtn:hover{background:#2563FF;color:#FFFFFF}
+/* --- Sidebar: grouped nav, profile/login, compact create card --- */
+.sidebar{width:262px;padding:22px 16px 18px;background:linear-gradient(180deg,#0B1E4B,#0B1E4B 62%,#2563FF 160%)}
+.side-logo{padding:2px 8px 14px}.side-logo img{width:186px}
+.nav-more-label{margin:15px 14px 5px}
+.sidebar .navitem{min-height:44px;border-radius:12px}
+.sidebar .navitem svg{width:21px;height:21px;flex:none}
+#sideProfile{margin-top:16px}
+.side-profile{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#FFFFFF}
+.side-profile:hover{background:rgba(37,99,255,.35)}
+.side-profile .grow{min-width:0}.side-profile strong,.side-profile .grow>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-profile .grow>span{color:rgba(255,255,255,.7);font-size:12px}
+.side-login{display:grid;gap:9px;padding:16px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#FFFFFF}
+.side-login span{color:rgba(255,255,255,.72);font-size:13px}
+.google-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#FFFFFF;color:#0B1E4B;border:1px solid #E8F1FF;border-radius:12px;padding:12px 18px;font-weight:700;box-shadow:0 2px 10px rgba(11,30,75,.06)}
+.google-btn:hover{background:#E8F1FF}
+.google-btn svg{width:19px;height:19px;flex:none}
+.side-google{width:100%}.side-login-btn{width:100%}
+.auth-google{width:100%;margin-bottom:6px}
+.g-or{display:flex;align-items:center;gap:12px;color:#64748B;font-size:13px;margin:12px 0}
+.g-or:before,.g-or:after{content:"";flex:1;height:1px;background:#E8F1FF}
+.hero-google{border-radius:999px}
+.create-mission{margin-top:16px;padding:16px}
+.cm-icon{top:16px;width:44px;height:44px}
+.mainwrap{margin-left:262px}
+/* --- Page heads + tabs, every screen --- */
+.page-head{margin:8px 0 18px}
+.page-head h1{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#0B1E4B}
+.page-head p{color:#64748B;max-width:560px}
+.feed-tabs{gap:8px;border-bottom:0;margin:4px 0 18px;flex-wrap:wrap}
+.feed-tabs button{padding:9px 17px;border:1px solid #E8F1FF;border-radius:999px;background:#FFFFFF;color:#64748B;font-weight:650}
+.feed-tabs button:hover{border-color:#2563FF;color:#2563FF}
+.feed-tabs button.active{background:#2563FF;border-color:#2563FF;color:#FFFFFF}
+.card,.row-card,.mini-card,.profile-card{border-radius:18px;border:1px solid #E8F1FF;box-shadow:var(--shadow)}
+.row-card{padding:17px 18px;gap:15px;transition:border-color .15s,transform .15s}
+.row-card:hover{border-color:#2563FF}
+.row-card h3{font-size:16px;color:#0B1E4B}
+.list{gap:12px}
+.empty{padding:52px 24px;text-align:center}
+.empty svg{margin:0 auto 12px}
+.stats-grid{gap:13px}
+.stat{border-radius:18px;border:1px solid #E8F1FF;box-shadow:var(--shadow);padding:18px}
+.stat span{color:#64748B;font-size:12.5px;font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+.stat strong{font:800 27px Inter,system-ui,sans-serif;color:#0B1E4B;letter-spacing:-.02em;white-space:nowrap}
+.chip{background:#E8F1FF;color:#0B1E4B;border-radius:999px;padding:5px 11px;font-weight:650}
+.btn{border-radius:12px;padding:11px 19px}
+.btn.small{padding:8px 15px;border-radius:999px}
+.toolbar{gap:11px;align-items:center}
+.section-title{font:800 19px Inter,system-ui,sans-serif;color:#0B1E4B;margin:24px 0 13px}
+/* Explore tiles */
+.grid3{gap:12px}
+.tile{border-radius:16px;padding:15px;background:linear-gradient(150deg,#0B1E4B,#2563FF)}
+.tile strong{font:800 16px/1.3 Inter,system-ui,sans-serif}
+.tile small{background:rgba(255,255,255,.2);color:#FFFFFF;font-weight:700}
+.stories{gap:16px}
+.ring{background:conic-gradient(from 210deg,#0B1E4B,#2563FF,#E8F1FF,#2563FF,#0B1E4B)}
+.ring .avatar{border:3px solid #FFFFFF}
+/* Communities + missions */
+.community-row .avatar,.row-card>.avatar.lg{width:56px;height:56px;font-size:22px}
+.mission{border-left:0;position:relative}
+.mission-thumb{width:58px;height:58px;border-radius:16px;background:#E8F1FF;color:#2563FF}
+.reward{color:#2563FF;font:800 21px Inter,system-ui,sans-serif}
+.cat-chips button{border-radius:999px;padding:9px 17px}
+/* Wallet + score */
+.score-hero{border-radius:24px;box-shadow:var(--shadow)}
+.score-stats>div{border-radius:16px}
+.metric-row .meter{background:#E8F1FF}.metric-row .meter i{background:#2563FF}
+/* Messages, notifications, profile, settings, business, admin */
+.bubble{border-radius:18px;box-shadow:0 4px 16px rgba(11,30,75,.05)}
+.row-card.unread{background:#E8F1FF;border-color:#2563FF}
+.profile-head{background:#FFFFFF;border:1px solid #E8F1FF;border-radius:20px;box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
+.profile-stats strong{color:#0B1E4B}
+.field input,.field textarea,.field select{border-radius:12px;border:1px solid #E8F1FF;padding:12px 14px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#2563FF;box-shadow:0 0 0 3px #E8F1FF;outline:0}
+.modal{border-radius:22px;padding:26px}
+.post{border-radius:18px;box-shadow:var(--shadow)}
+.hero{border-radius:24px;box-shadow:var(--shadow)}
+.composer{border-radius:18px;box-shadow:var(--shadow)}
+.shortcuts{border-radius:18px;box-shadow:var(--shadow)}
+@media(max-width:1180px){.sidebar{width:82px}.mainwrap{margin-left:82px}#sideProfile{display:none}.side-login{display:none}}
+@media(max-width:760px){
+ .sidebar{display:none}.mainwrap{margin-left:0}
+ .topbar{height:auto;padding:10px 14px;flex-wrap:wrap}
+ .topactions .top-create{display:none!important}
+ .topactions .top-google{padding:0 13px}
+ .searchbox{order:3;flex:1 1 100%}
+ .page-head h1{font-size:25px}
+ .feed-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+ .feed-tabs button{white-space:nowrap}
+ .row-card{border-radius:16px}
+ .profile-head{padding:18px}
+ .bottomnav{box-shadow:0 -6px 24px rgba(11,30,75,.08)}
+}

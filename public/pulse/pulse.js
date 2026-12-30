@@ -73,13 +73,16 @@ function avatar(name,url,cls=""){
   if(url)return `<span class="avatar ${cls}"><img src="${esc(url)}" alt="" loading="lazy"></span>`;
   return `<span class="avatar ${gradFor(name)} ${cls}">${esc(String(name||"P").trim()[0]?.toUpperCase()||"P")}</span>`;
 }
+const membersLabel=c=>Number((c?.members??c?.member_count)||0)>0?num(c.members??c.member_count)+" members":"New community";
+const scoreLabel=v=>Number(v||0)>300?num(v):"Building score";
+function googleBtn(cls=""){return `<button class="btn ghost google-btn ${cls}" data-google><svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C33.5 42.6 43.6 36.9 43.6 20.1z"/></svg>Continue with Google</button>`}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("show"),3200)}
 function head(eyebrow,title,sub){return `<div class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`}
 function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll" role="tablist">${items.map(x=>
  `<button role="tab" aria-selected="${state.tabs[group]===x[0]}" class="${state.tabs[group]===x[0]?"active":""}" data-tab="${group}:${x[0]}">${x[1]}</button>`).join("")}</div>`}
 function emptyState(title,sub,cta=""){return `<div class="card empty">${icon("compass")}<h3>${esc(title)}</h3><p>${esc(sub)}</p>${cta}</div>`}
 function loadingState(label){return `<div class="card empty">${icon("clock")}<h3>Loading</h3><p>${esc(label)}</p></div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card"><h3>Welcome to Grit&Gigs PULSE</h3><p style="color:var(--muted)">Log in or create a free account to earn from missions, message people and build your GritScore.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card"><h3>Welcome to Grit&Gigs PULSE</h3><p style="color:var(--muted)">Log in or create a free account to earn from missions, message people and build your GritScore.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button> ${googleBtn()}</div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");toast("Log in to continue");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -202,7 +205,7 @@ function heroHtml(){
  return `<section class="hero"><div class="hero-copy"><h1>Know more.<br>Do more.<br><span>Earn more.</span></h1>
  <p>Join communities, discover useful information and earn through real-world missions.</p>
  <div class="hero-btns"><button class="btn" data-go="earn">Explore Missions <span aria-hidden="true">&rarr;</span></button>
- <button class="btn hero-ghost" data-go="communities">Join Communities</button></div>
+ <button class="btn hero-ghost" data-go="communities">Join Communities</button>${signedIn()?"":googleBtn("hero-google")}</div>
  <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
  <div class="hero-art"><span class="float-chip fc1">${icon("users")}</span><span class="float-chip fc2">${icon("message")}</span><span class="float-chip fc3">${icon("briefcase")}</span>
  <img src="/pulse/mascot.png" alt="" class="hero-mascot"></div></section>`;
@@ -235,7 +238,7 @@ function mobileHomeHtml(){
  return `<nav class="shortcuts" aria-label="Shortcuts">
   ${[["communities","Communities","users"],["earn","Earn","zap"],["wallet","Wallet","wallet"],["gritscore","GritScore","chart"]].map(x=>`<button data-go="${x[0]}">${icon(x[2])}<span>${x[1]}</span></button>`).join("")}</nav>
  ${comms.length?`<section class="mobile-sec"><div class="sec-head"><h2>Trending Communities</h2><button class="linkbtn" data-go="communities">See All</button></div>
-  <div class="trend-row">${comms.map(c=>`<button class="trend-card" data-community="${esc(c.slug)}"><span class="trend-art">${avatar(c.title,c.avatar_url,"lg")}</span><strong>${esc(c.title)}</strong><span>${icon("users")} ${num(c.members??c.member_count)} members</span></button>`).join("")}</div></section>`:""}
+  <div class="trend-row">${comms.map(c=>`<button class="trend-card" data-community="${esc(c.slug)}"><span class="trend-art">${avatar(c.title,c.avatar_url,"lg")}</span><strong>${esc(c.title)}</strong><span>${icon("users")} ${membersLabel(c)}</span></button>`).join("")}</div></section>`:""}
  ${miss.length?`<section class="mobile-sec"><div class="sec-head"><h2>Active Missions</h2><button class="linkbtn" data-go="earn">See All</button></div>
   ${miss.map(m=>`<button class="active-mission" data-mission="${m.id}"><span class="am-icon">${icon("zap")}</span><span class="grow"><strong>${esc(m.title)}</strong><span>${esc(m.place)} &middot; ${rs(m.reward)}${m.slots?" &middot; "+esc(m.slots):""}</span></span><span class="am-chev">&rsaquo;</span></button>`).join("")}</section>`:""}`;
 }
@@ -260,7 +263,7 @@ function communityBanner(c){
   const joined=state.joined.includes(c.slug);
   const owner=myId()&&String(c.owner_id||c.creator_id||c.created_by||"")===String(myId());
   return `<div class="card comm-banner">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><h2>${esc(c.name)}</h2><p>${esc(c.description||"")}</p>
-  <div class="chips"><span class="chip">${num(c.members??c.member_count)} members</span>${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
+  <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
   <div class="stack">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>
   ${saveBtn("community",c.slug,isCommunitySaved(c),"Save community")}
   ${joined?`<button class="btn ghost small" data-leave-community="${esc(c.id||c.slug)}">Leave</button>`:""}
@@ -338,14 +341,14 @@ function communityRow(c){
   const joined=state.joined.includes(c.slug)||c.joined;
   const saved=isCommunitySaved(c);
   return `<div class="row-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><h3>${esc(c.name)}</h3><p>${esc(c.description||"")}</p>
-  <div class="chips"><span class="chip">${num(c.members??c.member_count)} members</span>${c.posts!==undefined?`<span class="chip">${num(c.posts)} posts</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
+  <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.posts!==undefined?`<span class="chip">${num(c.posts)} posts</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
   <div class="stack">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
   <button class="linkbtn" data-community="${esc(c.slug)}">Open</button></div></div>`;
 }
 function userRow(u){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
   return `<div class="row-card">${avatar(name,u.avatar_url||u.profile_photo||u.avatar)}<div class="grow"><h3><button class="namelink" data-user="${u.id}">${esc(name)}</button></h3>
-  <p class="meta">${esc(u.city||"India")}${u.gritScore||u.grit_score?" · GritScore "+(u.gritScore||u.grit_score):""}${u.followers_count!==undefined?" · "+num(u.followers_count)+" followers":""}</p></div>
+  <p class="meta">${[u.city?esc(u.city):"",Number(u.gritScore||u.grit_score||0)>300?"GritScore "+num(u.gritScore||u.grit_score):"New contributor",Number(u.followers_count||0)>0?num(u.followers_count)+" followers":""].filter(Boolean).join(" · ")}</p></div>
   ${signedIn()&&String(u.id)!==String(myId())?`<button class="btn soft small" data-follow="${u.id}">${u.is_following||u.following?"Following":"Follow"}</button> <button class="btn ghost small" data-message-user="${u.id}">Message</button>`:""}</div>`;
 }
 function viewCommunities(){
@@ -441,13 +444,13 @@ function viewEarn(){
   ${tabsHtml("earn",[["all","All"],["online","Online"],["field","Field"],["surveys","Surveys"],["app-testing","App testing"]])}
   ${ms?`<div class="stats-grid home-stats" style="margin-bottom:16px">
     <div class="stat"><span>Open missions</span><strong>${num(ms.openMissions)}</strong></div>
-    <div class="stat"><span>Typical reward</span><strong>${rs(ms.typicalReward)}</strong><small class="stat-sub">Median live reward</small></div>
+    <div class="stat"><span>Typical reward</span><strong>${Number(ms.openMissions||0)>0&&Number(ms.typicalReward||0)>0?rs(ms.typicalReward):"—"}</strong><small class="stat-sub">Median live reward</small></div>
     <div class="stat"><span>${ms.localCity?"Near "+esc(ms.localCity):"Field missions"}</span><strong>${num(ms.localMissions)}</strong></div>
     <div class="stat"><span>${ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your approval rate":"Approval rate"}</span><strong>${(ms.myApprovalRate??ms.approvalRate)===null||(ms.myApprovalRate??ms.approvalRate)===undefined?"—":num(ms.myApprovalRate??ms.approvalRate)+"%"}</strong><small class="stat-sub">${ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your decided submissions":"Decided submissions"}</small></div></div>`:""}
   <div class="cat-chips"><button class="${!f.category?"active":""}" data-mission-cat="">All</button>${cats.map(c=>`<button class="${f.category===c?"active":""}" data-mission-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
   ${signedIn()&&me?`<div class="stats-grid" style="margin-bottom:16px"><div class="stat"><span>Available balance</span><strong>${rs(me.wallet?.balance??me.balance)}</strong></div>
     <div class="stat"><span>${me.gritScore?.stats?"Missions approved":"GritScore"}</span><strong>${me.gritScore?.stats?num(me.gritScore.stats.approved):num(typeof me.gritScore==="number"?me.gritScore:me.gritScore?.score)}</strong></div></div>`
-    :signedIn()?"":`<div class="card" style="margin-bottom:16px"><p>Browse real paid missions. Log in to accept one and earn.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button></div>`}
+    :signedIn()?"":`<div class="card" style="margin-bottom:16px"><p>Browse real paid missions. Log in to accept one and earn.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button> ${googleBtn()}</div>`}
   <div class="card" style="margin-bottom:16px"><form class="form filters" id="missionFilterForm">
     <div class="field"><label>Search</label><input name="q" value="${esc(f.q)}" placeholder="Price check, app test, store..."></div>
     <div class="field"><label>Category</label><input name="category" value="${esc(f.category)}" placeholder="Any category"></div>
@@ -545,12 +548,12 @@ function viewScore(){
   const u=state.me?.user||state.me||{};
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"PULSE contributor";
   const pct=v=>v===null||v===undefined?"—":num(v)+"%";
-  const tier=Number(g.score||0)>=700?"Trusted Contributor":Number(g.score||0)>=500?"Rising Contributor":"Contributor";
+  const tier=Number(g.score||0)>=700?"Trusted Contributor":Number(g.score||0)>=500?"Rising Contributor":Number(g.score||0)>300?"Contributor":"Getting started — complete your first mission";
   const metric=(label,val,def)=>`<div class="metric-row"><div class="grow"><strong>${label}</strong>${def?`<span class="meta block">${esc(def)}</span>`:""}
     <div class="meter"><i style="width:${val===null||val===undefined?0:Math.min(100,Math.max(0,Number(val)))}%"></i></div></div><strong>${pct(val)}</strong></div>`;
   return `<div class="score-hero"><h2>Your GritScore</h2>
   <div class="score-shield"><span class="laurel left">${icon("trophy")}</span><div class="shield-core">${icon("shield")}<strong>${num(g.score)}</strong><span>/ 900</span></div><span class="laurel right">${icon("trophy")}</span></div>
-  <div class="score-tier">${tier} <span class="verified">${icon("check")}</span></div>
+  <div class="score-tier">${tier}</div>
   <div class="score-scale"><i style="width:${Math.min(100,Math.max(0,(Number(g.score||0)-300)/600*100))}%"></i></div>
   <div class="scale-nums"><span>300</span><span>600</span><span>750</span><span>900</span></div>
   <div class="score-stats">
@@ -630,7 +633,7 @@ function viewLeaderboard(){
   ${myIdx>=0?`<div class="card your-pos"><h3>Your position</h3><p><strong>#${num(rows[myIdx].rank||myIdx+1)}</strong> of ${num(rows.length)} contributors · GritScore ${num(rows[myIdx].gritScore??rows[myIdx].grit_score)}</p></div>`:""}
   <div class="list">${rows.length?rows.map((x,i)=>{const name=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
     return `<div class="row-card">${avatar(name,x.avatar_url||x.avatar)}<div class="grow"><h3>#${num(x.rank||i+1)} <button class="namelink" data-user="${x.id}">${esc(name)}</button>${x.is_me?" (you)":""}</h3>
-    <p class="meta">${esc(x.city||"India")} · ${num(x.approved)} approved missions · ${num(x.posts)} posts · GritScore ${num(x.gritScore??x.grit_score)}</p></div>
+    <p class="meta">${[x.city?esc(x.city):"",Number(x.approved||0)>0?num(x.approved)+" approved missions":"",Number(x.posts||0)>0?num(x.posts)+" posts":"",scoreLabel(x.gritScore??x.grit_score)==="Building score"?"Building score":"GritScore "+scoreLabel(x.gritScore??x.grit_score)].filter(Boolean).join(" · ")}</p></div>
     ${signedIn()&&String(x.id)!==String(myId())?`<button class="btn soft small" data-follow="${x.id}">${x.is_following||state.following.map(String).includes(String(x.id))?"Following":"Follow"}</button>`:""}</div>`}).join("")
     :emptyState(tab==="friends"?"No friends ranked yet":tab==="month"?"No activity this month yet":"No contributors here yet",
       tab==="friends"?"Follow contributors and they will be ranked here with you.":"Complete a mission or post something useful to appear here.",
@@ -969,7 +972,7 @@ function modal(html){$("#modalRoot").innerHTML=`<div class="modal-back" data-clo
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode){
-  modal(`${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}
+  modal(`${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or">or</div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -981,7 +984,7 @@ function authModal(mode){
     <div class="field"><label>Email</label><input name="email" type="email" required></div>
     <div class="field"><label>Password</label><input name="password" type="password" required></div>
     <button class="btn">Log in</button></form>
-    <p><button class="btn ghost small" data-forgot>Forgot password?</button> <a class="btn ghost small" href="/api/auth/google/login">Continue with Google</a></p>
+    <p><button class="btn ghost small" data-forgot>Forgot password?</button></p>
     <p>New here? <button class="btn ghost small" data-auth="signup">Create account</button></p>`}`);
 }
 function reportModal(targetType,targetId){
@@ -1108,7 +1111,7 @@ function renderRight(){
   const rail=$("#rightRail");if(!rail)return;
   const comms=state.homeSuggested?.length?state.homeSuggested:(asList(state.explore?.communities).length?asList(state.explore.communities):state.communities);
   const miss=state.homePicks?.length?state.homePicks:(asList(state.explore?.missions).length?asList(state.explore.missions):state.missions);
-  const leaders=state.leaderboard;
+  const leaders=state.leaderboard.filter(x=>Number((x.gritScore??x.grit_score)||0)>300||Number(x.approved||0)>0||Number(x.posts||0)>0);
   const me=state.me,u=me?.user||me||{};
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim();
   const score=typeof me?.gritScore==="number"?me.gritScore:me?.gritScore?.score;
@@ -1127,7 +1130,7 @@ function renderRight(){
   :`<section class="profile-card"><div class="pc-head">${avatar("PULSE",null,"lg")}<div class="grow"><strong>Grit&amp;Gigs PULSE</strong><span>Know more. Do more. Earn more.</span></div></div>
    <p class="pc-note">Log in to see your real GritScore, missions and earnings here.</p>
    <button class="btn pc-btn" data-auth="login">Log in</button>
-   <button class="btn soft pc-btn" data-auth="signup">Create free account</button></section>`;
+   <button class="btn soft pc-btn" data-auth="signup">Create free account</button>${googleBtn("pc-btn")}</section>`;
   rail.innerHTML=`${profileCard}
   <section class="mini-card opp-card"><h3>Today's Opportunities</h3>
    ${miss.length?miss.slice(0,3).map(raw=>{const m=raw.desc!==undefined?raw:normMission(raw);return `<button class="opp" data-mission="${m.id}"><span class="opp-icon">${icon("briefcase")}</span>
@@ -1135,13 +1138,13 @@ function renderRight(){
      :`<p>No live missions right now.</p>`}</section>
   <section class="mini-card"><h3>Suggested communities</h3>
    ${comms.length?comms.slice(0,4).map(c=>`<div class="suggest">${avatar(c.title,c.avatar_url,"sm")}
-     <div class="grow"><strong>${esc(c.name)}</strong><span>${num(c.members??c.member_count)} members</span></div>
+     <div class="grow"><strong>${esc(c.name)}</strong><span>${membersLabel(c)}</span></div>
      ${signedIn()?`<button class="linkbtn" data-join="${esc(c.slug)}">${state.joined.includes(c.slug)?"Joined":"Join"}</button>`:`<button class="linkbtn" data-community="${esc(c.slug)}">Open</button>`}</div>`).join("")
      :`<p>No communities yet. <button class="linkbtn" data-go="communities">Create the first</button></p>`}</section>
   <section class="mini-card"><h3>Leaderboard</h3>
    ${leaders.length?leaders.slice(0,3).map((x,i)=>{const n=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
-     return `<div class="suggest">${avatar(n,x.avatar_url,"sm")}<div class="grow"><strong><button class="namelink" data-user="${x.id}">${esc(n)}</button></strong><span>Rank ${i+1}</span></div><strong>${num(x.gritScore??x.grit_score)}</strong></div>`}).join("")
-     :`<p>No ranked contributors yet.</p>`}
+     return `<div class="suggest">${avatar(n,x.avatar_url,"sm")}<div class="grow"><strong><button class="namelink" data-user="${x.id}">${esc(n)}</button></strong><span>Rank ${i+1}</span></div><strong>${scoreLabel(x.gritScore??x.grit_score)}</strong></div>`}).join("")
+     :`<p>No ranked contributors yet. Complete a mission to appear here.</p>`}
    <button class="linkbtn" data-go="leaderboard">See full leaderboard</button></section>`;
 }
 function renderChrome(){
@@ -1151,7 +1154,10 @@ function renderChrome(){
   const more=isAdmin?[...navMore,["admin","Admin","shield"]]:navMore;
   const navBtn=n=>`<button class="navitem ${state.view===n[0]?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}${
     n[0]==="messages"?badgeHtml(state.unread.messages):n[0]==="notifications"?badgeHtml(state.unread.notifications):""}</button>`;
-  $("#sideNav").innerHTML=nav.map(navBtn).join("")+`<div class="nav-more-label">More</div>`+more.map(navBtn).join("");
+  $("#sideNav").innerHTML=`<div class="nav-more-label">Main</div>`+nav.slice(0,3).map(navBtn).join("")+`<div class="nav-more-label">Earn &amp; proof</div>`+nav.slice(3,6).map(navBtn).join("")+`<div class="nav-more-label">Connect</div>`+nav.slice(6).map(navBtn).join("")+`<div class="nav-more-label">More</div>`+more.map(navBtn).join("");
+  const sp=$("#sideProfile");if(sp){const u2=state.me?.user||state.me||{};const nm=u2.name||((u2.first_name||"")+" "+(u2.last_name||"")).trim();
+   sp.innerHTML=signedIn()&&state.me?`<button class="side-profile" data-go="profile">${avatar(nm||"Member",u2.avatar_url||u2.profile_photo||u2.avatar,"sm")}<span class="grow"><strong>${esc(nm||"Member")}</strong><span>${Number(state.me.gritScore?.score||0)>300?"GritScore "+num(state.me.gritScore.score):"Building your score"}</span></span><span aria-hidden="true">&rsaquo;</span></button>`
+   :`<div class="side-login"><strong>Join PULSE free</strong><span>Earn from real missions.</span>${googleBtn("side-google")}<button class="btn small side-login-btn" data-auth="login">Log in</button></div>`}
   $("#bottomNav").innerHTML=bottom.map(n=>n[0]==="create"
     ?`<button data-create-menu aria-label="Create">${icon(n[2])}${n[1]}</button>`
     :`<button class="${state.view===n[0]?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}</button>`).join("");
@@ -1170,8 +1176,11 @@ function renderChrome(){
     const u=state.me?.user;
     const av=u?.avatar_url||u?.profile_photo||state.me?.avatar;topAvatar.innerHTML=av?`<img src="${esc(av)}" alt="">`:esc(((u?.first_name||state.me?.name||"P")[0]||"P").toUpperCase());
   }
-  const loginBtn=$("#topLogin");
-  if(loginBtn)loginBtn.hidden=signedIn();
+  const loginBtn=$("#topLogin");const authed=signedIn()||!!state.me;
+  if(loginBtn)loginBtn.hidden=authed;
+  const tg=$("#topGoogle");if(tg)tg.hidden=authed;
+  if(topAvatar)topAvatar.hidden=!authed;
+  const tc=$("#topChev");if(tc)tc.hidden=!authed;
 }
 function render(){
   renderChrome();
@@ -1188,6 +1197,31 @@ function go(v){
   if(v==="explore")loadExplore(state.tabs.explore);
 }
 
+/* Google login: old index.html/main.js popup flow, lands back on PULSE index. */
+let ggPoll=null;
+function googleSignIn(){
+  const mobile=/Android|iPhone|iPod|iPad|Mobile|Opera Mini|IEMobile|BlackBerry/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<768);
+  if(mobile){location.href="/api/auth/google/login";return}
+  const w=window.open("/api/auth/google/login","gritgigs_google","width=520,height=680");
+  if(!w){location.href="/api/auth/google/login";return}
+  try{w.focus()}catch(e){}
+  const seen=localStorage.getItem("se_token");const deadline=Date.now()+120000;
+  clearInterval(ggPoll);
+  ggPoll=setInterval(()=>{if(Date.now()>deadline){clearInterval(ggPoll);return}
+    const tok=localStorage.getItem("se_token");
+    if(tok&&tok!==seen){clearInterval(ggPoll);closeModal();toast("Welcome to PULSE");bootstrap()}},400);
+}
+window.addEventListener("message",e=>{
+  if(e.origin!==location.origin)return;const d=e.data;
+  if(!d||typeof d.success!=="boolean")return;
+  clearInterval(ggPoll);
+  if(d.success&&d.data?.accessToken){
+    localStorage.setItem("se_token",d.data.accessToken);
+    if(d.data.refreshToken)localStorage.setItem("se_refresh",d.data.refreshToken);
+    if(d.data.user)localStorage.setItem("se_user",JSON.stringify(d.data.user));
+    closeModal();toast("Welcome to PULSE");bootstrap();
+  }else toast(d.message||"Google sign-in failed. Please try again.");
+});
 /* ---------- Bootstrap: real public data, signed in or out ---------- */
 function applyBootstrap(d){
   if(!d)return;
@@ -1236,11 +1270,12 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google]");
   if(!t)return;
   const d=t.dataset;
   try{
-    if(t.hasAttribute("data-create-menu"))createMenuModal();
+    if(t.hasAttribute("data-google"))googleSignIn();
+    else if(t.hasAttribute("data-create-menu"))createMenuModal();
     else if(t.hasAttribute("data-create-campaign"))campaignModal();
     else if(t.hasAttribute("data-new-message"))newMessageModal();
     else if(d.tab){const[g,k]=d.tab.split(":");state.tabs[g]=k;render();
@@ -1673,4 +1708,4 @@ document.addEventListener("input",e=>{
 
 /* ---------- Init ---------- */
 render();
-bootstrap();
+bootstrap().then(()=>{const q=new URLSearchParams(location.search);if(q.get("login")==="1"&&!signedIn())authModal("login");if(q.get("google_error"))toast("Google sign-in failed. Please try again.")});
