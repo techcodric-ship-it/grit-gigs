@@ -247,3 +247,18 @@ export const pulseUploadsTable = pgTable("pulse_uploads", {
   purpose: text("purpose").default("media").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+// Saved screen tabs: saved missions / communities (saved posts = pulse_saves)
+export const pulseSavedMissionsTable = pgTable("pulse_saved_missions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  missionId: uuid("mission_id").notNull().references(() => pulseMissionsTable.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("pulse_saved_missions_user_mission_uidx").on(t.userId, t.missionId)]);
+
+export const pulseSavedCommunitiesTable = pgTable("pulse_saved_communities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  communitySlug: text("community_slug").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("pulse_saved_communities_user_slug_uidx").on(t.userId, t.communitySlug)]);
