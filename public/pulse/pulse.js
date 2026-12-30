@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-15" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-16" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-15" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-15" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-16" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -673,7 +673,7 @@ function evidenceModal(id){
    <div class="field"><label>Evidence summary</label><textarea name="summary" required rows="4" placeholder="What did you check, where, and what did you find?"></textarea></div>
    <div class="field"><label>Evidence link (optional)</label><input name="link" type="url" placeholder="https://"></div>
    <div class="field"><label>Photos or files (up to 5)</label><input name="files" type="file" multiple accept="image/*,video/*,.pdf"></div>
-   <label><input type="checkbox" required> This evidence is genuine and collected by me.</label>
+   <label class="check-row"><input type="checkbox" required aria-label="This evidence is genuine and collected by me"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>This evidence is genuine</strong><span>Collected by me, honestly and without edits.</span></span></label>
    <button class="btn">Submit for review</button></form>`);
 }
 function evidenceLinks(ev){
@@ -864,7 +864,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-15" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-16" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -960,6 +960,9 @@ function viewUserProfile(){
   ${profileTabs("userprofile")}
   ${tabBody}`;
 }
+function prefToggle(name,ico,title,sub,on){
+  return `<label class="pref-row"><span class="pref-ico">${icon(ico)}</span><span class="pref-tx"><strong>${title}</strong><span>${sub}</span></span><span class="pref-switch"><input type="checkbox" name="${name}" ${on?"checked":""} aria-label="${title}"><span class="pref-track" aria-hidden="true"><i></i></span></span></label>`;
+}
 function viewSettings(){
   if(!signedIn())return needLogin("Settings");
   load("meFull","/pulse/me");load("settings","/pulse/me/settings");bizPlan();
@@ -985,13 +988,15 @@ function viewSettings(){
    <div class="row-actions"><button class="btn ghost small" data-forgot>Reset password</button>
    <button class="btn ghost small" data-logout>Log out</button></div></div>
   <div class="card" id="set-notifications" style="margin-top:16px"><h3>Preferences &amp; support</h3><span id="set-language"></span><span id="set-payments"></span><span id="set-help"></span><form class="form" id="prefsForm">
-   <label><input type="checkbox" name="notifyMissions" ${(nt.missions??st.notifyMissions)!==false?"checked":""}> Notify me about missions</label>
-   <label><input type="checkbox" name="notifyCommunities" ${(nt.communities??st.notifyCommunities)!==false?"checked":""}> Notify me about communities</label>
-   <label><input type="checkbox" name="notifyMessages" ${(nt.messages??st.notifyMessages)!==false?"checked":""}> Notify me about messages</label>
-   <label><input type="checkbox" name="notifyAccount" ${(nt.account??st.notifyAccount)!==false?"checked":""}> Notify me about my account and payments</label>
-   <label><input type="checkbox" name="publicProfile" ${st.publicProfile!==false&&st.privacy?.profileVisibility!=="private"?"checked":""}> Public profile</label>
-   <label><input type="checkbox" name="showCity" ${st.privacy?.showCity!==false?"checked":""}> Show my city on my profile</label>
-   <label><input type="checkbox" name="showGritScore" ${st.privacy?.showGritScore!==false?"checked":""}> Show my GritScore on my profile</label>
+   <div class="pref-group"><div class="pref-group-head"><span class="pref-group-ico">${icon("bell")}</span><div><strong>Notifications</strong><span>Choose what PULSE tells you about.</span></div></div>
+   ${prefToggle("notifyMissions","briefcase","Mission updates","New paid missions, approvals and payouts.",(nt.missions??st.notifyMissions)!==false)}
+   ${prefToggle("notifyCommunities","users","Community updates","Posts and activity from communities you joined.",(nt.communities??st.notifyCommunities)!==false)}
+   ${prefToggle("notifyMessages","message","Messages","When someone sends you a message.",(nt.messages??st.notifyMessages)!==false)}
+   ${prefToggle("notifyAccount","wallet","Account & payments","Wallet, withdrawals and account security.",(nt.account??st.notifyAccount)!==false)}</div>
+   <div class="pref-group"><div class="pref-group-head"><span class="pref-group-ico">${icon("shield")}</span><div><strong>Privacy</strong><span>Control what other people can see.</span></div></div>
+   ${prefToggle("publicProfile","user","Public profile","Let people find and view your profile.",st.publicProfile!==false&&st.privacy?.profileVisibility!=="private")}
+   ${prefToggle("showCity","pin","Show my city","Display your city on your profile.",st.privacy?.showCity!==false)}
+   ${prefToggle("showGritScore","trophy","Show my GritScore","Display your proof score on your profile.",st.privacy?.showGritScore!==false)}</div>
    <div class="field"><label>Language</label>${customSelect("language",[["en","English"],["hi","Hindi"],["ta","Tamil"],["te","Telugu"],["kn","Kannada"],["ml","Malayalam"],["mr","Marathi"],["bn","Bengali"]].map(([v,l])=>({value:v,label:l})),st.language||"en")}</div>
    <div class="field"><label>Appearance</label>${customSelect("appearance",[{value:"light",label:"Light theme",sub:"Black and yellow PULSE"}], "light")}</div>
    <div class="field"><label>Default UPI ID for withdrawals</label><input name="upiId" value="${esc(st.payments?.upiId||"")}" placeholder="yourname@okbank"></div>
@@ -1468,7 +1473,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-15" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1487,7 +1492,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-15" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1497,7 +1502,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-15" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1596,7 +1601,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-15" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-16" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1725,7 +1730,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-15" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-16" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>

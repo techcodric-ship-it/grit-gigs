@@ -2334,7 +2334,7 @@ button.profile-stat:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
 .side-login .side-google svg{width:19px;height:19px;flex:0 0 19px;display:block}
 .side-login .side-login-btn{margin:0}
 
-/* ===== Leaderboard premium rows (brand-yellow-15) ===== */
+/* ===== Leaderboard premium rows (brand-yellow-16) ===== */
 .leaderboard-list{gap:12px}
 .rank-row{display:grid;grid-template-columns:58px 58px minmax(0,1fr) 178px auto;align-items:center;gap:16px;
   padding:16px 18px;border-radius:22px;overflow:hidden;isolation:isolate;
@@ -2461,7 +2461,7 @@ button.profile-stat:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
 .city-filter-note{display:flex;align-items:center;gap:7px;margin:0 0 12px;color:#2B2B2B;font-size:13.5px}
 .city-filter-note svg{width:16px;height:16px;color:#7C5700}
 
-/* ===== Google buttons fit (brand-yellow-15) =====
+/* ===== Google buttons fit (brand-yellow-16) =====
    Sidebar is 248px: card inner width is ~192px, so the old
    14px label + 32px padding overflowed and both ends were cut. */
 .google-btn{box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden}
@@ -2476,3 +2476,43 @@ button.profile-stat:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
 .topactions .top-google{box-sizing:border-box;max-width:100%}
 .topactions .top-google .g-mark{flex:0 0 20px}
 @media(max-width:420px){.auth-google,.invite-google{font-size:13.5px;padding:0 12px;gap:8px}}
+
+/* ===== Preferences toggles + custom checkboxes (brand-yellow-16) =====
+   No blue native checkboxes anywhere: premium black/yellow switches. */
+input[type="checkbox"]{accent-color:#111111}
+.pref-group{display:grid;gap:10px;padding:16px;border:1.5px solid #F0DFA8;border-radius:20px;background:linear-gradient(155deg,#FFFFFF 55%,#FFF6DB 140%)}
+.pref-group-head{display:flex;align-items:center;gap:12px;padding:2px 2px 8px}
+.pref-group-head strong{display:block;font-size:15.5px;color:#111111}
+.pref-group-head span{display:block;font-size:12.5px;color:#3F3F3F;margin-top:1px}
+.pref-group-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#111111;color:#FFC400;flex:none;box-shadow:0 8px 18px rgba(17,17,17,.18)}
+.pref-group-ico svg{width:21px;height:21px}
+.pref-row{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1.5px solid #F0DFA8;border-radius:16px;background:#FFFFFF;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.pref-row:hover{border-color:#FFC400;box-shadow:0 10px 24px rgba(17,17,17,.08);transform:translateY(-1px)}
+.pref-row:has(input:checked){border-color:#FFC400;background:linear-gradient(120deg,#FFFFFF 55%,#FFF6DB)}
+.pref-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#FFF6DB;color:#7C5700;flex:none;border:1px solid #F0DFA8}
+.pref-ico svg{width:21px;height:21px}
+.pref-row:has(input:checked) .pref-ico{background:#111111;color:#FFC400;border-color:#111111}
+.pref-tx{flex:1;min-width:0}
+.pref-tx strong{display:block;font-size:14.5px;color:#111111;line-height:1.25}
+.pref-tx span{display:block;font-size:12.5px;color:#3F3F3F;line-height:1.4;margin-top:2px}
+.pref-switch{position:relative;flex:none;display:inline-flex}
+.pref-switch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.pref-track{width:56px;height:32px;border-radius:999px;background:#EDE6D2;border:1.5px solid #D9C98F;display:block;position:relative;transition:background .2s,border-color .2s,box-shadow .2s;pointer-events:none}
+.pref-track i{position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 7px rgba(17,17,17,.28);transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s}
+.pref-switch input:checked+.pref-track{background:linear-gradient(90deg,#111111 8%,#FFC400 115%);border-color:#111111;box-shadow:0 6px 16px rgba(255,196,0,.45)}
+.pref-switch input:checked+.pref-track i{transform:translateX(24px);background:#111111;box-shadow:inset 0 0 0 2.5px #FFC400,0 2px 7px rgba(17,17,17,.35)}
+.pref-switch input:focus-visible+.pref-track{outline:3px solid #FFC400;outline-offset:2px}
+.pref-switch input:active+.pref-track i{width:27px}
+.check-row{display:flex;align-items:center;gap:13px;padding:14px;border:1.5px solid #F0DFA8;border-radius:16px;background:#FFFFFF;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.check-row:hover{border-color:#FFC400;box-shadow:0 10px 24px rgba(17,17,17,.08)}
+.check-row input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.check-box{width:30px;height:30px;border-radius:10px;border:2px solid #D9C98F;background:#FFF6DB;display:grid;place-items:center;flex:none;color:transparent;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.check-box svg{width:17px;height:17px;stroke-width:3}
+.check-row input:checked+.check-box{background:#111111;border-color:#111111;color:#FFC400;transform:scale(1.05)}
+.check-row:has(input:checked){border-color:#FFC400;background:linear-gradient(120deg,#FFFFFF 55%,#FFF6DB)}
+.check-row input:focus-visible+.check-box{outline:3px solid #FFC400;outline-offset:2px}
+.check-tx strong{display:block;font-size:14.5px;color:#111111}
+.check-tx span{display:block;font-size:12.5px;color:#3F3F3F;margin-top:2px}
+.poll-switch input:focus-visible+span{outline:3px solid #FFC400;outline-offset:2px}
+@media(max-width:520px){.pref-group{padding:12px}.pref-row{padding:12px;gap:11px}.pref-ico{width:38px;height:38px}.pref-track{width:52px;height:30px}.pref-switch input:checked+.pref-track i{transform:translateX(21px)}}
+@media(prefers-reduced-motion:reduce){.pref-row,.pref-track,.pref-track i,.check-box{transition:none}.pref-row:hover{transform:none}}
