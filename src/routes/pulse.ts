@@ -1427,9 +1427,11 @@ router.post("/pulse/posts/:id/poll/vote", authenticate, async (req: Request, res
 });
 
 // ---- My followers / following (real users, for New Message) ----
-async function followList(req: Request, res: Response, kind: "followers" | "following") {
+async function followList(req: Request, res: Response, kind: "followers" | "following", targetId?: string) {
   if (!(await guard(res))) return;
-  const join = kind === "followers" ? "f.follower_id=u.id AND f.followee_id=$1 AND f.status='ACCEPTED'" : "f.followee_id=u.id AND f.follower_id=$1 AND f.status='ACCEPTED'";
+  const target = targetId || req.user!.id;
+  if (!isUuid(target)) return res.status(404).json({ success: false, message: "User not found" });
+  const join = kind === "followers" ? "f.follower_id=u.id AND f.followee_id=$2 AND f.status='ACCEPTED'" : "f.followee_id=u.id AND f.follower_id=$2 AND f.status='ACCEPTED'";
   const r = await pool.query(
     `SELECT u.id, TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')) AS name,
        u.profile_photo AS avatar, u.city, u.bio,
@@ -1439,11 +1441,13 @@ async function followList(req: Request, res: Response, kind: "followers" | "foll
        EXISTS(SELECT 1 FROM pulse_follows ff WHERE ff.follower_id=u.id AND ff.followee_id=$1 AND ff.status='ACCEPTED') AS follows_me,
        f.created_at AS followed_at
      FROM pulse_follows f JOIN users u ON ${join}
-     WHERE u.is_active=true ORDER BY f.created_at DESC LIMIT 100`, [req.user!.id]);
+     WHERE u.is_active=true ORDER BY f.created_at DESC LIMIT 100`, [req.user!.id, target]);
   ok(res, { users: r.rows, count: r.rows.length });
 }
 router.get("/pulse/me/followers", authenticate, (req, res) => followList(req, res, "followers"));
 router.get("/pulse/me/following", authenticate, (req, res) => followList(req, res, "following"));
+router.get("/pulse/users/:id/followers", authenticate, (req, res) => followList(req, res, "followers", String(req.params.id)));
+router.get("/pulse/users/:id/following", authenticate, (req, res) => followList(req, res, "following", String(req.params.id)));
 
 // ---- Follow + other-user profile ----
 // Follow = request. Accept panna dhaan follower. Follow-back-um request dhaan.

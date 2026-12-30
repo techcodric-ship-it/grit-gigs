@@ -345,7 +345,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-yellow-8"])
+      "Advanced targeting is Business Pro", "brand-yellow-9"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -377,7 +377,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   it("live search shows grouped results while typing in topbar and Explore", () => {
     const js = read("public/pulse/pulse.js");
     for (const s of ["liveSearch", "liveDropHtml", "exploreSearch", "exploreSearchBody",
-      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-8"])
+      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-yellow-9"])
       expect(js + read("public/pulse.html"), s).toContain(s);
     expect(js).toContain("},250);");
     expect(read("public/pulse/pulse.css")).toContain(".live-drop");
@@ -414,7 +414,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["MSG_REACTIONS", "Pulse Love", "reactionIcon", "openMsgMenu",
       "contextmenu", "pointerdown", "data-msg-reply", "data-msg-copy", "data-msg-forward",
       "data-msg-save", "Save / Download", "msgFile", "/pulse/uploads?purpose=message",
-      "brand-yellow-8"])
+      "brand-yellow-9"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     const css = read("public/pulse/pulse.css");
     for (const x of [".msg-menu", ".msg-reaction-bar", ".msg-media", ".msg-reply-bar", ".msg-attach-btn"])
@@ -451,6 +451,52 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(js, x).toContain(x);
     for (const x of [".hero-carousel", ".hero-track", ".hero-slide", ".hero-dot.on i",
       "touch-action:pan-y"])
+      expect(css, x).toContain(x);
+  });
+  it("profile page: clean cover, avatar ring, clickable stats, Posts/Missions/About tabs", () => {
+    const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
+    const routes = read("src/routes/pulse.ts");
+    for (const x of ["profile-shell", "profile-avatar-wrap", "profile-name", "profile-meta",
+      "profile-bio", "profile-actions", "profileTabs", "profileAbout", "profileListModal",
+      "data-profile-list", "data-share-profile", "Edit profile", "Report",
+      'profile:"posts"', 'userprofile:"posts"', "brand-yellow-9"])
+      expect(js + read("public/pulse.html"), x).toContain(x);
+    for (const x of [".profile-cover{height:152px", ".profile-avatar-wrap{margin-top:-54px}",
+      ".profile-ring{", ".profile-stats{grid-column:1/-1", "button.profile-stat:hover",
+      ".profile-tabs button.active{color:#111111;box-shadow:inset 0 -3px #FFC400}",
+      ".profile-about::before,.profile-missions::before{display:none}",
+      "@media(max-width:760px)"])
+      expect(css, x).toContain(x);
+    // Cover logo fully inside (not clipped at the bottom edge).
+    expect(css).toContain(".profile-cover .cover-mark{position:absolute;right:26px;bottom:18px;height:78px");
+    expect(css).not.toContain("bottom:-14px;height:150px");
+    // Followers/following lists are real accepted follows for any profile.
+    expect(routes).toContain('"/pulse/users/:id/followers"');
+    expect(routes).toContain('"/pulse/users/:id/following"');
+    expect(routes).toContain("f.followee_id=$2 AND f.status='ACCEPTED'");
+  });
+  it("locked cards readable; Free vs Business Pro clear in locked area and Billing", () => {
+    const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
+    for (const x of ["PLAN_FEATURES", "planSummaryHtml", "Current plan",
+      "3 active campaigns", "50 active campaigns", "Advanced analytics + detailed reports",
+      "CSV report export", "Advanced audience targeting", "10 team members",
+      "Priority support", "Reduced platform fee", "plan-current-cell",
+      "You are on the Free plan", "Upgrade to Business Pro"])
+      expect(js, x).toContain(x);
+    // Exact 10-row comparison from the plan table.
+    for (const x of ['"Create campaign","Yes","Yes"', '"Publish campaigns","Limited (3 active)","More campaigns (50 active)"',
+      '"Advanced analytics","No","Yes"', '"Detailed research reports","No","Yes"',
+      '"Audience targeting","Basic","Advanced"', '"Export reports","No","Yes"',
+      '"Team members","Limited (1)","Multiple (10)"', '"Priority support","No","Yes"',
+      '"Platform fee","Standard","Reduced"'])
+      expect(js, x).toContain(x);
+    // Dark locked card wins over the rich-card light background; text readable.
+    for (const x of [".card.locked-card{display:block;background:linear-gradient(135deg,#111111",
+      ".card.locked-card h3{color:#FFFFFF", ".card.locked-card p{color:#FFF6DB",
+      ".plan-option{background:#FFFFFF;color:#111111",
+      ".plan-option.current{border-color:#111111;box-shadow:0 0 0 3px #FFC400",
+      ".plan-table td.plan-current-cell{background:#FFF6DB!important",
+      ".plan-intro{margin:0;color:#2B2B2B"])
       expect(css, x).toContain(x);
   });
   it("cards are rich black/yellow, not plain boring white", () => {
