@@ -222,7 +222,7 @@ function heroHtml(){
  <button class="btn hero-ghost" data-go="communities">Join Communities</button>${signedIn()?"":googleBtn("hero-google")}</div>
  <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div>
  <div class="hero-art"><span class="float-chip fc1">${icon("users")}</span><span class="float-chip fc2">${icon("message")}</span><span class="float-chip fc3">${icon("briefcase")}</span>
- <img src="/pulse/mascot.png" alt="" class="hero-mascot"></div></section>`;
+ <img src="/pulse/logo-mark.png" alt="" class="hero-mascot"></div></section>`;
 }
 function composerHtml(){
  const u=state.me?.user||state.me||{};
@@ -698,7 +698,7 @@ function viewLeaderboard(){
 /* ---------- Profile (own + other users), settings ---------- */
 function profileHeader(u,stats,actions){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
-  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/mascot.png" alt="" class="cover-mascot"></div>
+  return `<div class="profile-cover" aria-hidden="true"><span class="cover-glow"></span><img src="/pulse/logo-mark.png" alt="" class="cover-mascot"></div>
   <div class="profile-head"><span class="ring profile-ring" style="width:96px;height:96px">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span>
   <div class="grow"><h1 style="margin:0;font:800 28px Syne,sans-serif">${esc(name)}${u.is_verified||u.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""}</h1>
   <div class="meta">${esc(u.bio||"PULSE contributor")}${u.city?" · "+esc(u.city):""}</div>
@@ -949,14 +949,14 @@ function bizChartHtml(chart){
   const bars=chart.map((d,i)=>{
     const sub=Number(d.submissions||0),app=Number(d.approved||0);
     const sh=(sub/max)*(H-70),ah=(app/max)*(H-70),x=pad+i*bw;
-    return `<g><rect x="${x+6}" y="${H-44-sh}" width="${Math.max(8,bw/2-8)}" height="${sh}" rx="4" fill="#E8F1FF"></rect>
-    <rect x="${x+bw/2}" y="${H-44-ah}" width="${Math.max(8,bw/2-8)}" height="${ah}" rx="4" fill="#2563FF"></rect>
-    <text x="${x+bw/2}" y="${H-44-Math.max(sh,ah)-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B1E4B">${sub}</text>
+    return `<g><rect x="${x+6}" y="${H-44-sh}" width="${Math.max(8,bw/2-8)}" height="${sh}" rx="4" fill="#FFF6DB"></rect>
+    <rect x="${x+bw/2}" y="${H-44-ah}" width="${Math.max(8,bw/2-8)}" height="${ah}" rx="4" fill="#FFC400"></rect>
+    <text x="${x+bw/2}" y="${H-44-Math.max(sh,ah)-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">${sub}</text>
     <text x="${x+bw/2}" y="${H-22}" text-anchor="middle" font-size="12" fill="#64748B">${esc(d.day||"")}</text>
     <text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="#64748B">${esc(String(d.date||"").slice(5))}</text></g>`;
   }).join("");
   return `<div class="card biz-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Submissions and approvals per day, last 7 days" style="width:100%;height:auto;background:transparent">
-  <line x1="${pad}" y1="${H-44}" x2="${W-pad}" y2="${H-44}" stroke="#E8F1FF" stroke-width="2"></line>${bars}</svg>
+  <line x1="${pad}" y1="${H-44}" x2="${W-pad}" y2="${H-44}" stroke="#FFF6DB" stroke-width="2"></line>${bars}</svg>
   <div class="chart-legend"><span><i class="sw light"></i>Submissions</span><span><i class="sw dark"></i>Approved</span></div></div>`;
 }
 function bizLineHtml(chart){
@@ -965,17 +965,17 @@ function bizLineHtml(chart){
   const pts=chart.map((d,i)=>[pad+i*(W-pad*2)/Math.max(1,chart.length-1),H-34-(Number(d.submissions||0)/max)*(H-64)]);
   const line=pts.map(p=>p.join(",")).join(" ");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Campaign submissions, last 7 days" style="width:100%;height:auto;background:transparent">
-  ${[0,.33,.66,1].map(f=>`<line x1="${pad}" y1="${H-34-f*(H-64)}" x2="${W-pad}" y2="${H-34-f*(H-64)}" stroke="#E8F1FF" stroke-width="1.5"></line>`).join("")}
-  <polyline points="${line}" fill="none" stroke="#2563FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
-  ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#FFFFFF" stroke="#2563FF" stroke-width="3"></circle>
+  ${[0,.33,.66,1].map(f=>`<line x1="${pad}" y1="${H-34-f*(H-64)}" x2="${W-pad}" y2="${H-34-f*(H-64)}" stroke="#FFF6DB" stroke-width="1.5"></line>`).join("")}
+  <polyline points="${line}" fill="none" stroke="#FFC400" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+  ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#FFFFFF" stroke="#FFC400" stroke-width="3"></circle>
   <text x="${p[0]}" y="${H-12}" text-anchor="middle" font-size="11" fill="#64748B">${esc(chart[i].day||"")}</text>`).join("")}</svg>`;
 }
 function bizDonutHtml(ds){
   const sub=Number(ds.submissions||0),app=Number(ds.approved||0);
   const pct=sub>0?Math.round(app/sub*100):0,C=2*Math.PI*54;
   return `<div class="donut-wrap"><svg viewBox="0 0 140 140" role="img" aria-label="Approval rate ${pct} percent">
-  <circle cx="70" cy="70" r="54" fill="none" stroke="#E8F1FF" stroke-width="14"></circle>
-  <circle cx="70" cy="70" r="54" fill="none" stroke="#2563FF" stroke-width="14" stroke-linecap="round"
+  <circle cx="70" cy="70" r="54" fill="none" stroke="#FFF6DB" stroke-width="14"></circle>
+  <circle cx="70" cy="70" r="54" fill="none" stroke="#FFC400" stroke-width="14" stroke-linecap="round"
    stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 70 70)"></circle></svg>
   <div class="donut-center"><strong>${sub>0?pct+"%":"—"}</strong><span>${num(app)} of ${num(sub)} approved</span></div></div>`;
 }
@@ -1272,7 +1272,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/mascot.png" alt="" class="camp-mascot"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted community.</p></div><img src="/pulse/logo-mark.png" alt="" class="camp-mascot"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>

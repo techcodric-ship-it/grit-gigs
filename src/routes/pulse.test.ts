@@ -6,20 +6,20 @@ const root = path.resolve(__dirname, "../..");
 const read = (f: string) => readFileSync(path.join(root, f), "utf8");
 
 describe("Grit&Gigs PULSE", () => {
-  it("uses only the approved blue palette, no purple, no emoji", () => {
+  it("uses only the approved black/yellow palette, no purple, no emoji", () => {
     const css = read("public/pulse/pulse.css");
     const hexes = [...css.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toUpperCase());
-    // Zip palette (navy #0B1E4B, blue #2563FF, light #E8F1FF, bg #F5F7FC,
-    // slate #71809C) plus its derived shades; the hard rule is no purple.
-    for (const brand of ["#0B1E4B", "#2563FF"]) expect(hexes, brand).toContain(brand);
+    // Logo palette (black #111111, yellow #FFC400, light #FFF6DB, bg #FAFAF7,
+    // slate #64748B); the hard rule is no blue/purple.
+    for (const brand of ["#111111", "#FFC400"]) expect(hexes, brand).toContain(brand);
     for (const h of hexes) {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
       const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
       let hue = 0;
       if (d > 0) hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
       hue = (hue * 60 + 360) % 360;
-      const saturated = max > 0 && d / max > 0.25;
-      expect(!(saturated && hue >= 250 && hue <= 330), `${h} hue ${Math.round(hue)}`).toBe(true);
+      const saturated = h !== "#64748B" && max > 0 && d / max > 0.25; // approved slate grey
+      expect(!(saturated && hue >= 190 && hue <= 330), `${h} hue ${Math.round(hue)}`).toBe(true);
     }
     const all = css + read("public/pulse/pulse.js") + read("public/pulse.html");
     expect(all.toLowerCase()).not.toContain("violet");
