@@ -10,3 +10,194 @@ export function verifyRazorpaySignature(orderId:string,paymentId:string,signatur
   const expected=crypto.createHmac("sha256",secret).update(`${orderId}|${paymentId}`).digest("hex");
   return expected.length===signature.length&&crypto.timingSafeEqual(Buffer.from(expected),Buffer.from(signature));
 }
+
+// ---- Zip-UI screen support: pure filter / settings / metrics logic ----
+// Kept here (not in the router) so every mapping is unit-testable without a DB.
+
+export type NotificationCategory = "missions" | "communities" | "account" | "messages" | "other";
+/** Bucket a stored notification type into the Notifications screen tabs
+ *  (All / Missions / Communities / Account / Unread). Unknown types stay
+ *  visible under All as "other" instead of being silently dropped. */
+export function notificationCategory(type: unknown): NotificationCategory {
+  const t = String(type ?? "").toUpperCase();
+  if (/(MISSION|SUBMISSION|APPROVED|REJECTED|DISPUTE|CAMPAIGN)/.test(t)) return "missions";
+  if (/(MESSAGE|CHAT)/.test(t)) return "messages";
+  if (/(FOLLOW|COMMUNITY|POST|COMMENT|LIKE|VOTE)/.test(t)) return "communities";
+  if (/(BUSINESS|TEAM|VERIFICATION|WALLET|WITHDRAW|PAYMENT|ACCOUNT|KYC|SUBSCRIPTION|GRITSCORE|SCORE)/.test(t)) return "account";
+  return "other";
+}
+export const NOTIFICATION_FILTERS = ["all", "missions", "communities", "account", "messages", "unread"] as const;
+
+/** Earn screen tabs -> mission query constraints. Categories are stored
+ *  free-form by businesses, so survey/app-testing match their common spellings. */
+export function missionTabFilter(tab: unknown): { location: "online" | "field" | null; categories: string[] | null } | null {
+  switch (String(tab ?? "all").toLowerCase().replace(/_/g, "-")) {
+    case "all": case "": return { location: null, categories: null };
+    case "online": return { location: "online", categories: null };
+    case "field": case "field-tasks": case "local": return { location: "field", categories: null };
+    case "surveys": case "survey": return { location: null, categories: ["survey", "surveys"] };
+    case "app-testing": case "app-test": case "testing": return { location: null, categories: ["app-testing", "app_testing", "app test", "testing", "usability"] };
+    default: return null;
+  }
+}
+
+/** My Missions tabs -> stored submission statuses. */
+export function myMissionStatuses(filter: unknown): string[] | null {
+  switch (String(filter ?? "all").toLowerCase().replace(/[\s_]+/g, "-")) {
+    case "all": case "": return null;
+    case "in-progress": case "accepted": case "active": return ["ACCEPTED"];
+    case "submitted": case "in-review": case "under-review": return ["IN_REVIEW"];
+    case "approved": return ["APPROVED"];
+    case "rejected": return ["REJECTED"];
+    case "cancelled": case "canceled": return ["CANCELLED"];
+    default: return ["__INVALID__"];
+  }
+}
+
+export const COMMUNITY_TABS = ["discover", "joined", "popular", "new"] as const;
+export const EXPLORE_TABS = ["foryou", "posts", "people", "communities", "missions"] as const;
+export const ASK_SORTS = ["recent", "unanswered", "popular"] as const;
+export const LEADERBOARD_PERIODS = ["overall", "month"] as const;
+export const LEADERBOARD_SCOPES = ["overall", "city", "friends"] as const;
+export const SAVED_TYPES = ["all", "posts", "missions", "communities"] as const;
+export const SEARCH_TYPES = ["all", "posts", "people", "communities", "missions"] as const;
+
+/** Campaign-create modal sends reward + total budget; the mission model needs
+ *  slots. Derive whole slots that fit the budget (never overspend it). */
+export function deriveSlots(reward: unknown, slots: unknown, budget: unknown): number | null {
+  const s = Number(slots);
+  if (slots != null && slots !== "" && Number.isInteger(s) && s >= 1) return s;
+  const r = Number(reward), b = Number(budget);
+  if (budget != null && budget !== "" && Number.isFinite(b)) {
+    if (!Number.isFinite(r) || r <= 0 || b < r) return null;
+    return Math.floor(b / r);
+  }
+  return slots == null || slots === "" ? 1 : null;
+}
+
+/** Wallet transaction-history row for a ledger entry. Status is honest:
+ *  withdrawals reflect their withdrawal_request status, rewards are already
+ *  credited (APPROVED), escrow movements are COMPLETED movements. */
+export function ledgerTransaction(kind: unknown, withdrawalStatus?: unknown): { title: string; status: string } {
+  const k = String(kind ?? "").toUpperCase();
+  const titles: Record<string, string> = {
+    MISSION_REWARD: "Mission reward", ESCROW_RELEASE: "Escrow released to contributor",
+    WITHDRAWAL: "UPI withdrawal", CAMPAIGN_ESCROW_IN: "Campaign escrow funded",
+    RAZORPAY_ESCROW_IN: "Campaign escrow funded (Razorpay)", CAMPAIGN_WALLET_PAY: "Campaign paid from wallet",
+    CAMPAIGN_CLOSE_REFUND: "Unused escrow refund", SUBSCRIPTION: "Business subscription",
+    DISPUTE_REFUND: "Dispute refund", RAZORPAY_REFUND_EVENT: "Razorpay refund",
+  };
+  if (k === "WITHDRAWAL") {
+    const s = String(withdrawalStatus ?? "PENDING").toUpperCase();
+    return { title: titles[k], status: s === "COMPLETED" ? "PAID" : s };
+  }
+  return { title: titles[k] ?? k.replace(/_/g, " ").toLowerCase(), status: k === "MISSION_REWARD" || k === "DISPUTE_REFUND" ? "APPROVED" : "COMPLETED" };
+}
+
+const pct = (num: number, den: number): number | null => (den > 0 ? Math.round((num / den) * 100) : null);
+/** GritScore screen breakdown percentages, each from real submission counts.
+ *  null (not 0 or a made-up number) when there is no data yet. */
+export function gritMetrics(x: { approved: number; rejected: number; cancelled: number; inReview: number; accepted: number; approvedWithEvidence: number }) {
+  const decided = x.approved + x.rejected;
+  const finished = decided + x.cancelled;
+  const submitted = decided + x.inReview;
+  return {
+    accuracy: pct(x.approved, decided),               // approved / decided
+    completion: pct(x.approved, finished),            // approved / finished (incl. cancelled)
+    reliability: pct(submitted, submitted + x.accepted), // followed through to submit / accepted
+    evidenceQuality: pct(x.approvedWithEvidence, x.approved), // approved with file/link evidence
+  };
+}
+
+// ---- Settings (Settings screen sections) ----
+export interface PulseSettings {
+  notifications: { missions: boolean; communities: boolean; messages: boolean; account: boolean };
+  language: string;
+  appearance: "light" | "dark" | "system";
+  theme: "light" | "dark" | "system";
+  privacy: { profileVisibility: "public" | "members" | "private"; showCity: boolean; showGritScore: boolean };
+  publicProfile: boolean;
+  notifyMissions: boolean; notifyMessages: boolean; notifyCommunities: boolean; notifyAccount: boolean;
+  payments: { upiId: string | null };
+}
+export const SETTINGS_LANGUAGES = ["en", "hi", "ta", "te", "kn", "ml", "mr", "bn"] as const;
+export function defaultPulseSettings(): PulseSettings {
+  return {
+    notifications: { missions: true, communities: true, messages: true, account: true },
+    language: "en", appearance: "light", theme: "light",
+    privacy: { profileVisibility: "public", showCity: true, showGritScore: true },
+    publicProfile: true, notifyMissions: true, notifyMessages: true, notifyCommunities: true, notifyAccount: true,
+    payments: { upiId: null },
+  };
+}
+const isBool = (v: unknown) => typeof v === "boolean";
+/** Validate a settings patch. Accepts the structured shape and the legacy
+ *  flat keys the current frontend sends (notifyMissions, publicProfile, theme).
+ *  Unknown keys are rejected so prefs can never become an arbitrary JSON dump. */
+export function validatePulseSettings(b: Record<string, unknown>): string | null {
+  if (!b || typeof b !== "object" || Array.isArray(b)) return "Settings must be an object";
+  const allowed = new Set(["notifications", "language", "appearance", "theme", "privacy", "payments",
+    "publicProfile", "notifyMissions", "notifyMessages", "notifyCommunities", "notifyAccount"]);
+  for (const k of Object.keys(b)) if (!allowed.has(k)) return `Unknown setting: ${k}`;
+  for (const k of ["publicProfile", "notifyMissions", "notifyMessages", "notifyCommunities", "notifyAccount"])
+    if (b[k] !== undefined && !isBool(b[k])) return `${k} must be true or false`;
+  if (b.language !== undefined && !(SETTINGS_LANGUAGES as readonly string[]).includes(String(b.language))) return `language must be one of ${SETTINGS_LANGUAGES.join(", ")}`;
+  for (const k of ["appearance", "theme"])
+    if (b[k] !== undefined && !["light", "dark", "system"].includes(String(b[k]))) return `${k} must be light, dark or system`;
+  const n = b.notifications as Record<string, unknown> | undefined;
+  if (n !== undefined) {
+    if (!n || typeof n !== "object" || Array.isArray(n)) return "notifications must be an object";
+    for (const [k, v] of Object.entries(n)) {
+      if (!["missions", "communities", "messages", "account"].includes(k)) return `Unknown notification setting: ${k}`;
+      if (!isBool(v)) return `notifications.${k} must be true or false`;
+    }
+  }
+  const p = b.privacy as Record<string, unknown> | undefined;
+  if (p !== undefined) {
+    if (!p || typeof p !== "object" || Array.isArray(p)) return "privacy must be an object";
+    for (const k of Object.keys(p)) if (!["profileVisibility", "showCity", "showGritScore"].includes(k)) return `Unknown privacy setting: ${k}`;
+    if (p.profileVisibility !== undefined && !["public", "members", "private"].includes(String(p.profileVisibility))) return "privacy.profileVisibility must be public, members or private";
+    for (const k of ["showCity", "showGritScore"]) if (p[k] !== undefined && !isBool(p[k])) return `privacy.${k} must be true or false`;
+  }
+  const pay = b.payments as Record<string, unknown> | undefined;
+  if (pay !== undefined) {
+    if (!pay || typeof pay !== "object" || Array.isArray(pay)) return "payments must be an object";
+    for (const k of Object.keys(pay)) if (k !== "upiId") return `Unknown payments setting: ${k}`;
+    if (pay.upiId !== undefined && pay.upiId !== null && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(pay.upiId).trim())) return "payments.upiId must be a valid UPI id";
+  }
+  return null;
+}
+/** Merge a validated patch onto stored prefs (either shape) and return the
+ *  full normalized settings, with legacy flat mirrors kept in sync. */
+export function mergePulseSettings(existing: unknown, patch: Record<string, unknown> = {}): PulseSettings {
+  const s = defaultPulseSettings();
+  const apply = (src: Record<string, unknown>) => {
+    const n = (src.notifications ?? {}) as Record<string, unknown>;
+    if (isBool(n.missions)) s.notifications.missions = n.missions as boolean;
+    if (isBool(n.communities)) s.notifications.communities = n.communities as boolean;
+    if (isBool(n.messages)) s.notifications.messages = n.messages as boolean;
+    if (isBool(n.account)) s.notifications.account = n.account as boolean;
+    if (isBool(src.notifyMissions)) s.notifications.missions = src.notifyMissions as boolean;
+    if (isBool(src.notifyCommunities)) s.notifications.communities = src.notifyCommunities as boolean;
+    if (isBool(src.notifyMessages)) s.notifications.messages = src.notifyMessages as boolean;
+    if (isBool(src.notifyAccount)) s.notifications.account = src.notifyAccount as boolean;
+    if (typeof src.language === "string" && (SETTINGS_LANGUAGES as readonly string[]).includes(src.language)) s.language = src.language;
+    const appearance = src.appearance ?? src.theme;
+    if (appearance === "light" || appearance === "dark" || appearance === "system") s.appearance = appearance;
+    const p = (src.privacy ?? {}) as Record<string, unknown>;
+    if (p.profileVisibility === "public" || p.profileVisibility === "members" || p.profileVisibility === "private") s.privacy.profileVisibility = p.profileVisibility;
+    if (isBool(p.showCity)) s.privacy.showCity = p.showCity as boolean;
+    if (isBool(p.showGritScore)) s.privacy.showGritScore = p.showGritScore as boolean;
+    if (isBool(src.publicProfile)) s.privacy.profileVisibility = src.publicProfile ? "public" : "private";
+    const pay = (src.payments ?? {}) as Record<string, unknown>;
+    if (pay.upiId === null) s.payments.upiId = null;
+    else if (typeof pay.upiId === "string" && /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(pay.upiId.trim())) s.payments.upiId = pay.upiId.trim();
+  };
+  if (existing && typeof existing === "object" && !Array.isArray(existing)) apply(existing as Record<string, unknown>);
+  apply(patch);
+  s.theme = s.appearance;
+  s.publicProfile = s.privacy.profileVisibility !== "private";
+  s.notifyMissions = s.notifications.missions; s.notifyCommunities = s.notifications.communities;
+  s.notifyMessages = s.notifications.messages; s.notifyAccount = s.notifications.account;
+  return s;
+}
