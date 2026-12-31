@@ -243,7 +243,7 @@ BEGIN
   VALUES ('pulse-fresh-start-2026-12-31',summary);
 END $$;
 
--- Wallet-first split campaign payments (brand-yellow-52): wallet portion
+-- Wallet-first split campaign payments (brand-yellow-53): wallet portion
 -- already debited into escrow while the Razorpay shortfall is pending.
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS wallet_reserved_inr REAL NOT NULL DEFAULT 0;
 DELETE FROM pulse_payments a USING pulse_payments b

@@ -18,10 +18,13 @@ describe("GG ID", () => {
 
   it("is exposed on profile/search/leaderboard APIs and shown in UI", () => {
     const routes = read("src/routes/pulse.ts");
-    expect(routes.match(/AS gg_id/g)?.length).toBeGreaterThanOrEqual(7);
+    expect(routes.match(/AS (?:contributor_)?gg_id/g)?.length).toBeGreaterThanOrEqual(9);
     const js = read("public/pulse/pulse.js");
     expect(js).toContain("gg-id-chip");
     expect(js).toContain("Unique GG ID");
+    expect(js).toContain("submissionProfile");
+    expect(js).toContain("contributor_gg_id");
+    expect(js).toContain('data-user="${esc(id)}"');
   });
 
   it("admin wallet adjustment is audited in ledger + audit log", () => {

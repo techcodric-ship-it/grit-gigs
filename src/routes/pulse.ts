@@ -1721,7 +1721,7 @@ router.get("/pulse/business/campaigns", authenticate, async (req: Request, res: 
 });
 router.get("/pulse/business/submissions", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id,s.mission_id,s.status,s.evidence,s.created_at,m.title,m.business_user_id,m.reward_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id
+  const r=await pool.query(`SELECT s.id,s.mission_id,s.status,s.evidence,s.created_at,m.title,m.business_user_id,m.reward_inr,m.campaign_type,m.type_config,s.user_id AS contributor_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor,u.profile_photo AS contributor_avatar,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS contributor_gg_id FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id
    WHERE m.business_user_id=$1 OR EXISTS (SELECT 1 FROM pulse_business_team t
      JOIN pulse_business_profiles p ON p.id=t.business_profile_id
      WHERE t.user_id=$1 AND p.owner_user_id=m.business_user_id)
@@ -1737,7 +1737,7 @@ router.get("/pulse/business/submissions", authenticate, async (req: Request, res
 });
 router.get("/pulse/admin/submissions", pulseAdminAuth, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.business_name,m.reward_inr,m.escrow_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 100`);
+  const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.business_name,m.reward_inr,m.escrow_inr,m.campaign_type,m.type_config,s.user_id AS contributor_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor,u.profile_photo AS contributor_avatar,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS contributor_gg_id FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 100`);
   ok(res,withEvidence(r.rows));
 });
 router.get("/pulse/admin/overview", pulseAdminAuth, async (_req: Request, res: Response) => {
