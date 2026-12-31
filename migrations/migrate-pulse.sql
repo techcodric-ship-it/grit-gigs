@@ -69,6 +69,9 @@ CREATE INDEX IF NOT EXISTS pulse_submissions_user_status_idx ON pulse_submission
 CREATE INDEX IF NOT EXISTS pulse_missions_status_category_idx ON pulse_missions(status,category);
 CREATE INDEX IF NOT EXISTS pulse_messages_pair_created_idx ON pulse_messages(sender_id,recipient_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS pulse_members_user_idx ON pulse_community_members(user_id);
+CREATE TABLE IF NOT EXISTS pulse_community_join_requests (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), community_slug TEXT NOT NULL, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, status TEXT NOT NULL DEFAULT 'PENDING', requested_at TIMESTAMPTZ NOT NULL DEFAULT now(), responded_at TIMESTAMPTZ, responded_by UUID REFERENCES users(id) ON DELETE SET NULL, UNIQUE(community_slug,user_id));
+CREATE INDEX IF NOT EXISTS pulse_hub_join_requests_slug_status_idx ON pulse_community_join_requests(community_slug,status,requested_at DESC);
+CREATE INDEX IF NOT EXISTS pulse_hub_join_requests_user_status_idx ON pulse_community_join_requests(user_id,status);
 
 -- Communities are user-created only. Remove the exact placeholder rows that
 -- earlier builds seeded (creator_id IS NULL + exact slug/name/title/description),
@@ -85,6 +88,8 @@ target AS (
    WHERE c.creator_id IS NULL),
 removed_saves AS (
   DELETE FROM pulse_saved_communities WHERE community_slug IN (SELECT slug FROM target) RETURNING 1),
+removed_join_requests AS (
+  DELETE FROM pulse_community_join_requests WHERE community_slug IN (SELECT slug FROM target) RETURNING 1),
 removed_members AS (
   DELETE FROM pulse_community_members WHERE community_slug IN (SELECT slug FROM target) RETURNING 1),
 removed_posts AS (
@@ -197,6 +202,7 @@ BEGIN
   DELETE FROM pulse_missions;
   DELETE FROM pulse_posts;
   DELETE FROM pulse_saved_communities;
+  DELETE FROM pulse_community_join_requests;
   DELETE FROM pulse_community_members;
   DELETE FROM pulse_communities;
   DELETE FROM pulse_messages;

@@ -20,6 +20,7 @@ export type NotificationCategory = "missions" | "communities" | "account" | "mes
  *  visible under All as "other" instead of being silently dropped. */
 export function notificationCategory(type: unknown): NotificationCategory {
   const t = String(type ?? "").toUpperCase();
+  if (/(HUB|COMMUNITY)/.test(t)) return "communities";
   if (/(MISSION|SUBMISSION|APPROVED|REJECTED|DISPUTE|CAMPAIGN)/.test(t)) return "missions";
   if (/(MESSAGE|CHAT)/.test(t)) return "messages";
   if (/(FOLLOW|COMMUNITY|POST|COMMENT|LIKE|VOTE)/.test(t)) return "communities";

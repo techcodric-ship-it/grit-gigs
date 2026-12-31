@@ -79,7 +79,7 @@ async function downloadCsv(path,filename){
 /* ---------- State: server data only, nothing invented ---------- */
 const state={view:"home",sort:"hot",community:null,query:"",
   communities:[],posts:[],missions:[],explore:null,leaderboard:[],
-  me:null,joined:[],unread:{notifications:0,messages:0},
+  me:null,joined:[],hubRequested:[],unread:{notifications:0,messages:0},
   feed:{hasMore:false,nextCursor:null,offset:0,loading:false,loaded:false,error:null},
   comments:{},openComments:{},savedPosts:null,profileUser:null,thread:null,
   missionFilter:{q:"",category:"",minReward:"",sort:""},missionsLoaded:false,
@@ -107,6 +107,19 @@ function followBtn(u,cls="btn soft small"){
   return `<button class="${cls}${s?" is-follow-state":""}" data-follow="${u.id}" title="${s==="PENDING"?"Tap to cancel request":s==="ACCEPTED"?"Tap to unfollow":"Send follow request"}">${followLabel(u)}</button>`;
 }
 
+function hubJoinState(c){
+  const slug=typeof c==="string"?c:c?.slug;
+  if(state.joined.includes(slug)||c?.joined)return "MEMBER";
+  if(state.hubRequested.includes(slug)||c?.requested)return "PENDING";
+  return null;
+}
+function hubJoinBtn(c,cls="btn small"){
+  const st=hubJoinState(c),slug=typeof c==="string"?c:c.slug;
+  const label=st==="MEMBER"?"Joined":st==="PENDING"?"Requested":"Join";
+  const title=st==="PENDING"?"Join request sent. Tap to cancel. The hub owner must accept before you can post."
+    :st==="MEMBER"?"Tap to leave this hub":"Send a join request. The hub owner must accept before you can post.";
+  return `<button class="${cls}${st?" soft":""}" data-join="${esc(slug)}" title="${title}">${label}</button>`;
+}
 function followBackPromptHtml(){
   const fp=state.followBackPrompt;if(!fp)return "";
   if(followStateOf({id:fp.id}))return "";
@@ -172,7 +185,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-45" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-46" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -200,7 +213,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-45" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -271,7 +284,7 @@ function postCard(p){
   <div class="post-head">${avatar(c?c.title:author,c?.avatar_url||p.author_avatar)}
    <div class="who"><div class="community-line">${cslug?`<button data-community="${esc(cslug)}">${esc(cname)}</button>`:`<span>${esc(cname)}</span>`}<span class="flair">${esc(p.kind==="QUESTION"?"Question":(p.flair||"Post"))}</span></div>
    <div class="meta">${aid?`<button class="namelink" data-user="${aid}">u/${esc(author)}</button>`:"u/"+esc(author)}${p.author_verified||p.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""} · ${timeAgo(p.created_at)}${p.edited_at?" · edited":""}</div></div>
-   ${cslug&&signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(cslug)}">${joined?"Joined":"Join"}</button>`:""}
+   ${cslug&&signedIn()?hubJoinBtn(c||cslug):""}
    <div class="menu-wrap"><button class="iconbtn" data-menu="${p.id}" aria-label="Post options" aria-haspopup="true">${icon("more")}</button>
    <div class="menu" id="menu-${p.id}" hidden>
      ${isMine(p)?`<button data-edit-post="${p.id}">${icon("edit")} Edit post</button><button data-delete-post="${p.id}">${icon("trash")} Delete post</button>`:""}
@@ -334,7 +347,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-45" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-46" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -441,11 +454,11 @@ function viewHome(){
   return `${top}${sortbar()}<h3 class="section-title">Hub feed</h3><div class="feed">${body}</div>${err}${more}${picks}`;
 }
 function communityBanner(c){
-  const joined=state.joined.includes(c.slug);
+  const joined=hubJoinState(c)==="MEMBER";
   const owner=myId()&&String(c.owner_id||c.creator_id||c.created_by||"")===String(myId());
   return `<div class="card comm-banner">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><h2>${esc(c.name)}</h2><p>${esc(c.description||"")}</p>
   <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
-  <div class="stack">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>
+  <div class="stack">${signedIn()?`${hubJoinBtn(c)}
   ${saveBtn("community",c.slug,isCommunitySaved(c),"Save hub")}
   ${joined?`<button class="btn ghost small" data-leave-community="${esc(c.id||c.slug)}">Leave</button>`:""}
   ${owner?`<button class="btn ghost small" data-edit-community="${esc(c.id||c.slug)}">Edit</button><button class="btn ghost small" data-delete-community="${esc(c.id||c.slug)}">Delete</button>`:""}
@@ -512,7 +525,7 @@ function viewExplore(){
 function normCommunity(c){return {id:c.id,slug:c.slug||String(c.name||"").replace(/^[rh]\//,""),name:String(c.name||("h/"+c.slug)).replace(/^r\//,"h/"),
   title:c.title||c.name||c.slug,members:c.members??c.member_count??0,description:c.description||"",
   category:c.category||"",city:c.city||"",avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,
-  joined:!!c.joined,saved:!!c.saved,posts:c.posts,created_at:c.created_at||null}}
+  joined:!!c.joined,requested:!!c.requested,pending_requests:c.pending_requests??0,saved:!!c.saved,posts:c.posts,created_at:c.created_at||null}}
 const exploreLoaded={};
 let exploreLoading=false;
 async function loadExplore(tab="foryou"){
@@ -524,11 +537,10 @@ async function loadExplore(tab="foryou"){
   exploreLoading=false;render();
 }
 function communityRow(c){
-  const joined=state.joined.includes(c.slug)||c.joined;
   const saved=isCommunitySaved(c);
   return `<div class="row-card community-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow community-copy"><h3>${esc(c.name)}</h3><p>${esc(c.description||"")}</p>
   <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.posts!==undefined?`<span class="chip">${num(c.posts)} posts</span>`:""}${c.city?`<span class="chip">${icon("pin")} ${esc(c.city)}</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
-  <div class="community-actions">${signedIn()?`<button class="btn ${joined?"soft":""} small" data-join="${esc(c.slug)}">${joined?"Joined":"Join"}</button>${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
+  <div class="community-actions">${signedIn()?`${hubJoinBtn(c)}${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
   <button class="btn ghost small" data-community="${esc(c.slug)}">Open</button></div></div>`;
 }
 function userRow(u){
@@ -543,6 +555,9 @@ function viewCommunities(){
   if((tab==="joined"||tab==="city")&&!signedIn())return `${head("Hubs","Find your people","Join a hub, ask freely, share verified information.")}${tabs}<div class="card"><h3>Sign in to see ${tab==="city"?"hubs in your city":"joined hubs"}</h3><p style="color:var(--muted)">Your hubs live behind your Grit&Gigs account.</p><button class="btn" data-auth="login">Log in</button></div>`;
   const key=`communities:${tab}:${state.commQuery.trim().toLowerCase()}`;
   load(key,"/pulse/communities?tab="+tab+(state.commQuery.trim()?"&q="+encodeURIComponent(state.commQuery.trim()):""));
+  if(signedIn())load("hubJoinRequests","/pulse/me/hub-join-requests");
+  const incoming=signedIn()?asList(state.cache.hubJoinRequests?.incoming):[];
+  const incomingHtml=incoming.length?`<h3 class="section-title">Join requests for your hubs</h3><div class="list hub-request-list">${incoming.map(r=>{const nm=r.name||"Member";return `<div class="row-card hub-request-row">${avatar(nm,r.avatar)}<div class="grow"><h3><button class="namelink" data-user="${r.user_id}">${esc(nm)}</button></h3><p class="meta">Wants to join h/${esc(r.slug)}${r.city?" · "+esc(r.city):""}</p></div><button class="btn small" data-hub-respond="${esc(r.slug)}:${r.user_id}:1">Accept</button><button class="btn ghost small" data-hub-respond="${esc(r.slug)}:${r.user_id}:0">Reject</button></div>`}).join("")}</div>`:"";
   const gate=cacheView(key,"Loading hubs.");
   const payload=gate?null:state.cache[key];
   const rows=gate?[]:asList(payload).map(normCommunity);
@@ -560,6 +575,7 @@ function viewCommunities(){
   <label class="searchbox comm-search">${icon("search")}<input id="commSearch" type="search" value="${esc(state.commQuery)}" placeholder="Search hubs" aria-label="Search hubs"></label></div>
   ${tabs}
   ${tab==="city"&&city&&!gate?`<p class="meta city-filter-note">${icon("pin")} Showing hubs for <strong>${esc(city)}</strong></p>`:""}
+  ${incomingHtml}
   ${gate||`<div class="list">${rows.length?rows.map(communityRow).join(""):empty}</div>`}`;
 }
 function viewSaved(){
@@ -596,10 +612,12 @@ function customSelect(name,options,selected="",emptyHtml=""){
    </div></div>`;
 }
 function communitySelect(selected=""){
-  return customSelect("community",state.communities.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),selected,
-   `<div class="cselect-empty">${icon("users")}<b>No hubs yet</b><span>Create the first hub to post in.</span><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
+  const mine=state.communities.filter(c=>hubJoinState(c)==="MEMBER");
+  const sel=mine.some(c=>c.slug===selected)?selected:"";
+  return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
+   `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-45): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-46): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1105,7 +1123,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-45" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-46" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1492,7 +1510,8 @@ function viewNotifications(){
   ${rows.length?`<div class="ntf-card">${rows.map(n=>`<div class="ntf as-button ${n.is_read?"":"unread"}" role="button" tabindex="0" data-notif='${esc(JSON.stringify({id:n.id||"",type:n.type||"",title:n.title||"",isRead:!!n.is_read,link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
     ${notifIcon(n)}<span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
     <span class="ntf-msg">${esc(n.message||n.body||"")}</span><span class="ntf-ago">${timeAgo(n.created_at)}</span>
-    ${n.type==="PULSE_FOLLOW_REQUEST"&&n.request_pending&&n.actor_id?`<span class="ntf-actions"><button class="btn small" data-follow-respond="${n.actor_id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${n.actor_id}:0">Reject</button></span>`
+    ${n.type==="PULSE_HUB_JOIN_REQUEST"&&n.request_pending&&n.actor_id&&n.hub_slug?`<span class="ntf-actions"><button class="btn small" data-hub-respond="${esc(n.hub_slug)}:${n.actor_id}:1">Accept</button><button class="btn ghost small" data-hub-respond="${esc(n.hub_slug)}:${n.actor_id}:0">Reject</button></span>`
+    :n.type==="PULSE_FOLLOW_REQUEST"&&n.request_pending&&n.actor_id?`<span class="ntf-actions"><button class="btn small" data-follow-respond="${n.actor_id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${n.actor_id}:0">Reject</button></span>`
     :n.type==="PULSE_FOLLOW_REQUEST"&&n.actor_id&&followsMe({id:n.actor_id})&&!followStateOf({id:n.actor_id})?`<span class="ntf-actions">${followBtn({id:n.actor_id,follows_me:true},"btn small")}</span>`:""}</span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</div>`).join("")}</div>`
     :emptyState(filter!=="all"?"Nothing in this tab yet":"No notifications yet",filter!=="all"?"Notifications of this kind will appear here.":"Approvals, replies and payment updates will appear here.")}`;
 }
@@ -1744,7 +1763,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-45" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1763,7 +1782,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-45" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1773,7 +1792,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-45" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2017,7 +2036,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-45" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2147,7 +2166,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-45" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-46" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2320,7 +2339,7 @@ function renderRight(){
   <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("users")}</span>Suggested hubs</h3></div>
    ${comms.length?comms.slice(0,4).map(c=>`<div class="suggest">${avatar(c.title,c.avatar_url,"sm")}
      <div class="grow"><strong>${esc(c.name)}</strong><span>${membersLabel(c)}</span></div>
-     ${signedIn()?`<button class="linkbtn" data-join="${esc(c.slug)}">${state.joined.includes(c.slug)?"Joined":"Join"}</button>`:`<button class="linkbtn" data-community="${esc(c.slug)}">Open</button>`}</div>`).join("")
+     ${signedIn()?hubJoinBtn(c,"linkbtn"):`<button class="linkbtn" data-community="${esc(c.slug)}">Open</button>`}</div>`).join("")
      :railEmpty("users","No hubs yet.",`<button class="btn soft small rail-cta" data-go="communities">Create the first</button>`)}</section>
   <section class="mini-card"><div class="sec-head rail-head"><h3><span class="rail-ico">${icon("trophy")}</span>Leaderboard</h3></div>
    ${leaders.length?leaders.slice(0,3).map((x,i)=>{const n=x.name||((x.first_name||"")+" "+(x.last_name||"")).trim()||"Member";
@@ -2420,7 +2439,7 @@ function applyBootstrap(d){
   if(Array.isArray(d.communities))state.communities=d.communities.map(c=>({
     id:c.id,slug:c.slug||String(c.name||"").replace(/^[rh]\//,""),name:String(c.name||("h/"+c.slug)).replace(/^r\//,"h/"),title:c.title||c.name||c.slug,
     members:c.members??c.member_count??0,description:c.description||"",category:c.category||"",city:c.city||"",
-    avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null}));
+    avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,joined:!!c.joined,requested:!!c.requested}));
   if(Array.isArray(d.posts)){state.posts=d.posts;state.feed.loaded=true;state.feed.offset=d.posts.length;
     state.feed.hasMore=d.postsHasMore??d.hasMore??d.has_more??false;state.feed.nextCursor=d.postsNextCursor??d.nextCursor??d.next_cursor??null}
   if(Array.isArray(d.missions))state.missions=d.missions.map(normMission);
@@ -2428,6 +2447,7 @@ function applyBootstrap(d){
   if(d.explore)state.explore=d.explore;
   if(d.stats&&!state.homeStats)state.homeStats=d.stats;
   if(d.me){state.me=d.me;state.joined=Array.isArray(d.me.joined)?d.me.joined:(d.me.user?.joined||state.joined);
+    if(Array.isArray(d.me.requestedHubs))state.hubRequested=d.me.requestedHubs;
     state.following=Array.isArray(d.me.followingIds)?d.me.followingIds:state.following;
     state.requested=Array.isArray(d.me.requestedIds)?d.me.requestedIds:state.requested;
     state.followerIds=Array.isArray(d.me.followerIds)?d.me.followerIds:state.followerIds;
@@ -2475,7 +2495,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-fq-add],[data-fq-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-fq-add],[data-fq-remove],[data-follow-respond],[data-hub-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -2592,18 +2612,34 @@ document.addEventListener("click",async e=>{
     /* --- writes below: server first --- */
     else if(d.join){
       if(!requireAuth())return;
-      const joined=state.joined.includes(d.join);
-      await busy(t,()=>post(`/pulse/communities/${encodeURIComponent(d.join)}/join`,{}));
-      state.joined=joined?state.joined.filter(x=>x!==d.join):[...state.joined,d.join];
+      const r=await busy(t,()=>post(`/pulse/communities/${encodeURIComponent(d.join)}/join`,{}));
+      const st=r?.status??null;
+      state.joined=st==="MEMBER"?[...new Set([...state.joined,d.join])]:state.joined.filter(x=>x!==d.join);
+      state.hubRequested=st==="PENDING"?[...new Set([...state.hubRequested,d.join])]:state.hubRequested.filter(x=>x!==d.join);
       const c=state.communities.find(x=>x.slug===d.join);
-      if(c)c.members=Number(c.members||0)+(joined?-1:1);
-      invalidatePrefix("communities:");render();toast(joined?"Left hub":"Hub joined");
+      if(c){c.joined=st==="MEMBER";c.requested=st==="PENDING";if(r?.members!==undefined)c.members=r.members}
+      invalidatePrefix("communities:");invalidate("hubJoinRequests");render();
+      toast(r?.action==="requested"?"Join request sent. You can post after the hub owner accepts."
+        :r?.action==="cancelled"?"Join request cancelled"
+        :r?.action==="left"?"Left hub":"Hub joined");
+    }
+    else if(d.hubRespond){
+      if(!requireAuth())return;
+      const[slug,uid,v]=d.hubRespond.split(":");
+      const r=await busy(t,()=>post(`/pulse/communities/${encodeURIComponent(slug)}/join-requests/${uid}/respond`,{accept:v==="1"}));
+      if(r&&r.unreadNotifications!==undefined)state.unread.notifications=Number(r.unreadNotifications);
+      if(state.cache.hubJoinRequests)state.cache.hubJoinRequests.incoming=asList(state.cache.hubJoinRequests.incoming).filter(x=>!(x.slug===slug&&String(x.user_id)===String(uid)));
+      Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(n=>{if(n.type==="PULSE_HUB_JOIN_REQUEST"&&n.hub_slug===slug&&String(n.actor_id)===String(uid)){n.request_pending=false;n.is_read=true}}));
+      const c=state.communities.find(x=>x.slug===slug);
+      if(c&&r?.members!==undefined)c.members=r.members;
+      invalidatePrefix("communities:");invalidate("hubJoinRequests");
+      render();toast(v==="1"?"Join request accepted":"Join request rejected");
     }
     else if(d.leaveCommunity){
       if(!confirm("Leave this hub?"))return;
       await busy(t,()=>post(`/pulse/communities/${encodeURIComponent(d.leaveCommunity)}/leave`,{}));
       const c=state.communities.find(x=>String(x.id||x.slug)===String(d.leaveCommunity));
-      if(c)state.joined=state.joined.filter(x=>x!==c.slug);
+      if(c){state.joined=state.joined.filter(x=>x!==c.slug);state.hubRequested=state.hubRequested.filter(x=>x!==c.slug);c.joined=false;c.requested=false}
       render();toast("Left hub");
     }
     else if(d.deleteCommunity){
@@ -2934,6 +2970,7 @@ document.addEventListener("submit",async e=>{
       if(c&&(c.slug||payload.slug))state.communities=[{id:c.id,slug:c.slug||payload.slug,name:c.name||payload.name,
         title:c.title||payload.title,members:c.members??1,description:c.description||payload.description,category:c.category||payload.category||"",city:c.city||payload.city||""},...state.communities];
       state.joined=[...new Set([...state.joined,payload.slug])];
+      state.hubRequested=state.hubRequested.filter(x=>x!==payload.slug);
       toast("Hub created");
     }
     closeModal();invalidatePrefix("communities:");bootstrap();

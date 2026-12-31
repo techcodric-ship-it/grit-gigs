@@ -22,6 +22,18 @@ export const pulseCommunityMembersTable = pgTable("pulse_community_members", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => [uniqueIndex("pulse_members_slug_user_uidx").on(t.communitySlug, t.userId)]);
 
+export const pulseCommunityJoinRequestsTable = pgTable("pulse_community_join_requests", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  communitySlug: text("community_slug").notNull(),
+  userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  status: text("status").default("PENDING").notNull(),
+  requestedAt: timestamp("requested_at").defaultNow().notNull(),
+  respondedAt: timestamp("responded_at"),
+  respondedBy: uuid("responded_by").references(() => usersTable.id, { onDelete: "set null" }),
+}, (t) => [uniqueIndex("pulse_hub_join_requests_slug_user_uidx").on(t.communitySlug, t.userId),
+  index("pulse_hub_join_requests_slug_status_idx").on(t.communitySlug, t.status),
+  index("pulse_hub_join_requests_user_status_idx").on(t.userId, t.status)]);
+
 export const pulsePostsTable = pgTable("pulse_posts", {
   id: uuid("id").primaryKey().defaultRandom(),
   communitySlug: text("community_slug").notNull(),
