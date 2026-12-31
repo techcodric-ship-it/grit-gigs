@@ -9,10 +9,10 @@ const chunk = js.slice(js.indexOf("const esc="), js.indexOf("const num="));
 const linkify = new Function(`${chunk}; return linkify;`)() as (s: string) => string;
 const links = (s: string) => [...linkify(s).matchAll(/<a class="text-link" href="([^"]+)"/g)].map((m) => m[1]);
 
-describe("brand-lime-88 linkify only real links", () => {
-  it("cache-busts brand-lime-88", () => {
-    expect(html).toContain("brand-lime-88");
-    expect(js).toContain("brand-lime-88");
+describe("brand-lime-89 linkify only real links", () => {
+  it("cache-busts brand-lime-89", () => {
+    expect(html).toContain("brand-lime-89");
+    expect(js).toContain("brand-lime-89");
   });
 
   it("screenshot case: Next.js stays plain, GitHub link turns lime", () => {

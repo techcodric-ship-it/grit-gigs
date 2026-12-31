@@ -3,14 +3,14 @@ import {readFileSync} from "node:fs";
 import {join} from "node:path";
 const read=(p:string)=>readFileSync(join(process.cwd(),p),"utf8");
 
-describe("brand-lime-88 mobile Business access",()=>{
+describe("brand-lime-89 mobile Business access",()=>{
  it("shows Business in mobile bottom nav and keeps it active on create campaign",()=>{
   const js=read("public/pulse/pulse.js"),css=read("public/pulse/pulse.css"),html=read("public/pulse.html");
   expect(js).toContain('["business","Business","briefcase"],["profile","Profile","user"]');
   expect(js).toContain('n[0]==="business"&&state.view==="createcampaign"');
-  expect(css).toContain("brand-lime-88: mobile Business nav + profile menu");
+  expect(css).toContain("brand-lime-89: mobile Business nav + profile menu");
   expect(css).toMatch(/\.bottomnav\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)!important/);
-  expect(html).toContain("brand-lime-88");
+  expect(html).toContain("brand-lime-89");
  });
  it("profile and settings menus expose every Business section",()=>{
   const js=read("public/pulse/pulse.js");

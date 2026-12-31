@@ -120,7 +120,7 @@ body article:not(.page-content) td{padding:14px 18px;border-top:1px solid #f0ebf
   body .foot-col a{display:block;padding:8px 0;margin-bottom:2px}
 }
 
-/* PULSE logo audit (brand-lime-88): wide black logo on light, white logo on dark footer. */
+/* PULSE logo audit (brand-lime-89): wide black logo on light, white logo on dark footer. */
 html body .nav-logo .nav-logo-mark:has(img),html body .nav-logo-mark:has(img),html body .topnav .nav-logo-mark:has(img),html body header .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img){flex:0 0 auto!important;width:154px!important;min-width:154px!important;height:44px!important;max-height:44px!important;padding:2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex!important;align-items:center!important}
 html body .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important;object-fit:contain!important;display:block!important;border-radius:0!important}
 html body .nav-logo:has(.nav-logo-mark img) .nav-logo-text{display:none!important}
@@ -132,7 +132,7 @@ html body .pulse-links a,html body .links a{background:#111!important;color:#fff
 html body .pulse-links a:hover,html body .links a:hover{background:#BFFF00!important;color:#111!important}
 @media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:124px!important;min-width:124px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:154px!important;min-width:154px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
 
-/* PULSE white-logo pill + readable dark CTA (brand-lime-88) */
+/* PULSE white-logo pill + readable dark CTA (brand-lime-89) */
 html body .pulse-cta-card,html body .pulse-cta-card p,html body .page-content .pulse-cta-card p{color:#ffffff!important}
 html body .pulse-cta-card h2{color:#BFFF00!important}
 html body .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important;overflow:hidden!important;box-sizing:border-box!important}
@@ -143,7 +143,7 @@ html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:ha
 html body a.logo:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;display:inline-flex!important;align-items:center!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important}
 @media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:146px!important;min-width:146px!important;height:44px!important;max-height:44px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:176px!important;min-width:176px!important;height:50px!important;max-height:50px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
 
-/* ===== Button contrast final audit (brand-lime-88) =====
+/* ===== Button contrast final audit (brand-lime-89) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now lime background + black text with
    !important so no earlier/later sheet, inline class combo, visited
@@ -184,6 +184,31 @@ html body .btn.hero-ghost *{color:#BFFF00!important}
 html body .btn.hero-ghost:hover{background:#BFFF00!important;color:#111111!important}
 html body .btn.hero-ghost:hover *{color:#111111!important}
 
-/* Electric lime rebrand contrast (brand-lime-88): black text on lime. */
+/* Electric lime rebrand contrast (brand-lime-89): black text on lime. */
 html body ::selection{background:#BFFF00;color:#111111}
 body .page-content th,body article:not(.page-content) th{color:#111111!important}
+
+/* ===== brand-lime-89: blog header logo size + alignment =====
+   Header logo was tiny (stale main.css?v=6 / blog.css?v=2 cache plus the
+   150px/120px pill). Now a bigger white pill, logo centred in it, and the
+   pill centred in the nav bar. Footer logo unchanged. */
+html body nav .nav-logo,html body header .nav-logo,html body .topnav .nav-logo{
+  display:flex!important;align-items:center!important;flex:0 0 auto!important}
+html body nav .nav-logo-mark:has(img),html body header .nav-logo-mark:has(img),
+html body .topnav .nav-logo-mark:has(img){
+  width:198px!important;min-width:198px!important;height:54px!important;max-height:54px!important;
+  padding:4px 12px!important;margin:0!important;display:flex!important;
+  align-items:center!important;justify-content:center!important}
+html body nav .nav-logo-mark:has(img) img,html body header .nav-logo-mark:has(img) img,
+html body .topnav .nav-logo-mark:has(img) img{
+  width:170px!important;height:43px!important;max-width:170px!important;max-height:43px!important;
+  object-fit:contain!important;display:block!important;margin:0 auto!important}
+@media(max-width:760px){
+  html body nav .nav-logo-mark:has(img),html body header .nav-logo-mark:has(img),
+  html body .topnav .nav-logo-mark:has(img){
+    width:168px!important;min-width:168px!important;height:48px!important;max-height:48px!important;
+    padding:4px 10px!important}
+  html body nav .nav-logo-mark:has(img) img,html body header .nav-logo-mark:has(img) img,
+  html body .topnav .nav-logo-mark:has(img) img{
+    width:140px!important;height:36px!important;max-width:140px!important;max-height:36px!important}
+}
