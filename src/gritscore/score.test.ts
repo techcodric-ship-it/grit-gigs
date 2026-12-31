@@ -130,12 +130,12 @@ describe("computeScore", () => {
       items: [strong(), strong({ evidenceType: "barter_completion" }), strong({ evidenceType: "barter_completion" })],
       verificationTier: "evidence_checked",
     });
-    expect(one.score - base.score).toBe(18);
-    expect(two.score - one.score).toBe(16);
-    expect(barterBonusFor(1)).toBe(18);
-    expect(barterBonusFor(4)).toBe(60);
-    expect(barterBonusFor(20)).toBe(78);
-    expect(barterBonusFor(0, 3)).toBe(12);
+    expect(one.score - base.score).toBe(10);
+    expect(two.score - one.score).toBe(8);
+    expect(barterBonusFor(1)).toBe(10);
+    expect(barterBonusFor(4)).toBe(31);
+    expect(barterBonusFor(20)).toBe(40);
+    expect(barterBonusFor(0, 3)).toBe(6);
   });
 
   it("caps self-reported cards at 540 even when the arithmetic is higher", () => {

@@ -17,7 +17,7 @@
 // evidence honest: self-reported cards cannot pass 540, checked links alone
 // cannot pass 720, and depth ceilings rise only as scored work is added.
 // Completed barters are platform-verified, so each adds a modest, diminishing
-// bonus (+18, +16, +14, +12, +10, then +8; capped) on top of the cap — a
+// bonus (+10, +8, +7, +6, +5, then +4; capped) on top of the cap — a
 // barter always moves the score, never by a lot.
 
 import {
@@ -86,15 +86,15 @@ export interface ScoreResult {
   trustBonus: number;
 }
 
-/** Diminishing points per completed barter: +18, +16, +14, +12, +10, +8… */
+/** Diminishing points per completed barter: +10, +8, +7, +6, +5, +4… */
 export function barterBonusFor(completions: number, reviews = 0): number {
   let bonus = 0;
-  const steps = [18, 16, 14, 12, 10, 10];
+  const steps = [10, 8, 7, 6, 5, 4];
   const n = Math.max(0, Math.floor(completions) || 0);
-  for (let i = 0; i < n; i++) bonus += steps[i] ?? 8;
-  bonus = Math.min(bonus, 78);
-  // A received barter review is weaker than a completion: +4 each, max +12.
-  bonus += Math.min(12, Math.max(0, Math.floor(reviews) || 0) * 4);
+  for (let i = 0; i < n; i++) bonus += steps[i] ?? 3;
+  bonus = Math.min(bonus, 40);
+  // A received barter review is weaker than a completion: +2 each, max +6.
+  bonus += Math.min(6, Math.max(0, Math.floor(reviews) || 0) * 2);
   return bonus;
 }
 
@@ -261,7 +261,7 @@ export function computeScore(input: ScoreInput, config: ScoreConfig = DEFAULT_CO
         : Math.min(verificationCap, depthCap);
   const cappedScore = cap === null ? rawScore : Math.min(rawScore, cap);
   // Barter points sit on top of the cap: the platform recorded the deal, so
-  // completing one always moves the score by its +10..+18 step.
+  // completing one always moves the score by its +4..+10 step.
   const score = cappedScore + barterBonus;
   // A card with no items is a 300 Starter card, never a NaN.
   const safeScore = clamp(score, SCORE_MIN, SCORE_MAX);

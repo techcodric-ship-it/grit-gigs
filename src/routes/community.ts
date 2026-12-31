@@ -2278,7 +2278,7 @@ router.put("/community/orders/:id/complete", authenticate, async (req: Request, 
       : `${req.user!.firstName} marked your order as completed.`,
     `/orders`
   );
-  // Completed barter = GritScore proof for both sides (+10..+18, notified).
+  // Completed barter = GritScore proof for both sides (+4..+10, notified).
   if (isBarter) {
     void applyBarterCompletionToGritScore([order.buyerId, order.sellerId]);
     void postOrderSystemMessage(req, {

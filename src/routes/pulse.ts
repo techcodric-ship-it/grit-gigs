@@ -904,6 +904,11 @@ async function gritScoreFor(userId: string, db: Db = pool as unknown as Db) {
   const r = await db.query(`SELECT
    (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='APPROVED') approved,
    (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='REJECTED') rejected,
+   (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='CANCELLED') cancelled,
+   (SELECT COUNT(DISTINCT m.business_user_id)::int FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND s.status='APPROVED' AND m.business_user_id IS DISTINCT FROM $1::uuid) distinct_businesses,
+   (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='APPROVED' AND ((evidence->'files') IS NOT NULL AND jsonb_array_length(evidence->'files')>0 OR NULLIF(evidence->>'link','') IS NOT NULL OR NULLIF(evidence->>'text','') IS NOT NULL OR (evidence->'answers') IS NOT NULL)) approved_with_evidence,
+   (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='APPROVED' AND updated_at>now()-interval '180 days') recent_approved,
+   (SELECT COUNT(*)::int FROM pulse_submissions WHERE user_id=$1 AND status='APPROVED' AND updated_at<=now()-interval '365 days') stale_approved,
    (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=$1 AND status='ACTIVE') posts,
    (SELECT COUNT(*)::int FROM pulse_comments WHERE user_id=$1) comments,
    (SELECT COALESCE(SUM(like_count),0)::int FROM pulse_posts WHERE user_id=$1) likes,
@@ -919,7 +924,9 @@ async function gritScoreFor(userId: string, db: Db = pool as unknown as Db) {
   const legacyScanScore: number | null = scan?.rows[0]?.score ?? null;
   const bartersCompleted = b?.rows[0]?.barters ?? 0, reviewsReceived = b?.rows[0]?.reviews ?? 0;
   const bonus = barterBonusFor(bartersCompleted, reviewsReceived);
-  const score = Math.max(300, Math.min(900, Math.max(legacyScanScore ?? 0, pulse.score + bonus)));
+  // Strict: a legacy card can lift the PULSE score by at most +100; it can
+  // never substitute for verified approved missions on PULSE.
+  const score = Math.max(300, Math.min(900, Math.max(pulse.score + bonus, Math.min(legacyScanScore ?? 0, pulse.score + 100))));
   return { score, breakdown: pulse.breakdown, stats: r.rows[0],
     source: legacyScanScore != null && legacyScanScore >= pulse.score + bonus ? "legacy_gritscore_card" : "pulse_activity_plus_legacy_barter",
     legacy: { scanScore: legacyScanScore, bartersCompleted, reviewsReceived, barterBonus: bonus } };
@@ -974,11 +981,16 @@ async function exploreData(userId: string | null, q = "") {
       (SELECT f.status FROM pulse_follows f WHERE f.follower_id=$1 AND f.followee_id=u.id) AS follow_status,
       EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=u.id AND f.followee_id=$1 AND f.status='ACCEPTED') AS follows_me,
       COUNT(s.id) FILTER (WHERE s.status='APPROVED')::int AS approved, COUNT(s.id) FILTER (WHERE s.status='REJECTED')::int AS rejected,
+      COUNT(s.id) FILTER (WHERE s.status='CANCELLED')::int AS cancelled,
+      COUNT(DISTINCT sm.business_user_id) FILTER (WHERE s.status='APPROVED' AND sm.business_user_id IS DISTINCT FROM u.id)::int AS distinct_businesses,
+      COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND ((s.evidence->'files') IS NOT NULL AND jsonb_array_length(s.evidence->'files')>0 OR NULLIF(s.evidence->>'link','') IS NOT NULL OR NULLIF(s.evidence->>'text','') IS NOT NULL OR (s.evidence->'answers') IS NOT NULL))::int AS approved_with_evidence,
+      COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>now()-interval '180 days')::int AS recent_approved,
+      COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at<=now()-interval '365 days')::int AS stale_approved,
       (SELECT COUNT(*)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.status='ACTIVE') AS posts,
       (SELECT COUNT(*)::int FROM pulse_comments c WHERE c.user_id=u.id) AS comments,
       (SELECT COALESCE(SUM(like_count),0)::int FROM pulse_posts p WHERE p.user_id=u.id) AS likes,
       (SELECT COALESCE(SUM(vote_score),0)::int FROM pulse_posts p WHERE p.user_id=u.id) AS votes
-      FROM users u LEFT JOIN pulse_submissions s ON s.user_id=u.id
+      FROM users u LEFT JOIN pulse_submissions s ON s.user_id=u.id LEFT JOIN pulse_missions sm ON sm.id=s.mission_id
       WHERE u.is_active=true AND ($1::uuid IS NULL OR u.id<>$1) AND ${visiblePeopleSql('u','$1::uuid')}
       AND ($2::text IS NULL OR u.first_name ILIKE $2 OR u.last_name ILIKE $2 OR ${cityExpr('u','$1::uuid')} ILIKE $2 OR array_to_string(u.skills_offered,' ') ILIKE $2 OR replace(u.id::text,'-','') ILIKE replace(replace(replace($2,'G&G-',''),'GG-',''),'%','') || '%')
       GROUP BY u.id ORDER BY approved DESC,posts DESC,followers DESC LIMIT 20`, [userId, like]),
@@ -1582,6 +1594,11 @@ router.get("/pulse/leaderboard", optionalAuth, async (req: Request, res: Respons
   const r=await pool.query(`SELECT u.id,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,${cityExpr('u','$3::uuid')} AS city,u.profile_photo AS avatar,u.profile_photo AS avatar_url,
     COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>=${since})::int AS approved,
     COUNT(s.id) FILTER (WHERE s.status='REJECTED' AND s.updated_at>=${since})::int AS rejected,
+    COUNT(s.id) FILTER (WHERE s.status='CANCELLED' AND s.updated_at>=${since})::int AS cancelled,
+    COUNT(DISTINCT sm.business_user_id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>=${since} AND sm.business_user_id IS DISTINCT FROM u.id)::int AS distinct_businesses,
+    COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>=${since} AND ((s.evidence->'files') IS NOT NULL AND jsonb_array_length(s.evidence->'files')>0 OR NULLIF(s.evidence->>'link','') IS NOT NULL OR NULLIF(s.evidence->>'text','') IS NOT NULL OR (s.evidence->'answers') IS NOT NULL))::int AS approved_with_evidence,
+    COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>=${since} AND s.updated_at>now()-interval '180 days')::int AS recent_approved,
+    COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>=${since} AND s.updated_at<=now()-interval '365 days')::int AS stale_approved,
     (SELECT COUNT(*)::int FROM pulse_comments c WHERE c.user_id=u.id AND c.created_at>=${since}) AS comments,
     (SELECT COALESCE(SUM(like_count),0)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.created_at>=${since}) AS likes,
     (SELECT COALESCE(SUM(vote_score),0)::int FROM pulse_posts p WHERE p.user_id=u.id AND p.created_at>=${since}) AS votes,
@@ -1590,7 +1607,7 @@ router.get("/pulse/leaderboard", optionalAuth, async (req: Request, res: Respons
     EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$3 AND f.followee_id=u.id AND f.status='ACCEPTED') AS is_following,
     (SELECT f.status FROM pulse_follows f WHERE f.follower_id=$3 AND f.followee_id=u.id) AS follow_status,
     EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=u.id AND f.followee_id=$3 AND f.status='ACCEPTED') AS follows_me
-    FROM users u LEFT JOIN pulse_submissions s ON s.user_id=u.id WHERE u.is_active=true
+    FROM users u LEFT JOIN pulse_submissions s ON s.user_id=u.id LEFT JOIN pulse_missions sm ON sm.id=s.mission_id WHERE u.is_active=true
     AND ${visiblePeopleSql('u','$3::uuid')} AND ${showGritExpr('u','$3::uuid')}
     AND ($1::text IS NULL OR lower(trim(regexp_replace(COALESCE(${cityExpr('u','$3::uuid')},''),'\\s+',' ','g')))=lower($1))
     AND ($2::uuid IS NULL OR u.id=$2 OR EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$2 AND f.followee_id=u.id AND f.status='ACCEPTED'))
@@ -3383,11 +3400,11 @@ router.get("/pulse/me/gritscore", authenticate, async (req: Request, res: Respon
       (SELECT COUNT(*)::int FROM pulse_comments WHERE user_id=$1 AND created_at>now()-interval '30 days') AS comments`, [req.user!.id]),
     // Rank: one aggregated pass per table joined once, instead of 4 correlated
     // subqueries re-run for every one of the ~647 users.
-    pool.query(`SELECT u.id,COALESCE(s.approved,0) AS approved,COALESCE(s.rejected,0) AS rejected,
+    pool.query(`SELECT u.id,COALESCE(s.approved,0) AS approved,COALESCE(s.rejected,0) AS rejected,COALESCE(s.cancelled,0) AS cancelled,COALESCE(s.distinct_businesses,0) AS distinct_businesses,COALESCE(s.approved_with_evidence,0) AS approved_with_evidence,COALESCE(s.recent_approved,0) AS recent_approved,COALESCE(s.stale_approved,0) AS stale_approved,
       COALESCE(p.posts,0) AS posts,COALESCE(c.comments,0) AS comments,
       COALESCE(p.likes,0) AS likes,COALESCE(p.votes,0) AS votes
       FROM users u
-      LEFT JOIN (SELECT user_id,COUNT(*) FILTER (WHERE status='APPROVED')::int AS approved,COUNT(*) FILTER (WHERE status='REJECTED')::int AS rejected FROM pulse_submissions GROUP BY user_id) s ON s.user_id=u.id
+      LEFT JOIN (SELECT s.user_id,COUNT(*) FILTER (WHERE s.status='APPROVED')::int AS approved,COUNT(*) FILTER (WHERE s.status='REJECTED')::int AS rejected,COUNT(*) FILTER (WHERE s.status='CANCELLED')::int AS cancelled,COUNT(DISTINCT m.business_user_id) FILTER (WHERE s.status='APPROVED' AND m.business_user_id IS DISTINCT FROM s.user_id)::int AS distinct_businesses,COUNT(*) FILTER (WHERE s.status='APPROVED' AND ((s.evidence->'files') IS NOT NULL AND jsonb_array_length(s.evidence->'files')>0 OR NULLIF(s.evidence->>'link','') IS NOT NULL OR NULLIF(s.evidence->>'text','') IS NOT NULL OR (s.evidence->'answers') IS NOT NULL))::int AS approved_with_evidence,COUNT(*) FILTER (WHERE s.status='APPROVED' AND s.updated_at>now()-interval '180 days')::int AS recent_approved,COUNT(*) FILTER (WHERE s.status='APPROVED' AND s.updated_at<=now()-interval '365 days')::int AS stale_approved FROM pulse_submissions s LEFT JOIN pulse_missions m ON m.id=s.mission_id GROUP BY s.user_id) s ON s.user_id=u.id
       LEFT JOIN (SELECT user_id,COUNT(*) FILTER (WHERE status='ACTIVE')::int AS posts,COALESCE(SUM(like_count),0)::int AS likes,COALESCE(SUM(vote_score),0)::int AS votes FROM pulse_posts GROUP BY user_id) p ON p.user_id=u.id
       LEFT JOIN (SELECT user_id,COUNT(*)::int AS comments FROM pulse_comments GROUP BY user_id) c ON c.user_id=u.id
       WHERE u.is_active=true`),

@@ -1,8 +1,47 @@
 import crypto from "node:crypto";
 
-export function computeGritScore(x:{approved:number;rejected:number;posts:number;comments:number;likes:number;votes:number}):{score:number;breakdown:Record<string,number>}{
-  const breakdown={base:300,missions:Math.min(320,x.approved*40),posts:Math.min(60,x.posts*5),comments:Math.min(40,x.comments*2),likes:Math.min(90,x.likes*3),votes:Math.max(-40,Math.min(90,x.votes*2)),rejections:-Math.min(120,x.rejected*15)};
-  const score=Math.max(300,Math.min(900,Object.values(breakdown).reduce((a,b)=>a+b,0)));
+/** Strict GritScore (brand-lime-84): verified approved missions are the
+ *  score. Posts/comments/likes/votes earn nothing on their own and only a
+ *  tiny capped community bonus after real approvals, so social farming
+ *  cannot buy trust. Diminishing mission returns, distinct-business
+ *  diversity, evidence/approval quality, rejection + cancellation
+ *  penalties, age decay and approved-count caps make high scores slow:
+ *  ~336 for 1 approval, ~614 for 10 diverse approvals, 830+ needs 40+. */
+export interface GritScoreInput {
+  approved:number; rejected:number; posts:number; comments:number; likes:number; votes:number;
+  cancelled?:number; distinctBusinesses?:number; distinct_businesses?:number;
+  approvedWithEvidence?:number; approved_with_evidence?:number;
+  recentApproved?:number; recent_approved?:number;
+  staleApproved?:number; stale_approved?:number;
+}
+export function computeGritScore(x:GritScoreInput):{score:number;breakdown:Record<string,number>}{
+  const n=(v:unknown)=>Math.max(0,Number(v)||0);
+  const approved=n(x.approved), rejected=n(x.rejected), cancelled=n(x.cancelled);
+  const distinct=Math.min(approved,Math.max(approved>0?1:0,n(x.distinctBusinesses??x.distinct_businesses)));
+  const withEvidence=Math.min(approved,n(x.approvedWithEvidence??x.approved_with_evidence));
+  const recent=Math.min(approved,n(x.recentApproved??x.recent_approved));
+  const stale=Math.min(Math.max(0,approved-recent),n(x.staleApproved??x.stale_approved));
+  const midAge=Math.max(0,approved-recent-stale);
+  // Decay: approvals older than a year count at 45%, 6-12 months at 75%.
+  // Unknown age (no recent/stale supplied) is treated as mid-age, never fresh.
+  const ageKnown=x.recentApproved!=null||x.recent_approved!=null||x.staleApproved!=null||x.stale_approved!=null;
+  const effective=ageKnown?recent+midAge*0.75+stale*0.45:approved*0.85;
+  const missionPoints=(v:number)=>420*(1-Math.exp(-v/18));
+  const approvedMissions=Math.round(missionPoints(approved));
+  const decay=Math.round(missionPoints(effective))-approvedMissions;
+  const diversity=Math.round(80*(1-Math.exp(-distinct/10)));
+  const evidenceQuality=approved>=3?Math.round(30*Math.pow(withEvidence/approved,2)):0;
+  const decided=approved+rejected;
+  const approvalQuality=decided>=3?Math.round(Math.max(-80,Math.min(30,(approved/decided-0.75)*120))):0;
+  const communityRaw=Math.min(8,n(x.posts))+Math.min(5,n(x.comments)*0.25)+Math.min(7,Math.max(0,Number(x.likes)||0)*0.1)+Math.min(5,Math.max(0,Number(x.votes)||0)*0.1);
+  const community=approved>=3?Math.round(Math.min(25,communityRaw)*Math.min(1,(approved-2)/8)):0;
+  const breakdown:Record<string,number>={base:300,approved_missions:approvedMissions,decay,business_diversity:diversity,
+    evidence_quality:evidenceQuality,approval_quality:approvalQuality,community,
+    rejections:-Math.min(90,Math.round(rejected*12)),cancellations:-Math.min(40,Math.round(cancelled*5))};
+  const raw=Object.values(breakdown).reduce((a,b)=>a+b,0);
+  const cap=effective<1?300:effective<2?420:effective<3?490:effective<5?570:effective<8?640:effective<12?710:effective<20?780:effective<35?840:effective<60?880:900;
+  const score=Math.max(300,Math.min(cap,raw));
+  if(score!==raw)breakdown.strict_cap=score-raw;
   return {score,breakdown};
 }
 export function verifyRazorpaySignature(orderId:string,paymentId:string,signature:string,secret:string):boolean{
