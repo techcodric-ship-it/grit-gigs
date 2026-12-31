@@ -1,6 +1,7 @@
-// Flat 5% platform commission, deducted only when a freelancer withdraws
-// money from the wallet (client escrow releases land in full).
-export const WITHDRAW_FEE_PCT = 5;
+// No withdrawal fee: the full requested amount is paid to the user's UPI.
+// Platform commission is charged only on approved missions (10% Free /
+// 5% Business Pro), never on withdrawal.
+export const WITHDRAW_FEE_PCT = 0;
 
 export function calcWithdrawFee(amount: number): { feePct: number; commission: number; netAmount: number } {
   const gross = Math.round(amount);

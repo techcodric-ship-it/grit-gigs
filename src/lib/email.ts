@@ -106,7 +106,7 @@ export function layout(content: string): string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px;box-shadow:0 10px 26px rgba(17,17,17,0.08);">
                 <tr>
                   <td style="padding:10px 22px;vertical-align:middle;">
-                    <img src="${APP_URL}/pulse/logo-black.png?v=brand-yellow-57" width="190" alt="Grit&amp;Gigs PULSE" style="display:block;width:190px;max-width:70vw;height:auto;border:0;margin:0 auto;"/>
+                    <img src="${APP_URL}/pulse/logo-black.png?v=brand-yellow-58" width="190" alt="Grit&amp;Gigs PULSE" style="display:block;width:190px;max-width:70vw;height:auto;border:0;margin:0 auto;"/>
                     <div style="margin-top:4px;text-align:center;font-size:15px;line-height:1;">${BRAND_LOCKUP}</div>
                   </td>
                 </tr>
@@ -231,7 +231,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo-black.png?v=brand-yellow-57`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo-black.png?v=brand-yellow-58`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -371,6 +371,7 @@ export function withdrawalEmailHtml(opts: {
       <p>${approved
         ? `Your withdrawal of <strong>&#8377;${htmlEscape(String(shown))}</strong> has been approved${opts.upiId ? ` and sent to your UPI <strong>${htmlEscape(opts.upiId)}</strong>` : ""}.`
         : `We received your withdrawal request of <strong>&#8377;${htmlEscape(String(shown))}</strong>${opts.upiId ? ` to your UPI <strong>${htmlEscape(opts.upiId)}</strong>` : ""}. It is pending admin approval.`}</p>
+      <p>No withdrawal fee is charged — the full amount is paid to your UPI.</p>
       <p style="background-color:#FFF6DB;border:1.5px solid #FFC400;border-radius:14px;padding:14px 16px;color:#111111;font-weight:700;">${WITHDRAWAL_REFLECT_NOTE}</p>
       <p style="text-align:center;margin:24px 0;"><a href="${APP_URL}/#wallet" class="btn">View Wallet</a></p>`;
 }

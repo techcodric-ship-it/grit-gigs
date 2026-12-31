@@ -415,6 +415,15 @@ export function normalizePoll(poll: unknown): { question: string; options: strin
 export function isValidMediaUrl(v: unknown): boolean {
   return typeof v === "string" && (/^\/uploads\/pulse-media\/[\w.\-]+$/.test(v) || /^https:\/\/[^\s]+$/.test(v));
 }
+// Campaign cover image (optional): undefined = invalid/not provided marker
+// handled by callers; null = no cover; string = stored cover url.
+export function normalizeCoverUrl(v: unknown): string | null {
+  if (v == null || v === "") return null;
+  return isValidMediaUrl(v) ? String(v) : null;
+}
+export function isValidCoverUrl(v: unknown): boolean {
+  return v == null || v === "" || isValidMediaUrl(v);
+}
 export function validateMediaInput(media: unknown): string | null {
   if (media == null) return null;
   if (!Array.isArray(media) || media.length > 4) return "Media must be an array of up to 4 items";
@@ -569,6 +578,7 @@ ALTER TABLE pulse_posts ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS min_grit_score INT NOT NULL DEFAULT 0;
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS campaign_type TEXT NOT NULL DEFAULT 'Online';
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS type_config JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS cover_url TEXT;
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS business_profile_id UUID;
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS refunded_inr REAL NOT NULL DEFAULT 0;
@@ -876,18 +886,23 @@ async function gritScoreFor(userId: string, db: Db = pool as unknown as Db) {
 }
 
 
+// Earn/picks availability: hide own business campaigns, slots-full and
+// missions the viewer already took (accepted/in-review/approved). Rejected
+// stays visible so the contributor can retry. userParam is a $n placeholder.
+const availableMissionSql = (alias: string, userParam: string) =>
+  `${alias}.slots_filled<${alias}.slots AND ${alias}.business_user_id IS DISTINCT FROM ${userParam}::uuid AND NOT EXISTS(SELECT 1 FROM pulse_submissions avs WHERE avs.mission_id=${alias}.id AND avs.user_id=${userParam}::uuid AND avs.status<>'REJECTED')`;
 const POST_SELECT = `SELECT p.id,p.community_slug AS community,p.kind,p.title,p.body,p.flair,p.media,p.poll,p.like_count AS likes,p.vote_score AS votes,p.created_at,p.updated_at,p.user_id AS author_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author,u.profile_photo AS author_avatar,(SELECT COUNT(*)::int FROM pulse_comments c WHERE c.post_id=p.id) AS comment_count,EXISTS(SELECT 1 FROM pulse_post_likes l WHERE l.post_id=p.id AND l.user_id=$1) AS liked_by_me,EXISTS(SELECT 1 FROM pulse_saves sv WHERE sv.post_id=p.id AND sv.user_id=$1) AS saved_by_me,COALESCE((SELECT v.value FROM pulse_post_votes v WHERE v.post_id=p.id AND v.user_id=$1),0) AS my_vote,(SELECT pv.option_index FROM pulse_poll_votes pv WHERE pv.post_id=p.id AND pv.user_id=$1) AS my_poll_vote FROM pulse_posts p JOIN users u ON u.id=p.user_id`;
 async function exploreData(userId: string | null, q = "") {
   const like = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
   const [trending, communities, missions, stories, peopleRows] = await Promise.all([
     pool.query(`${POST_SELECT} WHERE p.status='ACTIVE' AND ($2::text IS NULL OR p.title ILIKE $2 OR p.body ILIKE $2) AND ($2::text IS NOT NULL OR p.created_at>now()-interval '14 days') ORDER BY (p.like_count*3+p.vote_score*2+(SELECT COUNT(*) FROM pulse_comments c WHERE c.post_id=p.id)*4) DESC, p.created_at DESC LIMIT 20`, [userId, like]),
     pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,c.creator_id,c.created_at,COUNT(DISTINCT m.id)::int AS members,(SELECT COUNT(*)::int FROM pulse_posts p WHERE p.community_slug=c.slug AND p.status='ACTIVE') AS posts,EXISTS(SELECT 1 FROM pulse_community_members mm WHERE mm.community_slug=c.slug AND mm.user_id=$2) AS joined,EXISTS(SELECT 1 FROM pulse_community_join_requests jr WHERE jr.community_slug=c.slug AND jr.user_id=$2 AND jr.status='PENDING') AS requested FROM pulse_communities c LEFT JOIN pulse_community_members m ON m.community_slug=c.slug WHERE ($1::text IS NULL OR c.name ILIKE $1 OR c.title ILIKE $1 OR c.description ILIKE $1) GROUP BY c.id ORDER BY members DESC,posts DESC LIMIT 20`, [like, userId]),
-    pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,slots,slots_filled,location,category,status,deadline,min_grit_score,created_at FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ($1::text IS NULL OR title ILIKE $1 OR description ILIKE $1 OR business_name ILIKE $1) ORDER BY reward_inr DESC,created_at DESC LIMIT 20`, [like]),
+    pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,slots,slots_filled,location,category,status,deadline,min_grit_score,cover_url,created_at FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$2')} AND ($1::text IS NULL OR title ILIKE $1 OR description ILIKE $1 OR business_name ILIKE $1) ORDER BY reward_inr DESC,created_at DESC LIMIT 20`, [like, userId]),
     pool.query(`SELECT * FROM (
       SELECT p.id::text AS id,'POST' AS type,p.title,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS subtitle,p.created_at,'/#post/'||p.id AS link FROM pulse_posts p JOIN users u ON u.id=p.user_id WHERE p.status='ACTIVE'
-      UNION ALL SELECT m.id::text,'MISSION',m.title,m.business_name,m.created_at,'/#missions' FROM pulse_missions m WHERE m.status='OPEN'
+      UNION ALL SELECT m.id::text,'MISSION',m.title,m.business_name,m.created_at,'/#missions' FROM pulse_missions m WHERE m.status='OPEN' AND ${availableMissionSql('m','$1')}
       UNION ALL SELECT s.id::text,'APPROVED','Mission completed: '||m.title,TRIM(CONCAT(u.first_name,' ',u.last_name)),s.updated_at,'/#missions' FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE s.status='APPROVED'
-    ) a ORDER BY created_at DESC LIMIT 20`),
+    ) a ORDER BY created_at DESC LIMIT 20`, [userId]),
     // Explore > People tab: real contributors ranked by verified activity.
     pool.query(`SELECT u.id,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.city,u.profile_photo AS avatar,u.bio,u.skills_offered,
       (SELECT COUNT(*)::int FROM pulse_follows f WHERE f.followee_id=u.id AND f.status='ACCEPTED') AS followers,
@@ -915,9 +930,9 @@ router.get("/pulse/bootstrap", optionalAuth, async (req: Request, res: Response)
   const [communities, posts, missions, explore, openCount] = await Promise.all([
     pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,c.creator_id,COUNT(m.id)::int AS members FROM pulse_communities c LEFT JOIN pulse_community_members m ON m.community_slug=c.slug GROUP BY c.id ORDER BY c.title`),
     pool.query(`${POST_SELECT} WHERE p.status='ACTIVE' AND ($2::timestamptz IS NULL OR (p.created_at,p.id)<($2,$3)) ORDER BY p.created_at DESC,p.id DESC LIMIT $4`, [req.user?.id ?? null, cursor?.c ?? null, cursor?.i ?? null, limit + 1]),
-    pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,slots,slots_filled,location,category,status,deadline,min_grit_score,created_at FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) ORDER BY created_at DESC LIMIT 50`),
+    pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,slots,slots_filled,location,category,status,deadline,min_grit_score,cover_url,created_at FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$1')} ORDER BY created_at DESC LIMIT 50`, [req.user?.id ?? null]),
     exploreData(req.user?.id ?? null),
-    pool.query(`SELECT COUNT(*)::int AS open_missions FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now())`),
+    pool.query(`SELECT COUNT(*)::int AS open_missions FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$1')}`, [req.user?.id ?? null]),
   ]);
   const hasMore = posts.rows.length > limit;
   const page = hasMore ? posts.rows.slice(0, limit) : posts.rows;
@@ -955,13 +970,13 @@ router.get("/pulse/home", optionalAuth, async (req: Request, res: Response) => {
   const userId = req.user?.id ?? null;
   const [feed, picks, suggested, counts] = await Promise.all([
     pool.query(`${POST_SELECT} WHERE p.status='ACTIVE' ORDER BY p.created_at DESC,p.id DESC LIMIT 20`, [userId]),
-    pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,slots,slots_filled,location,category,status,deadline,min_grit_score,created_at FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) ORDER BY reward_inr DESC,created_at DESC LIMIT 20`),
+    pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,slots,slots_filled,location,category,status,deadline,min_grit_score,cover_url,created_at FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$1')} ORDER BY reward_inr DESC,created_at DESC LIMIT 20`, [userId]),
     pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,COUNT(DISTINCT m.id)::int AS members,
       EXISTS(SELECT 1 FROM pulse_community_members mm WHERE mm.community_slug=c.slug AND mm.user_id=$1) AS joined,
       EXISTS(SELECT 1 FROM pulse_community_join_requests jr WHERE jr.community_slug=c.slug AND jr.user_id=$1 AND jr.status='PENDING') AS requested
       FROM pulse_communities c LEFT JOIN pulse_community_members m ON m.community_slug=c.slug GROUP BY c.id
       ORDER BY joined ASC,members DESC LIMIT 6`, [userId]),
-    pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now())) AS open_missions,
+    pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$1')}) AS open_missions,
       (SELECT COUNT(*)::int FROM pulse_community_members WHERE user_id=$1) AS communities_joined`, [userId]),
   ]);
   let missionPicks = picks.rows, me: unknown = null;
@@ -1192,6 +1207,9 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
   if (!Number.isInteger(minGrit) || minGrit < 0 || minGrit > 900) return res.status(400).json({ success: false, message: "minGritScore must be 0-900" });
   const deadline = req.body.deadline ? new Date(req.body.deadline) : null;
   if (deadline && (Number.isNaN(deadline.getTime()) || deadline <= new Date())) return res.status(400).json({ success: false, message: "Deadline must be in the future" });
+  if (!isValidCoverUrl(req.body.coverUrl ?? req.body.cover_url))
+    return res.status(400).json({ success: false, message: "Cover image must be an uploaded image" });
+  const coverUrl = normalizeCoverUrl(req.body.coverUrl ?? req.body.cover_url);
   const campaignType = normalizeCampaignType(req.body.type ?? req.body.campaignType);
   const plan = await businessPlan(req.user!.id);
   const typeCfg = normalizeCampaignConfig(campaignType, req.body.typeConfig ?? req.body, { isPro: plan.isPro });
@@ -1211,10 +1229,10 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
     profile = (await client.query(`INSERT INTO pulse_business_profiles (owner_user_id,brand_name,brand_name_lower) VALUES ($1,$2,$3) RETURNING id,brand_name,verification_status`, [req.user!.id, business, business.toLowerCase()])).rows[0];
   }
   const m = await client.query(
-    `INSERT INTO pulse_missions (business_user_id,business_name,title,description,category,reward_inr,slots,location,deadline,min_grit_score,campaign_type,type_config,status,payment_status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'PENDING_PAYMENT','UNPAID') RETURNING id,title,reward_inr AS reward,slots,status,deadline,min_grit_score,campaign_type,type_config`,
+    `INSERT INTO pulse_missions (business_user_id,business_name,title,description,category,reward_inr,slots,location,deadline,min_grit_score,campaign_type,type_config,cover_url,status,payment_status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'PENDING_PAYMENT','UNPAID') RETURNING id,title,reward_inr AS reward,slots,status,deadline,min_grit_score,campaign_type,type_config,cover_url`,
     [req.user!.id, profile.brand_name, String(req.body.title).trim(), String(req.body.description ?? ""), String(req.body.category ?? "research").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 60) || "research", Number(req.body.reward), Number(req.body.slots ?? 1),
      campaignType === "Field (On-site)" ? `${(typeCfg.config as any).placeName}, ${(typeCfg.config as any).area}` : String(req.body.location ?? "Online").trim().slice(0, 120) || "Online",
-     deadline, minGrit, campaignType, JSON.stringify(typeCfg.config)],
+     deadline, minGrit, campaignType, JSON.stringify(typeCfg.config), coverUrl],
   );
   const budget = campaignBudget(req.body.reward, req.body.slots ?? 1);
   const c=await client.query(`INSERT INTO pulse_campaigns (business_user_id,mission_id,name,budget_inr,status,payment_status,business_profile_id) VALUES ($1,$2,$3,$4,'PENDING_PAYMENT','UNPAID',$5) RETURNING id`, [req.user!.id, m.rows[0].id, String(req.body.title).trim(), budget, profile.id]);
@@ -1379,7 +1397,7 @@ router.get("/pulse/search", optionalAuth, async (req: Request, res: Response) =>
   const [posts, communities, missions, users] = await Promise.all([
     want("posts") ? pool.query(`SELECT id,title,body,community_slug AS community,kind,like_count AS likes,created_at FROM pulse_posts WHERE status='ACTIVE' AND (title ILIKE $1 OR body ILIKE $1) ORDER BY created_at DESC LIMIT $2`, [like, limit]) : Promise.resolve({ rows: [] }),
     want("communities") ? pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,COUNT(DISTINCT m.id)::int AS members,EXISTS(SELECT 1 FROM pulse_community_members mm WHERE mm.community_slug=c.slug AND mm.user_id=$3) AS joined,EXISTS(SELECT 1 FROM pulse_community_join_requests jr WHERE jr.community_slug=c.slug AND jr.user_id=$3 AND jr.status='PENDING') AS requested FROM pulse_communities c LEFT JOIN pulse_community_members m ON m.community_slug=c.slug WHERE c.name ILIKE $1 OR c.title ILIKE $1 OR c.description ILIKE $1 OR c.category ILIKE $1 OR c.city ILIKE $1 GROUP BY c.id ORDER BY members DESC LIMIT $2`, [like, limit, req.user?.id ?? null]) : Promise.resolve({ rows: [] }),
-    want("missions") ? pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,location,category,slots,slots_filled,deadline FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND (title ILIKE $1 OR description ILIKE $1 OR business_name ILIKE $1 OR category ILIKE $1 OR location ILIKE $1) ORDER BY reward_inr DESC LIMIT $2`, [like, limit]) : Promise.resolve({ rows: [] }),
+    want("missions") ? pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,location,category,slots,slots_filled,deadline,cover_url FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$3')} AND (title ILIKE $1 OR description ILIKE $1 OR business_name ILIKE $1 OR category ILIKE $1 OR location ILIKE $1) ORDER BY reward_inr DESC LIMIT $2`, [like, limit, req.user?.id ?? null]) : Promise.resolve({ rows: [] }),
     want("people") ? pool.query(`SELECT id,('G&G-' || upper(substr(replace(id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(first_name,' ',last_name)) AS name,city,profile_photo AS avatar,skills_offered FROM users WHERE is_active=true AND (first_name ILIKE $1 OR last_name ILIKE $1 OR city ILIKE $1 OR array_to_string(skills_offered,' ') ILIKE $1 OR replace(id::text,'-','') ILIKE $3) LIMIT $2`, [like, limit, ggIdSearchTerm(q).replace(/[%_]/g,'') + '%']) : Promise.resolve({ rows: [] }),
   ]);
   ok(res, { posts: posts.rows, communities: communities.rows, missions: missions.rows, users: users.rows, people: users.rows });
@@ -1671,7 +1689,7 @@ router.get("/pulse/my-missions", authenticate, async (req: Request, res: Respons
   const statuses=myMissionStatuses(req.query.status);
   if(statuses&&statuses[0]==="__INVALID__")return res.status(400).json({success:false,message:"status must be all, in-progress, submitted, approved, rejected or cancelled"});
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id AS submission_id,s.status,s.evidence,s.review_note,s.created_at,s.updated_at,m.id AS mission_id,m.title,m.business_name,m.reward_inr AS reward,m.location,m.category,m.deadline,m.campaign_type,m.type_config FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND ($2::text[] IS NULL OR s.status=ANY($2)) ORDER BY s.updated_at DESC LIMIT $3`,[req.user!.id,statuses,parseLimit(req.query.limit,100)]);
+  const r=await pool.query(`SELECT s.id AS submission_id,s.status,s.evidence,s.review_note,s.created_at,s.updated_at,m.id AS mission_id,m.title,m.business_name,m.reward_inr AS reward,m.location,m.category,m.deadline,m.campaign_type,m.type_config,m.cover_url FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND ($2::text[] IS NULL OR s.status=ANY($2)) ORDER BY s.updated_at DESC LIMIT $3`,[req.user!.id,statuses,parseLimit(req.query.limit,100)]);
   ok(res,withEvidence(r.rows));
 });
 router.get("/pulse/my-missions/summary", authenticate, async (req: Request, res: Response) => {
@@ -1704,7 +1722,7 @@ async function accessibleBusinessOwnerIds(userId: string): Promise<string[]> {
 }
 router.get("/pulse/business/campaigns", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT c.id,c.business_user_id,c.name,c.budget_inr,c.status,c.payment_status,COALESCE(c.wallet_reserved_inr,0) AS wallet_reserved_inr,GREATEST(0,c.budget_inr-COALESCE(c.wallet_reserved_inr,0)) AS razorpay_due_inr,c.created_at,c.closed_at,c.refunded_inr,m.id AS mission_id,m.title,m.description,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.location,m.category,m.deadline,m.campaign_type,m.type_config,m.status AS mission_status,
+  const r=await pool.query(`SELECT c.id,c.business_user_id,c.name,c.budget_inr,c.status,c.payment_status,COALESCE(c.wallet_reserved_inr,0) AS wallet_reserved_inr,GREATEST(0,c.budget_inr-COALESCE(c.wallet_reserved_inr,0)) AS razorpay_due_inr,c.created_at,c.closed_at,c.refunded_inr,m.id AS mission_id,m.title,m.description,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.location,m.category,m.deadline,m.campaign_type,m.type_config,m.cover_url,m.status AS mission_status,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id) submissions,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='IN_REVIEW') in_review,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='APPROVED') approved,
@@ -2500,11 +2518,11 @@ router.get("/pulse/missions", optionalAuth, async (req: Request, res: Response) 
     : sort === "deadline" ? "m.deadline ASC NULLS LAST,m.created_at DESC"
     : "m.created_at DESC";
   const like = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
-  const r = await pool.query(`SELECT m.id,m.title,m.description,m.business_name AS business,m.business_user_id,m.reward_inr AS reward,m.slots,m.slots_filled,m.location,m.category,m.status,m.deadline,m.min_grit_score,m.campaign_type,m.type_config,m.created_at,
+  const r = await pool.query(`SELECT m.id,m.title,m.description,m.business_name AS business,m.business_user_id,m.reward_inr AS reward,m.slots,m.slots_filled,m.location,m.category,m.status,m.deadline,m.min_grit_score,m.campaign_type,m.type_config,m.cover_url,m.created_at,
     (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id) AS submissions,
     EXISTS(SELECT 1 FROM pulse_saved_missions sm WHERE sm.mission_id=m.id AND sm.user_id=$8) AS saved_by_me,
     EXISTS(SELECT 1 FROM pulse_submissions ms WHERE ms.mission_id=m.id AND ms.user_id=$8) AS joined_by_me
-    FROM pulse_missions m WHERE m.status='OPEN' AND (m.deadline IS NULL OR m.deadline>now())
+    FROM pulse_missions m WHERE m.status='OPEN' AND (m.deadline IS NULL OR m.deadline>now()) AND ${availableMissionSql('m','$8')}
     AND ($1::text IS NULL OR m.title ILIKE $1 OR m.description ILIKE $1 OR m.business_name ILIKE $1)
     AND ($2::text IS NULL OR lower(m.category)=lower($2)) AND m.reward_inr>=$3
     AND ($5::text IS NULL OR m.location ILIKE $5)
@@ -2528,8 +2546,8 @@ router.get("/pulse/missions", optionalAuth, async (req: Request, res: Response) 
     COALESCE(percentile_cont(0.5) WITHIN GROUP (ORDER BY reward_inr),0)::int AS typical_reward,
     COUNT(*) FILTER (WHERE lower(location) NOT LIKE '%online%')::int AS field_missions,
     COUNT(*) FILTER (WHERE $1::text IS NOT NULL AND location ILIKE $1)::int AS local_missions
-    FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now())`,
-    [city ? `%${city.replace(/[\\%_]/g, "\\$&")}%` : null]);
+    FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$2')}`,
+    [city ? `%${city.replace(/[\\%_]/g, "\\$&")}%` : null, req.user?.id ?? null]);
   const rates = await pool.query(`SELECT
     COUNT(*) FILTER (WHERE status='APPROVED')::int AS approved, COUNT(*) FILTER (WHERE status='REJECTED')::int AS rejected,
     COUNT(*) FILTER (WHERE status='APPROVED' AND user_id=$1)::int AS my_approved, COUNT(*) FILTER (WHERE status='REJECTED' AND user_id=$1)::int AS my_rejected
@@ -2890,7 +2908,7 @@ router.post("/pulse/business/subscription", authenticate, async (req: Request, r
 // ---- Campaign edit / close+refund / analytics / CSV ----
 async function ownCampaign(req: Request, res: Response, allowTeam = false) {
   if (!isUuid(req.params.id)) { res.status(404).json({ success: false, message: "Campaign not found" }); return null; }
-  const r = await pool.query(`SELECT c.*,m.title,m.description,m.category,m.reward_inr,m.slots,m.slots_filled,m.location,m.deadline,m.min_grit_score,m.escrow_inr,m.campaign_type,m.type_config,m.status AS mission_status
+  const r = await pool.query(`SELECT c.*,m.title,m.description,m.category,m.reward_inr,m.slots,m.slots_filled,m.location,m.deadline,m.min_grit_score,m.escrow_inr,m.campaign_type,m.type_config,m.cover_url,m.status AS mission_status
     FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.id=$1`, [req.params.id]);
   if (!r.rows[0]) { res.status(404).json({ success: false, message: "Campaign not found" }); return null; }
   if (r.rows[0].business_user_id !== req.user!.id && req.user!.role !== "ADMIN"
@@ -2912,18 +2930,22 @@ router.patch("/pulse/campaigns/:id", authenticate, async (req: Request, res: Res
   if (deadline && (Number.isNaN(new Date(deadline).getTime()) || new Date(deadline) <= new Date())) return res.status(400).json({ success: false, message: "Deadline must be in the future" });
   if (usesAdvancedTargeting({ minGritScore: minGrit, audience: req.body?.audience }) && !(await businessPlan(c.business_user_id)).isPro)
     return planRequired(res, "Advanced audience targeting (target audience / minimum GritScore)");
+  if (!isValidCoverUrl(req.body?.coverUrl ?? req.body?.cover_url))
+    return res.status(400).json({ success: false, message: "Cover image must be an uploaded image" });
+  const coverUrl = req.body?.coverUrl !== undefined || req.body?.cover_url !== undefined
+    ? normalizeCoverUrl(req.body?.coverUrl ?? req.body?.cover_url) : (c.cover_url ?? null);
   const budget = campaignBudget(merged.reward, merged.slots);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query(`UPDATE pulse_missions SET title=$2,description=$3,category=$4,reward_inr=$5,slots=$6,location=$7,deadline=$8,min_grit_score=$9 WHERE id=$1`,
+    await client.query(`UPDATE pulse_missions SET title=$2,description=$3,category=$4,reward_inr=$5,slots=$6,location=$7,deadline=$8,min_grit_score=$9,cover_url=$10 WHERE id=$1`,
       [c.mission_id, String(merged.title).trim(), req.body?.description !== undefined ? String(req.body.description) : c.description,
        req.body?.category !== undefined ? String(req.body.category) : c.category, Number(merged.reward), Number(merged.slots),
-       req.body?.location !== undefined ? String(req.body.location) : c.location, deadline, minGrit]);
+       req.body?.location !== undefined ? String(req.body.location) : c.location, deadline, minGrit, coverUrl]);
     await client.query(`UPDATE pulse_campaigns SET name=$2,budget_inr=$3 WHERE id=$1`, [c.id, String(merged.title).trim(), budget]);
     await client.query("COMMIT");
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
-  ok(res, { campaignId: c.id, missionId: c.mission_id, title: String(merged.title).trim(), reward: Number(merged.reward), slots: Number(merged.slots), budget, status: c.status });
+  ok(res, { campaignId: c.id, missionId: c.mission_id, title: String(merged.title).trim(), reward: Number(merged.reward), slots: Number(merged.slots), budget, status: c.status, cover_url: coverUrl });
 });
 
 /** Close a campaign and refund unused escrow. Razorpay-paid escrow is refunded
@@ -3434,7 +3456,7 @@ router.get("/pulse/admin/plans", pulseAdminAuth, async (req: Request, res: Respo
     commission: { freePct: 10, proPct: 5 } });
 });
 /** Manual payout queue. Amount was already debited from the wallet at
- *  request time. Admin pays the net (after the 5% withdrawal fee) to the
+ *  request time. Admin pays the full amount (no withdrawal fee) to the
  *  UPI id outside the platform, then confirms here. Reject refunds. */
 router.get("/pulse/admin/withdrawals", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -3464,18 +3486,10 @@ router.post("/pulse/admin/withdrawals/:id/confirm", pulseAdminAuth, async (req: 
     const amount = Number(w.rows[0].amount);
     const { commission: fee, netAmount: net } = calcWithdrawFee(amount);
     await client.query(`UPDATE withdrawal_requests SET status='COMPLETED',processed_at=now() WHERE id=$1`, [w.rows[0].id]);
-    if (fee > 0) {
-      await client.query(`INSERT INTO freelance_wallets (user_id,balance,total_earned) VALUES ($1,$2,$2)
-        ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,total_earned=freelance_wallets.total_earned+$2,updated_at=now()`,
-        [req.user!.id, fee]);
-      await ledger(client as unknown as Db, { userId: req.user!.id, kind: "WITHDRAWAL_FEE", amount: fee, method: "upi",
-        reference: w.rows[0].id, note: `5% withdrawal fee on Rs ${amount} (net Rs ${net} paid to ${w.rows[0].upi_id ?? "bank"})`,
-        metadata: { withdrawalId: w.rows[0].id, grossInr: amount, feeInr: fee, netInr: net, contributorUserId: w.rows[0].user_id } });
-    }
     await client.query("COMMIT");
     await audit(pool as unknown as Db, req.user!.id, "WITHDRAWAL_CONFIRMED", "WITHDRAWAL", String(w.rows[0].id), { amount, fee, net });
     await notify(w.rows[0].user_id, "WITHDRAWAL_COMPLETED", "Withdrawal approved",
-      `Rs ${net} has been sent to your UPI ${w.rows[0].upi_id ?? ""} (Rs ${amount} - 5% fee Rs ${fee}). ${WITHDRAWAL_REFLECT_NOTE}`, "/#wallet");
+      `Rs ${net} has been sent to your UPI ${w.rows[0].upi_id ?? ""}. No withdrawal fee was charged. ${WITHDRAWAL_REFLECT_NOTE}`, "/#wallet");
     const wu = await pool.query(`SELECT email FROM users WHERE id=$1`, [w.rows[0].user_id]);
     if (wu.rows[0]?.email) void sendWithdrawalEmail(wu.rows[0].email, { status: "approved", amount, netAmount: net, upiId: w.rows[0].upi_id }).catch(() => {});
     ok(res, { id: w.rows[0].id, status: "COMPLETED", amount, fee, netAmount: net });

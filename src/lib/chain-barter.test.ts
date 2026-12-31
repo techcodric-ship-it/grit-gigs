@@ -51,9 +51,9 @@ describe("levels", () => {
 });
 
 describe("money", () => {
-  it("5% commission on withdrawal only", () => {
-    expect(withdrawalCommission(10000)).toEqual({ commission: 500, netAmount: 9500 });
-    expect(calcWithdrawFee(10000)).toEqual({ feePct: 5, commission: 500, netAmount: 9500 });
+  it("no withdrawal fee, full amount paid", () => {
+    expect(withdrawalCommission(10000)).toEqual({ commission: 0, netAmount: 10000 });
+    expect(calcWithdrawFee(10000)).toEqual({ feePct: 0, commission: 0, netAmount: 10000 });
   });
 });
 

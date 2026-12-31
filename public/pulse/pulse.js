@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-57): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-58): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -88,7 +88,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-yellow-57): image/video/PDF preview inside the
+/* Evidence lightbox (brand-yellow-58): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -244,6 +244,46 @@ function setDropFiles(input,files){
   [...files].slice(0,input.multiple?max:1).forEach(f=>dt.items.add(f));
   input.files=dt.files;renderFileDrop(input);
 }
+/* Custom PULSE confirm/prompt popup — no browser confirm/alert/prompt. */
+function pulseConfirm(message,okText="Confirm",danger=false){
+  return new Promise(resolve=>{
+    const bd=document.createElement("div");bd.className="pulse-confirm-back";
+    bd.innerHTML=`<div class="pulse-confirm" role="alertdialog" aria-modal="true" aria-label="Confirm">
+      <span class="pulse-confirm-ic">${icon("shield")}</span><h3>Are you sure?</h3><p></p>
+      <div class="pulse-confirm-actions"><button type="button" class="btn ghost" data-pc-cancel>Cancel</button>
+      <button type="button" class="btn${danger?" danger":""}" data-pc-ok></button></div></div>`;
+    bd.querySelector("p").textContent=message||"";
+    bd.querySelector("[data-pc-ok]").textContent=okText;
+    document.body.appendChild(bd);
+    const done=v=>{document.removeEventListener("keydown",onKey,true);bd.remove();resolve(v)};
+    const onKey=e=>{if(e.key==="Escape"){e.preventDefault();done(false)}};
+    document.addEventListener("keydown",onKey,true);
+    bd.addEventListener("click",e=>{if(e.target===bd)done(false)});
+    bd.querySelector("[data-pc-cancel]").addEventListener("click",()=>done(false));
+    bd.querySelector("[data-pc-ok]").addEventListener("click",()=>done(true));
+    bd.querySelector("[data-pc-cancel]").focus();
+  });
+}
+function pulsePrompt(message,placeholder=""){
+  return new Promise(resolve=>{
+    const bd=document.createElement("div");bd.className="pulse-confirm-back";
+    bd.innerHTML=`<div class="pulse-confirm" role="dialog" aria-modal="true" aria-label="Input">
+      <span class="pulse-confirm-ic">${icon("mail")}</span><h3></h3>
+      <div class="field"><input type="email" autocomplete="email"></div>
+      <div class="pulse-confirm-actions"><button type="button" class="btn ghost" data-pc-cancel>Cancel</button>
+      <button type="button" class="btn" data-pc-ok>Send reset link</button></div></div>`;
+    bd.querySelector("h3").textContent=message||"";
+    const input=bd.querySelector("input");input.placeholder=placeholder;
+    document.body.appendChild(bd);
+    const done=v=>{document.removeEventListener("keydown",onKey,true);bd.remove();resolve(v)};
+    const onKey=e=>{if(e.key==="Escape"){e.preventDefault();done(null)}if(e.key==="Enter"){e.preventDefault();done(input.value.trim()||null)}};
+    document.addEventListener("keydown",onKey,true);
+    bd.addEventListener("click",e=>{if(e.target===bd)done(null)});
+    bd.querySelector("[data-pc-cancel]").addEventListener("click",()=>done(null));
+    bd.querySelector("[data-pc-ok]").addEventListener("click",()=>done(input.value.trim()||null));
+    input.focus();
+  });
+}
 function toast(m,isError){const t=$("#toast");t.textContent=m;t.classList.toggle("toast-error",!!isError);t.classList.add("show");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("show"),isError?5200:3200)}
 function head(eyebrow,title,sub){return `<div class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`}
 function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll" role="tablist">${items.map(x=>
@@ -256,7 +296,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-57" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-58" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -284,7 +324,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-57" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-58" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -418,7 +458,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-57" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-58" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -499,7 +539,7 @@ function homeStatsHtml(){
 }
 function mobileHomeHtml(){
  const comms=(state.homeSuggested?.length?state.homeSuggested:state.communities).slice(0,3);
- const miss=(state.homePicks?.length?state.homePicks:state.missions).slice(0,3);
+ const miss=availableMissions(state.homePicks?.length?state.homePicks:state.missions).slice(0,3);
  return `<nav class="shortcuts" aria-label="Shortcuts">
   ${[["communities","Hubs","users"],["earn","Earn","zap"],["wallet","Wallet","wallet"],["gritscore","GritScore","chart"]].map(x=>`<button data-go="${x[0]}">${icon(x[2])}<span>${x[1]}</span></button>`).join("")}</nav>
  ${comms.length?`<section class="mobile-sec"><div class="sec-head"><h2>Trending Hubs</h2><button class="linkbtn" data-go="communities">See All</button></div>
@@ -518,7 +558,7 @@ function viewHome(){
       state.sort==="following"?"Posts from hubs you joined and people you follow will appear here. Join a hub to fill this feed.":signedIn()?"Be the first to share something useful.":"Real posts from the hub will appear here. Log in to post the first one.",
       signedIn()?`<button class="btn" data-go="create">Create post</button>`:`<button class="btn" data-auth="signup">Create free account</button> <button class="btn soft" data-auth="login">Log in</button>`);
   const more=state.feed.hasMore?`<div class="loadmore"><button class="btn ghost" data-load-more ${state.feed.loading?"disabled":""}>${state.feed.loading?`Loading<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span>`:"Load more posts"}</button></div>`:"";
-  const pickRows=state.homePicks?.length?state.homePicks:state.missions;
+  const pickRows=availableMissions(state.homePicks?.length?state.homePicks:state.missions);
   const picks=!comm&&pickRows.length?`<h3 class="section-title">Mission picks for you</h3><div class="list">${pickRows.slice(0,3).map(missionCard).join("")}</div>
   <div class="toolbar" style="margin-top:12px"><button class="btn soft small" data-go="earn">View all missions</button></div>`:"";
   const err=state.feed.error&&list.length?`<div class="card"><p>${esc(state.feed.error)}</p><button class="btn soft small" data-load-more>Try again</button></div>`:"";
@@ -566,7 +606,7 @@ function viewExplore(){
   const ex=state.explore||{};
   const posts=asList(ex.trendingPosts||ex.posts).length?asList(ex.trendingPosts||ex.posts):state.posts;
   const comms=asList(ex.communities).length?asList(ex.communities):state.communities;
-  const miss=asList(ex.missions).length?asList(ex.missions):state.missions;
+  const miss=availableMissions(asList(ex.missions).length?asList(ex.missions):state.missions);
   const users=asList(ex.people).length?asList(ex.people):state.leaderboard;
   const tab=state.tabs.explore;
   const tabs=tabsHtml("explore",[["foryou","For you"],["posts","Posts"],["people","People"],["communities","h/Hubs"],["missions","Missions"]]);
@@ -615,11 +655,11 @@ function communityRow(c){
   <button class="btn ghost small" data-community="${esc(c.slug)}">Open</button></div></div>`;
 }
 function ggIdOf(u){return u?.gg_id||u?.ggId||(u?.id?"G&G-"+String(u.id).replace(/-/g,"").slice(0,8).toUpperCase():"")}
-function ggChip(u){const g=ggIdOf(u);return g?`<span class="gg-id-chip" title="Unique GG ID — search this ID to find this profile">${esc(g)}</span>`:""}
+function ggChip(u){const g=typeof u==="string"?u:ggIdOf(u);return g?`<button type="button" class="gg-id-chip" data-copy-gg="${esc(g)}" title="Unique GG ID — tap to copy" aria-label="Copy GG ID ${esc(g)}">${esc(g)}</button>`:""}
 function userRow(u){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
   return `<div class="row-card">${avatar(name,u.avatar_url||u.profile_photo||u.avatar)}<div class="grow"><h3><button class="namelink" data-user="${u.id}">${esc(name)}</button></h3>
-  <p class="meta">${[ggIdOf(u)?esc(ggIdOf(u)):"",u.city?esc(u.city):"",Number(u.gritScore||u.grit_score||0)>300?"GritScore "+num(u.gritScore||u.grit_score):"New contributor",Number(u.followers_count||0)>0?num(u.followers_count)+" followers":""].filter(Boolean).join(" · ")}</p></div>
+  <p class="meta">${[ggChip(u),u.city?esc(u.city):"",Number(u.gritScore||u.grit_score||0)>300?"GritScore "+num(u.gritScore||u.grit_score):"New contributor",Number(u.followers_count||0)>0?num(u.followers_count)+" followers":""].filter(Boolean).join(" · ")}</p></div>
   ${signedIn()&&String(u.id)!==String(myId())?`${followBtn(u)} <button class="btn ghost small" data-message-user="${u.id}">Message</button>`:""}</div>`;
 }
 function viewCommunities(){
@@ -690,7 +730,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-57): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-58): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -874,8 +914,9 @@ function normMission(m){
     time:m.deadline?"Due "+fmtDate(m.deadline):"Flexible",
     slots:m.slots!==undefined?Math.max(0,(m.slots||0)-(m.slots_filled||0))+" slots left":"",
     place:m.location||"",desc:m.description||m.desc||"",category:m.category||"",status:m.my_status||m.status||"",
-    saved:!!(m.saved_by_me||m.saved),matchScore:m.matchScore};
+    saved:!!(m.saved_by_me||m.saved),matchScore:m.matchScore,business_user_id:m.business_user_id||null,cover:m.cover_url||m.cover||null,joined_by_me:!!m.joined_by_me,slotsLeft:m.slots!==undefined?Math.max(0,(m.slots||0)-(m.slots_filled||0)):null};
 }
+function availableMissions(list){const me=myId();return asList(list).map(raw=>raw.business!==undefined&&raw.desc!==undefined?raw:normMission(raw)).filter(m=>(m.slotsLeft===null||m.slotsLeft>0)&&!(me&&m.business_user_id&&String(m.business_user_id)===String(me))&&!m.joined_by_me)}
 function missionCard(raw){
   const m=raw.business!==undefined&&raw.desc!==undefined?raw:normMission(raw);
   const saved=isMissionSaved(m);
@@ -883,7 +924,7 @@ function missionCard(raw){
     m.category?`<span class="mission-chip">${esc(m.category)}</span>`:"",
     `<span class="mission-chip">${icon("clock")} ${esc(m.time)}</span>`,
     m.matchScore!==undefined&&m.matchScore!==null?`<span class="mission-chip">${num(m.matchScore)}% match</span>`:""].join("");
-  return `<article class="row-card mission mission-card2"><span class="mission-thumb">${icon("briefcase")}</span>
+  return `<article class="row-card mission mission-card2">${m.cover?`<span class="mission-thumb mission-cover"><img src="${esc(m.cover)}" alt="" loading="lazy"></span>`:`<span class="mission-thumb">${icon("briefcase")}</span>`}
   <div class="mission-body"><h3>${esc(m.title)}</h3>${m.business?`<p class="mission-biz">${esc(m.business)}</p>`:""}
   ${m.desc?`<p class="mission-desc">${linkify(m.desc)}</p>`:""}
   <div class="mission-meta">${typeBadge(m)}${meta}</div></div>
@@ -893,7 +934,7 @@ function missionCard(raw){
 function viewEarn(){
   const f=state.missionFilter;
   const me=state.me;
-  const cats=[...new Set(state.missions.map(m=>m.category).filter(Boolean))];
+  const avail=availableMissions(state.missions);const cats=[...new Set(avail.map(m=>m.category).filter(Boolean))];
   const ms=state.missionStats;
   return `${head("Earn","Earn Missions","Complete simple tasks, share verified information and get paid.")}
   ${tabsHtml("earn",[["all","All"],["online","Online"],["field","Field"],["surveys","Surveys"],["app-testing","App testing"]])}
@@ -909,7 +950,7 @@ function viewEarn(){
     <div class="field"><label>Sort</label>${customSelect("sort",[["","Recommended"],["reward_desc","Highest reward"],["reward_asc","Lowest reward"],["newest","Newest"],["deadline","Deadline soon"]].map(o=>({value:o[0],label:o[1]})),f.sort)}</div>
     <div class="filter-actions"><button class="btn">Apply filters</button><button class="btn ghost" type="button" data-clear-mission-filter>Clear</button></div>
   </form></div>
-  <div class="list">${state.missions.length?state.missions.map(missionCard).join("")
+  <div class="list">${avail.length?avail.map(missionCard).join("")
     :emptyState("No missions match","No live paid missions match these filters right now. Check back soon or clear the filters.")}</div>
   <div class="card how-card"><h3>How missions work</h3><div class="steps">
    <div><span class="statico">${icon("compass")}</span><strong>1. Accept</strong><p>Pick a live paid mission that fits your city and skills.</p></div>
@@ -933,7 +974,7 @@ function missionModal(id){
     ||(state.homePicks||[]).find(x=>String(x.id)===String(id))
     ||asList(state.cache["saved:all"]?.missions).concat(asList(state.cache["saved:missions"]?.missions)).map(normMission).find(x=>String(x.id)===String(id));
   if(!m){toast("Mission not found. Refresh the list.");return}
-  modal(`<div class="modal-head"><div><div class="eyebrow">Paid mission</div><h2>${esc(m.title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
+  modal(`${m.cover?`<img class="mission-detail-cover" src="${esc(m.cover)}" alt="">`:""}<div class="modal-head"><div><div class="eyebrow">Paid mission</div><h2>${esc(m.title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
   <p style="color:var(--muted)">${esc(m.business)} · ${esc(m.place)} · ${esc(m.time)}${m.slots?" · "+esc(m.slots):""}</p>
   <div class="reward" style="font-size:34px">${rs(m.reward)}</div><p>${linkify(m.desc)}</p>
   ${typeBriefHtml(m)}
@@ -1208,14 +1249,14 @@ function viewLeaderboard(){
 function profileHeader(u,stats,actions,opts={}){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
   const uid=opts.id||u.id||"";
-  const meta=[ggIdOf({...u,id:uid})?`<span class="gg-id-chip" title="Unique GG ID — search this ID to find this profile">${esc(ggIdOf({...u,id:uid}))}</span>`:"",u.city?`<span>${icon("pin")}${esc(u.city)}</span>`:"",
+  const meta=[ggChip({...u,id:uid}),u.city?`<span>${icon("pin")}${esc(u.city)}</span>`:"",
     u.created_at?`<span>${icon("clock")}Joined ${fmtDate(u.created_at)}</span>`:"",
     opts.missions!==undefined?`<span>${icon("zap")}${num(opts.missions)} missions completed</span>`:""].filter(Boolean).join("");
   const stat=(val,label,attrs="")=>attrs
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-57" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-58" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1798,7 +1839,7 @@ function viewBusiness(){
   <h3 class="section-title">Last 7 days</h3>${bizChartHtml(asList(dash?.chart))}`}
   ${camps.length?`<h3 class="section-title">Campaign reports</h3><div class="list">${camps.map(c=>`<div class="row-card"><div class="grow"><h3>${esc(c.name||c.title)}</h3><p class="meta">${num(c.submissions)} submissions · ${num(c.approved)} approved · spend ${rs(c.budget_inr)}</p><div class="row-actions"><button class="btn ghost small" data-campaign-analytics="${c.id}">Analytics</button>${csvBtn(c.id)}</div></div></div>`).join("")}</div>`:emptyState("No reports yet","Create a campaign and submissions will appear in reports here.")}`):""}
   ${tab==="dashboard"||tab==="campaigns"?`<div class="toolbar" style="margin-top:16px"><button class="btn" data-create-campaign>${icon("plus")} Create campaign</button></div>
-  ${camps.length?campsHtml+`${camps.map(c=>`<div class="row-card"><div class="grow">
+  ${camps.length?campsHtml+`${camps.map(c=>`<div class="row-card">${c.cover_url?`<span class="mission-thumb mission-cover"><img src="${esc(c.cover_url)}" alt="" loading="lazy"></span>`:""}<div class="grow">
     <h3>${esc(c.name||c.title)}</h3>
     <p class="meta">${rs(c.budget_inr)} · ${esc(c.payment_status||"")} · ${esc(c.status||"")} · escrow ${rs(c.escrow_inr)} · ${num(c.submissions)} submissions, ${num(c.approved)} approved</p>
     <div class="row-actions">
@@ -1832,8 +1873,8 @@ function fieldResultsHtml(s){
 function submissionProfile(s){
   const name=s.contributor||s.contributor_name||"Contributor",id=s.contributor_id||s.user_id;
   const gg=s.contributor_gg_id||ggIdOf({id});
-  const inner=`${avatar(name,s.contributor_avatar||s.avatar_url||s.avatar)}<span class="sub-profile-copy"><strong>${esc(name)}</strong><span>${gg?`<span class="gg-id-chip">${esc(gg)}</span>`:""}<small>View profile</small></span></span>`;
-  return id?`<button type="button" class="sub-profile" data-user="${esc(id)}" aria-label="View ${esc(name)} profile">${inner}</button>`:`<div class="sub-profile">${inner}</div>`;
+  const inner=`${avatar(name,s.contributor_avatar||s.avatar_url||s.avatar)}<span class="sub-profile-copy"><strong>${esc(name)}</strong><small>View profile</small></span>`;
+  return `<div class="sub-profile-wrap">${id?`<button type="button" class="sub-profile" data-user="${esc(id)}" aria-label="View ${esc(name)} profile">${inner}</button>`:`<div class="sub-profile">${inner}</div>`}${ggChip(gg)}</div>`;
 }
 function submissionRow(s){
   const t=missionType(s),checks=APPROVAL_CHECKS[t];
@@ -1922,7 +1963,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-57" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-58" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1941,7 +1982,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-57" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-58" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1951,7 +1992,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-57" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-58" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2128,18 +2169,17 @@ function viewAdmin(){
     body=rows.length?`<div class="list admin-list">${rows.map(r=>adminRow(tab[0],r)).join("")}</div>`
       :emptyState("Nothing here","No "+tab[1].toLowerCase()+" to show right now.");
     if(tab[0]==="withdrawals")body=`<section class="card admin-panel admin-queue-note"><h3>Manual UPI payout queue</h3>
-      <p class="meta">Pay the net amount to the UPI id from your bank/UPI app first, then tap Confirm paid. The 5% withdrawal fee is credited to your admin wallet on confirm. Reject returns the full amount to the user wallet.</p></section>`+body;
+      <p class="meta">Pay the full amount to the UPI id from your bank/UPI app first, then tap Confirm paid. No withdrawal fee is charged. Reject returns the full amount to the user wallet.</p></section>`+body;
   }
   return `${headHtml}${tabs}${body}`;
 }
 function adminRow(tab,r){
   if(tab==="dashboard")return "";
   if(tab==="withdrawals"){
-    const amt=Number(r.amount||0),fee=r.fee!==undefined?Number(r.fee):Math.round(amt*5/100),
-      net=r.netAmount!==undefined?Number(r.netAmount):Math.round(amt)-fee;
+    const amt=Number(r.amount||0),net=r.netAmount!==undefined?Number(r.netAmount):Math.round(amt);
     return `<div class="row-card admin-row payout-row"><span class="statico">${icon("download")}</span><div class="grow">
      <h3>${rs(net)} to pay ${adminChip(r.status)}</h3>
-     <p class="meta">${esc(r.user_name||"Member")} · ${esc(r.email||"")} · requested ${rs(amt)} - 5% fee ${rs(fee)} · ${fmtDate(r.created_at)}${r.kyc_verified?" · KYC verified":""}</p>
+     <p class="meta">${esc(r.user_name||"Member")} · ${esc(r.email||"")} · requested ${rs(amt)} · no withdrawal fee · ${fmtDate(r.created_at)}${r.kyc_verified?" · KYC verified":""}</p>
      ${r.upi_id?`<p class="admin-upi"><strong>UPI:</strong> <code>${esc(r.upi_id)}</code>
        <button class="btn ghost small" data-copy-upi="${esc(r.upi_id)}">Copy UPI</button></p>`
        :`<p class="meta">Bank: ${esc(r.bank_name||"")} · A/C ${esc(r.account_number||"")} · IFSC ${esc(r.ifsc_code||"")} · ${esc(r.account_name||"")}</p>`}
@@ -2204,7 +2244,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-57" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-58" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2261,6 +2301,9 @@ function editCampaignModal(c){
    <div class="field"><label>Instructions</label><textarea name="description" rows="3">${esc(c.description||"")}</textarea></div>
    <div class="field"><label>Location</label><input name="location" value="${esc(c.location||"Online")}"></div>
    <div class="field"><label>Contributors needed</label><input name="slots" type="number" min="1" max="1000" step="1" value="${esc(c.slots||"")}"></div>
+   <div class="field"><label>Campaign cover image <span class="label-opt">optional</span></label>
+   ${c.cover_url?`<img class="mission-detail-cover" src="${esc(c.cover_url)}" alt="">`:""}
+   ${fileDrop("coverImage","image/*",{icon:"camera",title:"Drop cover image here or browse",hint:"Replace the cover shown on the mission card."})}</div>
    <button class="btn">Save changes</button></form>
   <p style="color:var(--muted)">Reward and paid budget cannot change after payment. Close the campaign to refund unused escrow.</p>`);
 }
@@ -2325,6 +2368,8 @@ function viewCreateCampaign(){
      <div class="field"><label>Minimum GritScore <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="minGritScore" type="number" min="0" max="900" step="1" placeholder="0" ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro.</small>`:""}</div>
     </div>
     <section class="type-fields" id="typeFields" aria-live="polite"></section>
+    <div class="field"><label>Campaign cover image <span class="label-opt">optional</span></label>
+     ${fileDrop("coverImage","image/*",{icon:"camera",title:"Drop cover image here or browse",hint:"Shown on the mission card and detail page. JPG or PNG."})}</div>
     <div class="field camp-objective"><label>Campaign Objective / Instructions <em>*</em></label>
      <textarea name="desc" rows="4" maxlength="500" required placeholder="Exactly what should contributors check and upload?"></textarea>
      <span class="char-count" id="campCount">0 / 500</span></div>
@@ -2334,7 +2379,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-57" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-58" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2451,7 +2496,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-yellow-57): background loads/polls must
+/* Flicker/form-erase guard (brand-yellow-58): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
@@ -2544,7 +2589,7 @@ function startUnreadPoll(){
 function renderRight(){
   const rail=$("#rightRail");if(!rail)return;
   const comms=state.homeSuggested?.length?state.homeSuggested:(asList(state.explore?.communities).length?asList(state.explore.communities):state.communities);
-  const miss=state.homePicks?.length?state.homePicks:(asList(state.explore?.missions).length?asList(state.explore.missions):state.missions);
+  const miss=availableMissions(state.homePicks?.length?state.homePicks:(asList(state.explore?.missions).length?asList(state.explore.missions):state.missions));
   const leaders=state.leaderboard.filter(x=>Number((x.gritScore??x.grit_score)||0)>300||Number(x.approved||0)>0||Number(x.posts||0)>0);
   const me=state.me,u=me?.user||me||{};
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim();
@@ -2742,7 +2787,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-evidence-link],[data-evidence-nav],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-sq-add],[data-sq-remove],[data-follow-respond],[data-hub-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile],[data-share-to],[data-share-send],[data-share-copy]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-evidence-link],[data-evidence-nav],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-copy-gg],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-sq-add],[data-sq-remove],[data-follow-respond],[data-hub-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile],[data-share-to],[data-share-send],[data-share-copy]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -2864,7 +2909,7 @@ document.addEventListener("click",async e=>{
     else if(t.hasAttribute("data-clear-mission-filter")){state.missionFilter={q:"",category:"",minReward:"",sort:""};render();loadMissions()}
     else if(d.retry){invalidate(d.retry);render()}
     else if(t.hasAttribute("data-forgot")){
-      const email=prompt("Enter your account email for a password reset link");
+      const email=await pulsePrompt("Enter your account email for a password reset link","you@example.com");
       if(email){await post("/auth/forgot-password",{email}).catch(()=>{});toast("If that email exists, a reset link has been sent")}
     }
     else if(t.hasAttribute("data-logout")){
@@ -2898,14 +2943,14 @@ document.addEventListener("click",async e=>{
       render();toast(v==="1"?"Join request accepted":"Join request rejected");
     }
     else if(d.leaveCommunity){
-      if(!confirm("Leave this hub?"))return;
+      if(!await pulseConfirm("Leave this hub?","Leave hub"))return;
       await busy(t,()=>post(`/pulse/communities/${encodeURIComponent(d.leaveCommunity)}/leave`,{}));
       const c=state.communities.find(x=>String(x.id||x.slug)===String(d.leaveCommunity));
       if(c){state.joined=state.joined.filter(x=>x!==c.slug);state.hubRequested=state.hubRequested.filter(x=>x!==c.slug);c.joined=false;c.requested=false}
       render();toast("Left hub");
     }
     else if(d.deleteCommunity){
-      if(!confirm("Delete this hub? This cannot be undone."))return;
+      if(!await pulseConfirm("Delete this hub? This cannot be undone.","Delete hub",true))return;
       await busy(t,()=>api(`/pulse/communities/${encodeURIComponent(d.deleteCommunity)}`,{method:"DELETE"}));
       state.communities=state.communities.filter(x=>String(x.id||x.slug)!==String(d.deleteCommunity));
       state.community=null;go("communities");toast("Hub deleted");
@@ -3002,7 +3047,7 @@ document.addEventListener("click",async e=>{
       render();toast(status==="PENDING"?"Follow request sent":r?.action==="cancelled"?"Follow request cancelled":"Unfollowed");
     }
     else if(d.deletePost){
-      if(!confirm("Delete this post? This cannot be undone."))return;
+      if(!await pulseConfirm("Delete this post? This cannot be undone.","Delete post",true))return;
       await busy(t,()=>api(`/pulse/posts/${d.deletePost}`,{method:"DELETE"}));
       state.posts=state.posts.filter(p=>String(p.id)!==String(d.deletePost));invalidatePrefix("saved:");
       render();toast("Post deleted");
@@ -3010,7 +3055,7 @@ document.addEventListener("click",async e=>{
     else if(d.accept){
       if(!requireAuth())return;
       await busy(t,()=>post(`/pulse/missions/${d.accept}/accept`,{}));
-      closeModal();invalidatePrefix("myMissions:");invalidate("myMissionsSummary");toast("Mission accepted");go("mymissions");
+      state.missions=state.missions.filter(x=>String(x.id)!==String(d.accept));if(state.homePicks)state.homePicks=state.homePicks.filter(x=>String(x.id)!==String(d.accept));closeModal();invalidatePrefix("myMissions:");invalidate("myMissionsSummary");toast("Mission accepted");go("mymissions");
     }
     else if(t.hasAttribute("data-notif-read")){
       await busy(t,()=>post("/pulse/notifications/read",{}));
@@ -3033,7 +3078,7 @@ document.addEventListener("click",async e=>{
       render();toast(v==="1"?"Approved, wallet credited":"Rejected");
     }
     else if(d.closeCampaign){
-      if(!confirm("Close this campaign? Unused escrow will be refunded as the server calculates."))return;
+      if(!await pulseConfirm("Close this campaign? Unused escrow will be refunded as the server calculates.","Close campaign",true))return;
       const r=await busy(t,()=>post(`/pulse/campaigns/${d.closeCampaign}/close`,{}));
       invalidate("campaigns","bizBilling","bizDash","me","wallet");state.walletTx=null;render();
       toast(r?.refunded!==undefined?`Campaign closed. Refunded ${rs(r.refunded)}`:"Campaign closed");
@@ -3044,7 +3089,7 @@ document.addEventListener("click",async e=>{
       invalidate("bizTeam");render();toast(r?.message||"Invite resent");
     }
     else if(d.cancelInvite){
-      if(!confirm("Cancel this pending invite? The email link will stop working."))return;
+      if(!await pulseConfirm("Cancel this pending invite? The email link will stop working.","Cancel invite",true))return;
       await busy(t,()=>api(`/pulse/business/team/invites/${d.cancelInvite}`,{method:"DELETE"}));
       invalidate("bizTeam");render();toast("Invite cancelled");
     }
@@ -3057,7 +3102,7 @@ document.addEventListener("click",async e=>{
     }
     else if(t.hasAttribute("data-invite-open-business")){clearTeamInvite();state.bizTab="team";go("business")}
     else if(d.removeTeam){
-      if(!confirm("Remove this team member?"))return;
+      if(!await pulseConfirm("Remove this team member?","Remove member",true))return;
       await busy(t,()=>api(`/pulse/business/team/${d.removeTeam}`,{method:"DELETE"}));
       invalidate("bizTeam");render();toast("Team member removed");
     }
@@ -3072,7 +3117,7 @@ document.addEventListener("click",async e=>{
       invalidatePrefix("admin:");render();toast(v==="1"?"Business verified":"Verification rejected");
     }
     else if(d.adminCloseMission){
-      if(!confirm("Close this mission?"))return;
+      if(!await pulseConfirm("Close this mission?","Close mission",true))return;
       await busy(t,()=>post(`/pulse/admin/missions/${d.adminCloseMission}/close`,{}));
       invalidatePrefix("admin:");render();toast("Mission closed");
     }
@@ -3081,25 +3126,29 @@ document.addEventListener("click",async e=>{
       await busy(t,()=>post(`/pulse/admin/reports/${id}/resolve`,{action:resolution}));
       invalidatePrefix("admin:");render();toast("Report resolved");
     }
+    else if(d.copyGg){
+      try{if(navigator.clipboard)await navigator.clipboard.writeText(d.copyGg);else throw new Error("no clipboard");toast("GG ID copied: "+d.copyGg)}
+      catch(e){toast("Copy failed — GG ID: "+d.copyGg)}
+    }
     else if(d.copyUpi){
       if(navigator.clipboard)await navigator.clipboard.writeText(d.copyUpi);
       toast("UPI id copied");
     }
     else if(d.adminWithdraw){
       const[id,action]=d.adminWithdraw.split(":");
-      if(action==="confirm"&&!confirm("UPI-la net amount anuppittiya? Confirm panna payout completed aagum."))return;
-      if(action==="reject"&&!confirm("Reject panna full amount user wallet-ku return aagum. Confirm?"))return;
+      if(action==="confirm"&&!await pulseConfirm("UPI-la net amount anuppittiya? Confirm panna payout completed aagum."))return;
+      if(action==="reject"&&!await pulseConfirm("Reject panna full amount user wallet-ku return aagum. Confirm?"))return;
       const r=await busy(t,()=>post(`/pulse/admin/withdrawals/${id}/${action}`,{}));
       invalidatePrefix("admin:");invalidate("wallet");state.walletTx=null;render();
-      toast(action==="confirm"?`Payout confirmed, net ${rs(r.netAmount)}`:"Withdrawal rejected and refunded");
+      toast(action==="confirm"?`Payout confirmed, ${rs(r.netAmount)} paid in full`:"Withdrawal rejected and refunded");
     }
     else if(d.adminHubDelete){
-      if(!confirm("Delete this hub? This cannot be undone."))return;
+      if(!await pulseConfirm("Delete this hub? This cannot be undone.","Delete hub",true))return;
       await busy(t,()=>api(`/pulse/admin/hubs/${d.adminHubDelete}`,{method:"DELETE"}));
       invalidatePrefix("admin:");invalidatePrefix("communities:");render();toast("Hub deleted");
     }
     else if(d.adminPostRemove){
-      if(!confirm("Remove this post?"))return;
+      if(!await pulseConfirm("Remove this post?","Remove post",true))return;
       await busy(t,()=>post(`/pulse/admin/posts/${d.adminPostRemove}/remove`,{}));
       invalidatePrefix("admin:");render();toast("Post removed");
     }
@@ -3322,9 +3371,11 @@ document.addEventListener("submit",async e=>{
       :type==="Survey"?{questions:surveyQuestions}
       :type==="App Testing"?{appName:d.get("appName"),appLink:d.get("appLink"),platform:d.get("platform"),testSteps:d.get("testSteps")}
       :{websiteUrl:d.get("websiteUrl"),checkItems:d.get("checkItems")};
+    const coverFile=f.querySelector('input[name="coverImage"]')?.files?.[0];
+    const coverUrl=coverFile?await uploadFile(coverFile,"/pulse/uploads?purpose=media"):undefined;
     const extras=[d.get("audience")?"Target audience: "+String(d.get("audience")).trim():""].filter(Boolean).join(". ");
     const r=await post("/pulse/campaigns",{title:d.get("title"),type,typeConfig,description:String(d.get("desc")||"")+(extras?"\n\n"+extras+".":""),category:d.get("category")||undefined,
-      reward:Number(d.get("reward")),slots:Number(d.get("slots")||1),location:d.get("location")||"Online",business:d.get("business")||undefined,
+      reward:Number(d.get("reward")),slots:Number(d.get("slots")||1),...(coverUrl?{coverUrl}:{}),location:d.get("location")||"Online",business:d.get("business")||undefined,
       ...(d.get("deadline")?{deadline:new Date(d.get("deadline")+"T23:59:59").toISOString()}:{}),
       ...(d.get("audience")?{audience:String(d.get("audience")).trim()}:{}),
       ...(d.get("minGritScore")?{minGritScore:Number(d.get("minGritScore"))}:{})});
@@ -3342,8 +3393,10 @@ document.addEventListener("submit",async e=>{
       :`<p class="meta follow-empty">No members matched that search.</p>`;
   });
   if(f.id==="editCampaignForm")return run(async()=>{
+    const coverFile=f.querySelector('input[name="coverImage"]')?.files?.[0];
+    const coverUrl=coverFile?await uploadFile(coverFile,"/pulse/uploads?purpose=media"):undefined;
     await api(`/pulse/campaigns/${f.dataset.id}`,{method:"PATCH",body:JSON.stringify({
-      title:d.get("title"),description:d.get("description"),location:d.get("location"),slots:Number(d.get("slots"))||undefined})});
+      title:d.get("title"),description:d.get("description"),location:d.get("location"),slots:Number(d.get("slots"))||undefined,...(coverUrl?{coverUrl}:{})})});
     closeModal();invalidate("campaigns");render();toast("Campaign updated");
   });
   if(f.id==="bizProfileForm")return run(async()=>{
@@ -3393,7 +3446,7 @@ function viewSearch(){
   const tab=state.tabs.search;
   const users=r.users.map(u=>userRow({...u,avatar_url:u.avatar_url||u.profile_photo})).join("");
   const comms=r.communities.map(c=>communityRow(normCommunity(c))).join("");
-  const miss=r.missions.map(m=>missionCard(normMission(m))).join("");
+  const miss=availableMissions(r.missions).map(missionCard).join("");
   const posts=r.posts.map(p=>`<div class="row-card"><div class="grow"><h3>${esc(p.title)}</h3><p class="meta">h/${esc(String(p.community||"").replace(/^[rh]\//,""))} - ${timeAgo(p.created_at)}</p></div>
     <button class="btn soft small" data-open-post="${p.id}">Open</button></div>`).join("");
   const empty=emptyState("No results","Nothing matched that search yet.");
@@ -3424,7 +3477,7 @@ function exploreSearchBody(tab){
   if(!r||r.q!==state.exploreQuery.trim())return loadingState("Searching","rows");
   const users=r.users.map(u=>userRow({...u,avatar_url:u.avatar_url||u.avatar})).join("");
   const comms=r.communities.map(c=>communityRow(normCommunity(c))).join("");
-  const miss=r.missions.map(m=>missionCard(normMission(m))).join("");
+  const miss=availableMissions(r.missions).map(missionCard).join("");
   const posts=r.posts.map(postRow).join("");
   const empty=emptyState("No results","Nothing matched \""+esc(r.q)+"\" yet. Try another name or keyword.");
   const sec=(t,html)=>html?`<h3 class="section-title">${t}</h3><div class="list">${html}</div>`:"";

@@ -151,7 +151,7 @@ export function isSimilarClientWork(workSkill: string, completedSkills: string[]
 
 // ── Money ─────────────────────────────────────────────────────────────────
 
-export const WITHDRAWAL_COMMISSION_PCT = 5;
+export const WITHDRAWAL_COMMISSION_PCT = 0; // no withdrawal fee
 
 export function withdrawalCommission(amountInr: number): { commission: number; netAmount: number } {
   const amount = Math.max(0, Math.round(amountInr));

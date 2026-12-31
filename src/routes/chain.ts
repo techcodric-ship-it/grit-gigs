@@ -509,7 +509,7 @@ router.post("/client-intros/:id/release", authenticate, async (req, res) => {
       }
       await tx.insert(transactionsTable).values({
         userId: intro.freelancerId, type: "SERVICE_EARNING", amount: intro.amountInr, status: "COMPLETED",
-        description: `Client work payment released (intro ${intro.id}). ${WITHDRAWAL_COMMISSION_PCT}% commission applies on withdrawal.`,
+        description: `Client work payment released (intro ${intro.id}). No withdrawal fee.`,
       });
       await tx.update(clientWorkTable).set({ status: "FILLED", updatedAt: new Date() }).where(eq(clientWorkTable.id, intro.workId));
     });

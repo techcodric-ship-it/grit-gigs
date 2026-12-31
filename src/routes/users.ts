@@ -423,7 +423,7 @@ router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res:
         userId: req.user!.id,
         type: "WITHDRAWAL",
         amount,
-        description: `Withdrawal request to ${upiId} · fee ${feePct}% (₹${commission})`,
+        description: `Withdrawal request to ${upiId} · no withdrawal fee`,
         status: "COMPLETED",
         paymentMethod: "UPI",
       });
@@ -433,13 +433,13 @@ router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res:
       userId: req.user!.id,
       type: "WITHDRAWAL_REQUESTED",
       title: "Withdrawal request submitted",
-      message: `Your withdrawal request for ₹${amount} has been submitted. You will receive ₹${netAmount} after the ${feePct}% platform fee.`,
+      message: `Your withdrawal request for ₹${amount} has been submitted. You will receive the full ₹${netAmount} — no withdrawal fee.`,
       linkUrl: "/wallet",
     });
 
     res.json({
       success: true,
-      message: `Withdrawal request for ₹${amount} submitted. You will receive ₹${netAmount} after the ${feePct}% platform fee.`,
+      message: `Withdrawal request for ₹${amount} submitted. You will receive the full ₹${netAmount} — no withdrawal fee.`,
       data: { amount, feePct, commission, netAmount, status: "PENDING" },
     });
   } catch (e) {

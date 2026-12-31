@@ -973,7 +973,7 @@ router.get("/admin/withdrawals/pending", async (_req: Request, res: Response) =>
       .where(eq(withdrawalRequestsTable.status, "PENDING"))
       .orderBy(desc(withdrawalRequestsTable.createdAt));
 
-    // Flat platform commission on every withdrawal (default 5%)
+    // No withdrawal fee: net = full requested amount.
     const enriched = rows.map((r) => {
       const { feePct, commission, netAmount } = calcWithdrawFee(Number(r.amount));
       return { ...r, commissionPct: feePct, commission, netAmount };
@@ -1038,23 +1038,10 @@ router.post("/admin/withdrawals/confirm/:id", async (req: Request, res: Response
     await db.transaction(async (tx) => {
       // Atomic claim: only the first confirm (here or via PULSE admin)
       // moves PENDING -> COMPLETED; a concurrent confirm/reject loses
-      // and must not credit the fee or refund a second time.
+      // and must not refund a second time.
       const claim: any = await tx.execute(sql`UPDATE withdrawal_requests SET status = 'COMPLETED', processed_at = NOW() WHERE id = ${wd.id} AND status = 'PENDING' RETURNING id`);
       if (!claim.rows?.length) throw new Error("ALREADY_PROCESSED");
       claimed = true;
-      if (commission > 0 && adminUser) {
-        await tx.execute(
-          sql`UPDATE ${freelanceWalletsTable} SET balance = balance + ${commission}, total_earned = COALESCE(total_earned, 0) + ${commission}, updated_at = NOW() WHERE ${freelanceWalletsTable.userId} = ${adminUser.id}`
-        );
-
-        await tx.insert(transactionsTable).values({
-          userId: adminUser.id,
-          type: "COMMISSION",
-          amount: commission,
-          description: `Withdrawal commission (${commissionPct}%) on ₹${wd.amount}`,
-          status: "COMPLETED",
-        });
-      }
 
     });
 
@@ -1098,7 +1085,7 @@ router.post("/admin/withdrawals/confirm/:id", async (req: Request, res: Response
       console.error("withdrawal confirm email error:", err);
     }
 
-    res.json({ success: true, message: `Withdrawal confirmed — ₹${netAmount} sent to user (₹${commission} commission credited to your wallet). ${WITHDRAWAL_REFLECT_NOTE}` });
+    res.json({ success: true, message: `Withdrawal confirmed — ₹${netAmount} sent to user. No withdrawal fee charged. ${WITHDRAWAL_REFLECT_NOTE}` });
   } catch (err) {
     if (err instanceof Error && err.message === "ALREADY_PROCESSED") {
       res.status(409).json({ success: false, message: "Already processed" }); return;
