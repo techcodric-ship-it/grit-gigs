@@ -103,7 +103,7 @@ export function ledgerTransaction(kind: unknown, withdrawalStatus?: unknown): { 
     CAMPAIGN_CLOSE_REFUND: "Unused escrow refund", SUBSCRIPTION: "Business subscription",
     DISPUTE_REFUND: "Dispute refund", RAZORPAY_REFUND_EVENT: "Razorpay refund",
     PLATFORM_FEE: "Platform fee", WITHDRAWAL_FEE: "Withdrawal fee",
-    WITHDRAWAL_REFUND: "Withdrawal returned to wallet",
+    WITHDRAWAL_REFUND: "Withdrawal returned to wallet", WALLET_TOPUP: "Money added (Razorpay)",
   };
   if (k === "WITHDRAWAL") {
     const s = String(withdrawalStatus ?? "PENDING").toUpperCase();

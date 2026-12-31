@@ -5,6 +5,7 @@ import { verifyWebhookSignature } from "../lib/razorpay";
 import { completeGritScoreOrder, notifyGritScorePro } from "../gritscore/db";
 import { GRITSCORE_PRO } from "../gritscore/config";
 import { trackPurchase } from "../lib/meta-capi";
+import { recordWalletTopup } from "../lib/wallet-ledger";
 
 const router: IRouter = Router();
 
@@ -185,9 +186,15 @@ router.post("/payments/webhook", async (req: Request, res: Response): Promise<vo
         .set({ status: "COMPLETED", gatewayTxnId: paymentId, description: `Wallet top-up ₹${amtInr}`, updatedAt: new Date() })
         .where(and(eq(transactionsTable.id, pending.id), eq(transactionsTable.status, "PENDING")));
       if (updResult.rowCount === 0) return;
-      await tx.execute(
+      const addResult = await tx.execute(
         sql`UPDATE ${freelanceWalletsTable} SET balance = balance + ${amtInr}, updated_at = NOW() WHERE ${freelanceWalletsTable.userId} = ${pending.userId}`
       );
+      if (addResult.rowCount === 0) {
+        await tx.insert(freelanceWalletsTable).values({
+          userId: pending.userId, balance: amtInr, totalEarned: 0, updatedAt: new Date(),
+        });
+      }
+      await recordWalletTopup(tx, pending.userId, Number(amtInr), paymentId);
     });
     await db.insert(notificationsTable).values({
       userId: pending.userId,

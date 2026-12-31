@@ -2555,7 +2555,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-yellow-23) =====
+/* ===== Inter everywhere, long-name wrap (brand-yellow-24) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2569,7 +2569,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-yellow-23) =====
+/* ===== Join card spacing + premium avatar fallback (brand-yellow-24) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2595,7 +2595,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#FFC400}
 
 
-/* ===== Google label definitive fit (brand-yellow-23) =====
+/* ===== Google label definitive fit (brand-yellow-24) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2616,7 +2616,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
     padding:0 8px;gap:6px;font-size:12.5px}
 }
 
-/* ===== Visible input borders (brand-yellow-23) =====
+/* ===== Visible input borders (brand-yellow-24) =====
    Auth Email/Password + every field: dark-gold border on warm bg,
    black border + yellow ring on focus, readable placeholder. */
 .field input,.field textarea,.field select,
@@ -2645,7 +2645,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .field input:disabled,.field textarea:disabled,.field select:disabled{
   border-color:#9A8A5A;background:#F3EFE2;color:#3F3F3F}
 
-/* ===== Commission + Admin + badge audit (brand-yellow-23) ===== */
+/* ===== Commission + Admin + badge audit (brand-yellow-24) ===== */
 .wallet-fee-note{background:#FFF6DB;border:1.5px solid #FFC400;border-radius:14px;
   padding:12px 14px;color:#111111;font-weight:600;line-height:1.55;margin:14px 0}
 .tx-note{color:#3F3F3F;font-weight:600}
@@ -2679,3 +2679,62 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .admin-upi code{background:#111111;color:#FFC400;border-radius:10px;padding:7px 12px;
   font:700 14px Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:640px){.admin-panel{padding:16px}.admin-upi code{word-break:break-all}}
+
+/* ===== Wallet Add money (brand-yellow-24) ===== */
+.wallet-add-btn{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:800}
+.wallet-add-btn:hover{background:#111111;color:#FFC400}
+.modal-topup{width:min(460px,100%)}
+.topup-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.topup-preset{min-height:52px;border-radius:14px;border:1.5px solid #B98A00;background:#FFFCF2;
+  color:#111111;font:800 16px Inter,sans-serif;cursor:pointer;transition:all .15s}
+.topup-preset:hover{border-color:#111111;background:#FFF6DB}
+.topup-preset.active{background:#111111;color:#FFC400;border-color:#111111;
+  box-shadow:0 8px 18px rgba(17,17,17,.25)}
+.topup-note{line-height:1.55;color:#3F3F3F;font-weight:600;margin:0}
+.topup-error{background:#FFF1F1;border:1.5px solid #D64545;color:#8F1D1D;border-radius:12px;
+  padding:11px 13px;font-weight:700;line-height:1.45;margin:0}
+.topup-submit{width:100%;min-height:54px;background:#FFC400;color:#111111;
+  border:1.5px solid #111111;font:800 16px Inter,sans-serif}
+.topup-submit:hover:not(:disabled){background:#111111;color:#FFC400}
+.topup-submit:disabled{opacity:.55;cursor:wait}
+@media(max-width:480px){.topup-presets{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Custom calendar date picker (brand-yellow-24) ===== */
+.dpick{position:relative}
+.dpick-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:0 8px 0 16px;border:1.5px solid #B98A00;border-radius:14px;background:#FFFCF2;
+  color:#111111;font:700 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.dpick-btn:hover{border-color:#111111;background:#FFF6DB}
+.dpick-btn:focus-visible{outline:none;border-color:#111111;box-shadow:0 0 0 4px rgba(255,196,0,.45)}
+.dpick-label.placeholder{color:#64748B;font-weight:600}
+.dpick-ico{flex:none;width:38px;height:38px;border-radius:11px;background:#111111;color:#FFC400;
+  display:grid;place-items:center}
+.dpick-ico svg{width:20px;height:20px}
+.dpick-pop{position:absolute;z-index:60;top:calc(100% + 8px);left:0;width:min(340px,calc(100vw - 40px));
+  background:#FFFFFF;border:2px solid #111111;border-radius:20px;padding:16px;
+  box-shadow:0 24px 50px rgba(17,17,17,.28)}
+.dpick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dpick-head strong{font:800 17px Inter,sans-serif;color:#111111}
+.dpick-nav{width:40px;height:40px;border-radius:12px;border:1.5px solid #111111;background:#FFC400;
+  color:#111111;display:grid;place-items:center;cursor:pointer}
+.dpick-nav:hover{background:#111111;color:#FFC400}
+.dpick-nav svg{width:19px;height:19px}
+.dpick-next{display:grid;place-items:center;transform:rotate(180deg)}
+.dpick-week,.dpick-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dpick-week span{font:800 11px Inter,sans-serif;color:#7C5700;text-transform:uppercase;padding:4px 0}
+.dpick-day{min-height:42px;border:1.5px solid transparent;border-radius:12px;background:#FAFAF7;
+  color:#111111;font:700 14.5px Inter,sans-serif;cursor:pointer}
+.dpick-day:hover:not(:disabled){background:#FFF6DB;border-color:#FFC400}
+.dpick-day.today{border-color:#111111;box-shadow:inset 0 0 0 1.5px #FFC400}
+.dpick-day.selected{background:#FFC400;color:#111111;border-color:#111111;font-weight:800;
+  box-shadow:0 6px 14px rgba(255,196,0,.45)}
+.dpick-day:disabled{opacity:.32;cursor:not-allowed}
+.dpick-day:focus-visible,.dpick-nav:focus-visible,.dpick-foot-btn:focus-visible{
+  outline:none;box-shadow:0 0 0 3px rgba(255,196,0,.65)}
+.dpick-foot{display:flex;gap:10px;margin-top:14px}
+.dpick-foot-btn{flex:1;min-height:44px;border-radius:12px;border:1.5px solid #111111;
+  background:#111111;color:#FFC400;font:800 14px Inter,sans-serif;cursor:pointer}
+.dpick-foot-btn.ghost{background:#FFFFFF;color:#111111}
+.dpick-foot-btn:hover{background:#FFC400;color:#111111}
+@media(max-width:480px){.dpick-pop{left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px))}
+  .dpick-day{min-height:44px}}

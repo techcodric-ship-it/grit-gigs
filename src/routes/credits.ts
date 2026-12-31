@@ -4,6 +4,7 @@ import { db, freelanceWalletsTable, transactionsTable, notificationsTable } from
 import { authenticate } from "../middlewares/authenticate";
 import { isWalletCreditAllowed } from "../lib/subscriptions";
 import { grantQuotaBundle, planForAmount } from "../lib/community-quota";
+import { recordWalletTopup } from "../lib/wallet-ledger";
 
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID;
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
@@ -184,6 +185,7 @@ router.post("/credits/verify-payment", authenticate, async (req: Request, res: R
         updatedAt: new Date(),
       });
     }
+    await recordWalletTopup(tx, req.user!.id, amtInr, razorpayPaymentId);
   });
 
   if (!credited) {
@@ -247,6 +249,7 @@ router.get("/credits/check-order/:orderId", authenticate, async (req: Request, r
                 updatedAt: new Date(),
               });
             }
+            await recordWalletTopup(tx, req.user!.id, Number(txn.amount), captured.id);
           });
           await db.insert(notificationsTable).values({
             userId: req.user!.id,
@@ -327,6 +330,7 @@ router.post("/credits/check-pending", authenticate, async (req: Request, res: Re
               updatedAt: new Date(),
             });
           }
+          await recordWalletTopup(tx, req.user!.id, Number(txn.amount), captured.id);
         });
         totalAmount += txn.amount;
         credited = true;

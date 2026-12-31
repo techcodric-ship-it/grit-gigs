@@ -4,7 +4,7 @@
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const P={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',compass:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5z',plus:'M12 5v14M5 12h14',wallet:'M3 7a2 2 0 0 1 2-2h13v3M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Zm13 7h.01',
-users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',paperclip:'M21 12.5 12.5 21a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4',reply:'M9 17 4 12l5-5M4 12h9a7 7 0 0 1 7 7v1',copy:'M8 8h12v12H8zM4 4h12v12',forward:'m15 17 5-5-5-5M20 12H11a7 7 0 0 0-7 7v1',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
+users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',calendar:'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 5h16M8 3v4M16 3v4',paperclip:'M21 12.5 12.5 21a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4',reply:'M9 17 4 12l5-5M4 12h9a7 7 0 0 1 7 7v1',copy:'M8 8h12v12H8zM4 4h12v12',forward:'m15 17 5-5-5-5M20 12H11a7 7 0 0 0-7 7v1',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.home}"/></svg>`;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0).toLocaleString("en-IN");
@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-23" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-24" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-24" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-23" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-24" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -542,6 +542,52 @@ function communitySelect(selected=""){
    `<div class="cselect-empty">${icon("users")}<b>No hubs yet</b><span>Create the first hub to post in.</span><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
 function closeCSelects(except=null){$$("[data-cselect]").forEach(w=>{if(w!==except){w.classList.remove("open");const m=w.querySelector(".cselect-menu");if(m)m.hidden=true;w.querySelector("[data-cselect-btn]")?.setAttribute("aria-expanded","false")}})}
+/* Custom black/yellow calendar picker replacing native date inputs.
+   Hidden input keeps the same name and YYYY-MM-DD value, so form payloads
+   are unchanged. Past dates are disabled (deadlines). */
+const dateKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function customDate(name,placeholder="Select date"){
+  return `<div class="dpick" data-dpick>
+   <input type="hidden" name="${esc(name)}" value="">
+   <button type="button" class="dpick-btn" data-date-btn aria-haspopup="dialog" aria-expanded="false">
+    <span class="dpick-label placeholder">${esc(placeholder)}</span><span class="dpick-ico">${icon("calendar")}</span></button>
+   <div class="dpick-pop" role="dialog" aria-label="Choose date" hidden></div></div>`;
+}
+function closeDatePicks(except=null){$$("[data-dpick]").forEach(w=>{if(w!==except){w.classList.remove("open");
+  const p=w.querySelector(".dpick-pop");if(p)p.hidden=true;
+  w.querySelector("[data-date-btn]")?.setAttribute("aria-expanded","false")}})}
+function renderCalendar(w){
+  const pop=w.querySelector(".dpick-pop"),val=w.querySelector("input[type=hidden]").value;
+  const today=new Date();today.setHours(0,0,0,0);
+  let y=Number(w.dataset.viewY),m=Number(w.dataset.viewM);
+  if(!y){const base=val?new Date(val+"T00:00:00"):today;y=base.getFullYear();m=base.getMonth()}
+  w.dataset.viewY=y;w.dataset.viewM=m;
+  const first=new Date(y,m,1),startDay=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  const monthName=first.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  let cells="";for(let i=0;i<startDay;i++)cells+="<span></span>";
+  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),k=dateKey(dt),past=dt<today;
+    cells+=`<button type="button" class="dpick-day${k===val?" selected":""}${k===dateKey(today)?" today":""}"
+      data-date-day="${k}" ${past?"disabled":""} aria-label="${dt.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}"
+      aria-pressed="${k===val}">${d}</button>`}
+  pop.innerHTML=`<div class="dpick-head">
+    <button type="button" class="dpick-nav" data-date-nav="-1" aria-label="Previous month">${icon("back")}</button>
+    <strong>${esc(monthName)}</strong>
+    <button type="button" class="dpick-nav" data-date-nav="1" aria-label="Next month"><span class="dpick-next">${icon("back")}</span></button></div>
+   <div class="dpick-week">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<span>${d}</span>`).join("")}</div>
+   <div class="dpick-grid">${cells}</div>
+   <div class="dpick-foot"><button type="button" class="dpick-foot-btn" data-date-today>Today</button>
+    <button type="button" class="dpick-foot-btn ghost" data-date-clear>Clear</button></div>`;
+}
+function setDateValue(w,key){
+  const inp=w.querySelector("input[type=hidden]"),label=w.querySelector(".dpick-label");
+  inp.value=key||"";
+  if(key){const d=new Date(key+"T00:00:00");
+    label.textContent=d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+    label.classList.remove("placeholder");w.dataset.viewY=d.getFullYear();w.dataset.viewM=d.getMonth()}
+  else{label.textContent="Select date";label.classList.add("placeholder")}
+  inp.dispatchEvent(new Event("input",{bubbles:true}));
+  closeDatePicks();w.querySelector("[data-date-btn]")?.focus();
+}
 function viewAsk(){
   const key="ask:"+state.tabs.ask;
   load(key,"/pulse/posts?kind=QUESTION&sort="+state.tabs.ask+"&limit=30");
@@ -701,7 +747,7 @@ function viewWallet(){
   <section class="wallet-hero"><span class="wallet-hero-ico">${icon("wallet")}</span>
    <span>Available Balance</span><strong>${rs(w.balance)}</strong>
    <small>Withdrawable ${rs(w.withdrawableBalance)}${Number(w.bonusBalance||0)?" · bonus "+rs(w.bonusBalance):""}</small>
-   <div class="wallet-hero-btns"><button class="btn wallet-withdraw-btn" data-wallet-withdraw>Withdraw (UPI)</button>
+   <div class="wallet-hero-btns"><button class="btn wallet-add-btn" data-wallet-add>Add money</button><button class="btn wallet-withdraw-btn" data-wallet-withdraw>Withdraw (UPI)</button>
    <button class="btn wallet-earn-btn" data-go="earn">Earn more</button></div></section>
   <p class="meta wallet-fee-note">Approved mission payouts carry a platform fee, deducted before credit: 10% for Free businesses, 5% for Business Pro. Example: Rs 1,000 reward credits Rs 900 (Free) or Rs 950 (Business Pro).</p>
   <h3 class="section-title">Earnings Summary</h3>
@@ -865,7 +911,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-23" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-24" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1474,7 +1520,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-24" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1493,7 +1539,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-24" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1503,7 +1549,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-24" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1539,11 +1585,66 @@ function bizBillingView(){
     <h3>${esc(x.note||x.description||String(x.kind||x.type||"Payment").replace(/_/g," "))}</h3><p class="meta">${rs(Math.abs(Number(x.amount??x.amount_inr??0)))}${x.method?" · "+esc(x.method):""} · ${fmtDate(x.created_at)}</p></div></div>`).join("")}</div>`
     :`<div style="margin-top:16px">${emptyState("No billing history yet","Campaign payments and subscription charges will appear here.")}</div>`}`;
 }
+function loadRazorpayCheckout(){
+  return new Promise((res,rej)=>{if(window.Razorpay)return res();
+    const sc=document.createElement("script");sc.src="https://checkout.razorpay.com/v1/checkout.js";
+    sc.onload=res;sc.onerror=()=>rej(new Error("Razorpay checkout could not load. Check connection and try again."));
+    document.head.appendChild(sc)});
+}
+function addMoneyModal(){
+  if(!requireAuth())return;
+  modal(`${modalHead("Wallet","Add money")}
+  <form class="form" id="topupForm">
+   <div class="topup-presets" role="group" aria-label="Amount presets">
+    ${[100,500,1000,5000].map(a=>`<button type="button" class="topup-preset${a===500?" active":""}" data-topup-preset="${a}">${rs(a)}</button>`).join("")}
+   </div>
+   <div class="field"><label>Amount (Rs)</label>
+    <input name="amount" type="number" inputmode="numeric" min="1" max="100000" step="1" value="500" required></div>
+   <p class="meta topup-note">Pay securely with UPI, card or netbanking via Razorpay. Money is added to your PULSE wallet after payment is captured and verified.</p>
+   <p class="topup-error" id="topupError" role="alert" hidden></p>
+   <button class="btn topup-submit" type="submit">Pay with Razorpay</button>
+  </form>`,"modal-topup");
+  document.querySelector('#topupForm input[name="amount"]')?.focus();
+}
+function topupError(msg){
+  const e=document.getElementById("topupError");
+  if(e){e.textContent=msg;e.hidden=!msg}
+  const b=document.querySelector("#topupForm .topup-submit");if(b)b.disabled=false;
+}
+async function submitTopup(form){
+  const amount=Math.round(Number(new FormData(form).get("amount")));
+  if(!Number.isFinite(amount)||amount<1||amount>100000){topupError("Enter an amount between Rs 1 and Rs 1,00,000.");return}
+  topupError("");
+  const btn=form.querySelector(".topup-submit");if(btn)btn.disabled=true;
+  let orderId="";
+  try{
+    const r=await post("/credits/create-order",{amount});
+    orderId=r.order?.id||r.orderId||"";
+    if(!orderId||!r.key)throw new Error("Payment order could not be created. Please try again.");
+    await loadRazorpayCheckout();
+    new window.Razorpay({key:r.key,order_id:orderId,amount:amount*100,currency:"INR",
+      name:"Grit&Gigs PULSE",description:"Wallet top-up",theme:{color:"#FFC400"},
+      modal:{ondismiss:()=>topupError("Payment cancelled. No money was added — you can try again.")},
+      handler:async resp=>{
+        try{
+          await post("/credits/verify-payment",{razorpayOrderId:resp.razorpay_order_id,
+            razorpayPaymentId:resp.razorpay_payment_id,razorpaySignature:resp.razorpay_signature});
+        }catch(e){
+          const chk=await api("/credits/check-order/"+encodeURIComponent(orderId)).catch(()=>null);
+          if(chk?.status!=="COMPLETED"){topupError(e.message||"Payment verification failed. If money was debited, it will be credited after verification.");return}
+        }
+        closeModal();invalidate("me","wallet");state.walletTx=null;render();
+        toast(rs(amount)+" added to your wallet");
+      }}).on("payment.failed",resp=>{
+        topupError(resp?.error?.description||"Payment failed. No money was added — please try again.");
+      }).open();
+  }catch(e){topupError(e.message||"Payment could not start. Please try again.")}
+}
 async function payCampaign(id,method){
   try{
     const r=await post(`/pulse/campaigns/${id}/pay`,method?{method}:{});
     if(r.paid){toast("Campaign paid and live");invalidate("campaigns","bizBilling","bizDash");render();return}
-    await new Promise((res,rej)=>{if(window.Razorpay)return res();const sc=document.createElement("script");sc.src="https://checkout.razorpay.com/v1/checkout.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+    await loadRazorpayCheckout();
     new window.Razorpay({key:r.keyId,order_id:r.orderId,amount:Math.round(r.amount*100),currency:"INR",name:"Grit&Gigs PULSE",description:"Campaign escrow payment",
       handler:async resp=>{try{await post("/pulse/payments/verify",{campaignId:id,razorpayOrderId:resp.razorpay_order_id,razorpayPaymentId:resp.razorpay_payment_id,razorpaySignature:resp.razorpay_signature});
         toast("Payment verified, campaign live");invalidate("campaigns","bizBilling","bizDash");render()}catch(e){toast(e.message)}}}).open();
@@ -1692,7 +1793,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-24" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1809,7 +1910,7 @@ function viewCreateCampaign(){
      <div class="field"><label>Target Audience <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="audience" placeholder="Students, freelancers, shoppers..." ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro. <button type="button" class="linkbtn" data-upgrade>Upgrade</button></small>`:""}</div>
      <div class="field"><label>Contributors Needed <em>*</em></label><input name="slots" type="number" min="1" required placeholder="20"></div>
      <div class="field"><label>Reward per Contributor <em>*</em></label><input name="reward" type="number" min="10" required placeholder="300"></div>
-     <div class="field"><label>Deadline</label><input name="deadline" type="date"></div>
+     <div class="field"><label>Deadline</label>${customDate("deadline","Select deadline")}</div>
      <div class="field"><label>Minimum GritScore <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="minGritScore" type="number" min="0" max="900" placeholder="0" ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro.</small>`:""}</div>
     </div>
     <div class="field camp-objective"><label>Campaign Objective / Instructions <em>*</em></label>
@@ -1821,7 +1922,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-23" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-24" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2060,11 +2161,12 @@ document.addEventListener("click",async e=>{
     w.querySelectorAll(".cselect-opt").forEach(o=>{o.classList.toggle("selected",o===csOpt);o.setAttribute("aria-selected",String(o===csOpt))});
     closeCSelects();w.querySelector("[data-cselect-btn]").focus();return}
   if(!e.target.closest("[data-cselect]"))closeCSelects();
+  if(!e.target.closest("[data-dpick]"))closeDatePicks();
   if(!e.target.closest(".msg-menu,[data-msg-actions]"))closeMsgMenu();
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -2074,6 +2176,19 @@ document.addEventListener("click",async e=>{
     else if(d.askCat){const inp=document.querySelector('#askForm input[name="title"]');if(inp){inp.value=d.askCat+": "+inp.value.replace(/^[A-Za-z ]+: /,"");inp.focus()}else toast("Log in to ask about "+d.askCat)}
     else if(d.settingsGo){document.getElementById(d.settingsGo)?.scrollIntoView({behavior:"smooth",block:"start"})}
     else if(t.hasAttribute("data-wallet-withdraw")){document.getElementById("withdrawCard")?.scrollIntoView({behavior:"smooth",block:"center"});document.querySelector('#withdrawForm input[name="amount"]')?.focus()}
+    else if(t.hasAttribute("data-date-btn")){const w=t.closest("[data-dpick]"),pop=w.querySelector(".dpick-pop");
+      const open=pop.hidden;closeDatePicks();closeCSelects();
+      if(open){renderCalendar(w);pop.hidden=false;w.classList.add("open");t.setAttribute("aria-expanded","true");
+        (pop.querySelector(".dpick-day.selected")||pop.querySelector(".dpick-day.today:not(:disabled)")||pop.querySelector(".dpick-day:not(:disabled)"))?.focus()}}
+    else if(d.dateNav){const w=t.closest("[data-dpick]");let y=Number(w.dataset.viewY),m=Number(w.dataset.viewM)+Number(d.dateNav);
+      if(m<0){m=11;y--}if(m>11){m=0;y++}w.dataset.viewY=y;w.dataset.viewM=m;renderCalendar(w);
+      w.querySelector(`[data-date-nav="${d.dateNav}"]`)?.focus()}
+    else if(d.dateDay)setDateValue(t.closest("[data-dpick]"),d.dateDay);
+    else if(t.hasAttribute("data-date-today"))setDateValue(t.closest("[data-dpick]"),dateKey(new Date()));
+    else if(t.hasAttribute("data-date-clear"))setDateValue(t.closest("[data-dpick]"),"");
+    else if(t.hasAttribute("data-wallet-add"))addMoneyModal();
+    else if(d.topupPreset){const inp=document.querySelector('#topupForm input[name="amount"]');if(inp)inp.value=d.topupPreset;
+      $$(".topup-preset").forEach(b=>b.classList.toggle("active",b===t));topupError("")}
     else if(t.hasAttribute("data-google"))googleSignIn();
     else if(t.hasAttribute("data-create-menu"))createMenuModal();
     else if(t.hasAttribute("data-campaign-cancel"))go("business");
@@ -2498,6 +2613,7 @@ document.addEventListener("submit",async e=>{
     await post(`/pulse/missions/${f.dataset.id}/submit`,{summary:d.get("summary"),link:d.get("link")||null,files});
     closeModal();invalidatePrefix("myMissions:");invalidate("myMissionsSummary");toast("Evidence submitted for review");go("mymissions");
   });
+  if(f.id==="topupForm"){e.preventDefault();submitTopup(f);return}
   if(f.id==="withdrawForm")return run(async()=>{
     await post("/pulse/wallet/withdraw",{amount:Number(d.get("amount")),upiId:d.get("upi")});
     invalidate("me","wallet");state.walletTx=null;render();toast("Withdrawal requested");
@@ -2765,6 +2881,19 @@ document.addEventListener("keydown",e=>{
   else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
     const hit=opts.find(o=>(o.dataset.cselectText||"").toLowerCase().startsWith(e.key.toLowerCase()));
     if(hit)hit.focus()}
+});
+document.addEventListener("keydown",e=>{
+  const w=e.target.closest?.("[data-dpick]");if(!w)return;
+  const pop=w.querySelector(".dpick-pop"),btn=w.querySelector("[data-date-btn]");
+  if(e.key==="Escape"){closeDatePicks();btn?.focus();return}
+  if(e.key==="Tab"){closeDatePicks();return}
+  if(pop.hidden&&(e.key==="ArrowDown"||e.key==="Enter"||e.key===" ")){e.preventDefault();btn.click();return}
+  const days=[...w.querySelectorAll(".dpick-day:not(:disabled)")];
+  const i=days.indexOf(document.activeElement);if(i<0)return;
+  const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:7,ArrowUp:-7}[e.key];
+  if(step!==undefined){e.preventDefault();const n=Math.min(days.length-1,Math.max(0,i+step));days[n].focus()}
+  else if(e.key==="Home"){e.preventDefault();days[0].focus()}
+  else if(e.key==="End"){e.preventDefault();days[days.length-1].focus()}
 });
 bootstrap().then(()=>{const q=new URLSearchParams(location.search);
  const invite=q.get("team_invite")||(()=>{try{return sessionStorage.getItem("pulse_team_invite")}catch(e){return null}})();
