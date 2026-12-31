@@ -1368,7 +1368,7 @@ body{background:radial-gradient(900px 520px at 100% -10%,rgba(255,196,0,.14),tra
 .upload-count{margin-left:auto;color:#FFC400;font-size:12.5px;white-space:nowrap}
 .share-hint{margin:0}
 .share-publish{width:100%;min-height:54px;font-size:15.5px;border-radius:999px}
-.share-form textarea{resize:vertical}
+.share-form textarea{resize:none}
 /* Sidebar grow card + business submenu */
 .create-mission{overflow:hidden}
 .create-mission h3{white-space:normal;font-size:16.5px}
@@ -2555,7 +2555,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-yellow-24) =====
+/* ===== Inter everywhere, long-name wrap (brand-yellow-25) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2569,7 +2569,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-yellow-24) =====
+/* ===== Join card spacing + premium avatar fallback (brand-yellow-25) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2595,7 +2595,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#FFC400}
 
 
-/* ===== Google label definitive fit (brand-yellow-24) =====
+/* ===== Google label definitive fit (brand-yellow-25) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2616,7 +2616,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
     padding:0 8px;gap:6px;font-size:12.5px}
 }
 
-/* ===== Visible input borders (brand-yellow-24) =====
+/* ===== Visible input borders (brand-yellow-25) =====
    Auth Email/Password + every field: dark-gold border on warm bg,
    black border + yellow ring on focus, readable placeholder. */
 .field input,.field textarea,.field select,
@@ -2645,7 +2645,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .field input:disabled,.field textarea:disabled,.field select:disabled{
   border-color:#9A8A5A;background:#F3EFE2;color:#3F3F3F}
 
-/* ===== Commission + Admin + badge audit (brand-yellow-24) ===== */
+/* ===== Commission + Admin + badge audit (brand-yellow-25) ===== */
 .wallet-fee-note{background:#FFF6DB;border:1.5px solid #FFC400;border-radius:14px;
   padding:12px 14px;color:#111111;font-weight:600;line-height:1.55;margin:14px 0}
 .tx-note{color:#3F3F3F;font-weight:600}
@@ -2680,7 +2680,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   font:700 14px Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:640px){.admin-panel{padding:16px}.admin-upi code{word-break:break-all}}
 
-/* ===== Wallet Add money (brand-yellow-24) ===== */
+/* ===== Wallet Add money (brand-yellow-25) ===== */
 .wallet-add-btn{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:800}
 .wallet-add-btn:hover{background:#111111;color:#FFC400}
 .modal-topup{width:min(460px,100%)}
@@ -2699,7 +2699,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .topup-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:480px){.topup-presets{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== Custom calendar date picker (brand-yellow-24) ===== */
+/* ===== Custom calendar date picker (brand-yellow-25) ===== */
 .dpick{position:relative}
 .dpick-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:0 8px 0 16px;border:1.5px solid #B98A00;border-radius:14px;background:#FFFCF2;
@@ -2738,3 +2738,40 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .dpick-foot-btn:hover{background:#FFC400;color:#111111}
 @media(max-width:480px){.dpick-pop{left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px))}
   .dpick-day{min-height:44px}}
+
+
+/* ===== Fixed textarea boxes + counter (brand-yellow-25) =====
+   No drag-resize handle anywhere in PULSE: composer, modal, share,
+   campaign and message boxes keep a proper fixed height and scroll
+   internally. The campaign counter sits inside bottom-right with
+   reserved padding underneath the text, so it never overlaps. */
+textarea{resize:none!important;box-sizing:border-box}
+.field textarea,.modal .field textarea,.share-form textarea{
+  width:100%;height:124px;min-height:124px;max-height:124px;
+  overflow-y:auto;overscroll-behavior:contain;line-height:1.55;
+  padding:14px 16px;scrollbar-width:thin;scrollbar-color:#B98A00 #FFF6DB}
+.field textarea[rows="3"],.modal .field textarea[rows="3"]{
+  height:112px;min-height:112px;max-height:112px}
+.field textarea[rows="4"],.modal .field textarea[rows="4"],.share-form textarea{
+  height:136px;min-height:136px;max-height:136px}
+.field textarea:focus,.modal .field textarea:focus,.share-form textarea:focus,
+.msg-composer textarea:focus{
+  border-color:#111111;background:#FFFFFF;outline:0;
+  box-shadow:0 0 0 4px rgba(255,196,0,.45)}
+.camp-objective textarea{
+  height:148px;min-height:148px;max-height:148px;
+  padding:14px 16px 42px}
+.char-count{
+  position:absolute;right:14px;bottom:12px;z-index:1;pointer-events:none;
+  padding:2px 8px;border-radius:999px;background:rgba(255,252,242,.94);
+  color:#5B4A12;font-size:12px;font-weight:700;line-height:1.35}
+.msg-composer textarea{
+  height:50px;min-height:50px;max-height:50px;overflow-y:auto;
+  overscroll-behavior:contain;line-height:1.4;padding:13px 18px;
+  scrollbar-width:thin;scrollbar-color:#B98A00 #FFF6DB}
+@media(max-width:640px){
+  .field textarea,.modal .field textarea,.share-form textarea{height:118px;min-height:118px;max-height:118px}
+  .field textarea[rows="3"],.modal .field textarea[rows="3"]{height:106px;min-height:106px;max-height:106px}
+  .field textarea[rows="4"],.modal .field textarea[rows="4"],.share-form textarea{height:130px;min-height:130px;max-height:130px}
+  .camp-objective textarea{height:142px;min-height:142px;max-height:142px;padding-bottom:42px}
+}
