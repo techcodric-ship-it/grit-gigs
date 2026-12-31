@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/favicon.ico?v=brand-yellow-64"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-64"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-64"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-64"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-64"/>
+    <link rel="icon" href="/favicon.ico?v=brand-yellow-65"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-65"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-65"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-65"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-65"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Your Next Client Isn't on a Job Board. They're in Your Circle | Grit&amp;Gigs</title>
@@ -18,10 +18,10 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Your Next Client Isn't on a Job Board. They're in Your Circle."/>
 <meta name="twitter:description" content="Cold applications are a lottery. A circle is a pipeline. Here's how Indian freelancers turn barter, proof and referrals into paid work."/>
-<meta property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-64"/>
+<meta property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-65"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
-<meta name="twitter:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-64"/>
+<meta name="twitter:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-65"/>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -100,7 +100,7 @@
 .cta-box .big{font-family:var(--font-display);font-size:1.6rem;font-weight:800;line-height:1.25;}
 .cta-box .sub{font-size:.9rem;color:rgba(255,255,255,.88);margin-top:6px;line-height:1.6;}
 .cta-box a.btn{display:inline-block;background:#fff;color:#0B5D50;font-weight:700;padding:12px 26px;border-radius:12px;text-decoration:none;margin:16px 6px 0;}
-.gs-cta{display:inline-block;background:#FFC400;color:#fff!important;font-weight:600;font-size:.95rem;padding:14px 32px;border-radius:12px;text-decoration:none;margin:8px 0 4px;}
+.gs-cta{display:inline-block;background:#FFC400;color:#111111!important;font-weight:600;font-size:.95rem;padding:14px 32px;border-radius:12px;text-decoration:none;margin:8px 0 4px;}
 .share-bar{display:flex;gap:10px;justify-content:center;margin:30px 0;flex-wrap:wrap;}
 .share-bar a{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;font-size:.85rem;font-weight:600;text-decoration:none;color:#fff;transition:transform .15s;}
 .share-bar a:hover{transform:scale(1.04);}
@@ -120,7 +120,7 @@
 <nav class="nav">
   <div class="nav-inner">
     <a href="/" class="nav-logo">
-      <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-64" alt="" width="150" height="38"></div>
+      <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-65" alt="" width="150" height="38"></div>
     </a>
     <div class="nav-links">
       <a href="/#how-it-works">How it works</a>
@@ -140,7 +140,7 @@
           var u = t && (function () { try { return JSON.parse(localStorage.getItem('se_user') || 'null'); } catch (e) { return null; } })();
           var el = document.getElementById('siteNavActions');
           if (u && u.firstName && el) {
-            el.innerHTML = '<a href="/feed" class="btn btn-secondary btn-sm">Hi, ' + u.firstName + '</a>' +
+            el.innerHTML = '<a href="/feed" class="btn btn-secondary btn-sm">Hi, ' + String(u.firstName).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') + '</a>' +
               '<button class="btn btn-primary btn-sm" onclick="window.doLogout && window.doLogout()">Sign out</button>';
           }
         } catch (e) {}
@@ -308,7 +308,7 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <a class="nav-logo" href="/" aria-label="Grit&amp;Gigs home">
-        <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-64" alt="" width="150" height="38"></div>
+        <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-65" alt="" width="150" height="38"></div>
       </a>
       <p>Connecting Businesses. Empowering People. Businesses run paid missions and research; people join hubs, earn, withdraw to UPI and build GritScore proof.</p>
     </div>

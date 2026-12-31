@@ -49,6 +49,20 @@ const purposeToken = (purpose: TokenPurpose): string => `${purpose}:${uuidv4()}`
 const hasPurpose = (token: unknown, purpose: TokenPurpose): token is string =>
   typeof token === "string" && token.startsWith(`${purpose}:`);
 const newOtp = (): string => String(crypto.randomInt(100000, 1000000));
+
+/** Pre-hijack guard: an attacker can register a password account with a
+ *  victim's email and never verify it. When the real owner later signs in
+ *  with a verified Google/Supabase identity for that email, the attacker's
+ *  password and any sessions/tokens minted for the unverified account must
+ *  die, or the attacker keeps access to the now-verified account. */
+async function neutralizeUnverifiedPasswordAccount(user: { id: string; emailVerified: boolean }): Promise<boolean> {
+  if (user.emailVerified) return false;
+  const passwordHash = await bcrypt.hash(uuidv4() + uuidv4(), 12);
+  await db.update(usersTable).set({ passwordHash, emailVerified: true }).where(eq(usersTable.id, user.id));
+  await db.update(passwordResetsTable).set({ used: true }).where(eq(passwordResetsTable.userId, user.id));
+  await deleteAllRefreshTokens(user.id);
+  return true;
+}
 const otpAttempts = new Map<string, number>();
 
 router.post("/auth/register", registerLimiter, async (req, res): Promise<void> => {
@@ -496,6 +510,14 @@ router.post("/auth/supabase", loginLimiter, async (req, res): Promise<void> => {
 
       if (existing) {
         if (existing.isActive === false) { res.status(403).json({ success: false, message: "Account has been deactivated" }); return; }
+        if (!existing.emailVerified) {
+          // Phone proof does not prove the email; kill the unverified
+          // password credential/sessions but leave email unverified.
+          const passwordHash = await bcrypt.hash(uuidv4() + uuidv4(), 12);
+          await db.update(usersTable).set({ passwordHash }).where(eq(usersTable.id, existing.id));
+          await db.update(passwordResetsTable).set({ used: true }).where(eq(passwordResetsTable.userId, existing.id));
+          await deleteAllRefreshTokens(existing.id);
+        }
         await recordLogin(req, existing.id, "phone");
         const accessToken2 = generateAccessToken(existing.id);
         const refreshToken2 = await generateRefreshToken(existing.id);
@@ -531,7 +553,7 @@ router.post("/auth/supabase", loginLimiter, async (req, res): Promise<void> => {
   let [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.email, email.toLowerCase()));
+    .where(sql`lower(${usersTable.email}) = ${email.toLowerCase()}`);
 
   if (!user) {
     // Create new user from Supabase social login
@@ -566,11 +588,8 @@ router.post("/auth/supabase", loginLimiter, async (req, res): Promise<void> => {
       linkUrl: "/dashboard",
     });
     sendWelcomeEmail(user.email, user.firstName);
-  } else {
-    // Mark email as verified if logging in via Google
-    if (!user.emailVerified) {
-      await db.update(usersTable).set({ emailVerified: true }).where(eq(usersTable.id, user.id));
-    }
+  } else if (await neutralizeUnverifiedPasswordAccount(user as { id: string; emailVerified: boolean })) {
+    user = { ...user, emailVerified: true };
   }
 
   if (user.isActive === false) { res.status(403).json({ success: false, message: "Account has been deactivated" }); return; }
@@ -680,7 +699,7 @@ async function findOrCreateGoogleUser(email: string, fullName: string, photo: st
   let [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.email, emailLower));
+    .where(sql`lower(${usersTable.email}) = ${emailLower}`);
 
   if (!user) {
     const randomPass = uuidv4() + uuidv4();
@@ -708,8 +727,8 @@ async function findOrCreateGoogleUser(email: string, fullName: string, photo: st
       linkUrl: "/dashboard",
     });
     sendWelcomeEmail(user.email, user.firstName);
-  } else if (!user.emailVerified) {
-    await db.update(usersTable).set({ emailVerified: true }).where(eq(usersTable.id, user.id));
+  } else if (await neutralizeUnverifiedPasswordAccount(user as { id: string; emailVerified: boolean })) {
+    user = { ...user, emailVerified: true };
   }
 
   if (!user.isActive) return null;

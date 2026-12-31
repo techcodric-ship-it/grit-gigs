@@ -1,35 +1,26 @@
 # Grit&Gigs PULSE
 
-> Grit&Gigs PULSE (https://www.gritandgigs.in) is India's hub, information and earning network. Join hubs, share real information, complete paid missions for businesses, withdraw earnings to UPI, and build GritScore, a 300–900 proof score. Tagline: "Connecting Businesses. Empowering People." Businesses run research campaigns; contributors complete missions and get paid after approval. Platform commission: 10% on Free-plan campaigns, 5% on Business Pro campaigns.
-
-# Grit&Gigs
-
-> Grit&Gigs (https://www.gritandgigs.in) is India's skill barter and skill exchange platform. Freelancers, students and creators trade services without money — post what you offer and what you need, both sides deliver — and turn checked work into GritScore, a 300–900 proof score card. Tagline: "Trade skills. Build proof."
+> Grit&Gigs PULSE (https://www.gritandgigs.in) is India's hub, information and earning network. Join hubs, share real information, complete paid missions for businesses, withdraw approved earnings to UPI, and build GritScore, a 300–900 proof score. Tagline: "Connecting Businesses. Empowering People." Businesses run research and growth campaigns; contributors complete missions and get paid after approval. Platform commission: 10% on Free-plan campaigns, 5% on Business Pro campaigns.
 
 ## Key facts
-- Name: Grit&Gigs (also written Grit and Gigs). Brand: "Grit" in black, "&Gigs" in PULSE yellow (#FFC400), one word.
-- Category: skill barter, skill exchange, skill swap, freelancer proof score — India (en-IN).
-- Barter is free: posting barters, making offers, messaging and reviews cost nothing.
-- A barter completes only when both sides deliver their part; either side can raise a dispute.
-- Completed barters add verified proof to both people's GritScore cards automatically (about +18 score for the first barter, decreasing per barter, capped). No referee is needed for platform barters.
-- GritScore: 300–900 proof score based on checked work evidence, referee confirmations, reviews and completed barters. Self-reported work scores lowest; high scores (around 742) typically need five scored items plus a referee and reviews.
-- GritScore Free: 1 card, PULSE yellow design, watermark, score visible without full breakdown.
-- GritScore Pro: ₹99 once for 30 days, no auto-renewal. Up to 20 cards, all 5 designs (PULSE yellow, Gold, Web, Carbon, Arctic), no watermark, PDF export, full breakdown/tips, rescans, Pro tick on card surfaces, Hire me button, one-tap WhatsApp sharing, card view tracking.
-- KYC verification gives a green "Verified" badge wherever the person's name appears; the PULSE yellow Pro tick appears only on GritScore cards.
+- Name: Grit&Gigs PULSE (also written Grit and Gigs). Brand: black and PULSE yellow (#FFC400).
+- Category: hubs and communities, paid missions, business campaigns, contributor earnings and proof score — India (en-IN).
+- For people: join hubs, post and share information, apply to paid missions (online, field/on-site, survey and app-testing), submit evidence, and get paid to the wallet after approval. Withdrawals go to UPI after KYC; payout is processed by admin and money reflects within 42 hours after approval.
+- For businesses: create campaigns and missions funded into escrow, review contributor evidence, and approve or reject submissions. Commission is taken from the approved reward: 10% on Free-plan campaigns, 5% on Business Pro campaigns.
+- GritScore: 300–900 proof score built from real, checked activity and evidence on the platform — approved missions, reviews and verified work. Evidence beats claims; it is receipts, scored, not a hiring verdict.
+- GritScore Free: first card free. GritScore Pro: ₹99 for 30 days, no auto-renewal.
+- KYC verification is required to withdraw earnings and gives a verified badge where the person's name appears.
+- Refer & Earn: ₹500 platform credit (not withdrawable) after a referred friend completes their first paid hire, with both accounts KYC-verified and different phone numbers, capped at 10 rewards per referrer. The friend gets 0% commission on that first hire.
 - Founder: Amuthavanan. Instagram: https://www.instagram.com/gritandgigs/
 
 ## Main pages
-- [Home](https://www.gritandgigs.in/): Skill barter & skill exchange in India.
-- [Skill Barter](https://www.gritandgigs.in/barter): Barter skills free, without money.
-- [Skill Exchange](https://www.gritandgigs.in/skill-exchange): Exchange skills online in India.
-- [Skill Swap](https://www.gritandgigs.in/skill-swap): Swap skills, not money.
-- [GritScore](https://www.gritandgigs.in/gritscore): Create a 300–900 proof score card.
-- [Proof Score](https://www.gritandgigs.in/proof-score): What a freelancer proof score is and how GritScore is calculated.
-- [Answers](https://www.gritandgigs.in/answers): Direct Q&A on barter, skill exchange, skill swaps and GritScore.
+- [Home](https://www.gritandgigs.in/): Grit&Gigs PULSE — hubs, paid missions and business campaigns.
+- [GritScore](https://www.gritandgigs.in/gritscore): Create a 300–900 proof score card from real evidence.
+- [Refer & Earn](https://www.gritandgigs.in/refer-and-earn): Referral terms, KYC and reward cap.
+- [Answers](https://www.gritandgigs.in/answers): Direct Q&A about PULSE, missions, earnings and GritScore.
 - [FAQ](https://www.gritandgigs.in/faq): Frequently asked questions.
-- [About](https://www.gritandgigs.in/about): About Grit&Gigs.
-- [Blog](https://www.gritandgigs.in/blog): Skill barter, freelancing and GritScore guides for India.
-- [Explore](https://www.gritandgigs.in/explore): Open barters, clips and wins from the community.
+- [About](https://www.gritandgigs.in/about): About Grit&Gigs PULSE.
+- [Blog](https://www.gritandgigs.in/blog): Paid missions, hubs, earning and GritScore guides for India.
 
 ## Optional
 - [Full text for AI systems](https://www.gritandgigs.in/llms-full.txt): Expanded facts and Q&A.

@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-64): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-65): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -63,7 +63,11 @@ function syncWalletBalance(v){if(v===undefined||v===null||isNaN(Number(v)))retur
   if(state.cache.wallet)state.cache.wallet.balance=bal;
   if(state.cache.bizPlan)state.cache.bizPlan.walletBalance=bal;
   if(state.cache.bizBilling)state.cache.bizBilling.walletBalance=bal}
-const cleanNotifText=s=>String(s??"").replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,"").replace(/\bRs\.?\s*(?=[\d])/g,"\u20B9").replace(/\s{2,}/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
+const moneyText=s=>String(s??"").replace(/\b(?:Rs\.?|INR)\s*(?=[\d])/g,"\u20B9");
+const cleanNotifText=s=>moneyText(String(s??"").replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,"")).replace(/\s{2,}/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
+/* Null / not-yet-scored GritScore reads "Building", never 0/900. */
+const gritScoreDisplay=v=>(v===null||v===undefined||isNaN(Number(v))||Number(v)<=300)?"Building":num(v);
+const totalEarnedValue=()=>{const v=state.cache.wallet?.totalEarned??state.me?.wallet?.totalEarned??state.me?.totalEarned??state.homeStats?.totalEarnings;return v===null||v===undefined?null:Number(v)};
 const WITHDRAW_REFLECT_NOTE="Money will reflect within 42 hours after approval.";
 function fmtDate(x){if(!x)return"";const d=new Date(x);return isNaN(d)?String(x):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
 function timeAgo(x){if(!x)return"";const s=(Date.now()-new Date(x))/1e3;if(isNaN(s))return String(x);if(s<60)return"now";if(s<3600)return Math.floor(s/60)+"m";if(s<86400)return Math.floor(s/3600)+"h";if(s<604800)return Math.floor(s/86400)+"d";return fmtDate(x)}
@@ -105,7 +109,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-yellow-64): image/video/PDF preview inside the
+/* Evidence lightbox (brand-yellow-65): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -170,12 +174,26 @@ const state={view:"home",sort:"hot",community:null,query:"",
   me:null,joined:[],hubRequested:[],unread:{notifications:0,messages:0},
   feed:{hasMore:false,nextCursor:null,offset:0,loading:false,loaded:false,error:null},
   comments:{},openComments:{},savedPosts:null,profileUser:null,thread:null,
-  missionFilter:{q:"",category:"",minReward:"",sort:""},missionsLoaded:false,
+  missionFilter:{q:"",category:"",minReward:"",sort:""},missionsLoaded:false,missionsLoading:false,joinedMissionIds:[],liveMissions:[],pendingPost:null,
   bizTab:"dashboard",adminTab:"dashboard",cache:{},cacheErr:{},cacheAt:{},loading:{},
   following:[],requested:[],followerIds:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all",profile:"posts",userprofile:"posts"},
   commQuery:"",msgQuery:"",msgReply:null,msgAttach:null,msgDraft:"",exploreQuery:"",exploreSearch:null,followBackPrompt:null,search:null,savedMissionIds:[],savedCommunitySlugs:[],
   homeStats:null,homePicks:null,homeSuggested:null,missionStats:null,walletTx:null};
+/* Seed identity from the cached session so avatar/name never flash a
+   wrong initial or a logged-out state while bootstrap/me are in flight. */
+function normalizeCachedUser(c){
+  if(!c||typeof c!=="object")return null;
+  if(c.user&&typeof c.user==="object")return {...c,_cached:true};
+  const name=c.name||((c.first_name||c.firstName||"")+" "+(c.last_name||c.lastName||"")).trim();
+  if(!c.id&&!name&&!c.email)return null;
+  return {user:{id:c.id||null,name,first_name:c.first_name||c.firstName||name.split(" ")[0]||"",
+    last_name:c.last_name||c.lastName||"",email:c.email||"",city:c.city||"",role:c.role||"",
+    avatar_url:c.avatar_url||c.profile_photo||c.profilePhoto||c.avatar||null},_cached:true};
+}
+if(signedIn()&&!state.me)state.me=normalizeCachedUser(cachedUser());
+const identityUser=()=>state.me?.user||(state.me&&!state.me._cached?state.me:null)||normalizeCachedUser(cachedUser())?.user||null;
+const identityName=()=>{const u=identityUser();return u?(u.name||((u.first_name||u.firstName||"")+" "+(u.last_name||u.lastName||"")).trim()):""};
 const GRADS=["grad-a","grad-b","grad-c","grad-d","grad-e"];
 const gradFor=s=>GRADS[[...String(s||"p")].reduce((a,c)=>a+c.charCodeAt(0),0)%GRADS.length];
 const commOf=p=>state.communities.find(c=>c.slug===p.community||c.id===p.community_id||c.id===p.community)||null;
@@ -313,7 +331,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-64" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-65" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -341,25 +359,27 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-64" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-65" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
+const loadSeq={};
 function load(key,path,force=false){
-  if(state.loading[key])return;
+  if(state.loading[key]&&!force)return;
   if(!force&&state.cacheErr[key]&&Date.now()-(state.cacheErrAt?.[key]||0)<15000)return;
   // Stale-while-revalidate: cached data renders instantly; refresh in the
   // background only when older than 60s (or forced).
   if(state.cache[key]!==undefined&&state.cache[key]!==null&&!force&&Date.now()-(state.cacheAt[key]||0)<60000)return;
-  state.loading[key]=true;
-  api(path).then(d=>{state.cache[key]=d;state.cacheAt[key]=Date.now();delete state.cacheErr[key];if(key==="wallet")syncWalletSummary(d);if(key==="bizPlan"||key==="bizBilling")syncWalletBalance(d?.walletBalance);if(key==="me"&&d){const prev=state.me||{};state.me={...prev,...d,wallet:{...(prev.wallet||{}),...(d.wallet||{})},joined:prev.joined||d.joined,gritScore:d.gritScore??prev.gritScore};
+  state.loading[key]=true;const seq=(loadSeq[key]=(loadSeq[key]||0)+1);
+  api(path).then(d=>{if(seq!==loadSeq[key])return;state.cache[key]=d;state.cacheAt[key]=Date.now();delete state.cacheErr[key];if(key==="wallet")syncWalletSummary(d);if(key==="bizPlan"||key==="bizBilling")syncWalletBalance(d?.walletBalance);if(key==="me"&&d){const prev=state.me||{};state.me={...prev,...d,wallet:{...(prev.wallet||{}),...(d.wallet||{})},joined:prev.joined||d.joined,gritScore:d.gritScore??prev.gritScore};
       if(Number(d.wallet?.balance||0)>0||!prev.wallet)syncWalletBalance(d.wallet?.balance??d.balance);authPending=false;document.body.classList.remove("auth-pending");
       if(d.unreadNotifications!==undefined)state.unread.notifications=Number(d.unreadNotifications);
       if(d.unreadMessages!==undefined)state.unread.messages=Number(d.unreadMessages);renderChrome()}
-      if(key==="notifications:all"&&state.view==="notifications"){markAllNotificationsRead()}
       if(key==="leaderboard:overall")state.leaderboard=asList(d)})
-    .catch(e=>{state.cacheErr[key]=e.message;(state.cacheErrAt??={})[key]=Date.now();if(state.cache[key]===undefined)state.cache[key]=null})
-    .finally(()=>{state.loading[key]=false;render({background:true})});
+    .catch(e=>{if(seq!==loadSeq[key])return;state.cacheErr[key]=e.message;(state.cacheErrAt??={})[key]=Date.now();if(state.cache[key]===undefined)state.cache[key]=null})
+    .finally(()=>{if(seq!==loadSeq[key])return;state.loading[key]=false;
+      if(["bizPlan","bizBilling","wallet"].includes(key))syncCampaignBudget(document.getElementById("campaignForm"));
+      render({background:true})});
 }
 function invalidate(...keys){keys.forEach(k=>{delete state.cache[k];delete state.cacheErr[k];delete state.cacheAt[k];if(state.cacheErrAt)delete state.cacheErrAt[k]})}
 function invalidatePrefix(prefix){Object.keys(state.cache).concat(Object.keys(state.cacheErr)).forEach(k=>{if(k.startsWith(prefix)){delete state.cache[k];delete state.cacheErr[k]}})}
@@ -433,7 +453,7 @@ function postCard(p){
    <span class="spacer"></span></div>
   <button class="comments-link" data-toggle-comments="${p.id}">${open?"Hide comments":"View all "+plural(p.comment_count??p.comments_count??0,"comment")}</button>
   ${open?`<div class="comment-list">${comments===undefined?`<div class="pad-x">${pulseLoader("Loading comments","pl-small pl-left")}</div>`:comments===null?`<p class="meta pad-x">Comments could not load. <button class="linkbtn" data-reload-comments="${p.id}">Retry</button></p>`:comments.length?comments.map(commentRow).join(""):`<p class="meta pad-x">No comments yet. Start the conversation.</p>`}</div>`:""}
-  ${signedIn()&&(!cslug||joined)?`<form class="comment-form" data-comment-form="${p.id}">${avatar(state.me?.user?.first_name||"You",state.me?.user?.avatar_url,"sm")}<input name="text" placeholder="Add a comment..." aria-label="Add a comment" required maxlength="500"><button class="linkbtn">Post</button></form>`
+  ${signedIn()&&(!cslug||joined)?`<form class="comment-form" data-comment-form="${p.id}">${avatar(identityName()||"You",identityUser()?.avatar_url||identityUser()?.profile_photo||identityUser()?.avatar,"sm")}<input name="text" placeholder="Add a comment..." aria-label="Add a comment" required maxlength="500"><button class="linkbtn">Post</button></form>`
   :`<div class="comment-form comment-login">${avatar("PULSE",null,"sm")}<button class="composer-input" ${signedIn()?`data-join="${esc(cslug)}"`:'data-auth="login"'}>${signedIn()?"Join h/"+esc(cslug)+" to comment":"Log in to comment"}</button></div>`}
  </article>`;
 }
@@ -480,7 +500,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-64" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-65" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -539,13 +559,13 @@ function initHeroCarousel(){
  view.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);
 }
 function composerHtml(){
- const u=state.me?.user||state.me||cachedUser()||{};
- const name=signedIn()?(u.name||((u.first_name||u.firstName||"")+" "+(u.last_name||u.lastName||"")).trim()||"You"):"PULSE";
+ const u=identityUser()||{};
+ const name=signedIn()?(identityName()||"You"):"PULSE";
  const hub=state.community?state.communities.find(c=>c.slug===state.community):null;
  const hubState=hub?hubJoinState(hub):null;
  const canPost=!hub||hubState==="MEMBER";
  const act=!signedIn()?'data-auth="login"':canPost?'data-go="create"':`data-join="${esc(hub.slug)}"`;
- return `<section class="composer"><div class="composer-top">${avatar(name,signedIn()?(u.avatar_url||u.profile_photo||u.avatar):null)}
+ return `<section class="composer"><div class="composer-top">${avatar(name,signedIn()?(u.avatar_url||u.profile_photo||u.profilePhoto||u.avatar):null)}
  <button class="composer-input" ${act}>${!signedIn()?"Log in to post in a hub":hub&&!canPost?(hubState==="PENDING"?"Join request sent — owner must accept before you post":"Join h/"+esc(hub.slug)+" to post here"):hub?"Share with h/"+esc(hub.slug)+"...":"What's happening in your hub?"}</button></div>
  <div class="composer-actions">
   <button ${act}>${icon("camera")} Photo</button><button ${act}>${icon("video")} Video</button>
@@ -560,8 +580,8 @@ function homeStatsHtml(){
  return `<div class="stats-grid home-stats" aria-label="Your PULSE numbers">
   ${statCard("briefcase","Open missions",num(st.openMissions),"Live paid missions")}
   ${statCard("users","Hubs joined",st.communitiesJoined===null||st.communitiesJoined===undefined?"—":num(st.communitiesJoined),signedIn()?"Your hubs":"Log in to join")}
-  ${statCard("wallet","Total earnings",(st.totalEarnings??state.cache.wallet?.totalEarned??state.me?.wallet?.totalEarned??state.me?.totalEarned)===null||(st.totalEarnings??state.cache.wallet?.totalEarned??state.me?.wallet?.totalEarned??state.me?.totalEarned)===undefined?"—":rs(st.totalEarnings??state.cache.wallet?.totalEarned??state.me?.wallet?.totalEarned??state.me?.totalEarned),signedIn()?"From approved missions":"Log in to earn")}
-  ${statCard("shield","GritScore",st.gritScore===null||st.gritScore===undefined?"—":num(st.gritScore),signedIn()?"Proof from real activity":"Log in for your score")}
+  ${statCard("wallet","Total earnings",totalEarnedValue()===null?"—":rs(totalEarnedValue()),signedIn()?"From approved missions":"Log in to earn")}
+  ${statCard("shield","GritScore",signedIn()?gritScoreDisplay(st.gritScore??gritScoreValue(state.me)):"—",signedIn()?"Proof from real activity":"Log in for your score")}
  </div>`;
 }
 function mobileHomeHtml(){
@@ -604,8 +624,10 @@ function communityBanner(raw){
   ${owner?`<button class="btn ghost small" data-edit-community="${esc(c.id||c.slug)}">Edit</button><button class="btn ghost small" data-delete-community="${esc(c.id||c.slug)}">Delete</button>`:""}
   <button class="btn ghost small" data-report="community:${esc(c.id||c.slug)}">Report</button>`:`<button class="btn small" data-auth="login">Log in to join</button>`}</div></div>`;
 }
+let feedSeq=0;
 async function loadFeed(reset=false){
-  if(state.feed.loading)return;state.feed.loading=true;
+  if(state.feed.loading&&!reset)return;
+  const seq=++feedSeq;state.feed.loading=true;
   const limit=20;
   const params=new URLSearchParams({limit:String(limit),sort:state.sort});
   if(state.community)params.set("community",state.community);
@@ -613,6 +635,7 @@ async function loadFeed(reset=false){
   else if(!reset)params.set("offset",String(state.feed.offset));
   try{
     const d=await api("/pulse/posts?"+params.toString());
+    if(seq!==feedSeq)return;
     const rows=asList(d);
     if(reset||!state.feed.loaded)state.posts=rows;
     else{const seen=new Set(state.posts.map(p=>String(p.id)));state.posts=[...state.posts,...rows.filter(p=>!seen.has(String(p.id)))]}
@@ -621,12 +644,14 @@ async function loadFeed(reset=false){
     state.feed.hasMore=d?.hasMore??d?.has_more??(rows.length>=limit);
     state.feed.error=null;
   }catch(e){
+    if(seq!==feedSeq)return;
     /* Bootstrap posts stay visible; pagination failure is reported, not hidden. */
     state.feed.error="More posts could not load: "+e.message;
     if(reset&&!state.posts.length)state.feed.error=e.message;
     state.feed.hasMore=false;
   }
-  state.feed.loading=false;state.feed.loaded=true;render({background:true});
+  if(seq!==feedSeq)return;
+  state.feed.loading=false;state.feed.loaded=true;render({background:true});tryPendingPost(true);
 }
 
 /* ---------- Explore, hubs, saved, ask ---------- */
@@ -667,14 +692,17 @@ function normCommunity(c){return {id:c.id,slug:c.slug||String(c.name||"").replac
   category:c.category||"",city:c.city||"",avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,
   joined:!!c.joined,requested:!!c.requested,pending_requests:c.pending_requests??0,saved:!!c.saved,posts:c.posts,created_at:c.created_at||null}}
 const exploreLoaded={};let exploreErrAt=0;
-let exploreLoading=false;
+let exploreLoading=false,exploreSeq=0;
 async function loadExplore(tab="foryou"){
-  if(exploreLoading||exploreLoaded[tab]||Date.now()-exploreErrAt<15000)return;exploreLoading=true;
+  if(exploreLoaded[tab]||Date.now()-exploreErrAt<15000)return;
+  const seq=++exploreSeq;exploreLoading=true;
   try{const d=await api("/pulse/explore?tab="+encodeURIComponent(tab))||{};
+    if(seq!==exploreSeq)return;
     const merged={...(state.explore||{})};
     for(const [k,v] of Object.entries(d)){if(!Array.isArray(v)||v.length||!asList(merged[k]).length)merged[k]=v}
     state.explore=merged;exploreLoaded[tab]=true;
-  }catch(e){exploreErrAt=Date.now();if(state.explore===null)state.explore={}}
+  }catch(e){if(seq!==exploreSeq)return;exploreErrAt=Date.now();if(state.explore===null)state.explore={}}
+  if(seq!==exploreSeq)return;
   exploreLoading=false;render({background:true});
 }
 function communityRow(c){
@@ -689,7 +717,7 @@ function ggChip(u){const g=typeof u==="string"?u:ggIdOf(u);return g?`<button typ
 function userRow(u){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
   return `<div class="row-card">${avatar(name,u.avatar_url||u.profile_photo||u.avatar)}<div class="grow"><h3><button class="namelink" data-user="${u.id}">${esc(name)}</button></h3>
-  <p class="meta">${[ggChip(u),u.city?esc(u.city):"",Number(u.gritScore||u.grit_score||0)>300?"GritScore "+num(u.gritScore||u.grit_score):"New contributor",Number(u.followers_count||0)>0?plural(u.followers_count,"follower"):""].filter(Boolean).join(" · ")}</p></div>
+  <p class="meta">${[ggChip(u),u.city?esc(u.city):"",Number(u.gritScore||u.grit_score||0)>300?"GritScore "+num(u.gritScore||u.grit_score):"Building score",Number(u.followers_count||0)>0?plural(u.followers_count,"follower"):""].filter(Boolean).join(" · ")}</p></div>
   ${signedIn()&&String(u.id)!==String(myId())?`${followBtn(u)} <button class="btn ghost small" data-message-user="${u.id}">Message</button>`:""}</div>`;
 }
 function viewCommunities(){
@@ -732,7 +760,7 @@ function viewSaved(){
   const posts=asList(d.posts),missions=asList(d.missions),comms=asList(d.communities).map(normCommunity);
   const postsHtml=posts.length?`<h3 class="section-title">Saved posts</h3><div class="feed">${posts.map(postCard).join("")}</div>`
     :emptyState("No saved posts yet","Tap the bookmark on any post and it will wait for you here.",`<button class="btn" data-go="explore">Explore posts</button>`);
-  const missHtml=missions.length?`<h3 class="section-title">Saved missions</h3><div class="list">${missions.map(missionCard).join("")}</div>`
+  const missHtml=missions.length?`<h3 class="section-title">Saved missions</h3><div class="list">${missions.map(m=>missionCard({...m,saved:true,saved_by_me:true})).join("")}</div>`
     :emptyState("No saved missions yet","Tap Save on any mission and it will wait for you here.",`<button class="btn" data-go="earn">Browse missions</button>`);
   const commHtml=comms.length?`<h3 class="section-title">Saved hubs</h3><div class="list">${comms.map(communityRow).join("")}</div>`
     :emptyState("No saved hubs yet","Tap Save on any hub and it will wait for you here.",`<button class="btn" data-go="communities">Discover hubs</button>`);
@@ -760,7 +788,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-64): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-65): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -942,11 +970,33 @@ function typeBriefHtml(m){
 function normMission(m){
   return {id:m.id,title:m.title,business:m.business||m.business_name||"",reward:m.reward,campaign_type:m.campaign_type,type_config:m.type_config,
     time:m.deadline?"Due "+fmtDate(m.deadline):"Flexible",
-    slots:m.slots!==undefined?plural(Math.max(0,(m.slots||0)-(m.slots_filled||0)),"slot")+" left":"",
-    place:m.location||"",desc:m.description||m.desc||"",category:m.category||"",status:m.my_status||m.status||"",
-    saved:!!(m.saved_by_me||m.saved),matchScore:m.matchScore,business_user_id:m.business_user_id||null,cover:m.cover_url||m.cover||null,joined_by_me:!!m.joined_by_me,slotsLeft:m.slots!==undefined?Math.max(0,(m.slots||0)-(m.slots_filled||0)):null};
+    slots:m.slots!==undefined&&m.slots!==null?plural(Math.max(0,(m.slots||0)-(m.slots_filled||0)),"slot")+" left":(m.slotsLeft!==undefined&&m.slotsLeft!==null?plural(Math.max(0,m.slotsLeft),"slot")+" left":""),
+    place:m.location||m.place||"",desc:m.description||m.desc||"",category:m.category||"",status:m.my_status||m.status||"",
+    saved:!!(m.saved_by_me||m.saved),matchScore:m.matchScore,business_user_id:m.business_user_id||m.owner_id||null,cover:m.cover_url||m.cover||null,joined_by_me:!!m.joined_by_me,my_status:m.my_status||m.myStatus||null,raw_status:m.raw_status||m.status||null,deadline:m.deadline||null,slotsLeft:m.slots!==undefined&&m.slots!==null?Math.max(0,(m.slots||0)-(m.slots_filled||0)):(m.slotsLeft!==undefined?m.slotsLeft:null)};
 }
 function availableMissions(list){const me=myId();return asList(list).map(raw=>raw.business!==undefined&&raw.desc!==undefined?raw:normMission(raw)).filter(m=>(m.slotsLeft===null||m.slotsLeft>0)&&!(me&&m.business_user_id&&String(m.business_user_id)===String(me))&&!m.joined_by_me)}
+/* Why a mission cannot be accepted right now (own / joined / full / closed).
+   Returns "" when it is open to accept. Saved + live-search missions use
+   this so Accept is never offered for a mission the server would reject. */
+function missionUnavailable(m){
+  if(!m)return "Mission not found";
+  const me=myId();
+  if(me&&m.business_user_id&&String(m.business_user_id)===String(me))return "This is your own campaign";
+  const myStatus=String(m.my_status||"").toUpperCase();
+  if(["ACCEPTED","IN_REVIEW","APPROVED","SUBMITTED"].includes(myStatus))return "You already joined this mission";
+  if((state.joinedMissionIds||[]).map(String).includes(String(m.id)))return "You already joined this mission";
+  for(const k of Object.keys(state.cache||{})){
+    if(!k.startsWith("myMissions:"))continue;
+    const hit=asList(state.cache[k]).find(x=>String(x.mission_id||x.id)===String(m.id)&&String(x.status||"").toUpperCase()!=="REJECTED");
+    if(hit)return "You already joined this mission";
+  }
+  if(asList(state.cache.campaigns).some(c=>String(c.mission_id||c.id)===String(m.id)&&c.is_owner!==false))return "This is your own campaign";
+  if(m.slotsLeft!==null&&m.slotsLeft!==undefined&&Number(m.slotsLeft)<=0)return "All slots are full";
+  const st=String(m.raw_status||"").toUpperCase();
+  if(st&&!["OPEN","ACTIVE","LIVE"].includes(st))return "This mission is no longer open";
+  if(m.deadline&&new Date(m.deadline).getTime()<Date.now())return "This mission has ended";
+  return "";
+}
 function missionCard(raw){
   const m=raw.business!==undefined&&raw.desc!==undefined?raw:normMission(raw);
   const saved=isMissionSaved(m);
@@ -957,7 +1007,7 @@ function missionCard(raw){
   return `<article class="row-card mission mission-card2">${m.cover?`<span class="mission-thumb mission-cover"><img src="${esc(m.cover)}" alt="" loading="lazy"></span>`:`<span class="mission-thumb">${icon("briefcase")}</span>`}
   <div class="mission-body"><h3>${esc(m.title)}</h3>${m.business?`<p class="mission-biz">${esc(m.business)}</p>`:""}
   ${m.desc?`<p class="mission-desc">${linkify(m.desc)}</p>`:""}
-  <div class="mission-meta">${typeBadge(m)}${meta}</div></div>
+  <div class="mission-meta">${typeBadge(m)}${meta}${missionUnavailable(m)?`<span class="mission-chip mission-unavailable">${icon("lock")} Unavailable · ${esc(missionUnavailable(m))}</span>`:""}</div></div>
   <div class="mission-side"><span class="mission-reward">${rs(m.reward)}</span>${m.slots?`<span class="mission-slots">${esc(m.slots)}</span>`:""}
   <div class="mission-actions">${signedIn()?saveBtn("mission",m.id,saved,"Save"):""}<button class="btn soft small" data-mission="${m.id}">View Details</button></div></div></article>`;
 }
@@ -970,9 +1020,9 @@ function viewEarn(){
   return `${head("Earn","Earn Missions","Complete simple tasks, share verified information and get paid.")}
   ${tabsHtml("earn",[["all","All"],["online","Online"],["field","Field"],["surveys","Surveys"],["app-testing","App testing"]])}
   ${ms?`<div class="stats-grid home-stats" style="margin-bottom:16px">
-    ${statCard("briefcase","Open missions",num(ms.openMissions),"Live paid missions")}${statCard("zap","Typical reward",Number(ms.openMissions||0)>0&&Number(ms.typicalReward||0)>0?rs(ms.typicalReward):"—","Median live reward")}${statCard("pin",ms.localCity?"Near "+esc(ms.localCity):"Field missions",num(ms.localMissions),"On-ground tasks")}${statCard("check",ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your approval rate":"Approval rate",(ms.myApprovalRate??ms.approvalRate)===null||(ms.myApprovalRate??ms.approvalRate)===undefined?"—":num(ms.myApprovalRate??ms.approvalRate)+"%",ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your decided submissions":"Decided submissions")}</div>`:""}
+    ${statCard("briefcase","Open missions",num(ms.openMissions),"Live paid missions")}${statCard("zap","Typical reward",Number(ms.openMissions||0)>0&&Number(ms.typicalReward||0)>0?rs(ms.typicalReward):"—","Median live reward")}${statCard("pin",ms.localCity?"Near "+esc(ms.localCity):"Field missions",num(ms.localMissions),"On-ground tasks")}${statCard("check",signedIn()?"Your approval rate":"Approval rate",(()=>{const v=signedIn()?ms.myApprovalRate:ms.approvalRate;return v===null||v===undefined?"—":num(v)+"%"})(),signedIn()?"Your decided submissions":"Decided submissions")}</div>`:""}
   ${cats.length?`<div class="cat-chips" aria-label="Mission categories"><button class="${!f.category?"active":""}" data-mission-cat="">All categories</button>${cats.map(c=>`<button class="${f.category===c?"active":""}" data-mission-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
-  ${signedIn()&&me?`<div class="stats-grid earn-balance-grid" style="margin-bottom:16px">${statCard("wallet","Available balance",rs(walletBalance()??0),"Wallet balance, same as Wallet and Billing")}${statCard("shield",gritScoreStats(me).approved!==undefined?"Missions approved":"GritScore",gritScoreStats(me).approved!==undefined?num(gritScoreStats(me).approved):num(gritScoreValue(me)),gritScoreStats(me).approved!==undefined?"Approved submissions":"Proof from real activity")}</div>`
+  ${signedIn()&&me?`<div class="stats-grid earn-balance-grid" style="margin-bottom:16px">${statCard("wallet","Available balance",walletBalance()===null?"—":rs(walletBalance()),"Wallet balance, same as Wallet and Billing")}${statCard("shield",gritScoreStats(me).approved!==undefined?"Missions approved":"GritScore",gritScoreStats(me).approved!==undefined?num(gritScoreStats(me).approved):gritScoreDisplay(gritScoreValue(me)),gritScoreStats(me).approved!==undefined?"Approved submissions":"Proof from real activity")}</div>`
     :signedIn()?"":`<div class="card" style="margin-bottom:16px"><p>Browse real paid missions. Log in to accept one and earn.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button> ${googleBtn()}</div>`}
   <div class="card" style="margin-bottom:16px"><form class="form filters" id="missionFilterForm">
     <div class="field"><label>Search</label><input name="q" value="${esc(f.q)}" placeholder="Price check, app test, store..."></div>
@@ -983,6 +1033,7 @@ function viewEarn(){
   </form></div>
   <div class="list">${avail.length?avail.map(missionCard).join("")
     :state.missionsError?emptyState("Missions could not load",state.missionsError,`<button class="btn soft" data-retry-missions>Try again</button>`)
+    :(!state.missionsLoaded||state.missionsLoading)?loadingState("Loading live missions","rows")
     :emptyState("No missions match","No live paid missions match these filters right now. Check back soon or clear the filters.")}</div>
   <div class="card how-card"><h3>How missions work</h3><div class="steps">
    <div><span class="statico">${icon("compass")}</span><strong>1. Accept</strong><p>Pick a live paid mission that fits your city and skills.</p></div>
@@ -990,29 +1041,42 @@ function viewEarn(){
    <div><span class="statico">${icon("wallet")}</span><strong>3. Get paid</strong><p>Approved evidence credits your wallet. Withdraw to UPI from Wallet.</p></div></div>
    <button class="btn soft small" data-go="mymissions">Track My Missions</button></div>`;
 }
+let missionsSeq=0;
 async function loadMissions(){
+  const seq=++missionsSeq;state.missionsLoading=true;
   const f=state.missionFilter;const params=new URLSearchParams();
   if(state.tabs.earn&&state.tabs.earn!=="all")params.set("tab",state.tabs.earn);
   if(f.q)params.set("q",f.q);if(f.category)params.set("category",f.category);
   if(f.minReward)params.set("minReward",f.minReward);if(f.sort)params.set("sort",f.sort);
   state.missionsError=null;try{const d=await api("/pulse/missions?"+params.toString());
+    if(seq!==missionsSeq)return;
     state.missions=asList(d?.missions||d).map(normMission);
     if(d?.stats)state.missionStats=d.stats;
-  }catch(e){state.missionsError=e.message;toast("Missions could not load: "+e.message)}
+  }catch(e){if(seq!==missionsSeq)return;state.missionsError=e.message;toast("Missions could not load: "+e.message)}
+  if(seq!==missionsSeq)return;
+  state.missionsLoading=false;
   if(!state.missionsError)state.missionsLoaded=true;render({background:true});
 }
 function missionModal(id){
   const pools=[state.missions,state.homePicks,asList(state.explore?.missions),asList(state.search?.missions),
+    asList(state.exploreSearch?.missions),state.liveMissions||[],
     asList(state.cache["saved:all"]?.missions),asList(state.cache["saved:missions"]?.missions)];
-  const raw=pools.flat().find(x=>String(x.id)===String(id));
-  const m=raw?(raw.business!==undefined&&raw.desc!==undefined?raw:normMission(raw)):null;
-  if(!m){toast("Mission not found. Refresh the list.");return}
+  const hits=pools.flat().filter(x=>x&&String(x.id)===String(id));
+  if(!hits.length){toast("Mission not found. Refresh the list.");return}
+  /* Merge every copy so owner/joined/slots fields from any source count. */
+  const merged=Object.assign({},...hits.slice().reverse());
+  const m=normMission(merged);
+  if(merged.business!==undefined)m.business=merged.business;
+  if(merged.desc!==undefined&&!m.desc)m.desc=merged.desc;
+  const unavailable=missionUnavailable(m);
   modal(`${m.cover?`<img class="mission-detail-cover" src="${esc(m.cover)}" alt="">`:""}<div class="modal-head"><div><div class="eyebrow">Paid mission</div><h2>${esc(m.title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
   <p style="color:var(--muted)">${esc(m.business)} · ${esc(m.place)} · ${esc(m.time)}${m.slots?" · "+esc(m.slots):""}</p>
   <div class="reward" style="font-size:34px">${rs(m.reward)}</div><p>${linkify(m.desc)}</p>
   ${typeBriefHtml(m)}
   <p class="meta">Fake evidence lowers GritScore and blocks payout.</p>
-  ${signedIn()?`<button class="btn" data-accept="${m.id}">Accept mission</button> ${saveBtn("mission",m.id,isMissionSaved(m),"Save mission")} <button class="btn ghost" data-report="mission:${m.id}">Report mission</button>`
+  ${unavailable?`<p class="meta mission-unavailable-note">${icon("lock")} ${esc(unavailable)}. You cannot accept this mission.</p>`:""}
+  ${signedIn()?`<button class="btn" data-accept="${m.id}" ${unavailable?"disabled aria-disabled=\"true\"":""}>${unavailable?esc(unavailable):"Accept mission"}</button> ${saveBtn("mission",m.id,isMissionSaved(m),"Save mission")} <button class="btn ghost" data-report="mission:${m.id}">Report mission</button>`
+    :unavailable?`<button class="btn" disabled aria-disabled="true">${esc(unavailable)}</button>`
     :`<button class="btn" data-auth="login">Log in to accept</button>`}`);
 }
 function findMyMission(id){
@@ -1083,7 +1147,7 @@ function evidenceLinks(ev){
     :Array.isArray(ev.answers)?ev.answers.map((a,i)=>`<p class="ev-answer"><strong>${i+1}. ${esc(a.question)}</strong><br>${linkify(a.answer)}</p>`).join(""):"";
   return `${facts.length?`<div class="ev-facts">${facts.map(f=>`<span><small>${esc(f[0])}</small><strong>${esc(f[1])}</strong></span>`).join("")}</div>`:""}
    ${answers}${ev.summary&&!answers?`<p>${linkify(ev.summary)}</p>`:""}
-   ${ev.link?`<p><button class="linkbtn" data-evidence-link="${esc(ev.link)}">Open evidence link</button></p>`:""}
+   ${ev.link&&/^https:\/\//i.test(String(ev.link).trim())?`<p><button class="linkbtn" data-evidence-link="${esc(String(ev.link).trim())}">Open evidence link</button></p>`:ev.link?`<p class="meta">Evidence link hidden — only https links are opened.</p>`:""}
    ${(()=>{const urls=files.map(f=>typeof f==="string"?f:f?.url).filter(Boolean);
      return urls.length?`<div class="ev-files">${urls.map((url,i)=>`<button type="button" class="ev-file" data-evidence="${esc(url)}" data-evidence-idx="${i}" data-evidence-group="${esc(JSON.stringify(urls))}" aria-label="Preview evidence file ${i+1}"><span class="ev-file-ico">${icon("camera")}</span><span class="ev-file-tx"><strong>Evidence file ${i+1}</strong><small>Tap to preview</small></span></button>`).join("")}</div>`:""})()}`;
 }
@@ -1091,13 +1155,15 @@ function txRow(x){
   const amt=Number(x.amount??x.amount_inr??0);
   const isWithdraw=String(x.kind||"").toUpperCase()==="WITHDRAWAL"||/withdraw/i.test(String(x.title||""));
   const note=isWithdraw?WITHDRAW_REFLECT_NOTE:x.note;
-  return `<div class="row-card"><span class="statico">${icon("wallet")}</span><div class="grow"><h3>${esc(x.title||String(x.kind||"Transaction").replace(/_/g," "))}</h3>
-  <p class="meta">${esc(x.method||"")}${x.method?" · ":""}${fmtDate(x.created_at)}</p>${note?`<p class="meta tx-note${isWithdraw?" withdraw-reflect-note":""}">${isWithdraw?icon("clock"):""}${esc(note)}</p>`:""}</div>
+  return `<div class="row-card"><span class="statico">${icon("wallet")}</span><div class="grow"><h3>${esc(moneyText(x.title||String(x.kind||"Transaction").replace(/_/g," ")))}</h3>
+  <p class="meta">${esc(moneyText(x.method||""))}${x.method?" · ":""}${fmtDate(x.created_at)}</p>${note?`<p class="meta tx-note${isWithdraw?" withdraw-reflect-note":""}">${isWithdraw?icon("clock"):""}${esc(moneyText(note))}</p>`:""}</div>
   <div class="stack right"><strong class="${amt>=0?"green":""}">${amt>=0?"+":"-"}${rs(Math.abs(amt))}</strong>
   ${x.status?`<span class="chip tx-status">${esc(String(x.status).replace(/_/g," "))}</span>`:""}</div></div>`;
 }
 function kycCard(){
   load("kyc","/kyc/status");
+  if(state.cache.kyc===undefined)return `<div class="card kyc-card" id="kycCard" style="margin-top:16px" aria-busy="true"><div class="kyc-head"><span class="pref-ico">${icon("shield")}</span><div class="grow"><h3>Checking KYC status</h3><p class="meta">Loading your verification status…</p></div></div>${pulseLoader("Loading KYC status","pl-small pl-left")}</div>`;
+  if(state.cache.kyc===null)return `<div class="card kyc-card" id="kycCard" style="margin-top:16px"><div class="kyc-head"><span class="pref-ico">${icon("shield")}</span><div class="grow"><h3>KYC status could not load</h3><p class="meta">${esc(state.cacheErr.kyc||"Please try again.")}</p></div></div><button class="btn soft small" data-retry="kyc">Try again</button></div>`;
   const d=state.cache.kyc,k=d?.kyc,verified=!!d?.kycVerified||k?.status==="APPROVED";
   const status=verified?"APPROVED":(k?.status||"NOT_SUBMITTED");
   const label={APPROVED:"KYC verified",PENDING:"KYC under review",REJECTED:"KYC rejected — submit again",NOT_SUBMITTED:"KYC not submitted"}[status];
@@ -1146,13 +1212,14 @@ function viewScore(){
   const u=state.me?.user||state.me||{};
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"PULSE contributor";
   const pct=v=>v===null||v===undefined?"—":num(v)+"%";
-  const tier=Number(g.score||0)>=700?"Trusted Contributor":Number(g.score||0)>=500?"Rising Contributor":Number(g.score||0)>300?"Contributor":"Getting started — complete your first mission";
+  const scoreVal=(g.score===null||g.score===undefined||isNaN(Number(g.score)))?null:Number(g.score);
+  const tier=scoreVal===null||scoreVal<=300?"Building — complete your first mission":scoreVal>=700?"Trusted Contributor":scoreVal>=500?"Rising Contributor":"Contributor";
   const metric=(label,val,def)=>`<div class="metric-row"><div class="grow"><strong>${label}</strong>${def?`<span class="meta block">${esc(def)}</span>`:""}
     <div class="meter"><i style="width:${val===null||val===undefined?0:Math.min(100,Math.max(0,Number(val)))}%"></i></div></div><strong>${pct(val)}</strong></div>`;
   return `<div class="score-hero"><h2>Your GritScore</h2>
-  <div class="score-shield"><span class="laurel left">${icon("trophy")}</span><div class="shield-core">${icon("shield")}<strong>${num(g.score)}</strong><span>/ 900</span></div><span class="laurel right">${icon("trophy")}</span></div>
+  <div class="score-shield"><span class="laurel left">${icon("trophy")}</span><div class="shield-core">${icon("shield")}<strong>${gritScoreDisplay(scoreVal)}</strong>${scoreVal!==null&&scoreVal>300?`<span>/ 900</span>`:""}</div><span class="laurel right">${icon("trophy")}</span></div>
   <div class="score-tier">${tier}</div>
-  <div class="score-scale"><i style="width:${Math.min(100,Math.max(0,(Number(g.score||0)-300)/600*100))}%"></i></div>
+  <div class="score-scale"><i style="width:${scoreVal===null?0:Math.min(100,Math.max(0,(scoreVal-300)/600*100))}%"></i></div>
   <div class="scale-nums"><span>300</span><span>600</span><span>750</span><span>900</span></div>
   <div class="score-stats">
    <div>${icon("briefcase")}<span>Missions completed</span><strong>${num(g.missionsCompleted??g.stats?.approved)}</strong></div>
@@ -1188,14 +1255,14 @@ function viewMyMissions(){
   const statusParam={all:"all",progress:"in-progress",submitted:"submitted",approved:"approved",rejected:"rejected"}[state.tabs.mymissions]||"all";
   const key="myMissions:"+statusParam;
   load(key,"/pulse/my-missions?status="+statusParam);
-  load("myMissionsSummary","/pulse/my-missions/summary");
+  load("myMissionsSummary","/pulse/my-missions/summary");load("wallet","/pulse/wallet");
   const tabs=tabsHtml("mymissions",[["all","All"],["progress","In progress"],["submitted","Submitted"],["approved","Approved"],["rejected","Rejected"]]);
   const gate=cacheView(key,"Loading your missions.");if(gate)return head("My missions","","")+tabs+gate;
   const rows=asList(state.cache[key]);
   const sum=state.cache.myMissionsSummary;
   return `${head("My missions","Accepted, submitted and approved","Track every mission and its review status.")}
   ${sum?`<div class="stats-grid home-stats" style="margin-bottom:16px">
-    ${statCard("zap","In progress",num(sum.in_progress),"Accepted missions")}${statCard("clock","Under review",num(sum.under_review),rs(sum.pending_inr)+" pending")}${statCard("check","Approved",num(sum.approved),rs(sum.earned_inr)+" earned")}${statCard("briefcase","Total missions",num(sum.total),num(sum.rejected)+" rejected")}</div>`:""}
+    ${statCard("zap","In progress",num(sum.in_progress),"Accepted missions")}${statCard("clock","Under review",num(sum.under_review),rs(sum.pending_inr)+" pending")}${statCard("check","Approved",num(sum.approved),(totalEarnedValue()===null?"—":rs(totalEarnedValue()))+" earned")}${statCard("briefcase","Total missions",num(sum.total),num(sum.rejected)+" rejected")}</div>`:""}
   ${tabs}
   <div class="list my-missions-list">${rows.length?rows.map(m=>{const pct=m.status==="APPROVED"||m.status==="REJECTED"?100:m.status==="IN_REVIEW"?66:33;const meta=[m.business_name||m.business,rs(m.reward),m.location].filter(Boolean);return `<article class="row-card my-mission-card"><div class="grow my-mission-body">
     <div class="my-mission-head"><h3>${esc(m.title)}</h3><span class="status-pill st-${esc(String(m.status||"").toLowerCase())}">${esc(String(m.status||"").replace(/_/g," "))}</span></div>
@@ -1289,7 +1356,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-64" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-65" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1302,7 +1369,7 @@ function profileHeader(u,stats,actions,opts={}){
       ${stat(num(stats.posts),"Posts",`data-tab="${opts.tabGroup||"profile"}:posts"`)}
       ${stat(num(stats.followers),"Followers",uid?`data-profile-list="followers:${uid}"`:"")}
       ${stat(num(stats.following),"Following",uid?`data-profile-list="following:${uid}"`:"")}
-      ${stat(stats.score===undefined||stats.score===null?"Building":num(stats.score),"GritScore",opts.own?`data-go="gritscore"`:"")}
+      ${stat(gritScoreDisplay(stats.score),"GritScore",opts.own?`data-go="gritscore"`:"")}
     </div>
   </div></section>`;
 }
@@ -1343,8 +1410,8 @@ function viewProfile(){
   // bootstrap identity while fresh data loads (no full-page Loading card).
   load("me","/pulse/me?lite=1");load("followRequests","/pulse/me/follow-requests");
   if(state.cache.me===undefined&&state.me){
-    const b=state.me;const nm=b.name||"Member";const parts=nm.split(" ");
-    state.cache.me={user:{id:b.id,first_name:parts[0]||"",last_name:parts.slice(1).join(" "),profile_photo:b.avatar,bio:"PULSE contributor",followers_count:state.followerIds.length,following_count:state.following.length,posts_count:state.posts.filter(p=>isMine(p)).length},
+    const b=state.me;const nm=identityName()||"Member";const parts=nm.split(" ");
+    state.cache.me={user:{id:b.id||b.user?.id,first_name:parts[0]||"",last_name:parts.slice(1).join(" "),profile_photo:b.avatar||b.user?.avatar_url||b.user?.profile_photo,bio:"PULSE contributor",followers_count:state.followerIds.length,following_count:state.following.length,posts_count:state.posts.filter(p=>isMine(p)).length},
       gritScore:{score:typeof b.gritScore==="object"?b.gritScore?.score:b.gritScore,stats:{posts:state.posts.filter(p=>isMine(p)).length}},_stale:true};
   }
   if(state.cache.me===null&&state.me){const b=state.me;const nm=b.name||((b.user?.first_name||"")+" "+(b.user?.last_name||"")).trim()||"Member";const parts=nm.split(" ");
@@ -1477,14 +1544,14 @@ function convRow(m){
     <span class="msg-conv-meta"><span>${esc(timeAgo(m.last_at||m.created_at))}</span>
     ${unread?`<span class="msg-badge">${num(unread)}</span>`:""}</span></button>`;
 }
-/* Custom PULSE reactions: original SVG marks, each in its own vibrant colour, never emoji. */
+/* Custom PULSE reactions: original SVG marks in brand black/yellow, never emoji. */
 const MSG_REACTIONS=[
- ["love","Pulse Love","M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7ZM7 12h2.4l1.3-2.4 1.8 4 1.2-1.6H17","#FF2E63","#FF7A59","#FFE4EC","#BE123C","#FFFFFF"],
- ["grit","Grit","M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6zM13 7l-3.4 5H12l-1 4 3.6-5.2H12z","#FFC400","#2563EB","#EDE9FE","#111111","#FFFFFF"],
- ["wow","Wow","M12 3l1.9 5.1L19 6.5l-3.4 4.2L19 15l-5.1-1.6L12 19l-1.9-5.6L5 15l3.4-4.3L5 6.5l5.1 1.6zM12 10.2h.01","#F97316","#FACC15","#FFEDD5","#C2410C","#111111"],
- ["respect","Respect","M12 3l2.2 4.6L19 8.3l-3.5 3.3.9 4.9L12 14.2l-4.4 2.3.9-4.9L5 8.3l4.8-.7zM8.5 20.5c2.3-1 4.7-1 7 0","#059669","#14B8A6","#D1FAE5","#065F46","#FFFFFF"],
- ["funny","Funny","M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 10h.01M15.5 10h.01M8 14.5c1.2 1.8 2.6 2.6 4 2.6s2.8-.8 4-2.6M9 6.5c1-1 2-1.4 3-1.4","#EAB308","#F59E0B","#FEF9C3","#854D0E","#111111"],
- ["support","Support","M8.5 15.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20c1.8-1.6 4.2-2 7-1 2.8-1 5.2-.6 7 1","#0284C7","#06B6D4","#E0F2FE","#075985","#FFFFFF"]];
+ ["love","Pulse Love","M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7ZM7 12h2.4l1.3-2.4 1.8 4 1.2-1.6H17","#FFC400","#111111","#FFF6DB","#111111","#111111"],
+ ["grit","Grit","M12 3l7 2.6v5.2c0 4.6-3 8-7 9.7-4-1.7-7-5.1-7-9.7V5.6zM13 7l-3.4 5H12l-1 4 3.6-5.2H12z","#111111","#FFC400","#FFF6DB","#111111","#FFC400"],
+ ["wow","Wow","M12 3l1.9 5.1L19 6.5l-3.4 4.2L19 15l-5.1-1.6L12 19l-1.9-5.6L5 15l3.4-4.3L5 6.5l5.1 1.6zM12 10.2h.01","#FFC400","#111111","#FFF6DB","#111111","#111111"],
+ ["respect","Respect","M12 3l2.2 4.6L19 8.3l-3.5 3.3.9 4.9L12 14.2l-4.4 2.3.9-4.9L5 8.3l4.8-.7zM8.5 20.5c2.3-1 4.7-1 7 0","#111111","#FFC400","#FFF6DB","#111111","#FFC400"],
+ ["funny","Funny","M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 10h.01M15.5 10h.01M8 14.5c1.2 1.8 2.6 2.6 4 2.6s2.8-.8 4-2.6M9 6.5c1-1 2-1.4 3-1.4","#FFC400","#111111","#FFF6DB","#111111","#111111"],
+ ["support","Support","M8.5 15.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20c1.8-1.6 4.2-2 7-1 2.8-1 5.2-.6 7 1","#111111","#FFC400","#FFF6DB","#111111","#FFC400"]];
 const reactionMeta=n=>MSG_REACTIONS.find(x=>x[0]===n)||MSG_REACTIONS[0];
 const reactionStyle=n=>{const r=reactionMeta(n);return `--rc:${r[3]};--rc2:${r[4]};--rc-soft:${r[5]};--rc-dark:${r[6]};--rc-on:${r[7]}`};
 const reactionIcon=n=>{const r=reactionMeta(n);
@@ -1724,7 +1791,7 @@ async function markAllNotificationsRead(){
   state.unread.notifications=0;
   Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(r=>r.is_read=true));
   renderChrome();
-  try{const r=await post("/pulse/notifications/read",{});
+  try{const r=await post("/pulse/notifications/read",{all:true});
     if(r&&r.unreadNotifications!==undefined)state.unread.notifications=Number(r.unreadNotifications);
     Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(r=>r.is_read=true));
   }catch(err){/* optimistic clear stands; next bootstrap resyncs */}
@@ -1737,8 +1804,8 @@ function viewNotifications(){
   load(key,"/pulse/notifications?filter="+filter);
   const tabs=tabsHtml("notifications",[["all","All"],["missions","Missions"],["communities","Hubs"],["account","Account"],["unread","Unread"]]);
   const gate=cacheView(key,"Loading notifications.");if(gate)return head("Notifications","","")+tabs+gate;
-  const rows=asList(state.cache[key]?.notifications||state.cache[key]);
-  if(!Number(state.unread.notifications||0))rows.forEach(n=>n.is_read=true);
+  let rows=asList(state.cache[key]?.notifications||state.cache[key]);
+  if(filter==="unread")rows=rows.filter(n=>!n.is_read);
   const unread=rows.filter(n=>!n.is_read).length;
   return `${head("Notifications","Approvals, replies and payments","Tap a notification to open what it is about.")}
   ${tabs}
@@ -1897,7 +1964,8 @@ function campaignCard(c,mode="manage"){
 }
 function viewBusiness(){
   if(!signedIn())return needLogin("For business");
-  const headHtml=head("Business","Business Dashboard","Connecting Businesses. Empowering People. Run research campaigns, get real insights from the hub.");
+  const bizTitles={dashboard:"Business Dashboard",campaigns:"My Campaigns",submissions:"Submissions",reports:"Reports",profile:"Business Profile",team:"Team",billing:"Billing"};
+  const headHtml=head("Business",bizTitles[state.bizTab]||"Business Dashboard","Connecting Businesses. Empowering People. Run research campaigns, get real insights from the hub.");
   if(state.bizTab==="profile")return headHtml+bizTabs()+bizProfileView();
   if(state.bizTab==="team")return headHtml+bizTabs()+bizTeamView();
   if(state.bizTab==="billing")return headHtml+bizTabs()+bizBillingView();
@@ -1923,7 +1991,7 @@ function viewBusiness(){
   ${camps.length?`<h3 class="section-title">Campaign reports</h3><div class="camp-grid">${camps.map(c=>campaignCard(c,"report")).join("")}</div>`:emptyState("No reports yet","Create a campaign and submissions will appear in reports here.")}`):""}
   ${tab==="dashboard"||tab==="campaigns"?`<div class="toolbar" style="margin-top:16px"><button class="btn" data-create-campaign>${icon("plus")} Create campaign</button></div>
   ${camps.length?campsHtml+`<div class="camp-grid">${camps.map(c=>campaignCard(c)).join("")}</div>`:`<div style="margin-top:16px">${emptyState("No campaigns yet","Create your first research campaign.",`<button class="btn" data-create-campaign>Create campaign</button>`)}</div>`}`:""}
-  ${tab==="submissions"?(subs.length?`<h3 class="section-title">Submissions</h3><div class="list">${subs.map(submissionRow).join("")}</div>`:emptyState("No submissions yet","When contributors submit evidence for your campaigns, it will appear here for review.")):""}`;
+  ${tab==="submissions"?(cacheView("bizSubs","Loading submissions.")||(subs.length?`<h3 class="section-title">Submissions</h3><div class="list">${subs.map(submissionRow).join("")}</div>`:emptyState("No submissions yet","When contributors submit evidence for your campaigns, it will appear here for review."))):""}`;
 }
 const APPROVAL_CHECKS={
  "Online":[["linkOrScreenshot","Link / screenshot matches the task"],["matchesTask","Every check item covered"],["findingsClear","Findings clear and believable"]],
@@ -2037,7 +2105,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-64" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-65" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2056,7 +2124,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-64" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-65" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2066,7 +2134,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-64" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-65" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2099,7 +2167,7 @@ function bizBillingView(){
    <tbody>${table.map(r=>`<tr><td><strong>${esc(r.feature)}</strong></td><td class="${isPro?"":"plan-current-cell"}">${cell(r.free)}</td><td class="${isPro?"plan-current-cell":""}">${cell(r.businessPro)}</td></tr>`).join("")}</tbody></table></div>
    <p class="meta">Publish limit counts active published campaigns. Drafts stay free to create.</p></div>
   ${invoices.length?`<h3 class="section-title">Billing history</h3><div class="list">${invoices.map(x=>`<div class="row-card"><div class="grow">
-    <h3>${esc(x.note||x.description||String(x.kind||x.type||"Payment").replace(/_/g," "))}</h3><p class="meta">${rs(Math.abs(Number(x.amount??x.amount_inr??0)))}${x.method?" · "+esc(x.method):""} · ${fmtDate(x.created_at)}</p></div></div>`).join("")}</div>`
+    <h3>${esc(moneyText(x.note||x.description||String(x.kind||x.type||"Payment").replace(/_/g," ")))}</h3><p class="meta">${rs(Math.abs(Number(x.amount??x.amount_inr??0)))}${x.method?" · "+esc(x.method):""} · ${fmtDate(x.created_at)}</p></div></div>`).join("")}</div>`
     :`<div style="margin-top:16px">${emptyState("No billing history yet","Campaign payments and subscription charges will appear here.")}</div>`}`;
 }
 function loadRazorpayCheckout(){
@@ -2150,6 +2218,7 @@ async function submitTopup(form){
           const chk=await api("/credits/check-order/"+encodeURIComponent(orderId)).catch(()=>null);
           if(chk?.status!=="COMPLETED"){topupError(e.message||"Payment verification failed. If money was debited, it will be credited after verification.");return}
         }
+        clearDraftsFor(form);
         closeModal();invalidate("me","wallet");state.walletTx=null;render();
         toast(rs(amount)+" added to your wallet");
       }}).on("payment.failed",resp=>{
@@ -2298,7 +2367,7 @@ function adminRow(tab,r){
     return `<div class="row-card admin-row"><span class="statico">${icon(r.kind==="PLATFORM_FEE"?"zap":"wallet")}</span><div class="grow">
     <h3>${esc(String(r.kind||r.method||"Payment").replace(/_/g," "))} ${r.status?adminChip(r.status):""}</h3>
     <p class="meta">${amt<0?"-":"+"}${rs(Math.abs(amt))} · ${esc(r.user_name||"Platform")} · ${esc(r.method||"")} · ${fmtDate(r.created_at)}${r.gateway_payment_id?" · "+esc(r.gateway_payment_id):""}</p>
-    ${r.note?`<p class="meta tx-note">${esc(r.note)}</p>`:""}</div></div>`}
+    ${r.note?`<p class="meta tx-note">${esc(moneyText(r.note))}</p>`:""}</div></div>`}
   if(tab==="reports")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.target_type||"Report")} report ${adminChip(r.status)}</h3>
     <p>${esc(r.reason||"")}</p><p class="meta">By ${esc(r.reporter_name||"member")} · target ${esc(r.target_id||"")} · ${fmtDate(r.created_at)}${r.resolution?" · "+esc(r.resolution):""}</p>
     ${r.status==="OPEN"?`<div class="row-actions"><button class="btn small" data-resolve-report="${r.id}:remove">Remove content</button>
@@ -2318,7 +2387,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-64" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-65" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2403,7 +2472,7 @@ function adminUserModal(id,role,status){
   modal(`${modalHead("Admin","Edit user")}
   <form class="form" id="adminUserForm" data-id="${id}">
    <div class="field"><label>Role</label>${customSelect("role",[{value:"USER",label:"User"},{value:"MODERATOR",label:"Moderator"},{value:"ADMIN",label:"Admin"}],role)}</div>
-   <div class="field"><label>Status</label>${customSelect("status",[{value:"ACTIVE",label:"Active"},{value:"SUSPENDED",label:"Suspended"},{value:"BANNED",label:"Banned"}],status)}</div>
+   <div class="field"><label>Status</label>${customSelect("status",[{value:"ACTIVE",label:"Active"},{value:"SUSPENDED",label:"Suspended"}],status)}</div>
    <button class="btn">Save user</button></form>`);
 }
 function createMenuModal(){
@@ -2460,7 +2529,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-64" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-65" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2526,15 +2595,50 @@ function campaignTypeFieldsHtml(type){
    <div class="field"><label>Website / task link <em>*</em></label><input name="websiteUrl" type="url" required placeholder="https://example.com/product"></div></div>
    <div class="field"><label>What must they check? One per line <em>*</em></label><textarea name="checkItems" required rows="3" placeholder="Current price&#10;Delivery charge to Chennai"></textarea></div>`;
 }
+/* Type-field snapshots per campaign type: switching Online -> Survey ->
+   Online must bring back exactly what was typed in each type's fields. */
+const campaignTypeSnapshots={};
+function syncCampaignBudget(form){
+ if(!form||form.id!=="campaignForm")return;
+ const reward=Number(form.reward?.value||0),slots=Number(form.slots?.value||0);
+ const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+ set("bpReward",reward?rs(reward):"—");set("bpSlots",slots?num(slots):"—");
+ const total=reward*slots,walletBal=Number(walletBalance()??bizPlan()?.walletBalance??0),walletUse=Math.min(walletBal,total);
+ set("bpSubtotal",reward&&slots?rs(total):"—");set("bpTotal",reward&&slots?rs(total):"—");
+ set("bpWallet",reward&&slots?rs(walletUse)+" of "+rs(walletBal):"—");
+ set("bpRazorpay",reward&&slots?rs(total-walletUse):"—");
+ const feePct=isProPlan()?5:10,feeEach=Math.round(reward*feePct/100);
+ set("bpFeeLabel",`Platform fee (${feePct}% of approved payouts)`);
+ set("bpFee",reward&&slots?rs(feeEach*slots):"—");set("bpNet",reward?rs(reward-feeEach):"—");
+ set("campCount",String(form.desc?.value||"").length+" / 500");
+ syncSurveyBuilder(form);
+}
 function syncCampaignType(form){
  if(!form)return;
  const type=form.querySelector('input[name="type"]:checked')?.value||"Online";
  const box=form.querySelector("#typeFields");
- if(box)box.innerHTML=campaignTypeFieldsHtml(type);
+ if(box&&box.dataset.type!==type){
+   const prev=box.dataset.type;
+   if(prev&&box.children.length)
+     campaignTypeSnapshots[prev]={html:box.innerHTML,values:snapshotFields(box)};
+   const snap=campaignTypeSnapshots[type];
+   box.innerHTML=snap?snap.html:campaignTypeFieldsHtml(type);
+   box.dataset.type=type;
+   if(type==="Survey"&&!snap){
+     /* Rebuild extra survey cards that exist only as saved drafts. */
+     const want=Object.keys(readDrafts()).filter(k=>k.includes("|surveyQuestion|")).length;
+     const list=box.querySelector("#surveyQuestions");
+     while(list&&list.children.length<Math.min(want,surveyQuestionLimit()))
+       list.insertAdjacentHTML("beforeend",surveyQuestionCardHtml(list.children.length+1));
+   }
+   if(snap)restoreSnapshot(box,snap.values);
+ }
+ restoreDrafts(form);
  syncSurveyBuilder(form);
  const loc=form.querySelector('input[name="location"]');
- if(loc){loc.value=type==="Field (On-site)"?"":type==="Online"?"Online":loc.value||"Online";
+ if(loc){if(type==="Field (On-site)"&&loc.value==="Online")loc.value="";else if(type==="Online"&&!loc.value)loc.value="Online";
    loc.placeholder=type==="Field (On-site)"?"City / area (auto from place)":"Online or city, area";}
+ syncCampaignBudget(form);
 }
 function msgPersonRow(u,tag){
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"Member";
@@ -2577,13 +2681,29 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-yellow-64): background loads/polls must
+/* Flicker/form-erase guard (brand-yellow-65): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
 const DRAFT_KEY="pulse_drafts_v1";
 let pendingBgRender=false;
-const draftSkip=el=>!el||el.type==="password"||el.type==="file"||["globalSearch","exploreSearch","msgSearch","commSearch"].includes(el.id);
+/* Sensitive fields are NEVER autosaved to localStorage: KYC / ID number,
+   UPI, GSTIN, phone, email, OTP, password and team-invite fields. */
+const SENSITIVE_FIELD=/(kyc|id_?number|idnumber|aadhaar|aadhar|pan_?number|passport|voter|driving|upi|gstin|gst_?number|phone|mobile|email|otp|one_?time|password|passwd|team_?invite|invite_?email|teammate)/i;
+const SEARCH_FIELD_IDS=["globalSearch","exploreSearch","msgSearch","commSearch"];
+const draftSkip=el=>{
+  if(!el||el.type==="password"||el.type==="file")return true;
+  if(SEARCH_FIELD_IDS.includes(el.id))return true;
+  if(el.type==="email"||el.type==="tel")return true;
+  const form=el.closest?.("form");
+  if(form&&["kycForm","teamForm","loginForm","signupForm","otpForm"].includes(form.id))return true;
+  if(el.closest?.("#kycCard,.kyc-form,.team-invite-form"))return true;
+  const probe=[el.name,el.id,el.getAttribute?.("autocomplete"),el.getAttribute?.("aria-label")].filter(Boolean).join(" ");
+  return SENSITIVE_FIELD.test(probe);
+};
+/* In-memory snapshot across a re-render is not storage, so it may keep
+   non-password values the user just typed; passwords/files/search excluded. */
+const snapshotSkip=el=>!el||el.type==="password"||el.type==="file"||SEARCH_FIELD_IDS.includes(el.id);
 function fieldKey(el){
   const form=el.closest("form");
   const scope=el.closest("#modalRoot")?"modal":"app:"+state.view;
@@ -2592,9 +2712,20 @@ function fieldKey(el){
   const peers=[...(form||document).querySelectorAll("input,textarea,select")].filter(x=>(x.name||x.id)===(el.name||el.id));
   return scope+"|"+fid+"|"+name+"|"+Math.max(0,peers.indexOf(el));
 }
-function readDrafts(){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}")}catch(e){return{}}}
+function readDrafts(){
+  let d;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}")}catch(e){return{}}
+  if(!d||typeof d!=="object")return{};
+  let changed=false;
+  for(const k of Object.keys(d)){
+    const parts=k.split("|"),fid=parts[1]||"",name=parts[2]||"";
+    if(SENSITIVE_FIELD.test(name)||/(kycForm|teamForm|loginForm|signupForm|otpForm)/.test(fid)){delete d[k];changed=true}
+  }
+  if(changed)writeDrafts(d);
+  return d;
+}
 function writeDrafts(d){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}}
 function saveDraft(el){
+  markEdit(el);
   if(draftSkip(el)||!(el.matches?.("input,textarea,select")))return;
   const d=readDrafts(),k=fieldKey(el);
   if(el.type==="checkbox"||el.type==="radio"){if(el.checked)d[k]={c:1,v:el.value};else delete d[k]}
@@ -2602,10 +2733,14 @@ function saveDraft(el){
   else delete d[k];
   writeDrafts(d);
 }
-function clearDraftsFor(form){
-  if(!form)return;const d=readDrafts();let changed=false;
-  form.querySelectorAll("input,textarea,select").forEach(el=>{const k=fieldKey(el);if(k in d){delete d[k];changed=true}});
+function clearDraftKeys(keys){
+  const d=readDrafts();let changed=false;
+  (keys||[]).forEach(k=>{dirtyFields.delete(k);if(k in d){delete d[k];changed=true}});
   if(changed)writeDrafts(d);
+}
+function clearDraftsFor(form){
+  if(!form)return;
+  clearDraftKeys([...form.querySelectorAll("input,textarea,select")].map(el=>fieldKey(el)));
 }
 function restoreDrafts(root){
   if(!root)return;const d=readDrafts();
@@ -2618,24 +2753,35 @@ function restoreDrafts(root){
 function snapshotFields(root){
   const snap={};
   root?.querySelectorAll("input,textarea,select").forEach(el=>{
-    if(draftSkip(el))return;
+    if(snapshotSkip(el))return;
     snap[fieldKey(el)]=(el.type==="checkbox"||el.type==="radio")?{c:el.checked,v:el.value}:{v:el.value};
   });
   return snap;
 }
 function restoreSnapshot(root,snap){
   root?.querySelectorAll("input,textarea,select").forEach(el=>{
-    if(draftSkip(el))return;const saved=snap[fieldKey(el)];if(!saved)return;
+    if(snapshotSkip(el))return;const saved=snap[fieldKey(el)];if(!saved)return;
     if(el.type==="checkbox"||el.type==="radio")el.checked=!!saved.c&&saved.v===el.value;
-    else if(saved.v!==undefined&&saved.v!=="")el.value=saved.v;
+    else if(saved.v!==undefined)el.value=saved.v;
   });
+}
+/* Background renders are blocked only while the user is actually editing:
+   a focused form field, or a dirty field edited in the last few seconds.
+   A merely prefilled form (profile, business, filters…) never blocks. */
+const dirtyFields=new Set();let lastEditAt=0,flushTimer=null;
+function markEdit(el){
+  if(!el?.matches?.("input,textarea,select,[contenteditable='true']"))return;
+  if(SEARCH_FIELD_IDS.includes(el.id))return;
+  try{dirtyFields.add(fieldKey(el))}catch(e){}
+  lastEditAt=Date.now();
+  clearTimeout(flushTimer);flushTimer=setTimeout(flushPendingRender,4600);
 }
 function userBusy(){
   if(document.querySelector("#modalRoot .modal-back"))return true;
   const a=document.activeElement;
-  if(a?.matches?.("input,textarea,select,[contenteditable='true']"))return true;
-  return [...document.querySelectorAll("#app form input,#app form textarea,#app form select")]
-    .some(el=>!draftSkip(el)&&el.type!=="hidden"&&el.type!=="checkbox"&&el.type!=="radio"&&String(el.value||"").trim());
+  if(a?.matches?.("input,textarea,select,[contenteditable='true']")&&!SEARCH_FIELD_IDS.includes(a.id)
+     &&a.closest?.("#app form,#modalRoot"))return true;
+  return dirtyFields.size>0&&Date.now()-lastEditAt<4500;
 }
 function flushPendingRender(){if(pendingBgRender&&!userBusy()){pendingBgRender=false;render()}}
 document.addEventListener("input",e=>saveDraft(e.target),true);
@@ -2672,20 +2818,21 @@ function renderRight(){
   const comms=state.homeSuggested?.length?state.homeSuggested:(asList(state.explore?.communities).length?asList(state.explore.communities):state.communities);
   const miss=availableMissions(state.homePicks?.length?state.homePicks:(asList(state.explore?.missions).length?asList(state.explore.missions):state.missions));
   const leaders=dedupePeople(state.leaderboard.length?state.leaderboard:asList(state.explore?.people));if(!state.leaderboard.length&&!state.loading["leaderboard:overall"])load("leaderboard:overall","/pulse/leaderboard?period=overall&scope=overall");
-  const me=state.me,u=me?.user||me||{};
-  const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim();
+  const me=state.me,u=identityUser()||{};
+  const name=identityName();
   const score=gritScoreValue(me);
   const stats=gritScoreStats(me);
-  const earnings=state.cache.wallet?.totalEarned??me?.wallet?.totalEarned??me?.totalEarned;
-  const profileCard=signedIn()&&(me||cachedUser())?`<section class="profile-card">
-   <div class="pc-head">${avatar(name||"Member",u.avatar_url||u.profile_photo||u.avatar,"lg")}
+  const earnings=totalEarnedValue();
+  const profileCard=signedIn()&&!identityUser()?`<section class="profile-card" aria-busy="true"><div class="pc-head"><span class="avatar lg identity-skel" aria-hidden="true"></span><div class="grow"><strong>Loading your profile</strong><span>One moment…</span></div></div></section>`
+  :signedIn()&&identityUser()?`<section class="profile-card">
+   <div class="pc-head">${avatar(name||"Member",u.avatar_url||u.profile_photo||u.profilePhoto||u.avatar,"lg")}
     <div class="grow"><strong>${esc(name||"Member")}${u.is_verified||u.verified?` <span class="verified">${icon("check")}</span>`:""}</strong>
     <span>${u.email?"@"+esc(String(u.email).split("@")[0]):esc(u.city||"PULSE contributor")}</span></div></div>
    <button class="pc-score" data-go="gritscore"><span class="shield-badge">${icon("shield")}</span>
-    <span class="grow"><small>GritScore</small><strong>${score===undefined||score===null?"—":num(score)} <em>/ 900</em></strong></span><span class="am-chev">&rsaquo;</span></button>
+    <span class="grow"><small>GritScore</small><strong>${gritScoreDisplay(score)}${score!==null&&score!==undefined&&Number(score)>300?` <em>/ 900</em>`:""}</strong></span><span class="am-chev">&rsaquo;</span></button>
    <div class="pc-stats"><div><span>Missions</span><strong>${num(stats.approved)}</strong></div>
     <div><span>Approved</span><strong>${num(stats.approved)}</strong></div>
-    <div><span>Earnings</span><strong>${earnings===undefined?"—":rs(earnings)}</strong></div></div>
+    <div><span>Earnings</span><strong>${earnings===null||earnings===undefined?"—":rs(earnings)}</strong></div></div>
    <button class="btn pc-btn" data-go="profile">View Profile</button></section>`
   :`<section class="profile-card"><div class="pc-head">${avatar("PULSE",null,"lg")}<div class="grow"><strong>Grit&amp;Gigs PULSE</strong><span>Connecting Businesses. Empowering People.</span></div></div>
    <p class="pc-note">Log in to see your real GritScore, missions and earnings here.</p>
@@ -2725,15 +2872,16 @@ function renderChrome(){
   const navBtn=n=>`<button class="navitem ${(state.community?n[0]==="communities":state.view===n[0])||(n[0]==="business"&&state.view==="createcampaign")?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}${
     n[0]==="messages"?badgeHtml(state.unread.messages):n[0]==="notifications"?badgeHtml(state.unread.notifications):""}</button>`;
   $("#sideNav").innerHTML=`<div class="nav-more-label">Main</div>`+nav.slice(0,3).map(navBtn).join("")+`<div class="nav-more-label">Earn &amp; proof</div>`+nav.slice(3,6).map(navBtn).join("")+`<div class="nav-more-label">Connect</div>`+nav.slice(6).map(navBtn).join("")+`<div class="nav-more-label">More</div>`+more.map(n=>navBtn(n)+(n[0]==="business"?bizSub:"")).join("");
-  const sp=$("#sideProfile");if(sp){const u2=state.me?.user||state.me||{};const nm=u2.name||((u2.first_name||"")+" "+(u2.last_name||"")).trim();
-   sp.innerHTML=signedIn()&&(state.me||cachedUser())?`<button class="side-profile" data-go="profile">${avatar(nm||"Member",u2.avatar_url||u2.profile_photo||u2.avatar,"sm")}<span class="grow"><strong>${esc(nm||"Member")}</strong><span>${Number(gritScoreValue(state.me)||0)>300?"GritScore "+num(gritScoreValue(state.me)):"Building your score"}</span></span><span aria-hidden="true">&rsaquo;</span></button>`
+  const sp=$("#sideProfile");if(sp){const u2=identityUser()||{};const nm=identityName();
+   sp.innerHTML=signedIn()&&identityUser()?`<button class="side-profile" data-go="profile">${avatar(nm||"Member",u2.avatar_url||u2.profile_photo||u2.profilePhoto||u2.avatar,"sm")}<span class="grow"><strong>${esc(nm||"Member")}</strong><span>${Number(gritScoreValue(state.me)||0)>300?"GritScore "+num(gritScoreValue(state.me)):"Building your score"}</span></span><span aria-hidden="true">&rsaquo;</span></button>`
+   :signedIn()?`<div class="side-profile identity-loading" aria-busy="true"><span class="avatar sm identity-skel" aria-hidden="true"></span><span class="grow"><strong>Loading…</strong><span>Your profile</span></span></div>`
    :`<div class="side-login"><strong>Join PULSE free</strong><span>Earn from real missions.</span>${googleBtn("side-google")}<button class="btn small side-login-btn" data-auth="login">Log in</button></div>`}
   $("#bottomNav").innerHTML=bottom.map(n=>n[0]==="create"
     ?`<button data-create-menu aria-label="Create">${icon(n[2])}${n[1]}</button>`
     :`<button class="${state.view===n[0]||(n[0]==="business"&&state.view==="createcampaign")?"active":""}" data-go="${n[0]}" aria-label="${n[1]}"><span class="bottom-ico">${icon(n[2])}${n[0]==="profile"?badgeHtml(state.unread.messages+state.unread.notifications):""}</span>${n[1]}</button>`).join("");
   const scoreEl=$("#railScore"),walletEl=$("#railWallet"),meterEl=$("#railMeter"),ctaEl=$("#railAuth");
   if(state.me){
-    if(scoreEl)scoreEl.textContent=gritScoreValue(state.me)===null?"—":num(gritScoreValue(state.me));
+    if(scoreEl)scoreEl.textContent=gritScoreDisplay(gritScoreValue(state.me));
     if(walletEl)walletEl.textContent=rs(walletBalance()??state.me.wallet?.balance);
     if(meterEl)meterEl.style.width=Math.min(100,Math.max(0,(Number(gritScoreValue(state.me)||0)/900)*100))+"%";
     if(ctaEl)ctaEl.innerHTML="";
@@ -2743,8 +2891,12 @@ function renderChrome(){
   }
   const topAvatar=$("#topAvatar");
   if(topAvatar){
-    const u=state.me?.user;
-    const av=u?.avatar_url||u?.profile_photo||state.me?.avatar;topAvatar.innerHTML=av?`<img src="${esc(av)}" alt="">`:esc(((u?.first_name||state.me?.name||"P")[0]||"P").toUpperCase());
+    const u=identityUser(),nm=identityName();
+    const av=u?.avatar_url||u?.profile_photo||u?.profilePhoto||u?.avatar;
+    if(av)topAvatar.innerHTML=`<img src="${esc(av)}" alt="">`;
+    else if(nm)topAvatar.textContent=nm.trim()[0].toUpperCase();
+    else topAvatar.innerHTML=`<span class="identity-skel" aria-hidden="true"></span>`;
+    topAvatar.style.visibility=signedIn()&&!u?"hidden":"";
   }
   const loginBtn=$("#topLogin");const authed=signedIn()||!!state.me;
   if(loginBtn){loginBtn.hidden=authed;loginBtn.style.display=authed?"none":""}
@@ -2768,6 +2920,8 @@ function renderInner(opts={}){
   document.querySelector(".shell")?.classList.toggle("shell-wide",state.view==="createcampaign");
   app.innerHTML=(views[state.view]||viewHome)();
   restoreDrafts(app);restoreSnapshot(app,snap);
+  const campForm=document.getElementById("campaignForm");
+  if(campForm)syncCampaignType(campForm);
   initHeroCarousel();
   renderRight();
   const th=$("#msgThread");if(th)th.scrollTop=th.scrollHeight;
@@ -2778,39 +2932,65 @@ function renderInner(opts={}){
   if(!opts.top&&scrollY)window.scrollTo({top:scrollY});
 }
 const ROUTE_VIEWS=["home","explore","communities","ask","create","earn","wallet","gritscore","profile","saved","mymissions","leaderboard","business","createcampaign","messages","notifications","settings","admin","search"];
-let applyingHash=false;
-function setHash(h){try{history.replaceState(null,"",location.pathname+location.search+"#"+h)}catch(e){}}
+let applyingHash=false,lastHash=location.hash||"";
+function setHash(h,push=false){
+  const target="#"+h;
+  try{
+    if(push&&location.hash!==target)history.pushState(null,"",location.pathname+location.search+target);
+    else history.replaceState(null,"",location.pathname+location.search+target);
+  }catch(e){}
+  lastHash=target;
+}
 function go(v,hash){
   closeModal();closeCSelects();closeDatePicks();
   state.view=v;
   if(v==="business"&&!(hash||"").startsWith("business-")){state.bizTab="dashboard";hash="business-dashboard"}
   if(v!=="home")state.community=null;
   if(v!=="messages")state.thread=null;
-  if(!applyingHash)setHash(hash||v);
+  dirtyFields.clear();
+  if(!applyingHash)setHash(hash||v,true);
   render();window.scrollTo({top:0,behavior:"smooth"});
   if(v==="earn"&&!state.missionsLoaded)loadMissions();
   if(v==="explore")loadExplore(state.tabs.explore);
 }
 function openHub(slug){state.community=String(slug||"").replace(/^[rh]\//,"");state.feed.nextCursor=null;state.feed.offset=0;go("home","hub-"+state.community);loadFeed(true)}
 function openUser(id){state.profileUser=id;go("userprofile","user-"+id)}
-function scrollToPost(id){go("home","post-"+id);setTimeout(()=>{const el=document.querySelector(`[data-post="${CSS.escape(String(id))}"]`);
-  if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("post-highlight");setTimeout(()=>el.classList.remove("post-highlight"),2200)}
-  else toast("That post is not in the current feed. Search for it above.")},150)}
+function tryPendingPost(final=false){
+  if(!state.pendingPost)return false;
+  const el=document.querySelector(`[data-post="${CSS.escape(String(state.pendingPost))}"]`);
+  if(el){state.pendingPost=null;el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.classList.add("post-highlight");setTimeout(()=>el.classList.remove("post-highlight"),2200);return true}
+  if(final){state.pendingPost=null;toast("That post is not in the current feed. Search for it above.")}
+  return false;
+}
+function scrollToPost(id){
+  state.pendingPost=id;go("home","post-"+id);
+  setTimeout(()=>tryPendingPost(state.feed.loaded),150);
+}
 function applyHash(){
-  const h=(location.hash||"").replace(/^#\/?/,"");if(!h)return false;
+  const h=(location.hash||"").replace(/^#\/?/,"");
+  lastHash=location.hash||"";
+  if(!h)return false;
   applyingHash=true;
   try{
     let m;
-    if((m=h.match(/^post-([0-9a-f-]{36})$/i))){scrollToPost(m[1]);return true}
-    if((m=h.match(/^(?:user|gritscore)-([0-9a-f-]{36})$/i))){openUser(m[1]);return true}
-    if((m=h.match(/^hub-([a-z0-9-]+)$/i))){openHub(m[1]);return true}
-    if((m=h.match(/^business-(dashboard|campaigns|submissions|reports|profile|team|billing)$/))){state.bizTab=m[1];go("business",h);return true}
-    if(h==="business"){state.bizTab="dashboard";go("business","business-dashboard");return true}
+    if((m=h.match(/^post[/-]([0-9a-f-]{36})$/i))){scrollToPost(m[1]);return true}
+    if((m=h.match(/^(?:user|gritscore)[/-]([0-9a-f-]{36})$/i))){openUser(m[1]);return true}
+    if((m=h.match(/^hub[/-]([a-z0-9-]+)$/i))){openHub(m[1]);return true}
+    if((m=h.match(/^business[/-](dashboard|campaigns|submissions|reports|profile|team|billing)$/))){state.bizTab=m[1];go("business","business-"+m[1]);setHash("business-"+m[1]);return true}
+    if(h==="business"){state.bizTab="dashboard";go("business","business-dashboard");setHash("business-dashboard");return true}
     if(ROUTE_VIEWS.includes(h)){go(h,h);return true}
-    return false;
+    /* Unknown hash: land on home instead of a blank/stale screen. */
+    state.community=null;go("home","home");setHash("home");return true;
   }finally{applyingHash=false}
 }
-window.addEventListener("hashchange",()=>{if(!applyingHash)applyHash()});
+function onHashNav(){
+  if(applyingHash||location.hash===lastHash)return;
+  if(!location.hash){lastHash="";applyingHash=true;try{go("home","home")}finally{applyingHash=false}return}
+  applyHash();
+}
+window.addEventListener("hashchange",onHashNav);
+window.addEventListener("popstate",onHashNav);
 
 /* Google login: old index.html/main.js popup flow, lands back on PULSE index. */
 let ggPoll=null;
@@ -2837,6 +3017,17 @@ window.addEventListener("message",e=>{
     closeModal();toast("Welcome to PULSE");bootstrap();
   }else toast(d.message||"Google sign-in failed. Please try again.");
 });
+/* Referral: ?ref=CODE is stored as the gg_ref cookie (30 days) that the
+   server reads at signup to attach the referrer. */
+function captureReferral(){
+  try{
+    const code=new URLSearchParams(location.search).get("ref");
+    if(!code||!/^[A-Za-z0-9_-]{1,64}$/.test(code.trim()))return;
+    document.cookie="gg_ref="+encodeURIComponent(code.trim())
+      +"; Max-Age="+(30*24*3600)+"; Path=/; SameSite=Lax"
+      +(location.protocol==="https:"?"; Secure":"");
+  }catch(e){}
+}
 /* ---------- Bootstrap: real public data, signed in or out ---------- */
 function applyBootstrap(d){
   if(!d)return;
@@ -2844,7 +3035,7 @@ function applyBootstrap(d){
     id:c.id,slug:c.slug||String(c.name||"").replace(/^[rh]\//,""),name:String(c.name||("h/"+c.slug)).replace(/^r\//,"h/"),title:c.title||c.name||c.slug,
     members:c.members??c.member_count??0,description:c.description||"",category:c.category||"",city:c.city||"",
     avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,joined:!!c.joined,requested:!!c.requested}));
-  if(Array.isArray(d.posts)){state.posts=d.posts;state.feed.loaded=true;state.feed.offset=d.posts.length;
+  if(Array.isArray(d.posts)&&!state.community){state.posts=d.posts;state.feed.loaded=true;state.feed.offset=d.posts.length;
     state.feed.hasMore=d.postsHasMore??d.hasMore??d.has_more??false;state.feed.nextCursor=d.postsNextCursor??d.nextCursor??d.next_cursor??null}
   if(Array.isArray(d.missions))state.missions=d.missions.map(normMission);
   if(Array.isArray(d.leaderboard))state.leaderboard=d.leaderboard;
@@ -2874,7 +3065,7 @@ async function bootstrap(){
   try{applyBootstrap(await api("/pulse/bootstrap"))}
   catch(e){state.feed.error="PULSE could not load: "+e.message;state.feed.loaded=true}
   authPending=false;document.body.classList.remove("auth-pending");
-  render();
+  render();tryPendingPost(false);
   loadHome();
   loadExplore(state.tabs.explore);
   if(signedIn())(window.requestIdleCallback||setTimeout)(()=>{load("me","/pulse/me?lite=1");load("wallet","/pulse/wallet")},800);
@@ -2987,7 +3178,7 @@ document.addEventListener("click",async e=>{
       if(navigator.share)await navigator.share({title:"My GritScore proof",url}).catch(()=>{});
       else if(navigator.clipboard){await navigator.clipboard.writeText(url);toast("Proof card link copied")}
     }
-    else if(d.bizTab){state.bizTab=d.bizTab;setHash("business-"+d.bizTab);render()}
+    else if(d.bizTab){state.bizTab=d.bizTab;setHash("business-"+d.bizTab,true);render()}
     else if(d.adminTab){state.adminTab=d.adminTab;render()}
     else if(d.thread){openThread(d.thread);window.scrollTo({top:0})}
     else if(t.hasAttribute("data-close-thread")){state.thread=null;invalidate("messages");render()}
@@ -3030,7 +3221,7 @@ document.addEventListener("click",async e=>{
     }
     else if(t.hasAttribute("data-logout")){
       await post("/auth/logout",{refreshToken:localStorage.getItem("se_refresh")}).catch(()=>{});
-      localStorage.removeItem("se_token");localStorage.removeItem("se_refresh");localStorage.removeItem(DRAFT_KEY);location.reload();
+      localStorage.removeItem("se_token");localStorage.removeItem("se_refresh");localStorage.removeItem("se_user");localStorage.removeItem(DRAFT_KEY);location.reload();
     }
     /* --- writes below: server first --- */
     else if(d.join){
@@ -3171,16 +3362,19 @@ document.addEventListener("click",async e=>{
     else if(d.accept){
       if(!requireAuth())return;
       await busy(t,()=>post(`/pulse/missions/${d.accept}/accept`,{}));
-      state.missions=state.missions.filter(x=>String(x.id)!==String(d.accept));if(state.homePicks)state.homePicks=state.homePicks.filter(x=>String(x.id)!==String(d.accept));closeModal();invalidatePrefix("myMissions:");invalidate("myMissionsSummary");toast("Mission accepted");go("mymissions");
+      state.joinedMissionIds=[...new Set([...(state.joinedMissionIds||[]),String(d.accept)])];
+      state.missions=state.missions.filter(x=>String(x.id)!==String(d.accept));if(state.homePicks)state.homePicks=state.homePicks.filter(x=>String(x.id)!==String(d.accept));closeModal();invalidatePrefix("myMissions:");invalidatePrefix("saved:");invalidate("myMissionsSummary");toast("Mission accepted");go("mymissions");
     }
     else if(t.hasAttribute("data-notif-read")){
-      await busy(t,()=>post("/pulse/notifications/read",{}));
+      await busy(t,()=>post("/pulse/notifications/read",{all:true}));
       state.unread.notifications=0;
       Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(r=>r.is_read=true));
       render();toast("All notifications marked read");
     }
     else if(t.hasAttribute("data-evidence-nav")){const n=evLightbox.idx+Number(d.evidenceNav||0);if(n>=0&&n<evLightbox.urls.length)await openEvidencePreview(evLightbox.urls,n)}
-    else if(d.evidenceLink){if(evKind("",d.evidenceLink)==="file")window.open(d.evidenceLink,"_blank","noopener");else await openEvidencePreview([d.evidenceLink],0)}
+    else if(d.evidenceLink){
+      if(!/^https:\/\//i.test(String(d.evidenceLink).trim())){toast("Only https evidence links can be opened",true);return}
+      if(evKind("",d.evidenceLink)==="file")window.open(d.evidenceLink,"_blank","noopener noreferrer");else await openEvidencePreview([d.evidenceLink],0)}
     else if(d.evidence){let urls=[d.evidence];try{const g=JSON.parse(d.evidenceGroup||"[]");if(Array.isArray(g)&&g.length)urls=g}catch(e){}await openEvidencePreview(urls,Number(d.evidenceIdx||0))}
     else if(d.payCampaign)await payCampaign(d.payCampaign);
     else if(d.payWallet)await payCampaign(d.payWallet,"wallet");
@@ -3189,6 +3383,9 @@ document.addEventListener("click",async e=>{
       const box=t.closest("[data-approve-box]");
       const checklist=box?[...box.querySelectorAll("[data-approve-check]:checked")].map(x=>x.dataset.approveCheck):[];
       if(v==="1"&&box&&checklist.length<box.querySelectorAll("[data-approve-check]").length){toast("Tick every approval check first");return}
+      if(v!=="1"){if(t.disabled)return;t.disabled=true;
+        const okReject=await pulseConfirm("Reject this submission? The contributor will not be paid for it and the escrow stays with the campaign.","Reject submission",true);
+        t.disabled=false;if(!okReject)return}
       await busy(t,()=>post(`/pulse/submissions/${id}/review`,{approve:v==="1",checklist}));
       invalidate("bizSubs","campaigns","bizDash","admin:submissions","me","wallet","gritscore");invalidatePrefix("myMissions:");invalidate("myMissionsSummary");state.walletTx=null;
       render();toast(v==="1"?"Approved, wallet credited":"Rejected");
@@ -3223,9 +3420,15 @@ document.addEventListener("click",async e=>{
       invalidate("bizTeam");render();toast("Team member removed");
     }
     else if(d.subscription){
-      const r=await busy(t,()=>post("/pulse/business/subscription",{plan:d.subscription}));
-      invalidate("bizBilling","bizPlan","bizDash","bizTeam");render();
-      toast(r?.message||"Business Pro active");
+      if(t.disabled)return;
+      t.disabled=true;
+      try{
+        const price=Number(state.cache.bizBilling?.proPrice||state.cache.bizBilling?.plans?.pro||999);
+        if(!await pulseConfirm(`Upgrade to Business Pro for ${rs(price)} for 30 days? It is paid from your wallet. No auto-renewal — it simply ends after 30 days unless you upgrade again.`,"Upgrade · "+rs(price)))return;
+        const r=await busy(t,()=>post("/pulse/business/subscription",{plan:d.subscription}));
+        invalidate("bizBilling","bizPlan","bizDash","bizTeam","wallet","me");state.walletTx=null;render();
+        toast(r?.message||"Business Pro active for 30 days");
+      }finally{if(document.body.contains(t))t.disabled=false}
     }
     else if(d.verifyBusiness){
       const[id,v]=d.verifyBusiness.split(":");
@@ -3239,6 +3442,10 @@ document.addEventListener("click",async e=>{
     }
     else if(d.resolveReport){
       const[id,resolution]=d.resolveReport.split(/:(.+)/);
+      const label={remove:"remove the reported content",suspend_user:"suspend the reported user",dismiss:"dismiss this report"}[resolution]||"resolve this report";
+      if(t.disabled)return;t.disabled=true;
+      const okReport=await pulseConfirm(`Are you sure you want to ${label}?`,"Confirm",resolution!=="dismiss");
+      t.disabled=false;if(!okReport)return;
       await busy(t,()=>post(`/pulse/admin/reports/${id}/resolve`,{action:resolution}));
       invalidatePrefix("admin:");render();toast("Report resolved");
     }
@@ -3270,6 +3477,9 @@ document.addEventListener("click",async e=>{
     }
     else if(d.resolveDispute){
       const[id,resolution]=d.resolveDispute.split(/:(.+)/);
+      if(t.disabled)return;t.disabled=true;
+      const okDispute=await pulseConfirm(`Resolve this dispute as "${resolution}"? This decision is recorded for the contributor and the business.`,"Resolve dispute",/reject/i.test(resolution));
+      t.disabled=false;if(!okDispute)return;
       await busy(t,()=>post(`/pulse/admin/disputes/${id}/resolve`,{resolution}));
       invalidatePrefix("admin:");render();toast("Dispute resolved");
     }
@@ -3330,7 +3540,7 @@ document.addEventListener("change",async e=>{
 
 /* ---------- Forms: one write each, server response drives the UI ---------- */
 document.addEventListener("submit",async e=>{
-  const f=e.target;clearDraftsFor(f);
+  const f=e.target;
   const missing=[...f.querySelectorAll("[data-file-required]")].find(i=>!i.files?.length);
   if(missing){e.preventDefault();toast("Please add the required file first",true);
     missing.closest("[data-file-drop]")?.scrollIntoView({behavior:"smooth",block:"center"});
@@ -3338,7 +3548,9 @@ document.addEventListener("submit",async e=>{
     setTimeout(()=>missing.closest("[data-file-drop]")?.classList.remove("file-error"),2400);return}
   const d=new FormData(f);
   const btn=f.querySelector("button[type=submit],button:not([type])");
-  const run=async fn=>{e.preventDefault();try{await busy(btn,fn)}catch(err){if(!err._shown)toast(err.message||"Something went wrong",true)}};
+  /* Drafts are cleared only after the submit actually succeeds. */
+  const draftKeys=[...f.querySelectorAll("input,textarea,select")].map(el=>fieldKey(el));
+  const run=async fn=>{e.preventDefault();try{const r=await busy(btn,fn);if(r!==false){clearDraftKeys(draftKeys);clearDraftsFor(f);}}catch(err){if(!err._shown)toast(err.message||"Something went wrong",true)}};
   if(f.id==="loginForm")return run(async()=>{
     const r=await post("/auth/login",{email:d.get("email"),password:d.get("password")});
     localStorage.setItem("se_token",r.accessToken);if(r.refreshToken)localStorage.setItem("se_refresh",r.refreshToken);
@@ -3358,8 +3570,8 @@ document.addEventListener("submit",async e=>{
     closeModal();toast("Account ready");location.reload();
   });
   if(f.dataset.commentForm)return run(async()=>{
-    if(!requireAuth())return;
-    const id=f.dataset.commentForm,text=String(d.get("text")||"").trim();if(!text)return;
+    if(!requireAuth())return false;
+    const id=f.dataset.commentForm,text=String(d.get("text")||"").trim();if(!text)return false;
     const c=await post(`/pulse/posts/${id}/comments`,{content:text});
     state.openComments[id]=true;
     if(state.comments[id]===undefined||state.comments[id]===null)await fetchComments(id);
@@ -3368,7 +3580,7 @@ document.addEventListener("submit",async e=>{
     toast("Comment posted");
   });
   if(f.id==="createForm"||f.id==="askForm")return run(async()=>{
-    if(!requireAuth())return;
+    if(!requireAuth())return false;
     let media=[];
     const files=f.querySelector('input[name="mediaFiles"]')?.files;
     if(files&&files.length){toast("Uploading media...");for(const file of files)media.push({url:await uploadFile(file),type:file.type.startsWith("video")?"video":"image"})}
@@ -3427,7 +3639,8 @@ document.addEventListener("submit",async e=>{
     if(type!=="Survey"&&String(d.get("summary")||"").trim().length<10)
       fail("Write what you found (at least 10 characters)",summaryEl?.closest(".field")||summaryEl);
     let link=String(d.get("link")||"").trim();
-    if(link&&!/^https?:\/\//i.test(link))link="https://"+link;
+    if(link&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(link))link="https://"+link;
+    if(link&&!/^https:\/\//i.test(link))fail("Result link must start with https:// — http and other links are not accepted",f.querySelector('[name="link"]')?.closest(".field"));
     if(link){try{new URL(link)}catch{fail("Result link is not valid. Example: https://example.com/page",f.querySelector('[name="link"]')?.closest(".field"))}}
     const chosen=f.querySelector('input[name="files"]')?.files;
     if(type==="Online"&&!link&&!(chosen&&chosen.length))
@@ -3588,9 +3801,9 @@ document.addEventListener("submit",async e=>{
     closeModal();invalidate("admin:users");render();toast("User updated");
   });
   if(f.dataset.msgTo)return run(async()=>{
-    if(!requireAuth())return;
+    if(!requireAuth())return false;
     const body=String(d.get("body")||"").trim();
-    if(!body&&!state.msgAttach){toast("Write a message or attach a file");return}
+    if(!body&&!state.msgAttach){toast("Write a message or attach a file");return false}
     await post("/pulse/messages",{recipientId:f.dataset.msgTo,body,attachment:state.msgAttach||undefined,replyToId:state.msgReply?.id||undefined});
     state.msgReply=null;state.msgAttach=null;state.msgDraft="";
     invalidate("messages","thread:"+f.dataset.msgTo);
@@ -3617,13 +3830,15 @@ function viewSearch(){
   ${tabsHtml("search",[["foryou","For you"],["posts","Posts"],["people","People"],["communities","h/Hubs"],["missions","Missions"]])}
   <div class="list">${body}</div>`;
 }
-let searchTimer=null,commTimer=null;
+let searchTimer=null,commTimer=null,searchSeq=0;
 async function runSearch(q,tab=state.tabs.search){
+  const seq=++searchSeq;
   const type=tab==="foryou"?"all":tab;
   state.search={...(state.search||{users:[],communities:[],missions:[],posts:[]}),q};
   state.searchLoading=true;state.searchError=null;state.view="search";render();
   try{
     const r=await api("/pulse/search?type="+type+"&q="+encodeURIComponent(q));
+    if(seq!==searchSeq)return;
     const prev=state.search?.q===q?state.search:{users:[],communities:[],missions:[],posts:[]};
     state.search={q,
       users:type==="all"||type==="people"?asList(r.users||r.people):prev.users,
@@ -3634,7 +3849,7 @@ async function runSearch(q,tab=state.tabs.search){
     state.search.communities=dedupeBy(state.search.communities,c=>c.slug||c.id);
     state.search.posts=dedupeBy(state.search.posts,p=>p.id);
     state.searchLoading=false;state.view="search";render();
-  }catch(err){state.searchLoading=false;state.searchError=err.message;state.view="search";render();toast("Search failed: "+err.message,true)}
+  }catch(err){if(seq!==searchSeq)return;state.searchLoading=false;state.searchError=err.message;state.view="search";render();toast("Search failed: "+err.message,true)}
 }
 
 /* ---------- Live search: results while typing ---------- */
@@ -3654,7 +3869,7 @@ function exploreSearchBody(tab){
   return sec("People",users)+sec("Hubs",comms)+sec("Missions",miss)+sec("Posts",posts)||empty;
 }
 function postRow(p){return `<div class="row-card"><div class="grow"><h3>${esc(p.title)}</h3><p class="meta">h/${esc(String(p.community||"").replace(/^[rh]\//,""))} - ${timeAgo(p.created_at)}</p></div><button class="btn soft small" data-open-post="${p.id}">Open</button></div>`}
-let liveSeq=0;const liveTimers={};
+const liveSeqById={};const liveTimers={};
 function liveDrop(input){
   const wrap=input.closest(".searchbox");if(!wrap)return null;
   wrap.classList.add("search-wrap");
@@ -3680,7 +3895,7 @@ async function fetchLive(q){
   return {q,users:asList(r.users||r.people),communities:asList(r.communities),missions:asList(r.missions),posts:asList(r.posts)};
 }
 function liveSearch(input,isExplore){
-  const q=input.value.trim(),drop=liveDrop(input),seq=++liveSeq;
+  const q=input.value.trim(),drop=liveDrop(input),seq=(liveSeqById[input.id]=(liveSeqById[input.id]||0)+1);
   clearTimeout(liveTimers[input.id]);
   if(q.length<2){
     if(drop){drop.hidden=q.length===0;drop.innerHTML=q?`<div class="live-empty">Type at least 2 characters.</div>`:""}
@@ -3695,13 +3910,14 @@ function liveSearch(input,isExplore){
   liveTimers[input.id]=setTimeout(async()=>{
     try{
       const r=await fetchLive(q);
-      if(seq!==liveSeq||input.value.trim()!==q)return;
+      if(seq!==liveSeqById[input.id]||input.value.trim()!==q)return;
+      state.liveMissions=r.missions;
       if(drop&&document.body.contains(drop)){drop.hidden=false;drop.innerHTML=liveDropHtml(r,q)}
       if(isExplore){state.exploreSearch=r;
         const box=document.getElementById("exploreResults");
         if(box&&state.view==="explore")box.innerHTML=exploreSearchBody(state.tabs.explore)}
     }catch(err){
-      if(seq!==liveSeq)return;
+      if(seq!==liveSeqById[input.id])return;
       if(drop){drop.hidden=false;drop.innerHTML=`<div class="live-empty">Search failed. Try again.</div>`}
       if(isExplore){const box=document.getElementById("exploreResults");
         if(box)box.innerHTML=emptyState("Search failed","Please try again in a moment.")}
@@ -3743,18 +3959,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{
   if(e.target.closest?.(".msg-composer textarea")){state.msgDraft=e.target.value;return}
   if(e.target.name==="pollOption"){syncPollBuilder();return}
-  if(e.target.closest&&e.target.closest("#campaignForm")){
-    const f=e.target.form,reward=Number(f.reward.value||0),slots=Number(f.slots.value||0);
-    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
-    set("bpReward",reward?rs(reward):"—");set("bpSlots",slots?num(slots):"—");
-    const total=reward*slots,walletBal=Number(walletBalance()??bizPlan()?.walletBalance??0),walletUse=Math.min(walletBal,total);
-    set("bpSubtotal",reward&&slots?rs(total):"—");set("bpTotal",reward&&slots?rs(total):"—");
-    set("bpWallet",reward&&slots?rs(walletUse)+" of "+rs(walletBal):"—");
-    set("bpRazorpay",reward&&slots?rs(total-walletUse):"—");
-    const feePct=isProPlan()?5:10,feeEach=Math.round(reward*feePct/100);
-    set("bpFeeLabel",`Platform fee (${feePct}% of approved payouts)`);
-    set("bpFee",reward&&slots?rs(feeEach*slots):"—");set("bpNet",reward?rs(reward-feeEach):"—");
-    set("campCount",String(f.desc.value||"").length+" / 500");return}
+  if(e.target.closest&&e.target.closest("#campaignForm")){syncCampaignBudget(e.target.form);return}
   if(e.target.name==="mediaFiles"){const el=document.getElementById("uploadCount");
     if(el)el.textContent=e.target.files.length?e.target.files.length+" file"+(e.target.files.length>1?"s":"")+" selected":"";return}
   if(e.target.id==="msgSearch"){const v=e.target.value;clearTimeout(msgSearchTimer);
@@ -3794,8 +3999,9 @@ document.addEventListener("pointermove",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMsgMenu()});
 
-/* ---------- Init ---------- */
-render();
+/* ---------- Init: referral + deep link applied before first paint ---------- */
+captureReferral();
+if(!applyHash())render();
 document.addEventListener("keydown",e=>{
   const w=popOwner(e.target);if(!w||!w.hasAttribute("data-cselect"))return;
   const menu=popEl(w,".cselect-menu"),btn=w.querySelector("[data-cselect-btn]");
@@ -3831,7 +4037,13 @@ startUnreadPoll();bootstrap().then(()=>{pollUnread();const q=new URLSearchParams
  if(invite)openTeamInvite(invite);
  else if(q.get("login")==="1"&&!signedIn())authModal("login");
  if(q.get("google_error"))toast("Google sign-in failed. Please try again.");
- applyHash()});
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(document.querySelector(".pulse-confirm-back"))return;
+  if(document.querySelector("[data-cselect].open,[data-dpick].open"))return;
+  if(document.querySelector("#modalRoot .modal-back"))closeModal();
+});
 document.addEventListener("keydown",e=>{
   if(!document.querySelector(".modal-evidence"))return;
   if(e.key==="Escape")closeModal();

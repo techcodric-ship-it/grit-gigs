@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/favicon.ico?v=brand-yellow-64"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-64"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-64"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-64"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-64"/>
+    <link rel="icon" href="/favicon.ico?v=brand-yellow-65"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-65"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-65"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-65"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-65"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Interviews Aren't a Knowledge Test — They're a Rehearsal Test | Grit&Gigs</title>
@@ -18,10 +18,10 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Interviews Aren't a Knowledge Test — They're a Rehearsal Test"/>
 <meta name="twitter:description" content="You've read the questions. You've never said your answer out loud under a timer. That gap is where offers die — and how to close it."/>
-<meta property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-64"/>
+<meta property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-65"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
-<meta name="twitter:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-64"/>
+<meta name="twitter:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-65"/>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -73,8 +73,8 @@
   .page-content p{font-size:0.95rem;line-height:1.8;color:var(--text-muted);margin-bottom:16px;}
   .page-content ul{padding-left:20px;margin-bottom:16px;}
   .page-content li{font-size:0.95rem;line-height:1.8;color:var(--text-muted);margin-bottom:6px;}
-  .calc-cta{display:inline-block;background:#FFC400;color:#fff!important;font-weight:600;font-size:.95rem;padding:14px 32px;border-radius:12px;text-decoration:none;margin:8px 0 4px;}
-  .calc-cta:hover{background:#5B2FC0;}
+  .calc-cta{display:inline-block;background:#FFC400;color:#111111!important;font-weight:600;font-size:.95rem;padding:14px 32px;border-radius:12px;text-decoration:none;margin:8px 0 4px;}
+  .calc-cta:hover{background:#FFD23F;}
   .calc-cta.gold{background:#D97706;}
   .calc-cta.gold:hover{background:#B45309;}
   @media(max-width:600px){.page-hero h1{font-size:1.6rem;}.page-content{padding:0 16px 60px;}}
@@ -86,7 +86,7 @@
 <nav class="nav">
   <div class="nav-inner">
     <a href="/" class="nav-logo">
-      <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-64" alt="" width="150" height="38"></div>
+      <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-65" alt="" width="150" height="38"></div>
     </a>
     <div class="nav-links">
       <a href="/#how-it-works">How it works</a>
@@ -106,7 +106,7 @@
           var u = t && (function () { try { return JSON.parse(localStorage.getItem('se_user') || 'null'); } catch (e) { return null; } })();
           var el = document.getElementById('siteNavActions');
           if (u && u.firstName && el) {
-            el.innerHTML = '<a href="/feed" class="btn btn-secondary btn-sm">Hi, ' + u.firstName + '</a>' +
+            el.innerHTML = '<a href="/feed" class="btn btn-secondary btn-sm">Hi, ' + String(u.firstName).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') + '</a>' +
               '<button class="btn btn-primary btn-sm" onclick="window.doLogout && window.doLogout()">Sign out</button>';
           }
         } catch (e) {}
@@ -200,7 +200,7 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <a class="nav-logo" href="/" aria-label="Grit&amp;Gigs home">
-        <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-64" alt="" width="150" height="38"></div>
+        <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-65" alt="" width="150" height="38"></div>
       </a>
       <p>Connecting Businesses. Empowering People. Businesses run paid missions and research; people join hubs, earn, withdraw to UPI and build GritScore proof.</p>
     </div>

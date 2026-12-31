@@ -16,3 +16,9 @@ users-export.csv
 
 # PULSE private evidence (never commit)
 private-uploads/
+
+uploads/
+.env.*
+!.env.example
+*.pem
+*.key

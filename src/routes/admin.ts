@@ -80,7 +80,7 @@ router.post("/admin/login", adminLoginLimiter, async (req: Request, res: Respons
     return res.status(401).json({ success: false, message: "Invalid credentials" });
   }
   const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) {
+  if (!valid || !user.emailVerified || user.isActive === false) {
     return res.status(401).json({ success: false, message: "Invalid credentials" });
   }
   const rawSecret = process.env["JWT_SECRET"];

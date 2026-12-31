@@ -6,6 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Cookie Policy — Grit&Gigs PULSE</title>
 <meta name="description" content="Cookie policy for Grit&Gigs. Learn how we use cookies and similar technologies."/>
+<link rel="canonical" href="https://www.gritandgigs.in/cookie"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://www.gritandgigs.in/cookie"/>
+<meta property="og:title" content="Cookie Policy — Grit&Gigs PULSE"/>
+<meta property="og:description" content="Cookie policy for Grit&Gigs. Learn how we use cookies and similar technologies."/>
+<meta property="og:site_name" content="Grit&amp;Gigs PULSE"/>
+<meta property="og:locale" content="en_IN"/>
+<meta property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-65"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Cookie Policy — Grit&Gigs PULSE"/>
+<meta name="twitter:description" content="Cookie policy for Grit&Gigs. Learn how we use cookies and similar technologies."/>
+<meta name="twitter:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-65"/>
 <link rel="stylesheet" href="css/main.css?v=6"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -29,13 +41,13 @@
   .last-updated{font-size:0.82rem;color:var(--text-muted);font-style:italic;margin-bottom:32px;}
   @media(max-width:600px){.page-hero h1{font-size:1.8rem;}.page-content{padding:0 16px 60px;}}
 </style>
-<link rel="stylesheet" href="/css/pulse-info.css?v=brand-yellow-64"/></head>
+<link rel="stylesheet" href="/css/pulse-info.css?v=brand-yellow-65"/></head>
 <body>
 
 <nav class="nav">
   <div class="nav-inner">
     <a href="/" class="nav-logo">
-      <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-64" alt="" width="150" height="38"></div>
+      <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-65" alt="" width="150" height="38"></div>
     </a>
     <div class="nav-links"><a href="/">PULSE</a><a href="/about">About</a><a href="/faq">FAQ</a><a href="/answers">Answers</a><a href="/blog">Blog</a><a href="/contact">Contact</a></div>
     <div class="nav-actions" id="siteNavActions">
@@ -50,7 +62,7 @@
           var u = t && (function () { try { return JSON.parse(localStorage.getItem('se_user') || 'null'); } catch (e) { return null; } })();
           var el = document.getElementById('siteNavActions');
           if (u && u.firstName && el) {
-            el.innerHTML = '<a href="/feed" class="btn btn-secondary btn-sm">Hi, ' + u.firstName + '</a>' +
+            el.innerHTML = '<a href="/feed" class="btn btn-secondary btn-sm">Hi, ' + String(u.firstName).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') + '</a>' +
               '<button class="btn btn-primary btn-sm" onclick="window.doLogout && window.doLogout()">Sign out</button>';
           }
         } catch (e) {}
@@ -141,7 +153,7 @@
   <div class="wrap foot">
     <div class="foot-brand">
       <a class="nav-logo" href="/" aria-label="Grit&amp;Gigs home">
-        <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-64" alt="" width="150" height="38"></div>
+        <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-65" alt="" width="150" height="38"></div>
       </a>
       <p>Connecting Businesses. Empowering People. Businesses run paid missions and research; people join hubs, earn, withdraw to UPI and build GritScore proof.</p>
     </div>

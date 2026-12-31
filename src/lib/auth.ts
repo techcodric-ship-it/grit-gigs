@@ -69,6 +69,17 @@ export async function rotateRefreshToken(
     throw new Error("Invalid or expired refresh token");
   }
 
+  // A deactivated or email-unverified account must not keep a session alive
+  // through refresh rotation; revoke the token instead of rotating it.
+  const [owner] = await db
+    .select({ isActive: usersTable.isActive, emailVerified: usersTable.emailVerified, phoneVerified: usersTable.phoneVerified })
+    .from(usersTable)
+    .where(eq(usersTable.id, stored.userId));
+  if (!owner || owner.isActive === false || (!owner.emailVerified && !owner.phoneVerified)) {
+    await deleteAllRefreshTokens(stored.userId);
+    throw new Error("Invalid or expired refresh token");
+  }
+
   // Grace window instead of instant deletion: several tabs/pages can try to
   // refresh with the same token at once (feed + GritScore + index). Deleting
   // immediately made every loser look like an invalid session and the client

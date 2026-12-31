@@ -12,6 +12,7 @@ import {
   transactionsTable,
   withdrawalRequestsTable,
   communityFollowsTable,
+  passwordResetsTable,
 } from "../db";
 import { eq, ilike, or, desc, asc, sql, and, gt, gte, lte, inArray } from "drizzle-orm";
 import { authenticate, optionalAuth } from "../middlewares/authenticate";
@@ -27,6 +28,8 @@ import { logger } from "../lib/logger";
 import { calcWithdrawFee, WITHDRAW_FEE_PCT, parseWithdrawAmount, isValidUpiId, normalizeIdempotencyKey } from "../lib/withdrawals";
 import { generateWalletStatementPdf, generateTransactionReceiptPdf, isDebitType } from "../lib/wallet-statement";
 import { gritscoreEntitlementsTable } from "../gritscore/schema";
+import { sendEmailVerificationEmail } from "../lib/email";
+import { v4 as uuidv4 } from "uuid";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -361,10 +364,21 @@ router.post("/users/me/change-email", authenticate, async (req: Request, res: Re
   }
   const ok = await bcrypt.compare(password, meRow[0].passwordHash);
   if (!ok) { res.status(401).json({ success: false, message: "Incorrect password." }); return; }
-  const dup = await db.select().from(usersTable).where(eq(usersTable.email, newEmail.trim())).limit(1);
+  const normalizedEmail = String(newEmail).trim().toLowerCase();
+  if (normalizedEmail === String(meRow[0].email ?? "").trim().toLowerCase()) {
+    res.json({ success: true, message: "Email address updated.", emailVerified: meRow[0].emailVerified }); return;
+  }
+  const dup = await db.select({ id: usersTable.id }).from(usersTable)
+    .where(sql`lower(${usersTable.email}) = ${normalizedEmail}`).limit(1);
   if (dup.length > 0) { res.status(409).json({ success: false, message: "That email is already registered." }); return; }
-  await db.update(usersTable).set({ email: newEmail.trim() }).where(eq(usersTable.id, req.user!.id));
-  res.json({ success: true, message: "Email address updated." });
+  // New address is unproven: reset verification and send the same
+  // verify-purpose token flow as /auth/send-verification.
+  await db.update(usersTable).set({ email: normalizedEmail, emailVerified: false }).where(eq(usersTable.id, req.user!.id));
+  const token = `verify:${uuidv4()}`;
+  await db.insert(passwordResetsTable).values({
+    userId: req.user!.id, token, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) });
+  sendEmailVerificationEmail(normalizedEmail, token);
+  res.json({ success: true, message: "Email address updated. Please verify your new email address.", emailVerified: false });
 });
 
 router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res: Response): Promise<void> => {

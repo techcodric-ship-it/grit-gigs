@@ -63,7 +63,7 @@ describe("SEO keyword landing pages", () => {
 
   it("sitemap lists landing pages and robots protects private pages", () => {
     const sitemap = read("sitemap.xml");
-    for (const slug of ["barter", "skill-exchange", "skill-swap", "proof-score", "gritscore", "blog"]) {
+    for (const slug of ["gritscore", "blog", "answers", "refer-and-earn"]) {
       expect(sitemap).toContain(`<loc>https://www.gritandgigs.in/${slug}</loc>`);
     }
     expect(sitemap).toContain("<loc>https://www.gritandgigs.in/</loc>");
@@ -81,7 +81,7 @@ describe("AEO/GEO answer-engine layer", () => {
   it("llms.txt and llms-full.txt carry entity facts", () => {
     const llms = read("llms.txt");
     expect(llms).toMatch(/^# Grit&Gigs PULSE/);
-    for (const fact of ["300–900", "₹99", "both sides deliver", "/answers", "/barter", "/gritscore"]) {
+    for (const fact of ["300–900", "₹99", "paid missions", "/answers", "/gritscore", "10%"]) {
       expect(llms).toContain(fact);
     }
     expect(read("llms-full.txt")).toContain("What is skill barter?");
@@ -132,7 +132,7 @@ describe("PULSE SEO rebrand", () => {
     for (const href of ["/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
-    expect(s).toContain("brand-yellow-64");
+    expect(s).toContain("brand-yellow-65");
     expect(s).not.toContain('href="/gritscore"');
     expect(s).not.toContain("brand-yellow-30");
   });
