@@ -7,7 +7,7 @@ const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const js = readFileSync(join(ROOT, "public/pulse/pulse.js"), "utf8");
 const css = readFileSync(join(ROOT, "public/pulse/pulse.css"), "utf8");
 
-describe("evidence lightbox preview (brand-yellow-59)", () => {
+describe("evidence lightbox preview (brand-yellow-60)", () => {
   it("renders evidence files as tap-to-preview cards, not plain open links", () => {
     expect(js).toContain('class="ev-file"');
     expect(js).toContain("Tap to preview");
@@ -31,7 +31,7 @@ describe("evidence lightbox preview (brand-yellow-59)", () => {
   });
 
   it("styles the lightbox and preview cards", () => {
-    expect(css).toContain("Evidence lightbox preview (brand-yellow-59)");
+    expect(css).toContain("Evidence lightbox preview (brand-yellow-60)");
     expect(css).toContain(".ev-lightbox img,.ev-lightbox video");
     expect(css).toContain(".ev-lightbox iframe");
     expect(css).toContain(".ev-file-ico");

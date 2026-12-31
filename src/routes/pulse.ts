@@ -15,6 +15,7 @@ import { barterBonusFor } from "../gritscore/score";
 import { sendPulseTeamInviteEmail, sendWithdrawalEmail, WITHDRAWAL_REFLECT_NOTE } from "../lib/email";
 import { calcWithdrawFee, parseWithdrawAmount, isValidUpiId, normalizeIdempotencyKey } from "../lib/withdrawals";
 import { ggId, ggIdSearchTerm } from "../lib/gg-id";
+import { cleanNotificationText, cleanNotificationRow } from "../lib/notification-text";
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
   myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor, campaignBudget, campaignPaymentSplit };
 
@@ -38,7 +39,7 @@ export function validatePostInput(b: Record<string, unknown>): string | null {
 export function validateMissionInput(b: Record<string, unknown>): string | null {
   if (!b.title || String(b.title).trim().length < 5) return "Mission title is required";
   const reward = Number(b.reward);
-  if (!Number.isInteger(reward) || reward < 10 || reward > 100000) return "Reward must be between Rs 10 and Rs 100000";
+  if (!Number.isInteger(reward) || reward < 10 || reward > 100000) return "Reward must be between ₹10 and ₹100000";
   const slots = Number(b.slots ?? 1);
   if (!Number.isInteger(slots) || slots < 1 || slots > 1000) return "Slots must be 1-1000";
   return null;
@@ -649,7 +650,7 @@ removed_posts AS (
 DELETE FROM pulse_communities WHERE slug IN (SELECT slug FROM target);
 
 -- Fresh start requested 2026-12-31: no fake/test platform data and every
--- wallet starts again at Rs 0. This is deliberately one-time (marker row +
+-- wallet starts again at ₹0. This is deliberately one-time (marker row +
 -- advisory lock): later deploys/API calls must never erase real earnings.
 -- Real user accounts/profiles/auth, legacy barter/GritScore proof and PULSE
 -- settings are preserved. PULSE activity/content, business/mission/payment
@@ -793,7 +794,7 @@ BEGIN
   -- Only fabricated demo accounts are removed; every real user stays.
   DELETE FROM users WHERE email LIKE 'demo+%@example.invalid';
 
-  -- Every remaining real user gets an explicit Rs 0 wallet.
+  -- Every remaining real user gets an explicit ₹0 wallet.
   UPDATE freelance_wallets
      SET balance=0, bonus_balance=0, total_earned=0, total_spent=0,
          total_withdrawn=0, updated_at=now();
@@ -829,7 +830,7 @@ async function notify(userId:string,type:string,title:string,message:string,link
       const pref=await pool.query(`SELECT prefs FROM pulse_settings WHERE user_id=$1`,[userId]);
       if(pref.rows[0] && mergePulseSettings(pref.rows[0].prefs).notifications[cat]===false) return;
     }
-    await pool.query(`INSERT INTO notifications (user_id,type,title,message,link_url) VALUES ($1,$2,$3,$4,$5)`,[userId,type,title,message,linkUrl]);
+    await pool.query(`INSERT INTO notifications (user_id,type,title,message,link_url) VALUES ($1,$2,$3,$4,$5)`,[userId,type,cleanNotificationText(title),cleanNotificationText(message),linkUrl]);
   }catch(e){logger.warn({err:e},"pulse notify");}
 }
 type Db = { query: (q: string, p?: unknown[]) => Promise<{ rows: any[] }> };
@@ -1340,17 +1341,17 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
       await client.query(`UPDATE pulse_missions SET escrow_inr=escrow_inr-$2 WHERE id=$1`,[s.rows[0].mission_id,s.rows[0].reward_inr]);
       await client.query(`INSERT INTO freelance_wallets (user_id,balance,total_earned) VALUES ($1,$2,$2) ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,total_earned=freelance_wallets.total_earned+$2,updated_at=now()`, [s.rows[0].user_id, payout.net]);
       await ledger(client as unknown as Db, { userId: s.rows[0].user_id, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "MISSION_REWARD", amount: payout.net, method: "escrow",
-        note: `Reward Rs ${s.rows[0].reward_inr} - ${payout.pct}% platform fee Rs ${payout.fee} = Rs ${payout.net} for ${s.rows[0].title}`,
+        note: `Reward ₹${s.rows[0].reward_inr} - ${payout.pct}% platform fee ₹${payout.fee} = ₹${payout.net} for ${s.rows[0].title}`,
         metadata: { grossInr: Number(s.rows[0].reward_inr), platformFeeInr: payout.fee, platformFeePct: payout.pct, netInr: payout.net, planTier: plan.tier } });
       await ledger(client as unknown as Db, { userId: null, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "PLATFORM_FEE", amount: payout.fee, method: "escrow",
-        note: `${payout.pct}% platform fee on Rs ${s.rows[0].reward_inr} approved payout for ${s.rows[0].title}`,
+        note: `${payout.pct}% platform fee on ₹${s.rows[0].reward_inr} approved payout for ${s.rows[0].title}`,
         metadata: { grossInr: Number(s.rows[0].reward_inr), platformFeeInr: payout.fee, platformFeePct: payout.pct, netInr: payout.net, planTier: plan.tier, businessUserId: s.rows[0].business_user_id, contributorUserId: s.rows[0].user_id } });
       await ledger(client as unknown as Db, { userId: s.rows[0].business_user_id, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "ESCROW_RELEASE", amount: -Number(s.rows[0].reward_inr), method: "escrow",
-        note: `Escrow released for ${s.rows[0].title}: contributor Rs ${payout.net} + ${payout.pct}% platform fee Rs ${payout.fee}`,
+        note: `Escrow released for ${s.rows[0].title}: contributor ₹${payout.net} + ${payout.pct}% platform fee ₹${payout.fee}`,
         metadata: { grossInr: Number(s.rows[0].reward_inr), platformFeeInr: payout.fee, platformFeePct: payout.pct, netInr: payout.net, planTier: plan.tier } });
     }
     await client.query("COMMIT");
-    await notify(s.rows[0].user_id,approve?"PULSE_APPROVED":"PULSE_REJECTED",approve?"Mission approved":"Mission needs correction",approve?`Rs ${payout.net} credited to your wallet for ${s.rows[0].title} (Rs ${s.rows[0].reward_inr} reward - ${payout.pct}% platform fee Rs ${payout.fee})`:`Your submission for ${s.rows[0].title} was not approved`,"/#wallet");
+    await notify(s.rows[0].user_id,approve?"PULSE_APPROVED":"PULSE_REJECTED",approve?"Mission approved":"Mission needs correction",approve?`₹${payout.net} credited to your wallet for ${s.rows[0].title} (₹${s.rows[0].reward_inr} reward - ${payout.pct}% platform fee ₹${payout.fee})`:`Your submission for ${s.rows[0].title} was not approved`,"/#wallet");
     ok(res, { status: approve ? "APPROVED" : "REJECTED", credited: approve ? payout.net : 0,
       gross: approve ? Number(s.rows[0].reward_inr) : 0, platformFee: approve ? payout.fee : 0, platformFeePct: approve ? payout.pct : 0 });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
@@ -1360,7 +1361,7 @@ router.post("/pulse/wallet/withdraw", authenticate, async (req: Request, res: Re
   const amount = parseWithdrawAmount(req.body?.amount);
   const upi = String(req.body?.upiId ?? "").trim();
   const idem = normalizeIdempotencyKey(req.body?.idempotencyKey);
-  if (amount === null) return res.status(400).json({ success: false, message: "Enter a whole rupee amount (minimum Rs 1)" });
+  if (amount === null) return res.status(400).json({ success: false, message: "Enter a whole rupee amount (minimum ₹1)" });
   if (!isValidUpiId(upi)) return res.status(400).json({ success: false, message: "Valid UPI id is required" });
   if (!(await guard(res))) return;
   const client = await pool.connect();
@@ -1509,7 +1510,7 @@ router.get("/pulse/notifications", authenticate, async (req: Request, res: Respo
   const limit=parseLimit(req.query.limit,50);const offset=Math.max(0,Math.floor(Number(req.query.offset))||0);
   const r=await pool.query(`SELECT id,type,title,message,link_url,is_read,created_at FROM notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 500`,[req.user!.id]);
   const mapped=await Promise.all(r.rows.map(async (n:any)=>{
-    const base={...n,link:n.link_url,target:n.link_url,category:notificationCategory(n.type)};
+    const base={...cleanNotificationRow(n),link:n.link_url,target:n.link_url,category:notificationCategory(n.type)};
     if(n.type==="PULSE_HUB_JOIN_REQUEST"){
       const m=String(n.link_url||"").match(/hub\/([a-z0-9-]+)\/([0-9a-f-]{36})/i);
       const hubSlug=m?.[1] ?? null, actorId=m?.[2] ?? null;
@@ -1899,7 +1900,7 @@ router.post("/pulse/campaigns/:id/pay", authenticate, async (req: Request, res: 
     if (mode === "wallet" && split.razorpayDue > 0) {
       await client.query("ROLLBACK");
       return res.status(400).json({ success: false, code: "INSUFFICIENT_WALLET",
-        message: `Wallet balance Rs ${balance} does not cover the Rs ${split.remaining} due. Pay Rs ${split.razorpayDue} with Razorpay, or top up your wallet.`,
+        message: `Wallet balance ₹${balance} does not cover the ₹${split.remaining} due. Pay ₹${split.razorpayDue} with Razorpay, or top up your wallet.`,
         total, walletBalance: balance, walletReserved: reserved, razorpayDue: split.razorpayDue });
     }
     if (split.walletUse > 0) {
@@ -2899,7 +2900,7 @@ router.get("/pulse/business/billing", authenticate, async (req: Request, res: Re
 });
 router.post("/pulse/business/subscription", authenticate, async (req: Request, res: Response) => {
   const price = subscriptionPrice(req.body?.plan);
-  if (!price) return res.status(400).json({ success: false, message: "Plan must be Business Pro (Rs 999/month) for 30 days" });
+  if (!price) return res.status(400).json({ success: false, message: "Plan must be Business Pro (₹999/month) for 30 days" });
   if (!(await guard(res))) return;
   const profile = await myProfile(req.user!.id);
   if (!profile) return res.status(400).json({ success: false, message: "Create a business profile before subscribing", code: "BUSINESS_PROFILE_REQUIRED" });
@@ -3034,7 +3035,7 @@ async function closeCampaign(campaignId: string, actorId: string): Promise<Close
         });
         if (rz.ok) { gatewayRefunded = true; const refund = await rz.json() as { id?: string };
           refundMethod = walletPart > 0 ? "wallet+razorpay" : "razorpay";
-          note = `Unused escrow refunded${walletPart > 0 ? ` Rs ${walletPart} to wallet and` : ""} Rs ${razorpayPart} via Razorpay${refund.id ? ` (${refund.id})` : ""}`; }
+          note = `Unused escrow refunded${walletPart > 0 ? ` ₹${walletPart} to wallet and` : ""} ₹${razorpayPart} via Razorpay${refund.id ? ` (${refund.id})` : ""}`; }
         else note = "Razorpay refund API failed; credited to wallet instead";
       } catch { note = "Razorpay refund request failed; credited to wallet instead"; }
     } else note = "Razorpay refund unavailable; credited to wallet instead";
@@ -3419,7 +3420,7 @@ router.post("/pulse/admin/disputes/:id/resolve", pulseAdminAuth, async (req: Req
       FROM pulse_disputes d JOIN pulse_submissions s ON s.id=d.submission_id JOIN pulse_missions m ON m.id=s.mission_id WHERE d.id=$1 FOR UPDATE OF d,m`, [req.params.id]);
     if (!d.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Dispute not found" }); }
     if (d.rows[0].status !== "OPEN") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Dispute is already resolved" }); }
-    if (refund > Number(d.rows[0].escrow_inr)) { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: `Refund exceeds remaining escrow of Rs ${d.rows[0].escrow_inr}` }); }
+    if (refund > Number(d.rows[0].escrow_inr)) { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: `Refund exceeds remaining escrow of ₹${d.rows[0].escrow_inr}` }); }
     if (refund > Number(d.rows[0].reward_inr)) { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Refund cannot exceed the mission reward" }); }
     if (refund > 0 && d.rows[0].submission_status === "APPROVED") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Submission already approved and paid; no dispute refund" }); }
     if (refund > 0) {
@@ -3435,7 +3436,7 @@ router.post("/pulse/admin/disputes/:id/resolve", pulseAdminAuth, async (req: Req
     const r = await client.query(`UPDATE pulse_disputes SET status='RESOLVED',resolution=$2,refund_inr=$3,resolved_at=now() WHERE id=$1 RETURNING id,status,resolution,refund_inr`, [req.params.id, resolution, refund]);
     await client.query("COMMIT");
     await audit(pool as unknown as Db, req.user!.id, "DISPUTE_RESOLVED", "DISPUTE", String(req.params.id), { refund, resolution });
-    await notify(d.rows[0].contributor_id, "PULSE_DISPUTE_RESOLVED", "Dispute resolved", refund > 0 ? `Rs ${refund} credited for ${d.rows[0].title}` : `Your dispute on ${d.rows[0].title} was resolved`, "/#wallet");
+    await notify(d.rows[0].contributor_id, "PULSE_DISPUTE_RESOLVED", "Dispute resolved", refund > 0 ? `₹${refund} credited for ${d.rows[0].title}` : `Your dispute on ${d.rows[0].title} was resolved`, "/#wallet");
     if (d.rows[0].business_user_id) await notify(d.rows[0].business_user_id, "PULSE_DISPUTE_RESOLVED", "Dispute resolved", `Dispute on ${d.rows[0].title} resolved`, "/#business");
     ok(res, r.rows[0]);
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
@@ -3547,7 +3548,7 @@ router.post("/pulse/admin/withdrawals/:id/confirm", pulseAdminAuth, async (req: 
     await client.query("COMMIT");
     await audit(pool as unknown as Db, req.user!.id, "WITHDRAWAL_CONFIRMED", "WITHDRAWAL", String(w.rows[0].id), { amount, fee, net });
     await notify(w.rows[0].user_id, "WITHDRAWAL_COMPLETED", "Withdrawal approved",
-      `Rs ${net} has been sent to your UPI ${w.rows[0].upi_id ?? ""}. No withdrawal fee was charged. ${WITHDRAWAL_REFLECT_NOTE}`, "/#wallet");
+      `₹${net} has been sent to your UPI ${w.rows[0].upi_id ?? ""}. No withdrawal fee was charged. ${WITHDRAWAL_REFLECT_NOTE}`, "/#wallet");
     const wu = await pool.query(`SELECT email FROM users WHERE id=$1`, [w.rows[0].user_id]);
     if (wu.rows[0]?.email) void sendWithdrawalEmail(wu.rows[0].email, { status: "approved", amount, netAmount: net, upiId: w.rows[0].upi_id }).catch(() => {});
     ok(res, { id: w.rows[0].id, status: "COMPLETED", amount, fee, netAmount: net });
@@ -3567,11 +3568,11 @@ router.post("/pulse/admin/withdrawals/:id/reject", pulseAdminAuth, async (req: R
     await client.query(`UPDATE freelance_wallets SET balance=balance+$2,total_withdrawn=GREATEST(0,total_withdrawn-$2),updated_at=now() WHERE id=$1`,
       [w.rows[0].wallet_id, amount]);
     await ledger(client as unknown as Db, { userId: w.rows[0].user_id, kind: "WITHDRAWAL_REFUND", amount, method: "upi",
-      reference: w.rows[0].id, note: `Withdrawal rejected by admin, Rs ${amount} returned to wallet` });
+      reference: w.rows[0].id, note: `Withdrawal rejected by admin, ₹${amount} returned to wallet` });
     await client.query("COMMIT");
     await audit(pool as unknown as Db, req.user!.id, "WITHDRAWAL_REJECTED", "WITHDRAWAL", String(w.rows[0].id), { amount });
     await notify(w.rows[0].user_id, "WITHDRAWAL_REJECTED", "Withdrawal returned",
-      `Your withdrawal of Rs ${amount} could not be processed and the amount is back in your wallet.`, "/#wallet");
+      `Your withdrawal of ₹${amount} could not be processed and the amount is back in your wallet.`, "/#wallet");
     ok(res, { id: w.rows[0].id, status: "FAILED", refunded: amount });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
@@ -3607,14 +3608,14 @@ router.post("/pulse/admin/users/:id/wallet-adjust", pulseAdminAuth, async (req: 
     const balance = Number(upd.rows[0].balance);
     await ledger(client as unknown as Db, { userId: String(req.params.id),
       kind: amount > 0 ? "ADMIN_CREDIT" : "ADMIN_DEBIT", amount, method: "admin",
-      note: `Admin ${amount > 0 ? "credit" : "debit"} Rs ${Math.abs(amount)}: ${reason}`,
+      note: `Admin ${amount > 0 ? "credit" : "debit"} ₹${Math.abs(amount)}: ${reason}`,
       metadata: { adminUserId: req.user!.id, reason, balanceAfter: balance, ggId: ggId(String(req.params.id)) } });
     await client.query("COMMIT");
     await audit(pool as unknown as Db, req.user!.id, amount > 0 ? "ADMIN_WALLET_CREDIT" : "ADMIN_WALLET_DEBIT",
       "USER", String(req.params.id), { amount, reason, balanceAfter: balance });
     await notify(String(req.params.id), "WALLET_ADJUSTMENT",
       amount > 0 ? "Wallet credited" : "Wallet debited",
-      `Rs ${Math.abs(amount)} ${amount > 0 ? "added to" : "removed from"} your wallet. Reason: ${reason}. New balance Rs ${balance}.`, "/#wallet");
+      `₹${Math.abs(amount)} ${amount > 0 ? "added to" : "removed from"} your wallet. Reason: ${reason}. New balance ₹${balance}.`, "/#wallet");
     ok(res, { userId: req.params.id, ggId: ggId(String(req.params.id)), amount, balance, reason });
   } catch (e) { await client.query("ROLLBACK").catch(() => {}); throw e; } finally { client.release(); }
 });

@@ -32,8 +32,12 @@ function labelForUrl(url: string): string | null {
   return "Shared a Grit&Gigs link";
 }
 
+const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 export function cleanNotificationText(input: unknown): string {
   let text = String(input ?? "").replace(/\s+/g, " ").trim();
+  // Never show raw record IDs or "Rs" in notifications (brand-yellow-60).
+  text = text.replace(UUID_RE, "").replace(/\bRs\.?\s*(?=[\d])/g, "\u20B9")
+    .replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
   if (!text) return text;
 
   let sharedLabel: string | null = null;
