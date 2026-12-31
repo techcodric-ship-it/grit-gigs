@@ -115,6 +115,7 @@ export const pulseCampaignsTable = pgTable("pulse_campaigns", {
   budgetInr: real("budget_inr").default(0).notNull(),
   status: text("status").default("ACTIVE").notNull(),
   paymentStatus: text("payment_status").default("UNPAID").notNull(),
+  walletReservedInr: real("wallet_reserved_inr").default(0).notNull(),
   businessProfileId: uuid("business_profile_id"),
   closedAt: timestamp("closed_at"),
   refundedInr: real("refunded_inr").default(0).notNull(),

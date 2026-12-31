@@ -10,13 +10,13 @@ import multer from "multer";
 import { computeGritScore, verifyRazorpaySignature, notificationCategory, NOTIFICATION_FILTERS,
   missionTabFilter, myMissionStatuses, COMMUNITY_TABS, EXPLORE_TABS, ASK_SORTS, LEADERBOARD_PERIODS,
   LEADERBOARD_SCOPES, SAVED_TYPES, SEARCH_TYPES, deriveSlots, ledgerTransaction, gritMetrics,
-  validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor } from "../lib/pulse-core";
+  validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor, campaignBudget, campaignPaymentSplit } from "../lib/pulse-core";
 import { barterBonusFor } from "../gritscore/score";
 import { sendPulseTeamInviteEmail, sendWithdrawalEmail, WITHDRAWAL_REFLECT_NOTE } from "../lib/email";
 import { calcWithdrawFee, parseWithdrawAmount, isValidUpiId, normalizeIdempotencyKey } from "../lib/withdrawals";
 import { ggId, ggIdSearchTerm } from "../lib/gg-id";
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
-  myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor };
+  myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor, campaignBudget, campaignPaymentSplit };
 
 // Grit&Gigs PULSE backend: communities, posts, votes, comments, missions,
 // submissions, business campaigns, wallet withdrawal. Tables are created
@@ -547,6 +547,7 @@ CREATE TABLE IF NOT EXISTS pulse_payments (id UUID PRIMARY KEY DEFAULT gen_rando
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS escrow_inr REAL NOT NULL DEFAULT 0;
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'UNPAID';
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'UNPAID';
+ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS wallet_reserved_inr REAL NOT NULL DEFAULT 0;
 DELETE FROM pulse_post_votes a USING pulse_post_votes b WHERE a.ctid<b.ctid AND a.post_id=b.post_id AND a.user_id=b.user_id;
 DELETE FROM pulse_post_likes a USING pulse_post_likes b WHERE a.ctid<b.ctid AND a.post_id=b.post_id AND a.user_id=b.user_id;
 DELETE FROM pulse_community_members a USING pulse_community_members b WHERE a.ctid<b.ctid AND a.community_slug=b.community_slug AND a.user_id=b.user_id;
@@ -556,6 +557,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS pulse_post_likes_post_user_uidx ON pulse_post_
 CREATE UNIQUE INDEX IF NOT EXISTS pulse_members_slug_user_uidx ON pulse_community_members(community_slug,user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS pulse_submissions_mission_user_uidx ON pulse_submissions(mission_id,user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS pulse_payments_gateway_payment_uidx ON pulse_payments(gateway_payment_id) WHERE gateway_payment_id IS NOT NULL;
+DELETE FROM pulse_payments a USING pulse_payments b WHERE a.campaign_id=b.campaign_id AND a.method='razorpay' AND b.method='razorpay' AND a.status='PENDING' AND b.status='PENDING' AND a.created_at<b.created_at;
+CREATE UNIQUE INDEX IF NOT EXISTS pulse_payments_one_pending_razorpay_idx ON pulse_payments(campaign_id) WHERE method='razorpay' AND status='PENDING';
 
 ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS creator_id UUID REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
@@ -1213,7 +1216,7 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
      campaignType === "Field (On-site)" ? `${(typeCfg.config as any).placeName}, ${(typeCfg.config as any).area}` : String(req.body.location ?? "Online").trim().slice(0, 120) || "Online",
      deadline, minGrit, campaignType, JSON.stringify(typeCfg.config)],
   );
-  const budget = Number(req.body.reward) * Number(req.body.slots ?? 1);
+  const budget = campaignBudget(req.body.reward, req.body.slots ?? 1);
   const c=await client.query(`INSERT INTO pulse_campaigns (business_user_id,mission_id,name,budget_inr,status,payment_status,business_profile_id) VALUES ($1,$2,$3,$4,'PENDING_PAYMENT','UNPAID',$5) RETURNING id`, [req.user!.id, m.rows[0].id, String(req.body.title).trim(), budget, profile.id]);
   await client.query("COMMIT");
   ok(res, { ...m.rows[0], campaignId:c.rows[0].id, budget, slots:Number(req.body.slots), paymentRequired:true, businessProfile:{id:profile.id,brandName:profile.brand_name,verificationStatus:profile.verification_status}, razorpayConfigured:!!(process.env.RAZORPAY_KEY_ID&&process.env.RAZORPAY_KEY_SECRET) && !razorpayKeyBlocked(process.env.RAZORPAY_KEY_ID, process.env.NODE_ENV) });
@@ -1247,17 +1250,42 @@ router.post("/pulse/missions/:id/accept", authenticate, async (req: Request, res
 
 router.post("/pulse/missions/:id/submit", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const mission = await pool.query(`SELECT campaign_type,type_config FROM pulse_missions WHERE id=$1`, [req.params.id]);
+  const mission = await pool.query(`SELECT campaign_type,type_config,status,deadline FROM pulse_missions WHERE id=$1`, [req.params.id]);
   if (!mission.rows[0]) return res.status(404).json({ success: false, message: "Mission not found" });
+  if (mission.rows[0].status !== "OPEN") return res.status(409).json({ success: false, message: "Mission is closed" });
+  if (mission.rows[0].deadline && new Date(mission.rows[0].deadline) <= new Date())
+    return res.status(409).json({ success: false, message: "Mission deadline has passed" });
   const files = Array.isArray(req.body?.files) ? req.body.files.filter((f: unknown) => evidenceFileAllowed(f)).slice(0, 10) : [];
   const checked = validateSubmissionEvidence(normalizeCampaignType(mission.rows[0].campaign_type),
     mission.rows[0].type_config ?? {}, req.body ?? {}, files);
   if (checked.error) return res.status(400).json({ success: false, message: checked.error });
-  const r = await pool.query(
-    `UPDATE pulse_submissions SET status='IN_REVIEW',evidence=$3,updated_at=now() WHERE mission_id=$1 AND user_id=$2 AND status IN ('ACCEPTED','REJECTED') RETURNING id,status`,
-    [req.params.id, req.user!.id, JSON.stringify(checked.evidence)],
-  );
-  if (!r.rows[0]) return res.status(409).json({ success: false, message: "Mission is not open for evidence submission" });
+  const client = await pool.connect();
+  let submitted: any = null;
+  try {
+    await client.query("BEGIN");
+    const m = await client.query(`SELECT status,deadline,slots,slots_filled FROM pulse_missions WHERE id=$1 FOR UPDATE`, [req.params.id]);
+    if (!m.rows[0] || m.rows[0].status !== "OPEN" || (m.rows[0].deadline && new Date(m.rows[0].deadline) <= new Date())) {
+      await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Mission is closed" });
+    }
+    const sub = await client.query(`SELECT id,status FROM pulse_submissions WHERE mission_id=$1 AND user_id=$2 FOR UPDATE`,
+      [req.params.id, req.user!.id]);
+    if (!sub.rows[0] || !["ACCEPTED", "REJECTED"].includes(sub.rows[0].status)) {
+      await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Mission is not open for evidence submission" });
+    }
+    if (sub.rows[0].status === "REJECTED") {
+      // Rejection freed the slot; resubmitting must claim one again.
+      if (Number(m.rows[0].slots_filled) >= Number(m.rows[0].slots)) {
+        await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Mission slots full" });
+      }
+      await client.query(`UPDATE pulse_missions SET slots_filled=slots_filled+1 WHERE id=$1`, [req.params.id]);
+    }
+    const r = await client.query(
+      `UPDATE pulse_submissions SET status='IN_REVIEW',evidence=$3,updated_at=now() WHERE id=$1 AND user_id=$2 RETURNING id,status`,
+      [sub.rows[0].id, req.user!.id, JSON.stringify(checked.evidence)]);
+    submitted = r.rows[0];
+    await client.query("COMMIT");
+  } catch (e) { try { await client.query("ROLLBACK"); } catch { /* committed */ } throw e; } finally { client.release(); }
+  const r = { rows: submitted ? [submitted] : [] };
   const biz=await pool.query(`SELECT business_user_id,title FROM pulse_missions WHERE id=$1`,[req.params.id]);
   if(biz.rows[0]?.business_user_id) await notify(biz.rows[0].business_user_id,"PULSE_SUBMISSION","New mission submission",`Evidence submitted for ${biz.rows[0].title}`,"/#business");
   ok(res, r.rows[0]);
@@ -1272,7 +1300,9 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
     const s = await client.query(`SELECT s.user_id,s.status,s.evidence,m.reward_inr,m.escrow_inr,m.business_user_id,m.id AS mission_id,m.title,m.campaign_type FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.id=$1 FOR UPDATE OF s,m`, [req.params.id]);
     if (!s.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Submission not found" }); }
     if (s.rows[0].status !== "IN_REVIEW") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Only submissions in review can be reviewed" }); }
-    if (req.user!.role!=="ADMIN" && s.rows[0].business_user_id!==req.user!.id) { await client.query("ROLLBACK"); return res.status(403).json({ success: false, message: "Only the business or admin can review" }); }
+    const reviewerRole = req.user!.role === "ADMIN" ? "ADMIN"
+      : await teamRoleForBusiness(req.user!.id, s.rows[0].business_user_id, client as unknown as Db);
+    if (!["OWNER", "REVIEWER", "ADMIN"].includes(reviewerRole ?? "")) { await client.query("ROLLBACK"); return res.status(403).json({ success: false, message: "Only the business owner, a reviewer or an admin can review" }); }
     if (approve) { const cerr = validateApprovalChecklist(normalizeCampaignType(s.rows[0].campaign_type), req.body?.checklist);
       if (cerr) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: cerr }); } }
     if (approve && Number(s.rows[0].escrow_inr) < Number(s.rows[0].reward_inr)) { await client.query("ROLLBACK"); return res.status(402).json({ success: false, message: "Campaign escrow is not funded. Business payment is required before approval." }); }
@@ -1657,20 +1687,48 @@ router.get("/pulse/my-missions/summary", authenticate, async (req: Request, res:
     FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1`,[req.user!.id]);
   ok(res,r.rows[0]);
 });
+/** Team access: OWNER, or the member's role (MEMBER view, REVIEWER review,
+ * ADMIN manage) for the business that owns a campaign/mission. */
+async function teamRoleForBusiness(userId: string, ownerId: string, db: Db = pool as unknown as Db): Promise<string | null> {
+  if (userId === ownerId) return "OWNER";
+  const r = await db.query(`SELECT t.role FROM pulse_business_team t
+    JOIN pulse_business_profiles p ON p.id=t.business_profile_id
+    WHERE t.user_id=$1 AND p.owner_user_id=$2 LIMIT 1`, [userId, ownerId]);
+  return r.rows[0]?.role ?? null;
+}
+async function accessibleBusinessOwnerIds(userId: string): Promise<string[]> {
+  const r = await pool.query(`SELECT owner_user_id FROM pulse_business_profiles WHERE owner_user_id=$1
+    UNION SELECT p.owner_user_id FROM pulse_business_team t
+      JOIN pulse_business_profiles p ON p.id=t.business_profile_id WHERE t.user_id=$1`, [userId]);
+  return [...new Set([userId, ...r.rows.map((x: any) => x.owner_user_id)])];
+}
 router.get("/pulse/business/campaigns", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT c.id,c.name,c.budget_inr,c.status,c.payment_status,c.created_at,c.closed_at,c.refunded_inr,m.id AS mission_id,m.title,m.description,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.location,m.category,m.deadline,m.campaign_type,m.type_config,m.status AS mission_status,
+  const r=await pool.query(`SELECT c.id,c.business_user_id,c.name,c.budget_inr,c.status,c.payment_status,COALESCE(c.wallet_reserved_inr,0) AS wallet_reserved_inr,GREATEST(0,c.budget_inr-COALESCE(c.wallet_reserved_inr,0)) AS razorpay_due_inr,c.created_at,c.closed_at,c.refunded_inr,m.id AS mission_id,m.title,m.description,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.location,m.category,m.deadline,m.campaign_type,m.type_config,m.status AS mission_status,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id) submissions,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='IN_REVIEW') in_review,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='APPROVED') approved,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='REJECTED') rejected
-   FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.business_user_id=$1 ORDER BY c.created_at DESC`,[req.user!.id]);
-  ok(res,r.rows.map((c:any)=>({...c,progressPct:c.slots>0?Math.min(100,Math.round((c.approved/c.slots)*100)):0,
+   FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id
+   WHERE c.business_user_id=$1 OR EXISTS (SELECT 1 FROM pulse_business_team t
+     JOIN pulse_business_profiles p ON p.id=t.business_profile_id
+     WHERE t.user_id=$1 AND p.owner_user_id=c.business_user_id)
+   ORDER BY c.created_at DESC`,[req.user!.id]);
+  const roles = new Map<string,string>();
+  for (const c of r.rows) if (!roles.has(c.business_user_id)) roles.set(c.business_user_id, await teamRoleForBusiness(req.user!.id, c.business_user_id) ?? "MEMBER");
+  ok(res,r.rows.map((c:any)=>({...c,my_role:roles.get(c.business_user_id),is_owner:c.business_user_id===req.user!.id,progressPct:c.slots>0?Math.min(100,Math.round((c.approved/c.slots)*100)):0,
     spentInr:c.approved*Number(c.reward_inr??0)})));
 });
 router.get("/pulse/business/submissions", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id,s.mission_id,s.status,s.evidence,s.created_at,m.title,m.reward_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE m.business_user_id=$1 ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
+  const r=await pool.query(`SELECT s.id,s.mission_id,s.status,s.evidence,s.created_at,m.title,m.business_user_id,m.reward_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id
+   WHERE m.business_user_id=$1 OR EXISTS (SELECT 1 FROM pulse_business_team t
+     JOIN pulse_business_profiles p ON p.id=t.business_profile_id
+     WHERE t.user_id=$1 AND p.owner_user_id=m.business_user_id)
+   ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
+  const subRoles = new Map<string,string>();
+  for (const row of r.rows) if (!subRoles.has(row.business_user_id)) subRoles.set(row.business_user_id, await teamRoleForBusiness(req.user!.id, row.business_user_id) ?? "MEMBER");
+  for (const row of r.rows) row.my_role = subRoles.get(row.business_user_id);
   const rows=withEvidence(r.rows);
   ok(res,rows.map((row:any)=>({...row,survey_results:row.campaign_type==="Survey"
     ?surveyResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id).map((x:any)=>x.evidence)):null,
@@ -1719,18 +1777,36 @@ router.get("/pulse/admin/overview", pulseAdminAuth, async (_req: Request, res: R
     recentWithdrawals: recentWithdrawals.rows, recentLedger: recentLedger.rows });
 });
 
-// ---- Business payment: Razorpay order + verify, or wallet escrow ----
-async function markCampaignPaid(campaignId:string,method:string,paymentId:string|null){
+// ---- Business payment: wallet-first escrow, Razorpay only for shortfall ----
+// Create-and-pay used to open Razorpay for the full budget even when the
+// wallet already held enough money. Now the wallet is debited first (full
+// amount when it covers the budget, otherwise whatever balance exists is
+// reserved into escrow) and Razorpay is opened only for the remaining due.
+async function markCampaignPaid(campaignId:string,method:string,paymentId:string|null,gatewayOrderId?:string|null){
   const client=await pool.connect();
   try{
     await client.query("BEGIN");
-    const c=await client.query(`SELECT c.id,c.mission_id,c.budget_inr,c.payment_status,c.business_user_id FROM pulse_campaigns c WHERE c.id=$1 FOR UPDATE`,[campaignId]);
+    const c=await client.query(`SELECT c.id,c.mission_id,c.budget_inr,c.payment_status,c.business_user_id,COALESCE(c.wallet_reserved_inr,0) AS wallet_reserved_inr FROM pulse_campaigns c WHERE c.id=$1 FOR UPDATE`,[campaignId]);
     if(!c.rows[0]){await client.query("ROLLBACK");return null;}
     if(c.rows[0].payment_status==="PAID"){await client.query("COMMIT");return c.rows[0];}
+    // Escrow grows by THIS payment's amount only. The wallet portion of a
+    // split payment is already in escrow, so adding the full budget here
+    // would double-count it.
+    let amount = Math.max(0, Number(c.rows[0].budget_inr) - Number(c.rows[0].wallet_reserved_inr || 0));
+    if (method === "razorpay") {
+      const pay = await client.query(
+        `SELECT id,amount_inr FROM pulse_payments WHERE campaign_id=$1 AND method='razorpay' AND status='PENDING'
+          AND ($2::text IS NULL OR gateway_order_id=$2) ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+        [campaignId, gatewayOrderId ?? null]);
+      if (pay.rows[0]) {
+        amount = Number(pay.rows[0].amount_inr);
+        await client.query(`UPDATE pulse_payments SET status='PAID',gateway_payment_id=COALESCE($2,gateway_payment_id),updated_at=now() WHERE id=$1`,
+          [pay.rows[0].id, paymentId]);
+      }
+    }
     await client.query(`UPDATE pulse_campaigns SET status='ACTIVE',payment_status='PAID' WHERE id=$1`,[campaignId]);
-    await client.query(`UPDATE pulse_missions SET status='OPEN',payment_status='PAID',escrow_inr=escrow_inr+$2 WHERE id=$1`,[c.rows[0].mission_id,c.rows[0].budget_inr]);
-    await client.query(`UPDATE pulse_payments SET status='PAID',gateway_payment_id=COALESCE($3,gateway_payment_id),updated_at=now() WHERE campaign_id=$1 AND method=$2 AND status='PENDING'`,[campaignId,method,paymentId]);
-    await ledger(client as unknown as Db, { userId: c.rows[0].business_user_id, campaignId, missionId: c.rows[0].mission_id, kind: method === "razorpay" ? "RAZORPAY_ESCROW_IN" : "CAMPAIGN_ESCROW_IN", amount: Number(c.rows[0].budget_inr), method, reference: paymentId, note: "Campaign escrow funded" });
+    await client.query(`UPDATE pulse_missions SET status='OPEN',payment_status='PAID',escrow_inr=escrow_inr+$2 WHERE id=$1`,[c.rows[0].mission_id,amount]);
+    await ledger(client as unknown as Db, { userId: c.rows[0].business_user_id, campaignId, missionId: c.rows[0].mission_id, kind: method === "razorpay" ? "RAZORPAY_ESCROW_IN" : "CAMPAIGN_ESCROW_IN", amount, method, reference: paymentId, note: "Campaign escrow funded", metadata: { budgetInr: Number(c.rows[0].budget_inr), walletInr: Number(c.rows[0].wallet_reserved_inr || 0), razorpayInr: method === "razorpay" ? amount : 0 } });
     await client.query("COMMIT");
     return c.rows[0];
   }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
@@ -1740,46 +1816,169 @@ async function publishGate(userId: string, excludeCampaignId: string, db: Db = p
   const r = await db.query(`SELECT COUNT(*)::int AS n FROM pulse_campaigns WHERE business_user_id=$1 AND status='ACTIVE' AND id<>$2`, [userId, excludeCampaignId]);
   return { plan, active: Number(r.rows[0]?.n ?? 0), blocked: publishLimitReached(plan.tier, Number(r.rows[0]?.n ?? 0)) };
 }
+/** Return a reserved wallet portion to the business wallet (checkout
+ * cancelled / Razorpay order could not be created). Idempotent: only a
+ * campaign that is not PAID and still holds a reservation is refunded. */
+async function releaseWalletReservation(campaignId: string, userId: string, onlyNewInr?: number) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const c = await client.query(`SELECT id,mission_id,business_user_id,payment_status,COALESCE(wallet_reserved_inr,0) AS wallet_reserved_inr
+      FROM pulse_campaigns WHERE id=$1 AND business_user_id=$2 FOR UPDATE`, [campaignId, userId]);
+    if (!c.rows[0] || c.rows[0].payment_status === "PAID") { await client.query("ROLLBACK"); return 0; }
+    const reserved = Number(c.rows[0].wallet_reserved_inr || 0);
+    const refund = Math.min(reserved, onlyNewInr === undefined ? reserved : Math.max(0, onlyNewInr));
+    if (refund <= 0) { await client.query("ROLLBACK"); return 0; }
+    const left = Math.round((reserved - refund) * 100) / 100;
+    await client.query(`INSERT INTO freelance_wallets (user_id,balance) VALUES ($1,$2)
+      ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,total_spent=GREATEST(0,freelance_wallets.total_spent-$2),updated_at=now()`,
+      [userId, refund]);
+    await client.query(`UPDATE pulse_missions SET escrow_inr=GREATEST(0,escrow_inr-$2),
+      payment_status=CASE WHEN $3::real>0 THEN 'PARTIAL' ELSE 'UNPAID' END WHERE id=$1`, [c.rows[0].mission_id, refund, left]);
+    await client.query(`UPDATE pulse_campaigns SET wallet_reserved_inr=$2,
+      payment_status=CASE WHEN $2::real>0 THEN 'PARTIAL' ELSE 'UNPAID' END WHERE id=$1`, [campaignId, left]);
+    if (left <= 0) {
+      await client.query(`UPDATE pulse_payments SET status='REFUNDED',updated_at=now()
+        WHERE campaign_id=$1 AND method='wallet' AND status='PAID'`, [campaignId]);
+      await client.query(`UPDATE pulse_payments SET status='CANCELLED',updated_at=now()
+        WHERE campaign_id=$1 AND method='razorpay' AND status='PENDING'`, [campaignId]);
+    }
+    await ledger(client as unknown as Db, { userId, campaignId, missionId: c.rows[0].mission_id,
+      kind: "CAMPAIGN_WALLET_REFUND", amount: refund, method: "wallet",
+      note: "Campaign wallet payment returned (checkout not completed)" });
+    await client.query("COMMIT");
+    return refund;
+  } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+}
 router.post("/pulse/campaigns/:id/pay", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const c=await pool.query(`SELECT id,mission_id,budget_inr,payment_status FROM pulse_campaigns WHERE id=$1 AND business_user_id=$2`,[req.params.id,req.user!.id]);
-  if(!c.rows[0]) return res.status(404).json({success:false,message:"Campaign not found"});
-  if(c.rows[0].payment_status==="PAID") return ok(res,{paid:true});
-  const gate0 = await publishGate(req.user!.id, c.rows[0].id);
-  if (gate0.blocked) return res.status(403).json({ success: false, code: "PLAN_LIMIT",
-    message: `Your ${gate0.plan.isPro ? "Business Pro" : "Free"} plan allows ${gate0.plan.limits.activeCampaigns} active published campaigns. Close one or upgrade to Business Pro in Business > Billing to publish more.` });
-  const amount=Number(c.rows[0].budget_inr);
-  if(req.body?.method==="wallet"){
-    const client=await pool.connect();
-    try{
-      await client.query("BEGIN");
-      const cc=await client.query(`SELECT id,mission_id,budget_inr,payment_status FROM pulse_campaigns WHERE id=$1 AND business_user_id=$2 FOR UPDATE`,[c.rows[0].id,req.user!.id]);
-      if(!cc.rows[0]){await client.query("ROLLBACK");return res.status(404).json({success:false,message:"Campaign not found"});}
-      if(cc.rows[0].payment_status==="PAID"){await client.query("COMMIT");return ok(res,{paid:true});}
-      const gateW = await publishGate(req.user!.id, cc.rows[0].id, client as unknown as Db);
-      if (gateW.blocked) { await client.query("ROLLBACK"); return res.status(403).json({ success: false, code: "PLAN_LIMIT", message: `Active campaign limit reached (${gateW.plan.limits.activeCampaigns}). Close one or upgrade to Business Pro in Business > Billing.` }); }
-      const amt=Number(cc.rows[0].budget_inr);
-      const w=await client.query(`SELECT id,balance FROM freelance_wallets WHERE user_id=$1 FOR UPDATE`,[req.user!.id]);
-      if(!w.rows[0]||Number(w.rows[0].balance)<amt){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Insufficient wallet balance. Top up or pay with Razorpay."});}
-      const debit=await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_spent=total_spent+$2,updated_at=now() WHERE id=$1 AND balance>=$2`,[w.rows[0].id,amt]);
-      if(!debit.rowCount){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Insufficient wallet balance. Top up or pay with Razorpay."});}
-      await client.query(`INSERT INTO pulse_payments (campaign_id,mission_id,business_user_id,amount_inr,method,status) VALUES ($1,$2,$3,$4,'wallet','PAID')`,[cc.rows[0].id,cc.rows[0].mission_id,req.user!.id,amt]);
-      await ledger(client as unknown as Db, { userId: req.user!.id, campaignId: cc.rows[0].id, missionId: cc.rows[0].mission_id, kind: "CAMPAIGN_WALLET_PAY", amount: -amt, method: "wallet", note: "Campaign paid from wallet into escrow" });
-      await client.query(`UPDATE pulse_campaigns SET status='ACTIVE',payment_status='PAID' WHERE id=$1`,[cc.rows[0].id]);
-      await client.query(`UPDATE pulse_missions SET status='OPEN',payment_status='PAID',escrow_inr=escrow_inr+$2 WHERE id=$1`,[cc.rows[0].mission_id,amt]);
+  const mode = ["wallet", "razorpay"].includes(String(req.body?.method)) ? String(req.body.method) : "auto";
+  const client = await pool.connect();
+  let plan: { campaignId: string; missionId: string; total: number; walletUse: number; walletTotal: number;
+    razorpayDue: number; paymentRowId: string | null; existingOrderId: string | null } | null = null;
+  try {
+    await client.query("BEGIN");
+    const c = await client.query(`SELECT id,mission_id,budget_inr,payment_status,status,COALESCE(wallet_reserved_inr,0) AS wallet_reserved_inr
+      FROM pulse_campaigns WHERE id=$1 AND business_user_id=$2 FOR UPDATE`, [req.params.id, req.user!.id]);
+    if (!c.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Campaign not found" }); }
+    if (c.rows[0].payment_status === "PAID") { await client.query("COMMIT"); return ok(res, { paid: true, total: Number(c.rows[0].budget_inr), walletUsed: Number(c.rows[0].wallet_reserved_inr || 0), razorpayAmount: 0 }); }
+    if (c.rows[0].status === "CLOSED") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Campaign is closed" }); }
+    const gate = await publishGate(req.user!.id, c.rows[0].id, client as unknown as Db);
+    if (gate.blocked) { await client.query("ROLLBACK"); return res.status(403).json({ success: false, code: "PLAN_LIMIT",
+      message: `Your ${gate.plan.isPro ? "Business Pro" : "Free"} plan allows ${gate.plan.limits.activeCampaigns} active published campaigns. Close one or upgrade to Business Pro in Business > Billing to publish more.` }); }
+    await client.query(`INSERT INTO freelance_wallets (user_id,balance) VALUES ($1,0) ON CONFLICT (user_id) DO NOTHING`, [req.user!.id]);
+    const w = await client.query(`SELECT id,balance FROM freelance_wallets WHERE user_id=$1 FOR UPDATE`, [req.user!.id]);
+    const balance = Number(w.rows[0]?.balance ?? 0);
+    const total = Number(c.rows[0].budget_inr);
+    const reserved = Number(c.rows[0].wallet_reserved_inr || 0);
+    // auto = wallet first; wallet = wallet only; razorpay = no new wallet debit.
+    const split = campaignPaymentSplit(total, mode === "razorpay" ? 0 : balance, reserved);
+    if (mode === "wallet" && split.razorpayDue > 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ success: false, code: "INSUFFICIENT_WALLET",
+        message: `Wallet balance Rs ${balance} does not cover the Rs ${split.remaining} due. Pay Rs ${split.razorpayDue} with Razorpay, or top up your wallet.`,
+        total, walletBalance: balance, walletReserved: reserved, razorpayDue: split.razorpayDue });
+    }
+    if (split.walletUse > 0) {
+      const debit = await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_spent=total_spent+$2,updated_at=now()
+        WHERE id=$1 AND balance>=$2`, [w.rows[0].id, split.walletUse]);
+      if (!debit.rowCount) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: "Insufficient wallet balance" }); }
+      await client.query(`INSERT INTO pulse_payments (campaign_id,mission_id,business_user_id,amount_inr,method,status)
+        VALUES ($1,$2,$3,$4,'wallet','PAID')`, [c.rows[0].id, c.rows[0].mission_id, req.user!.id, split.walletUse]);
+      await ledger(client as unknown as Db, { userId: req.user!.id, campaignId: c.rows[0].id, missionId: c.rows[0].mission_id,
+        kind: "CAMPAIGN_WALLET_PAY", amount: -split.walletUse, method: "wallet",
+        note: split.razorpayDue > 0 ? "Campaign paid partly from wallet into escrow" : "Campaign paid from wallet into escrow",
+        metadata: { budgetInr: total, walletInr: split.walletTotal, razorpayDueInr: split.razorpayDue } });
+      await client.query(`UPDATE pulse_missions SET escrow_inr=escrow_inr+$2 WHERE id=$1`, [c.rows[0].mission_id, split.walletUse]);
+    }
+    if (split.razorpayDue <= 0) {
+      await client.query(`UPDATE pulse_campaigns SET status='ACTIVE',payment_status='PAID',wallet_reserved_inr=$2 WHERE id=$1`, [c.rows[0].id, split.walletTotal]);
+      await client.query(`UPDATE pulse_missions SET status='OPEN',payment_status='PAID' WHERE id=$1`, [c.rows[0].mission_id]);
+      await client.query(`UPDATE pulse_payments SET status='CANCELLED',updated_at=now()
+        WHERE campaign_id=$1 AND method='razorpay' AND status='PENDING'`, [c.rows[0].id]);
       await client.query("COMMIT");
-      return ok(res,{paid:true,method:"wallet",amount:amt});
-    }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
+      return ok(res, { paid: true, method: "wallet", amount: total, total,
+        walletUsed: split.walletTotal, walletBalance: Math.round((balance - split.walletUse) * 100) / 100, razorpayAmount: 0 });
+    }
+    // Shortfall: reserve the wallet portion, claim the single pending
+    // Razorpay payment row, then create/reuse the gateway order outside tx.
+    await client.query(`UPDATE pulse_campaigns SET payment_status='PARTIAL',wallet_reserved_inr=$2 WHERE id=$1`, [c.rows[0].id, split.walletTotal]);
+    await client.query(`UPDATE pulse_missions SET payment_status='PARTIAL' WHERE id=$1`, [c.rows[0].mission_id]);
+    const pending = await client.query(`SELECT id,amount_inr,gateway_order_id FROM pulse_payments
+      WHERE campaign_id=$1 AND method='razorpay' AND status='PENDING' ORDER BY created_at DESC LIMIT 1 FOR UPDATE`, [c.rows[0].id]);
+    let paymentRowId: string | null = null, existingOrderId: string | null = null;
+    if (pending.rows[0] && Math.round(Number(pending.rows[0].amount_inr) * 100) === Math.round(split.razorpayDue * 100)) {
+      paymentRowId = pending.rows[0].id; existingOrderId = pending.rows[0].gateway_order_id ?? null;
+    } else {
+      if (pending.rows[0]) await client.query(`UPDATE pulse_payments SET status='CANCELLED',updated_at=now() WHERE id=$1`, [pending.rows[0].id]);
+      const ins = await client.query(`INSERT INTO pulse_payments (campaign_id,mission_id,business_user_id,amount_inr,method,status)
+        VALUES ($1,$2,$3,$4,'razorpay','PENDING') RETURNING id`, [c.rows[0].id, c.rows[0].mission_id, req.user!.id, split.razorpayDue]);
+      paymentRowId = ins.rows[0].id;
+    }
+    plan = { campaignId: c.rows[0].id, missionId: c.rows[0].mission_id, total,
+      walletUse: split.walletUse, walletTotal: split.walletTotal, razorpayDue: split.razorpayDue,
+      paymentRowId, existingOrderId };
+    await client.query("COMMIT");
+  } catch (e) { try { await client.query("ROLLBACK"); } catch { /* committed */ } throw e; } finally { client.release(); }
+  if (!plan) return res.status(500).json({ success: false, message: "Payment could not start" });
+  const keyId = process.env.RAZORPAY_KEY_ID, secret = process.env.RAZORPAY_KEY_SECRET;
+  const fail = async (status: number, message: string, code?: string) => {
+    // Give back only the wallet money reserved by THIS attempt.
+    if (plan!.walletUse > 0) await releaseWalletReservation(plan!.campaignId, req.user!.id, plan!.walletUse).catch(() => 0);
+    else if (plan!.paymentRowId && !plan!.existingOrderId)
+      await pool.query(`UPDATE pulse_payments SET status='CANCELLED',updated_at=now() WHERE id=$1 AND status='PENDING' AND gateway_order_id IS NULL`, [plan!.paymentRowId]).catch(() => undefined);
+    return res.status(status).json({ success: false, message, ...(code ? { code } : {}),
+      total: plan!.total, walletUsed: plan!.walletTotal - plan!.walletUse, razorpayDue: plan!.razorpayDue });
+  };
+  if (!keyId || !secret) return fail(503, "Razorpay is not configured on the server. Top up your wallet to pay the full amount from wallet.");
+  if (razorpayKeyBlocked(keyId, process.env.NODE_ENV)) return fail(503, "Live Razorpay keys are blocked outside production. Use test keys or pay from wallet.", "RAZORPAY_LIVE_KEY_BLOCKED");
+  if (plan.existingOrderId)
+    return ok(res, { paid: false, orderId: plan.existingOrderId, keyId, amount: plan.razorpayDue,
+      total: plan.total, walletUsed: plan.walletTotal, razorpayAmount: plan.razorpayDue });
+  if (!plan.paymentRowId) return fail(409, "A payment for this campaign is already starting. Try again in a moment.");
+  const auth = Buffer.from(`${keyId}:${secret}`).toString("base64");
+  let order: { id: string };
+  try {
+    const rz = await fetch("https://api.razorpay.com/v1/orders", { method: "POST",
+      headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: Math.round(plan.razorpayDue * 100), currency: "INR",
+        receipt: `pulse_${plan.campaignId.slice(0, 8)}_${Date.now()}`, notes: { campaignId: plan.campaignId } }) });
+    if (!rz.ok) return fail(502, "Razorpay order failed");
+    order = await rz.json() as { id: string };
+  } catch { return fail(502, "Razorpay order failed"); }
+  const upd = await pool.query(`UPDATE pulse_payments SET gateway_order_id=$2,updated_at=now()
+    WHERE id=$1 AND status='PENDING' RETURNING id`, [plan.paymentRowId, order.id]);
+  if (!upd.rows[0]) return fail(409, "This payment was cancelled. Start payment again.");
+  ok(res, { paid: false, orderId: order.id, keyId, amount: plan.razorpayDue,
+    total: plan.total, walletUsed: plan.walletTotal, razorpayAmount: plan.razorpayDue });
+});
+router.post("/pulse/campaigns/:id/pay/cancel", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const c = await pool.query(`SELECT id,payment_status,COALESCE(wallet_reserved_inr,0) AS wallet_reserved_inr
+    FROM pulse_campaigns WHERE id=$1 AND business_user_id=$2`, [req.params.id, req.user!.id]);
+  if (!c.rows[0]) return res.status(404).json({ success: false, message: "Campaign not found" });
+  if (c.rows[0].payment_status === "PAID") return res.status(409).json({ success: false, message: "Campaign is already paid" });
+  // Never release the wallet portion if the Razorpay shortfall was actually
+  // captured but verification has not landed yet.
+  const pending = await pool.query(`SELECT gateway_order_id FROM pulse_payments
+    WHERE campaign_id=$1 AND method='razorpay' AND status='PENDING' AND gateway_order_id IS NOT NULL
+    ORDER BY created_at DESC LIMIT 1`, [req.params.id]);
+  const keyId = process.env.RAZORPAY_KEY_ID, secret = process.env.RAZORPAY_KEY_SECRET;
+  if (pending.rows[0]?.gateway_order_id && keyId && secret && !razorpayKeyBlocked(keyId, process.env.NODE_ENV)) {
+    try {
+      const auth = Buffer.from(`${keyId}:${secret}`).toString("base64");
+      const r = await fetch(`https://api.razorpay.com/v1/orders/${pending.rows[0].gateway_order_id}/payments`,
+        { headers: { Authorization: `Basic ${auth}` } });
+      if (!r.ok) return res.status(409).json({ success: false, message: "Could not confirm the Razorpay payment status. Your wallet amount stays reserved; retry payment or close the campaign." });
+      const body = await r.json() as { items?: { status?: string }[] };
+      if ((body.items ?? []).some((p) => p.status === "captured" || p.status === "authorized"))
+        return res.status(409).json({ success: false, code: "PAYMENT_CAPTURED", message: "Razorpay payment was captured. It will be verified and the campaign published; do not pay again." });
+    } catch {
+      return res.status(409).json({ success: false, message: "Could not confirm the Razorpay payment status. Your wallet amount stays reserved; retry payment or close the campaign." });
+    }
   }
-  const keyId=process.env.RAZORPAY_KEY_ID, secret=process.env.RAZORPAY_KEY_SECRET;
-  if(!keyId||!secret) return res.status(503).json({success:false,message:"Razorpay is not configured on the server. Pay from wallet balance instead."});
-  if(razorpayKeyBlocked(keyId,process.env.NODE_ENV)) return res.status(503).json({success:false,message:"Live Razorpay keys are blocked outside production. Use test keys or pay from wallet.",code:"RAZORPAY_LIVE_KEY_BLOCKED"});
-  const auth=Buffer.from(`${keyId}:${secret}`).toString("base64");
-  const rz=await fetch("https://api.razorpay.com/v1/orders",{method:"POST",headers:{Authorization:`Basic ${auth}`,"Content-Type":"application/json"},body:JSON.stringify({amount:Math.round(amount*100),currency:"INR",receipt:`pulse_${c.rows[0].id.slice(0,8)}_${Date.now()}`,notes:{campaignId:c.rows[0].id}})});
-  if(!rz.ok) return res.status(502).json({success:false,message:"Razorpay order failed"});
-  const order=await rz.json() as {id:string};
-  await pool.query(`INSERT INTO pulse_payments (campaign_id,mission_id,business_user_id,amount_inr,method,gateway_order_id,status) VALUES ($1,$2,$3,$4,'razorpay',$5,'PENDING')`,[c.rows[0].id,c.rows[0].mission_id,req.user!.id,amount,order.id]);
-  ok(res,{paid:false,orderId:order.id,keyId,amount});
+  const refunded = await releaseWalletReservation(String(req.params.id), req.user!.id);
+  ok(res, { cancelled: true, walletRefunded: refunded });
 });
 router.post("/pulse/payments/verify", authenticate, async (req: Request, res: Response) => {
   const {campaignId,razorpayOrderId,razorpayPaymentId,razorpaySignature}=req.body??{};
@@ -1801,7 +2000,7 @@ router.post("/pulse/payments/verify", authenticate, async (req: Request, res: Re
   const payment=await pr.json() as {order_id:string;amount:number;status:string};
   if(payment.order_id!==razorpayOrderId||payment.amount!==Math.round(Number(pay.rows[0].amount_inr)*100)||payment.status!=="captured")
     return res.status(400).json({success:false,message:"Payment amount or status mismatch"});
-  await markCampaignPaid(String(campaignId),"razorpay",String(razorpayPaymentId));
+  await markCampaignPaid(String(campaignId),"razorpay",String(razorpayPaymentId),String(razorpayOrderId));
   ok(res,{paid:true});
 });
 
@@ -1886,7 +2085,8 @@ router.get("/pulse/evidence/:submissionId/:index", authenticate, async (req: Req
   if (!isUuid(req.params.submissionId)) return res.status(404).json({ success: false, message: "Evidence not found" });
   const r = await pool.query(`SELECT s.evidence,s.user_id,m.business_user_id FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.id=$1`, [req.params.submissionId]);
   if (!r.rows[0]) return res.status(404).json({ success: false, message: "Evidence not found" });
-  const allowed = req.user!.role === "ADMIN" || r.rows[0].user_id === req.user!.id || r.rows[0].business_user_id === req.user!.id;
+  const allowed = req.user!.role === "ADMIN" || r.rows[0].user_id === req.user!.id
+    || !!(await teamRoleForBusiness(req.user!.id, r.rows[0].business_user_id));
   if (!allowed) return res.status(403).json({ success: false, message: "Only the contributor, the business or an admin can view this evidence" });
   const files = Array.isArray(r.rows[0].evidence?.files) ? r.rows[0].evidence.files : [];
   const ref = files[Math.floor(Number(req.params.index))];
@@ -2644,8 +2844,10 @@ router.delete("/pulse/business/team/:userId", authenticate, async (req: Request,
 });
 router.get("/pulse/business/plan", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const plan = await businessPlan(req.user!.id);
-  ok(res, { ...plan, plans: SUBSCRIPTION_PLANS, proPrice: SUBSCRIPTION_PLANS.pro });
+  const [plan, wallet] = await Promise.all([businessPlan(req.user!.id),
+    pool.query(`SELECT balance FROM freelance_wallets WHERE user_id=$1`, [req.user!.id])]);
+  ok(res, { ...plan, plans: SUBSCRIPTION_PLANS, proPrice: SUBSCRIPTION_PLANS.pro,
+    walletBalance: Number(wallet.rows[0]?.balance ?? 0) });
 });
 router.get("/pulse/business/billing", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -2686,12 +2888,14 @@ router.post("/pulse/business/subscription", authenticate, async (req: Request, r
 });
 
 // ---- Campaign edit / close+refund / analytics / CSV ----
-async function ownCampaign(req: Request, res: Response) {
+async function ownCampaign(req: Request, res: Response, allowTeam = false) {
   if (!isUuid(req.params.id)) { res.status(404).json({ success: false, message: "Campaign not found" }); return null; }
   const r = await pool.query(`SELECT c.*,m.title,m.description,m.category,m.reward_inr,m.slots,m.slots_filled,m.location,m.deadline,m.min_grit_score,m.escrow_inr,m.campaign_type,m.type_config,m.status AS mission_status
     FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.id=$1`, [req.params.id]);
   if (!r.rows[0]) { res.status(404).json({ success: false, message: "Campaign not found" }); return null; }
-  if (r.rows[0].business_user_id !== req.user!.id && req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Only the campaign owner or an admin can do this" }); return null; }
+  if (r.rows[0].business_user_id !== req.user!.id && req.user!.role !== "ADMIN"
+      && !(allowTeam && await teamRoleForBusiness(req.user!.id, r.rows[0].business_user_id))) {
+    res.status(403).json({ success: false, message: "Only the campaign owner or an admin can do this" }); return null; }
   return r.rows[0];
 }
 router.patch("/pulse/campaigns/:id", authenticate, async (req: Request, res: Response) => {
@@ -2708,7 +2912,7 @@ router.patch("/pulse/campaigns/:id", authenticate, async (req: Request, res: Res
   if (deadline && (Number.isNaN(new Date(deadline).getTime()) || new Date(deadline) <= new Date())) return res.status(400).json({ success: false, message: "Deadline must be in the future" });
   if (usesAdvancedTargeting({ minGritScore: minGrit, audience: req.body?.audience }) && !(await businessPlan(c.business_user_id)).isPro)
     return planRequired(res, "Advanced audience targeting (target audience / minimum GritScore)");
-  const budget = Number(merged.reward) * Number(merged.slots);
+  const budget = campaignBudget(merged.reward, merged.slots);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -2729,44 +2933,75 @@ router.patch("/pulse/campaigns/:id", authenticate, async (req: Request, res: Res
 type CloseResult = { error: 404 | 409; message: string } | { campaignId: string; status: string; refunded: number; refundMethod: string; note: string };
 async function closeCampaign(campaignId: string, actorId: string): Promise<CloseResult> {
   const client = await pool.connect();
+  let escrow = 0, walletPart = 0, razorpayPart = 0, ownerId = "", missionId: string | null = null;
+  let gatewayPaymentId: string | null = null;
   try {
     await client.query("BEGIN");
-    const c = await client.query(`SELECT c.id,c.business_user_id,c.mission_id,c.status,c.payment_status,m.escrow_inr,m.title FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.id=$1 FOR UPDATE OF c`, [campaignId]);
+    const c = await client.query(`SELECT c.id,c.business_user_id,c.mission_id,c.status,c.payment_status,
+      COALESCE(c.wallet_reserved_inr,0) AS wallet_reserved_inr,m.escrow_inr,m.title
+      FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.id=$1 FOR UPDATE OF c`, [campaignId]);
     if (!c.rows[0]) { await client.query("ROLLBACK"); return { error: 404 as const, message: "Campaign not found" }; }
     if (c.rows[0].status === "CLOSED") { await client.query("ROLLBACK"); return { error: 409 as const, message: "Campaign is already closed" }; }
-    const escrow = Math.max(0, Number(c.rows[0].escrow_inr ?? 0));
-    const pay = await client.query(`SELECT method,gateway_payment_id FROM pulse_payments WHERE campaign_id=$1 AND status='PAID' ORDER BY created_at DESC LIMIT 1`, [campaignId]);
-    await client.query(`UPDATE pulse_missions SET status='CLOSED',escrow_inr=0 WHERE id=$1`, [c.rows[0].mission_id]);
-    await client.query(`UPDATE pulse_submissions SET status='CANCELLED',updated_at=now() WHERE mission_id=$1 AND status='ACCEPTED'`, [c.rows[0].mission_id]);
-    await client.query(`UPDATE pulse_campaigns SET status='CLOSED',closed_at=now(),refunded_inr=$2 WHERE id=$1`, [campaignId, escrow]);
-    await client.query("COMMIT");
-
-    let refundMethod = "none", note = "No unused escrow to refund";
-    if (escrow > 0) {
-      const keyId = process.env.RAZORPAY_KEY_ID, secret = process.env.RAZORPAY_KEY_SECRET;
-      let gatewayRefunded = false;
-      if (pay.rows[0]?.method === "razorpay" && pay.rows[0]?.gateway_payment_id && keyId && secret && !razorpayKeyBlocked(keyId, process.env.NODE_ENV)) {
-        try {
-          const auth = Buffer.from(`${keyId}:${secret}`).toString("base64");
-          const rz = await fetch(`https://api.razorpay.com/v1/payments/${pay.rows[0].gateway_payment_id}/refunds`, {
-            method: "POST", headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ amount: Math.round(escrow * 100), speed: "normal", notes: { campaignId } }),
-          });
-          if (rz.ok) { gatewayRefunded = true; const refund = await rz.json() as { id?: string }; refundMethod = "razorpay"; note = `Unused escrow refunded via Razorpay${refund.id ? ` (${refund.id})` : ""}`; }
-          else note = "Razorpay refund API failed; credited to wallet instead";
-        } catch { note = "Razorpay refund request failed; credited to wallet instead"; }
-      } else if (pay.rows[0]?.method === "razorpay") {
-        note = "Razorpay keys not configured on server; unused escrow credited to wallet instead of gateway refund";
-      } else note = "Unused escrow credited back to wallet";
-      if (!gatewayRefunded) {
-        refundMethod = "wallet";
-        await pool.query(`INSERT INTO freelance_wallets (user_id,balance) VALUES ($1,$2) ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,updated_at=now()`, [c.rows[0].business_user_id, escrow]);
-      }
-      await ledger(pool as unknown as Db, { userId: c.rows[0].business_user_id, campaignId, missionId: c.rows[0].mission_id, kind: "CAMPAIGN_CLOSE_REFUND", amount: escrow, method: refundMethod, reference: pay.rows[0]?.gateway_payment_id ?? null, note });
+    escrow = Math.max(0, Number(c.rows[0].escrow_inr ?? 0));
+    ownerId = c.rows[0].business_user_id; missionId = c.rows[0].mission_id;
+    const pays = await client.query(`SELECT method,amount_inr,gateway_payment_id FROM pulse_payments
+      WHERE campaign_id=$1 AND status='PAID' ORDER BY created_at`, [campaignId]);
+    const walletPaid = pays.rows.filter((x: any) => x.method === "wallet")
+      .reduce((a: number, x: any) => a + Number(x.amount_inr), 0);
+    const razorpayPaid = pays.rows.filter((x: any) => x.method === "razorpay")
+      .reduce((a: number, x: any) => a + Number(x.amount_inr), 0);
+    gatewayPaymentId = pays.rows.find((x: any) => x.method === "razorpay" && x.gateway_payment_id)?.gateway_payment_id ?? null;
+    // Split unused escrow back to its sources: wallet money to wallet,
+    // Razorpay money through the gateway (never more than was paid there).
+    razorpayPart = Math.min(escrow, razorpayPaid);
+    walletPart = Math.round((escrow - razorpayPart) * 100) / 100;
+    if (walletPaid <= 0 && razorpayPaid <= 0) { walletPart = escrow; razorpayPart = 0; }
+    await client.query(`UPDATE pulse_missions SET status='CLOSED',escrow_inr=0,payment_status='CLOSED' WHERE id=$1`, [missionId]);
+    await client.query(`UPDATE pulse_submissions SET status='CANCELLED',updated_at=now() WHERE mission_id=$1 AND status='ACCEPTED'`, [missionId]);
+    await client.query(`UPDATE pulse_campaigns SET status='CLOSED',payment_status='CLOSED',wallet_reserved_inr=0,closed_at=now(),refunded_inr=$2 WHERE id=$1`, [campaignId, escrow]);
+    await client.query(`UPDATE pulse_payments SET status='CANCELLED',updated_at=now()
+      WHERE campaign_id=$1 AND method='razorpay' AND status='PENDING'`, [campaignId]);
+    if (walletPart > 0) {
+      await client.query(`INSERT INTO freelance_wallets (user_id,balance) VALUES ($1,$2)
+        ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,updated_at=now()`, [ownerId, walletPart]);
+      await ledger(client as unknown as Db, { userId: ownerId, campaignId, missionId,
+        kind: "CAMPAIGN_CLOSE_REFUND", amount: walletPart, method: "wallet",
+        note: "Unused campaign escrow credited back to wallet",
+        metadata: { escrowInr: escrow, walletInr: walletPart, razorpayInr: razorpayPart } });
     }
-    await audit(pool as unknown as Db, actorId, "CAMPAIGN_CLOSED", "CAMPAIGN", campaignId, { refunded: escrow, refundMethod });
-    return { campaignId, status: "CLOSED", refunded: escrow, refundMethod, note };
-  } catch (e) { try { await client.query("ROLLBACK"); } catch { /* already committed */ } throw e; } finally { client.release(); }
+    await client.query("COMMIT");
+  } catch (e) { try { await client.query("ROLLBACK"); } catch { /* committed */ } throw e; } finally { client.release(); }
+
+  let refundMethod = escrow > 0 ? "wallet" : "none";
+  let note = escrow > 0 ? "Unused escrow credited back to wallet" : "No unused escrow to refund";
+  if (razorpayPart > 0) {
+    const keyId = process.env.RAZORPAY_KEY_ID, secret = process.env.RAZORPAY_KEY_SECRET;
+    let gatewayRefunded = false;
+    if (gatewayPaymentId && keyId && secret && !razorpayKeyBlocked(keyId, process.env.NODE_ENV)) {
+      try {
+        const auth = Buffer.from(`${keyId}:${secret}`).toString("base64");
+        const rz = await fetch(`https://api.razorpay.com/v1/payments/${gatewayPaymentId}/refunds`, {
+          method: "POST", headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: Math.round(razorpayPart * 100), speed: "normal", notes: { campaignId } }),
+        });
+        if (rz.ok) { gatewayRefunded = true; const refund = await rz.json() as { id?: string };
+          refundMethod = walletPart > 0 ? "wallet+razorpay" : "razorpay";
+          note = `Unused escrow refunded${walletPart > 0 ? ` Rs ${walletPart} to wallet and` : ""} Rs ${razorpayPart} via Razorpay${refund.id ? ` (${refund.id})` : ""}`; }
+        else note = "Razorpay refund API failed; credited to wallet instead";
+      } catch { note = "Razorpay refund request failed; credited to wallet instead"; }
+    } else note = "Razorpay refund unavailable; credited to wallet instead";
+    if (!gatewayRefunded) {
+      await pool.query(`INSERT INTO freelance_wallets (user_id,balance) VALUES ($1,$2)
+        ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,updated_at=now()`, [ownerId, razorpayPart]);
+      refundMethod = "wallet";
+    }
+    await ledger(pool as unknown as Db, { userId: ownerId, campaignId, missionId,
+      kind: "CAMPAIGN_CLOSE_REFUND", amount: razorpayPart, method: gatewayRefunded ? "razorpay" : "wallet",
+      reference: gatewayPaymentId, note, metadata: { escrowInr: escrow, walletInr: walletPart, razorpayInr: razorpayPart } });
+  }
+  await audit(pool as unknown as Db, actorId, "CAMPAIGN_CLOSED", "CAMPAIGN", campaignId,
+    { refunded: escrow, walletRefunded: walletPart, razorpayRefunded: razorpayPart, refundMethod });
+  return { campaignId, status: "CLOSED", refunded: escrow, refundMethod, note };
 }
 router.post("/pulse/campaigns/:id/close", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -2777,7 +3012,7 @@ router.post("/pulse/campaigns/:id/close", authenticate, async (req: Request, res
 });
 router.get("/pulse/campaigns/:id/analytics", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const c = await ownCampaign(req, res); if (!c) return;
+  const c = await ownCampaign(req, res, true); if (!c) return;
   const counts = await pool.query(`SELECT status,COUNT(*)::int AS n FROM pulse_submissions WHERE mission_id=$1 GROUP BY status`, [c.mission_id]);
   const surveyEv = (c.campaign_type === "Survey" || c.campaign_type === "Field (On-site)")
     ? (await pool.query(`SELECT evidence FROM pulse_submissions WHERE mission_id=$1`, [c.mission_id])).rows.map((r: any) => r.evidence) : [];
@@ -2800,7 +3035,7 @@ router.get("/pulse/campaigns/:id/analytics", authenticate, async (req: Request, 
 });
 router.get("/pulse/campaigns/:id/report.csv", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const c = await ownCampaign(req, res); if (!c) return;
+  const c = await ownCampaign(req, res, true); if (!c) return;
   if (req.user!.role !== "ADMIN" && !(await businessPlan(c.business_user_id)).isPro)
     return planRequired(res, "Exporting detailed research reports");
   const r = await pool.query(`SELECT s.id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor,u.email,s.status,s.created_at,s.updated_at,s.review_note,m.reward_inr
@@ -2828,7 +3063,7 @@ async function razorpayWebhook(req: Request, res: Response) {
     if ((event === "payment.captured" || event === "order.paid") && (payment?.order_id || order?.id)) {
       const orderId = payment?.order_id ?? order?.id;
       const pay = await pool.query(`SELECT campaign_id FROM pulse_payments WHERE gateway_order_id=$1 AND method='razorpay' ORDER BY created_at DESC LIMIT 1`, [orderId]);
-      if (pay.rows[0]?.campaign_id) await markCampaignPaid(pay.rows[0].campaign_id, "razorpay", payment?.id ?? null);
+      if (pay.rows[0]?.campaign_id) await markCampaignPaid(pay.rows[0].campaign_id, "razorpay", payment?.id ?? null, orderId);
     } else if (event.startsWith("refund.") && refund?.payment_id) {
       const pay = await pool.query(`SELECT campaign_id,mission_id,business_user_id FROM pulse_payments WHERE gateway_payment_id=$1 LIMIT 1`, [refund.payment_id]);
       if (pay.rows[0]) await ledger(pool as unknown as Db, { userId: pay.rows[0].business_user_id, campaignId: pay.rows[0].campaign_id, missionId: pay.rows[0].mission_id,
@@ -2942,24 +3177,25 @@ router.get("/pulse/me/gritscore", authenticate, async (req: Request, res: Respon
 router.get("/pulse/business/dashboard", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const days = Math.min(30, Math.max(1, Math.floor(Number(req.query.days)) || 7));
+  const ownerIds = await accessibleBusinessOwnerIds(req.user!.id);
   const [stats, chart, campaigns, profile] = await Promise.all([
     pool.query(`SELECT
-      (SELECT COUNT(*)::int FROM pulse_campaigns WHERE business_user_id=$1 AND status='ACTIVE') AS active_campaigns,
-      (SELECT COUNT(*)::int FROM pulse_campaigns WHERE business_user_id=$1) AS total_campaigns,
+      (SELECT COUNT(*)::int FROM pulse_campaigns WHERE business_user_id=ANY($1::uuid[]) AND status='ACTIVE') AS active_campaigns,
+      (SELECT COUNT(*)::int FROM pulse_campaigns WHERE business_user_id=ANY($1::uuid[])) AS total_campaigns,
       COUNT(s.id)::int AS submissions, COUNT(s.id) FILTER (WHERE s.status='APPROVED')::int AS approved,
       COUNT(s.id) FILTER (WHERE s.status='IN_REVIEW')::int AS in_review,
       COALESCE(SUM(m.reward_inr) FILTER (WHERE s.status='APPROVED'),0)::int AS total_spend_inr
-      FROM pulse_missions m LEFT JOIN pulse_submissions s ON s.mission_id=m.id WHERE m.business_user_id=$1`, [req.user!.id]),
+      FROM pulse_missions m LEFT JOIN pulse_submissions s ON s.mission_id=m.id WHERE m.business_user_id=ANY($1::uuid[])`, [ownerIds]),
     pool.query(`SELECT d::date AS date,COUNT(s.id)::int AS submissions,
       COUNT(s.id) FILTER (WHERE s.status='APPROVED')::int AS approved
       FROM generate_series(current_date-($2::int-1),current_date,interval '1 day') d
       LEFT JOIN pulse_submissions s ON s.created_at::date=d::date
-        AND s.mission_id IN (SELECT id FROM pulse_missions WHERE business_user_id=$1)
-      GROUP BY d ORDER BY d`, [req.user!.id, days]),
+        AND s.mission_id IN (SELECT id FROM pulse_missions WHERE business_user_id=ANY($1::uuid[]))
+      GROUP BY d ORDER BY d`, [ownerIds, days]),
     pool.query(`SELECT c.id,c.name,c.budget_inr,c.status,c.payment_status,c.created_at,m.id AS mission_id,m.title,m.location,m.reward_inr,m.slots,m.escrow_inr,
       (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id) submissions,
       (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='APPROVED') approved
-      FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.business_user_id=$1 ORDER BY c.created_at DESC LIMIT 10`, [req.user!.id]),
+      FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.business_user_id=ANY($1::uuid[]) ORDER BY c.created_at DESC LIMIT 10`, [ownerIds]),
     myProfile(req.user!.id),
   ]);
   const plan = await businessPlan(req.user!.id);

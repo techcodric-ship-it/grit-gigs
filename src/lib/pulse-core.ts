@@ -82,6 +82,38 @@ export function deriveSlots(reward: unknown, slots: unknown, budget: unknown): n
   return slots == null || slots === "" ? 1 : null;
 }
 
+/** Campaign escrow budget is the GROSS reward total. Platform commission is
+ * deducted later from each approved payout, never from the amount the
+ * business is asked to fund (reward Rs 20 x 1 slot = Rs 20 escrow, not Rs 14/18). */
+export function campaignBudget(reward: unknown, slots: unknown): number {
+  const r = Number(reward), n = Number(slots);
+  if (!Number.isFinite(r) || !Number.isFinite(n) || r < 0 || n < 0) return 0;
+  return Math.round(r * n * 100) / 100;
+}
+
+/** Wallet-first campaign payment split, in paise to avoid float drift.
+ * Wallet balance covers as much of the remaining escrow as it can; Razorpay
+ * is opened only for the shortfall. `walletReservedInr` is money already
+ * debited into this campaign on an earlier partial attempt, so a retry never
+ * debits the wallet twice: total 20, wallet 6 -> wallet 6 + Razorpay 14;
+ * total 20, wallet 100 -> wallet 20 + Razorpay 0 (no checkout). */
+export function campaignPaymentSplit(totalInr: unknown, walletBalanceInr: unknown, walletReservedInr: unknown = 0) {
+  const paise = (v: unknown) => Math.max(0, Math.round((Number(v) || 0) * 100));
+  const total = paise(totalInr);
+  const reserved = Math.min(total, paise(walletReservedInr));
+  const remaining = total - reserved;
+  const walletUse = Math.min(paise(walletBalanceInr), remaining);
+  const razorpayDue = remaining - walletUse;
+  return {
+    total: total / 100,
+    walletReserved: reserved / 100,
+    walletUse: walletUse / 100,
+    walletTotal: (reserved + walletUse) / 100,
+    razorpayDue: razorpayDue / 100,
+    remaining: remaining / 100,
+  };
+}
+
 /** Platform commission on an approved mission payout, deducted from the
  *  reward inside escrow: Free businesses 10%, Business Pro 5%.
  *  The business escrows the full reward; the contributor receives the net. */
@@ -101,7 +133,7 @@ export function ledgerTransaction(kind: unknown, withdrawalStatus?: unknown): { 
     MISSION_REWARD: "Mission reward", ESCROW_RELEASE: "Escrow released to contributor",
     WITHDRAWAL: "UPI withdrawal", CAMPAIGN_ESCROW_IN: "Campaign escrow funded",
     RAZORPAY_ESCROW_IN: "Campaign escrow funded (Razorpay)", CAMPAIGN_WALLET_PAY: "Campaign paid from wallet",
-    CAMPAIGN_CLOSE_REFUND: "Unused escrow refund", SUBSCRIPTION: "Business subscription",
+    CAMPAIGN_CLOSE_REFUND: "Unused escrow refund", CAMPAIGN_WALLET_REFUND: "Campaign wallet payment returned", SUBSCRIPTION: "Business subscription",
     DISPUTE_REFUND: "Dispute refund", RAZORPAY_REFUND_EVENT: "Razorpay refund",
     PLATFORM_FEE: "Platform fee", WITHDRAWAL_FEE: "Withdrawal fee",
     WITHDRAWAL_REFUND: "Withdrawal returned to wallet", WALLET_TOPUP: "Money added (Razorpay)",

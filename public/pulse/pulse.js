@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-51): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-52): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -191,7 +191,7 @@ function setDropFiles(input,files){
   [...files].slice(0,input.multiple?max:1).forEach(f=>dt.items.add(f));
   input.files=dt.files;renderFileDrop(input);
 }
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("show"),3200)}
+function toast(m,isError){const t=$("#toast");t.textContent=m;t.classList.toggle("toast-error",!!isError);t.classList.add("show");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("show"),isError?5200:3200)}
 function head(eyebrow,title,sub){return `<div class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`}
 function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll" role="tablist">${items.map(x=>
  `<button role="tab" aria-selected="${state.tabs[group]===x[0]}" class="${state.tabs[group]===x[0]?"active":""}" data-tab="${group}:${x[0]}">${x[1]}</button>`).join("")}</div>`}
@@ -203,7 +203,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-51" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-52" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -231,7 +231,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-51" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-52" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -365,7 +365,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-51" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-52" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -637,7 +637,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-51): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-52): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -926,16 +926,16 @@ function evidenceModal(id){
      <div class="field"><label>Feedback / bugs <em>*</em></label><textarea name="summary" required rows="3" placeholder="What worked, what broke, where exactly?"></textarea></div>`
      +fileField("Screenshot / screen recording","Show the app screen or the bug. Required.",true);
   }else{
-    fields=`<div class="field"><label>Result link</label><input name="link" type="url" placeholder="https://page-you-checked"></div>
+    fields=`<div class="field"><label>Result link</label><input name="link" type="text" inputmode="url" autocomplete="off" placeholder="https://page-you-checked"></div>
      <div class="field"><label>What did you find? <em>*</em></label><textarea name="summary" required rows="3" placeholder="What did you check and what was the result?"></textarea></div>`
      +fileField("Screenshot","Add a screenshot, or give the result link above.",false);
   }
   modal(`<div class="modal-head"><div><div class="eyebrow">${esc(CAMPAIGN_TYPE_META[t].short)} mission</div><h2>Submit proof</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
   ${typeBriefHtml(m)}
-  <form class="form ev-form" id="evidenceForm" data-id="${id}" data-type="${esc(t)}" data-qcount="${(c.questions||[]).filter(q=>typeof q==="string").length}" data-sqcount="${surveyQs.length}" data-fqcount="${t==="Field (On-site)"?(c.questions||[]).length:0}">
+  <form class="form ev-form" id="evidenceForm" novalidate data-id="${id}" data-type="${esc(t)}" data-qcount="${(c.questions||[]).filter(q=>typeof q==="string").length}" data-sqcount="${surveyQs.length}" data-fqcount="${t==="Field (On-site)"?(c.questions||[]).length:0}">
    ${fields}
-   <label class="check-row"><input type="checkbox" required aria-label="This evidence is genuine and collected by me"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>This evidence is genuine</strong><span>Collected by me, honestly and without edits.</span></span></label>
-   <button class="btn ev-submit">Submit for review</button></form>`);
+   <label class="check-row"><input type="checkbox" name="genuine" required aria-label="This evidence is genuine and collected by me"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>This evidence is genuine</strong><span>Collected by me, honestly and without edits.</span></span></label>
+   <button type="submit" class="btn ev-submit">Submit for review</button></form>`);
 }
 function evidenceLinks(ev){
   if(!ev)return"";
@@ -1155,7 +1155,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-51" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-52" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1742,11 +1742,11 @@ function viewBusiness(){
     <h3>${esc(c.name||c.title)}</h3>
     <p class="meta">${rs(c.budget_inr)} · ${esc(c.payment_status||"")} · ${esc(c.status||"")} · escrow ${rs(c.escrow_inr)} · ${num(c.submissions)} submissions, ${num(c.approved)} approved</p>
     <div class="row-actions">
-    ${c.payment_status!=="PAID"?`<button class="btn small" data-pay-campaign="${c.id}">Pay ${rs(c.budget_inr)}</button><button class="btn soft small" data-pay-wallet="${c.id}">Pay from wallet</button>`:""}
-    <button class="btn ghost small" data-edit-campaign="${c.id}">Edit</button>
+    ${c.is_owner===false?"":c.payment_status!=="PAID"&&c.status!=="CLOSED"?`<button class="btn small" data-pay-campaign="${c.id}">${Number(c.wallet_reserved_inr||0)>0?`Pay remaining ${rs(c.razorpay_due_inr)}`:`Pay ${rs(c.budget_inr)} · wallet first`}</button>`:""}
+    ${c.is_owner===false?"":`<button class="btn ghost small" data-edit-campaign="${c.id}">Edit</button>`}
     <button class="btn ghost small" data-campaign-analytics="${c.id}">Analytics</button>
     ${csvBtn(c.id)}
-    ${c.status!=="CLOSED"?`<button class="btn ghost small" data-close-campaign="${c.id}">Close and refund unused escrow</button>`:""}
+    ${c.is_owner!==false&&c.status!=="CLOSED"?`<button class="btn ghost small" data-close-campaign="${c.id}">Close and refund unused escrow</button>`:""}
     </div></div></div>`).join("")}</div>`:`<div style="margin-top:16px">${emptyState("No campaigns yet","Create your first research campaign.",`<button class="btn" data-create-campaign>Create campaign</button>`)}</div>`}`:""}
   ${tab==="submissions"?(subs.length?`<h3 class="section-title">Submissions</h3><div class="list">${subs.map(submissionRow).join("")}</div>`:emptyState("No submissions yet","When contributors submit evidence for your campaigns, it will appear here for review.")):""}`;
 }
@@ -1774,7 +1774,7 @@ function submissionRow(s){
   return `<div class="row-card sub-card"><div class="grow"><h3>${esc(s.title)} ${typeBadge(s)}</h3>
   <p>${esc(s.contributor||s.contributor_name||"")} · ${rs(s.reward)} · ${esc(s.status)}</p>
   ${typeBriefHtml(s)}${surveyResultsHtml(s)}${fieldResultsHtml(s)}${evidenceLinks(s.evidence)}
-  ${s.status==="IN_REVIEW"?`<div class="approve-box" data-approve-box="${s.id}">
+  ${s.status==="IN_REVIEW"&&s.my_role!=="MEMBER"?`<div class="approve-box" data-approve-box="${s.id}">
     <p class="approve-title">${icon("check")} Approve checklist — tick all, then approve</p>
     ${checks.map(c=>`<label class="check-row mini"><input type="checkbox" data-approve-check="${c[0]}"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>${c[1]}</strong></span></label>`).join("")}
     <div class="row-actions"><button class="btn small" data-review="${s.id}:1" disabled>Approve and pay</button><button class="btn ghost small" data-review="${s.id}:0">Reject</button></div>
@@ -1856,7 +1856,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-51" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-52" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1875,7 +1875,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-51" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-52" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1885,7 +1885,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-51" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-52" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1979,11 +1979,20 @@ async function submitTopup(form){
 async function payCampaign(id,method){
   try{
     const r=await post(`/pulse/campaigns/${id}/pay`,method?{method}:{});
-    if(r.paid){toast("Campaign paid and live");invalidate("campaigns","bizBilling","bizDash");render();return}
+    if(r.paid){toast(r.walletUsed?`Campaign paid from wallet (${rs(r.walletUsed)}) and live`:"Campaign paid and live");
+      invalidate("campaigns","bizBilling","bizDash","bizPlan","wallet","me");render();return}
+    if(r.walletUsed)toast(`Wallet ${rs(r.walletUsed)} used. Pay remaining ${rs(r.razorpayAmount??r.amount)} with Razorpay.`);
     await loadRazorpayCheckout();
-    new window.Razorpay({key:r.keyId,order_id:r.orderId,amount:Math.round(r.amount*100),currency:"INR",name:"Grit&Gigs PULSE",description:"Campaign escrow payment",
+    new window.Razorpay({key:r.keyId,order_id:r.orderId,amount:Math.round((r.razorpayAmount??r.amount)*100),currency:"INR",name:"Grit&Gigs PULSE",description:"Campaign escrow payment",
+      modal:{ondismiss:async()=>{
+        try{const c=await post(`/pulse/campaigns/${id}/pay/cancel`,{});
+          toast(c.walletRefunded?`Payment cancelled. Wallet ${rs(c.walletRefunded)} returned.`:"Payment cancelled.");
+        }catch(e){toast(e.message||"Payment cancelled. Wallet amount stays reserved; retry payment or close the campaign.")}
+        invalidate("campaigns","bizBilling","bizDash","bizPlan","wallet","me");render();
+      }},
       handler:async resp=>{try{await post("/pulse/payments/verify",{campaignId:id,razorpayOrderId:resp.razorpay_order_id,razorpayPaymentId:resp.razorpay_payment_id,razorpaySignature:resp.razorpay_signature});
-        toast("Payment verified, campaign live");invalidate("campaigns","bizBilling","bizDash");render()}catch(e){toast(e.message)}}}).open();
+        toast("Payment verified, campaign live");invalidate("campaigns","bizBilling","bizDash","bizPlan","wallet","me");render()}catch(e){toast(e.message)}}})
+      .on("payment.failed",resp=>toast(resp?.error?.description||"Payment failed. You can retry from Business.")).open();
   }catch(e){toast(e.message)}
 }
 
@@ -2129,7 +2138,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-51" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-52" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2185,7 +2194,7 @@ function editCampaignModal(c){
    <div class="field"><label>Campaign title</label><input name="title" required value="${esc(c.name||c.title||"")}"></div>
    <div class="field"><label>Instructions</label><textarea name="description" rows="3">${esc(c.description||"")}</textarea></div>
    <div class="field"><label>Location</label><input name="location" value="${esc(c.location||"Online")}"></div>
-   <div class="field"><label>Contributors needed</label><input name="slots" type="number" min="1" max="10000" step="1" value="${esc(c.slots||"")}"></div>
+   <div class="field"><label>Contributors needed</label><input name="slots" type="number" min="1" max="1000" step="1" value="${esc(c.slots||"")}"></div>
    <button class="btn">Save changes</button></form>
   <p style="color:var(--muted)">Reward and paid budget cannot change after payment. Close the campaign to refund unused escrow.</p>`);
 }
@@ -2244,8 +2253,8 @@ function viewCreateCampaign(){
      <div class="field"><label>Campaign Type <em>*</em></label><div class="type-pills">${types.map((t,i)=>`<label class="type-pill"><input type="radio" name="type" value="${t[0]}" ${i===0?"checked":""}><span>${icon(t[1])}${t[0]}</span></label>`).join("")}</div></div>
      <div class="field"><label>Location / Coverage</label><input name="location" value="Online" placeholder="Online or city, area"></div>
      <div class="field"><label>Target Audience <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="audience" placeholder="Students, freelancers, shoppers..." ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro. <button type="button" class="linkbtn" data-upgrade>Upgrade</button></small>`:""}</div>
-     <div class="field"><label>Contributors Needed <em>*</em></label><input name="slots" type="number" min="1" max="10000" step="1" required placeholder="20"></div>
-     <div class="field"><label>Reward per Contributor <em>*</em></label><input name="reward" type="number" min="10" max="1000000" step="1" required placeholder="300"></div>
+     <div class="field"><label>Contributors Needed <em>*</em></label><input name="slots" type="number" min="1" max="1000" step="1" required placeholder="20"></div>
+     <div class="field"><label>Reward per Contributor <em>*</em></label><input name="reward" type="number" min="10" max="100000" step="1" required placeholder="300"></div>
      <div class="field"><label>Deadline</label>${customDate("deadline","Select deadline")}</div>
      <div class="field"><label>Minimum GritScore <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="minGritScore" type="number" min="0" max="900" step="1" placeholder="0" ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro.</small>`:""}</div>
     </div>
@@ -2259,7 +2268,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-51" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-52" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2267,7 +2276,9 @@ function viewCreateCampaign(){
      <div class="budget-row"><span id="bpFeeLabel">Platform fee (10% of approved payouts)</span><strong id="bpFee">—</strong></div>
      <div class="budget-row"><span>Contributor receives per approval</span><strong id="bpNet">—</strong></div>
      <div class="budget-total"><span>Total Estimated Budget (escrow)</span><strong id="bpTotal">—</strong></div>
-     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow. The platform fee is deducted from each approved payout, so you escrow the full reward and the contributor receives the net. Free plan fee is 10%; Business Pro is 5%.</span></p>
+     <div class="budget-row"><span>Wallet balance used first</span><strong id="bpWallet">—</strong></div>
+     <div class="budget-row"><span>Razorpay due (shortfall only)</span><strong id="bpRazorpay">—</strong></div>
+     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow: your wallet balance is used first and Razorpay opens only for the shortfall. The platform fee is deducted from each approved payout, so you escrow the full reward (reward x contributors, no fee deducted now) and the contributor receives the net. Free plan fee is 10%; Business Pro is 5%.</span></p>
     </section>
     <section class="card guide-card"><h3><span class="budget-ico">${icon("book")}</span>Campaign Setup Guide</h3>
      <ul>${["Use a clear and specific title","Add detailed instructions and evidence needs","Set a fair reward and realistic deadline","Choose the right target audience","Review the total budget before publishing"].map(x=>`<li>${icon("check")}<span>${x}</span></li>`).join("")}</ul>
@@ -2952,7 +2963,7 @@ document.addEventListener("click",async e=>{
       await busy(t,()=>post(`/pulse/admin/disputes/${id}/resolve`,{resolution}));
       invalidatePrefix("admin:");render();toast("Dispute resolved");
     }
-  }catch(err){toast(err.message||"Something went wrong")}
+  }catch(err){if(!err._shown)toast(err.message||"Something went wrong",true)}
 });
 document.addEventListener("dblclick",async e=>{
   const m=e.target.closest("[data-media]");if(!m||!signedIn())return;
@@ -3011,13 +3022,13 @@ document.addEventListener("change",async e=>{
 document.addEventListener("submit",async e=>{
   const f=e.target;
   const missing=[...f.querySelectorAll("[data-file-required]")].find(i=>!i.files?.length);
-  if(missing){e.preventDefault();toast("Please add the required file first");
+  if(missing){e.preventDefault();toast("Please add the required file first",true);
     missing.closest("[data-file-drop]")?.scrollIntoView({behavior:"smooth",block:"center"});
     missing.closest("[data-file-drop]")?.classList.add("file-error");
     setTimeout(()=>missing.closest("[data-file-drop]")?.classList.remove("file-error"),2400);return}
   const d=new FormData(f);
   const btn=f.querySelector("button[type=submit],button:not([type])");
-  const run=async fn=>{e.preventDefault();try{await busy(btn,fn)}catch(err){toast(err.message||"Something went wrong")}};
+  const run=async fn=>{e.preventDefault();try{await busy(btn,fn)}catch(err){if(!err._shown)toast(err.message||"Something went wrong",true)}};
   if(f.id==="loginForm")return run(async()=>{
     const r=await post("/auth/login",{email:d.get("email"),password:d.get("password")});
     localStorage.setItem("se_token",r.accessToken);if(r.refreshToken)localStorage.setItem("se_refresh",r.refreshToken);
@@ -3098,12 +3109,41 @@ document.addEventListener("submit",async e=>{
     await loadMissions();
   });
   if(f.id==="evidenceForm")return run(async()=>{
-    const chosen=f.querySelector('input[name="files"]')?.files;let files=[];
+    const fail=(msg,el)=>{toast(msg,true);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});
+      el.classList.add("ev-error");setTimeout(()=>el.classList.remove("ev-error"),2600);
+      const inp=el.matches("input,textarea,select")?el:el.querySelector("input,textarea,select");inp?.focus({preventScroll:true})}const err=new Error(msg);err._shown=true;throw err};
+    const type=f.dataset.type||"Online";
+    const summaryEl=f.querySelector('[name="summary"]');
+    if(type!=="Survey"&&String(d.get("summary")||"").trim().length<10)
+      fail("Write what you found (at least 10 characters)",summaryEl?.closest(".field")||summaryEl);
+    let link=String(d.get("link")||"").trim();
+    if(link&&!/^https?:\/\//i.test(link))link="https://"+link;
+    if(link){try{new URL(link)}catch{fail("Result link is not valid. Example: https://example.com/page",f.querySelector('[name="link"]')?.closest(".field"))}}
+    const chosen=f.querySelector('input[name="files"]')?.files;
+    if(type==="Online"&&!link&&!(chosen&&chosen.length))
+      fail("Add your result link or a screenshot",f.querySelector('[name="link"]')?.closest(".field"));
+    if(type==="Field (On-site)"){
+      if(String(d.get("visitedPlace")||"").trim().length<2)fail("Enter the place/shop you visited",f.querySelector('[name="visitedPlace"]')?.closest(".field"));
+      if(d.get("price")===""||d.get("price")===null||Number(d.get("price"))<0)fail("Enter the price you saw (Rs)",f.querySelector('[name="price"]')?.closest(".field"));
+    }
+    if(type==="App Testing"&&String(d.get("device")||"").trim().length<2)
+      fail("Enter your device model (example: Redmi Note 13)",f.querySelector('[name="device"]')?.closest(".field"));
+    if(type==="Survey"){
+      const groups=[...new Set([...f.querySelectorAll('input[type="radio"][required]')].map(r=>r.name))];
+      const missingGroup=groups.find(g=>!f.querySelector(`input[name="${g}"]:checked`));
+      if(missingGroup)fail("Select one option for every survey question",f.querySelector(`input[name="${missingGroup}"]`)?.closest(".field"));
+      const textAreas=[...f.querySelectorAll("textarea[required]")];
+      const emptyTa=textAreas.find(t=>!t.value.trim());
+      if(emptyTa)fail("Answer every survey question",emptyTa.closest(".field"));
+    }
+    if(!f.querySelector('[name="genuine"]')?.checked)
+      fail("Tick 'This evidence is genuine' to submit",f.querySelector(".check-row"));
+    let files=[];
     if(chosen&&chosen.length){toast("Uploading evidence...");for(const file of chosen)files.push(await uploadFile(file,"/pulse/uploads?purpose=evidence"))}
     const answers=Array.from({length:Number(f.dataset.qcount||0)},(_,i)=>d.get("answer"+i));
     const fieldAnswers=Array.from({length:Number(f.dataset.fqcount||0)},(_,i)=>({selectedOption:d.get("fieldAnswer"+i)}));
     const surveyAnswers=Array.from({length:Number(f.dataset.sqcount||0)},(_,i)=>({selectedOption:d.get("surveyAnswer"+i)}));
-    await post(`/pulse/missions/${f.dataset.id}/submit`,{summary:d.get("summary")||"",link:d.get("link")||null,files,answers,
+    await post(`/pulse/missions/${f.dataset.id}/submit`,{summary:d.get("summary")||"",link:link||null,files,answers,
       selectedOption:d.get("selectedOption")||undefined,optionalText:d.get("optionalText")||undefined,
       ...(fieldAnswers.length?{fieldAnswers}:{}),...(surveyAnswers.length?{surveyAnswers}:{}),
       visitedPlace:d.get("visitedPlace")||undefined,price:d.get("price")?Number(d.get("price")):undefined,
@@ -3344,7 +3384,10 @@ document.addEventListener("input",e=>{
     const f=e.target.form,reward=Number(f.reward.value||0),slots=Number(f.slots.value||0);
     const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
     set("bpReward",reward?rs(reward):"—");set("bpSlots",slots?num(slots):"—");
-    set("bpSubtotal",reward&&slots?rs(reward*slots):"—");set("bpTotal",reward&&slots?rs(reward*slots):"—");
+    const total=reward*slots,walletBal=Number(bizPlan()?.walletBalance||0),walletUse=Math.min(walletBal,total);
+    set("bpSubtotal",reward&&slots?rs(total):"—");set("bpTotal",reward&&slots?rs(total):"—");
+    set("bpWallet",reward&&slots?rs(walletUse)+" of "+rs(walletBal):"—");
+    set("bpRazorpay",reward&&slots?rs(total-walletUse):"—");
     const feePct=isProPlan()?5:10,feeEach=Math.round(reward*feePct/100);
     set("bpFeeLabel",`Platform fee (${feePct}% of approved payouts)`);
     set("bpFee",reward&&slots?rs(feeEach*slots):"—");set("bpNet",reward?rs(reward-feeEach):"—");

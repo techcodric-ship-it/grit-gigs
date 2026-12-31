@@ -242,3 +242,12 @@ BEGIN
   INSERT INTO pulse_platform_resets (id,summary)
   VALUES ('pulse-fresh-start-2026-12-31',summary);
 END $$;
+
+-- Wallet-first split campaign payments (brand-yellow-52): wallet portion
+-- already debited into escrow while the Razorpay shortfall is pending.
+ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS wallet_reserved_inr REAL NOT NULL DEFAULT 0;
+DELETE FROM pulse_payments a USING pulse_payments b
+ WHERE a.campaign_id=b.campaign_id AND a.method='razorpay' AND b.method='razorpay'
+   AND a.status='PENDING' AND b.status='PENDING' AND a.created_at<b.created_at;
+CREATE UNIQUE INDEX IF NOT EXISTS pulse_payments_one_pending_razorpay_idx
+  ON pulse_payments(campaign_id) WHERE method='razorpay' AND status='PENDING';
