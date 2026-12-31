@@ -9,11 +9,11 @@ import multer from "multer";
 import { computeGritScore, verifyRazorpaySignature, notificationCategory, NOTIFICATION_FILTERS,
   missionTabFilter, myMissionStatuses, COMMUNITY_TABS, EXPLORE_TABS, ASK_SORTS, LEADERBOARD_PERIODS,
   LEADERBOARD_SCOPES, SAVED_TYPES, SEARCH_TYPES, deriveSlots, ledgerTransaction, gritMetrics,
-  validatePulseSettings, mergePulseSettings, normalizeCity } from "../lib/pulse-core";
+  validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor } from "../lib/pulse-core";
 import { barterBonusFor } from "../gritscore/score";
 import { sendPulseTeamInviteEmail } from "../lib/email";
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
-  myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity };
+  myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor };
 
 // Grit&Gigs PULSE backend: communities, posts, votes, comments, missions,
 // submissions, business campaigns, wallet withdrawal. Tables are created
@@ -67,7 +67,7 @@ export const PLAN_FEATURES: [string, string, string][] = [
   ["Export reports", "No", "Yes"],
   ["Team members", "Limited (1)", "Multiple (10)"],
   ["Priority support", "No", "Yes"],
-  ["Platform fee", "Standard", "Reduced"],
+  ["Platform fee", "10% of approved payout", "5% of approved payout"],
 ];
 export function planGate(tier: PlanTier) {
   const pro = tier === "pro";
@@ -76,7 +76,7 @@ export function planGate(tier: PlanTier) {
       basicAnalytics: true, advancedAnalytics: pro, detailedReports: pro,
       audienceTargeting: pro ? "advanced" : "basic", exportReports: pro,
       teamMembers: PLAN_LIMITS[tier].teamMembers, prioritySupport: pro,
-      platformFee: pro ? "reduced" : "standard" },
+      platformFee: pro ? "5%" : "10%", platformFeePct: pro ? 5 : 10 },
     featureTable: PLAN_FEATURES.map(([feature, free, businessPro]) => ({ feature, free, businessPro })) };
 }
 export function publishLimitReached(tier: PlanTier, activeCount: number): boolean {
@@ -833,15 +833,28 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
     if (approve && Number(s.rows[0].escrow_inr) < Number(s.rows[0].reward_inr)) { await client.query("ROLLBACK"); return res.status(402).json({ success: false, message: "Campaign escrow is not funded. Business payment is required before approval." }); }
     await client.query(`UPDATE pulse_submissions SET status=$2,review_note=$3,updated_at=now() WHERE id=$1`, [req.params.id, approve ? "APPROVED" : "REJECTED", req.body?.note ?? null]);
     if (!approve) await client.query(`UPDATE pulse_missions SET slots_filled=GREATEST(0,slots_filled-1) WHERE id=$1`,[s.rows[0].mission_id]);
+    // Platform commission comes out of the escrowed reward on approval:
+    // Free business 10%, Business Pro 5%. Contributor receives the net.
+    let payout = { pct: 0, fee: 0, net: 0 };
     if (approve) {
+      const plan = await businessPlan(s.rows[0].business_user_id, client as unknown as Db);
+      payout = commissionFor(Number(s.rows[0].reward_inr), plan.isPro);
       await client.query(`UPDATE pulse_missions SET escrow_inr=escrow_inr-$2 WHERE id=$1`,[s.rows[0].mission_id,s.rows[0].reward_inr]);
-      await client.query(`INSERT INTO freelance_wallets (user_id,balance,total_earned) VALUES ($1,$2,$2) ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,total_earned=freelance_wallets.total_earned+$2,updated_at=now()`, [s.rows[0].user_id, s.rows[0].reward_inr]);
-      await ledger(client as unknown as Db, { userId: s.rows[0].user_id, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "MISSION_REWARD", amount: Number(s.rows[0].reward_inr), method: "escrow", note: `Reward for ${s.rows[0].title}` });
-      await ledger(client as unknown as Db, { userId: s.rows[0].business_user_id, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "ESCROW_RELEASE", amount: -Number(s.rows[0].reward_inr), method: "escrow", note: `Escrow released for ${s.rows[0].title}` });
+      await client.query(`INSERT INTO freelance_wallets (user_id,balance,total_earned) VALUES ($1,$2,$2) ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,total_earned=freelance_wallets.total_earned+$2,updated_at=now()`, [s.rows[0].user_id, payout.net]);
+      await ledger(client as unknown as Db, { userId: s.rows[0].user_id, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "MISSION_REWARD", amount: payout.net, method: "escrow",
+        note: `Reward Rs ${s.rows[0].reward_inr} - ${payout.pct}% platform fee Rs ${payout.fee} = Rs ${payout.net} for ${s.rows[0].title}`,
+        metadata: { grossInr: Number(s.rows[0].reward_inr), platformFeeInr: payout.fee, platformFeePct: payout.pct, netInr: payout.net, planTier: plan.tier } });
+      await ledger(client as unknown as Db, { userId: null, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "PLATFORM_FEE", amount: payout.fee, method: "escrow",
+        note: `${payout.pct}% platform fee on Rs ${s.rows[0].reward_inr} approved payout for ${s.rows[0].title}`,
+        metadata: { grossInr: Number(s.rows[0].reward_inr), platformFeeInr: payout.fee, platformFeePct: payout.pct, netInr: payout.net, planTier: plan.tier, businessUserId: s.rows[0].business_user_id, contributorUserId: s.rows[0].user_id } });
+      await ledger(client as unknown as Db, { userId: s.rows[0].business_user_id, missionId: s.rows[0].mission_id, submissionId: String(req.params.id), kind: "ESCROW_RELEASE", amount: -Number(s.rows[0].reward_inr), method: "escrow",
+        note: `Escrow released for ${s.rows[0].title}: contributor Rs ${payout.net} + ${payout.pct}% platform fee Rs ${payout.fee}`,
+        metadata: { grossInr: Number(s.rows[0].reward_inr), platformFeeInr: payout.fee, platformFeePct: payout.pct, netInr: payout.net, planTier: plan.tier } });
     }
     await client.query("COMMIT");
-    await notify(s.rows[0].user_id,approve?"PULSE_APPROVED":"PULSE_REJECTED",approve?"Mission approved":"Mission needs correction",approve?`Rs ${s.rows[0].reward_inr} credited to your wallet for ${s.rows[0].title}`:`Your submission for ${s.rows[0].title} was not approved`,"/#wallet");
-    ok(res, { status: approve ? "APPROVED" : "REJECTED", credited: approve ? s.rows[0].reward_inr : 0 });
+    await notify(s.rows[0].user_id,approve?"PULSE_APPROVED":"PULSE_REJECTED",approve?"Mission approved":"Mission needs correction",approve?`Rs ${payout.net} credited to your wallet for ${s.rows[0].title} (Rs ${s.rows[0].reward_inr} reward - ${payout.pct}% platform fee Rs ${payout.fee})`:`Your submission for ${s.rows[0].title} was not approved`,"/#wallet");
+    ok(res, { status: approve ? "APPROVED" : "REJECTED", credited: approve ? payout.net : 0,
+      gross: approve ? Number(s.rows[0].reward_inr) : 0, platformFee: approve ? payout.fee : 0, platformFeePct: approve ? payout.pct : 0 });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 
@@ -1142,8 +1155,39 @@ router.get("/pulse/admin/submissions", authenticate, requireAdmin, async (_req: 
 });
 router.get("/pulse/admin/overview", authenticate, requireAdmin, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT (SELECT COUNT(*)::int FROM users) users,(SELECT COUNT(*)::int FROM pulse_posts) posts,(SELECT COUNT(*)::int FROM pulse_missions) missions,(SELECT COUNT(*)::int FROM pulse_submissions WHERE status='IN_REVIEW') in_review,(SELECT COALESCE(SUM(amount_inr),0) FROM pulse_payments WHERE status='PAID') paid_inr,(SELECT COUNT(*)::int FROM withdrawal_requests WHERE status='PENDING') pending_withdrawals`);
-  ok(res,r.rows[0]);
+  const [stats, commission, recentWithdrawals, recentLedger] = await Promise.all([
+    pool.query(`SELECT
+      (SELECT COUNT(*)::int FROM users) users,
+      (SELECT COUNT(*)::int FROM users WHERE created_at>now()-interval '7 days') users_7d,
+      (SELECT COUNT(*)::int FROM pulse_communities) hubs,
+      (SELECT COUNT(*)::int FROM pulse_posts WHERE status='ACTIVE') posts,
+      (SELECT COUNT(*)::int FROM pulse_reports WHERE status='OPEN') open_reports,
+      (SELECT COUNT(*)::int FROM pulse_missions) missions,
+      (SELECT COUNT(*)::int FROM pulse_missions WHERE status='OPEN') open_missions,
+      (SELECT COUNT(*)::int FROM pulse_campaigns) campaigns,
+      (SELECT COUNT(*)::int FROM pulse_campaigns WHERE status='ACTIVE') active_campaigns,
+      (SELECT COUNT(*)::int FROM pulse_submissions WHERE status='IN_REVIEW') in_review,
+      (SELECT COUNT(*)::int FROM pulse_submissions WHERE status='APPROVED') approved,
+      (SELECT COALESCE(SUM(amount_inr),0) FROM pulse_payments WHERE status='PAID') paid_inr,
+      (SELECT COALESCE(SUM(escrow_inr),0) FROM pulse_missions) escrow_inr,
+      (SELECT COALESCE(SUM(balance),0) FROM freelance_wallets) wallet_balance_inr,
+      (SELECT COUNT(*)::int FROM withdrawal_requests WHERE status='PENDING') pending_withdrawals,
+      (SELECT COALESCE(SUM(amount),0) FROM withdrawal_requests WHERE status='PENDING') pending_withdrawal_inr,
+      (SELECT COUNT(*)::int FROM pulse_business_profiles) businesses,
+      (SELECT COUNT(*)::int FROM pulse_business_profiles WHERE verification_status='PENDING') businesses_pending,
+      (SELECT COUNT(*)::int FROM pulse_subscriptions WHERE status='ACTIVE' AND expires_at>now()) pro_subscriptions,
+      (SELECT COUNT(*)::int FROM pulse_disputes WHERE status='OPEN') open_disputes`),
+    pool.query(`SELECT COALESCE(SUM(amount_inr),0) AS total_inr, COUNT(*)::int AS payouts,
+      COALESCE(SUM(amount_inr) FILTER (WHERE (metadata->>'platformFeePct')::int=10),0) AS free_inr,
+      COALESCE(SUM(amount_inr) FILTER (WHERE (metadata->>'platformFeePct')::int=5),0) AS pro_inr
+      FROM pulse_ledger WHERE kind='PLATFORM_FEE'`),
+    pool.query(`SELECT w.id,w.amount,w.upi_id,w.status,w.created_at,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS user_name,u.email
+      FROM withdrawal_requests w JOIN users u ON u.id=w.user_id ORDER BY w.created_at DESC LIMIT 5`),
+    pool.query(`SELECT l.id,l.kind,l.amount_inr,l.method,l.note,l.created_at,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS user_name
+      FROM pulse_ledger l LEFT JOIN users u ON u.id=l.user_id ORDER BY l.created_at DESC LIMIT 8`),
+  ]);
+  ok(res, { ...stats.rows[0], commission: commission.rows[0],
+    recentWithdrawals: recentWithdrawals.rows, recentLedger: recentLedger.rows });
 });
 
 // ---- Business payment: Razorpay order + verify, or wallet escrow ----
@@ -2258,7 +2302,7 @@ router.post("/pulse/payments/webhook", razorpayWebhook);
 // ---- Business dashboard (stat cards + 7-day chart + recent campaigns) ----
 async function walletTransactions(userId: string, limit: number, offset: number, statusFilter: string | null) {
   const [ledgerRows, pending] = await Promise.all([
-    pool.query(`SELECT l.id,l.kind,l.amount_inr,l.method,l.reference,l.note,l.mission_id,l.campaign_id,l.created_at,
+    pool.query(`SELECT l.id,l.kind,l.amount_inr,l.method,l.reference,l.note,l.metadata,l.mission_id,l.campaign_id,l.created_at,
       m.title AS mission_title, wr.status AS withdrawal_status
       FROM pulse_ledger l LEFT JOIN pulse_missions m ON m.id=l.mission_id
       LEFT JOIN withdrawal_requests wr ON l.kind='WITHDRAWAL' AND wr.id::text=l.reference
@@ -2271,7 +2315,7 @@ async function walletTransactions(userId: string, limit: number, offset: number,
     ...ledgerRows.rows.map((r: any) => {
       const t = ledgerTransaction(r.kind, r.withdrawal_status);
       return { id: r.id, kind: r.kind, title: r.mission_title && r.kind === "MISSION_REWARD" ? r.mission_title : (r.note || t.title),
-        status: t.status, amount: Number(r.amount_inr), method: r.method, reference: r.reference,
+        status: t.status, amount: Number(r.amount_inr), method: r.method, reference: r.reference, note: r.note, metadata: r.metadata,
         missionId: r.mission_id, campaignId: r.campaign_id, created_at: r.created_at };
     }),
     // Submitted-but-undecided rewards are real pending money, not yet in the ledger.
@@ -2544,6 +2588,140 @@ router.get("/pulse/admin/audit-logs", authenticate, requireAdmin, async (req: Re
     TRIM(CONCAT(u.first_name,' ',u.last_name)) AS actor_name FROM pulse_audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
     ORDER BY a.created_at DESC LIMIT $1`, [parseLimit(req.query.limit, 200)]);
   ok(res, r.rows);
+});
+router.get("/pulse/admin/hubs", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const r = await pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,c.created_at,c.creator_id,
+    TRIM(CONCAT(u.first_name,' ',u.last_name)) AS creator_name,
+    (SELECT COUNT(*)::int FROM pulse_community_members m WHERE m.community_slug=c.slug) AS members,
+    (SELECT COUNT(*)::int FROM pulse_posts p WHERE p.community_slug=c.slug AND p.status='ACTIVE') AS posts
+    FROM pulse_communities c LEFT JOIN users u ON u.id=c.creator_id ORDER BY c.created_at DESC LIMIT $1`, [parseLimit(req.query.limit, 200)]);
+  ok(res, r.rows);
+});
+router.delete("/pulse/admin/hubs/:id", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Hub not found" });
+  const r = await pool.query(`DELETE FROM pulse_communities WHERE id=$1 RETURNING id,slug,name`, [req.params.id]);
+  if (!r.rows[0]) return res.status(404).json({ success: false, message: "Hub not found" });
+  await audit(pool as unknown as Db, req.user!.id, "HUB_DELETED", "COMMUNITY", String(req.params.id), { slug: r.rows[0].slug });
+  ok(res, r.rows[0]);
+});
+router.get("/pulse/admin/posts", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const status = req.query.status ? String(req.query.status).toUpperCase() : null;
+  const r = await pool.query(`SELECT p.id,p.community_slug,p.kind,p.title,p.body,p.status,p.like_count,p.vote_score,p.created_at,p.user_id,
+    TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author_name,u.email AS author_email,
+    (SELECT COUNT(*)::int FROM pulse_comments c WHERE c.post_id=p.id) AS comments,
+    (SELECT COUNT(*)::int FROM pulse_reports rp WHERE rp.target_type='POST' AND rp.target_id=p.id::text AND rp.status='OPEN') AS open_reports
+    FROM pulse_posts p JOIN users u ON u.id=p.user_id
+    WHERE ($1::text IS NULL OR p.status=$1) ORDER BY p.created_at DESC LIMIT $2`, [status, parseLimit(req.query.limit, 200)]);
+  ok(res, r.rows);
+});
+router.post("/pulse/admin/posts/:id/remove", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Post not found" });
+  const r = await pool.query(`UPDATE pulse_posts SET status='REMOVED' WHERE id=$1 RETURNING id,status`, [req.params.id]);
+  if (!r.rows[0]) return res.status(404).json({ success: false, message: "Post not found" });
+  await audit(pool as unknown as Db, req.user!.id, "POST_REMOVED", "POST", String(req.params.id), {});
+  ok(res, r.rows[0]);
+});
+router.get("/pulse/admin/campaigns", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const r = await pool.query(`SELECT c.id,c.name,c.budget_inr,c.status,c.payment_status,c.refunded_inr,c.created_at,c.business_user_id,
+    TRIM(CONCAT(u.first_name,' ',u.last_name)) AS owner_name,u.email AS owner_email,
+    m.id AS mission_id,m.title,m.business_name,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.status AS mission_status,
+    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id) AS submissions,
+    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='APPROVED') AS approved,
+    (SELECT COALESCE(SUM(amount_inr),0) FROM pulse_ledger l WHERE l.mission_id=m.id AND l.kind='PLATFORM_FEE') AS commission_inr,
+    EXISTS(SELECT 1 FROM pulse_subscriptions s WHERE s.user_id=c.business_user_id AND s.status='ACTIVE' AND s.expires_at>now()) AS is_pro
+    FROM pulse_campaigns c JOIN users u ON u.id=c.business_user_id LEFT JOIN pulse_missions m ON m.id=c.mission_id
+    ORDER BY c.created_at DESC LIMIT $1`, [parseLimit(req.query.limit, 200)]);
+  ok(res, r.rows);
+});
+router.get("/pulse/admin/plans", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const [businesses, subs] = await Promise.all([
+    pool.query(`SELECT p.id,p.brand_name,p.verification_status,p.city,p.created_at,p.owner_user_id,
+      TRIM(CONCAT(u.first_name,' ',u.last_name)) AS owner_name,u.email AS owner_email,
+      (SELECT COUNT(*)::int FROM pulse_campaigns c WHERE c.business_user_id=p.owner_user_id) AS campaigns,
+      (SELECT COALESCE(SUM(amount_inr),0) FROM pulse_ledger l WHERE l.kind='PLATFORM_FEE' AND l.metadata->>'businessUserId'=p.owner_user_id::text) AS commission_inr,
+      s.plan,s.amount_inr AS sub_amount,s.expires_at
+      FROM pulse_business_profiles p JOIN users u ON u.id=p.owner_user_id
+      LEFT JOIN LATERAL (SELECT plan,amount_inr,expires_at FROM pulse_subscriptions
+        WHERE user_id=p.owner_user_id AND status='ACTIVE' AND expires_at>now() ORDER BY expires_at DESC LIMIT 1) s ON true
+      ORDER BY p.created_at DESC LIMIT $1`, [parseLimit(req.query.limit, 200)]),
+    pool.query(`SELECT id,user_id,plan,amount_inr,status,starts_at,expires_at,created_at FROM pulse_subscriptions ORDER BY created_at DESC LIMIT 100`),
+  ]);
+  ok(res, { businesses: businesses.rows, subscriptions: subs.rows,
+    commission: { freePct: 10, proPct: 5 } });
+});
+/** Manual payout queue. Amount was already debited from the wallet at
+ *  request time. Admin pays the net (after the 5% withdrawal fee) to the
+ *  UPI id outside the platform, then confirms here. Reject refunds. */
+router.get("/pulse/admin/withdrawals", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const status = req.query.status ? String(req.query.status).toUpperCase() : null;
+  const r = await pool.query(`SELECT w.id,w.wallet_id,w.user_id,w.amount,w.upi_id,w.bank_name,w.account_number,w.ifsc_code,w.account_name,
+      w.status,w.processed_at,w.created_at,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS user_name,u.email,u.kyc_verified,
+      fw.balance AS wallet_balance
+    FROM withdrawal_requests w JOIN users u ON u.id=w.user_id
+    LEFT JOIN freelance_wallets fw ON fw.id=w.wallet_id
+    WHERE ($1::text IS NULL OR w.status::text=$1)
+    ORDER BY CASE WHEN w.status='PENDING' THEN 0 ELSE 1 END, w.created_at DESC LIMIT $2`,
+    [status, parseLimit(req.query.limit, 200)]);
+  ok(res, r.rows.map((w: any) => {
+    const fee = Math.round(Number(w.amount) * 5 / 100);
+    return { ...w, feePct: 5, fee, netAmount: Math.round(Number(w.amount)) - fee };
+  }));
+});
+router.post("/pulse/admin/withdrawals/:id/confirm", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Withdrawal not found" });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const w = await client.query(`SELECT id,user_id,amount,upi_id,status FROM withdrawal_requests WHERE id=$1 FOR UPDATE`, [req.params.id]);
+    if (!w.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Withdrawal not found" }); }
+    if (w.rows[0].status !== "PENDING") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Already processed" }); }
+    const amount = Number(w.rows[0].amount);
+    const fee = Math.round(amount * 5 / 100), net = Math.round(amount) - fee;
+    await client.query(`UPDATE withdrawal_requests SET status='COMPLETED',processed_at=now() WHERE id=$1`, [w.rows[0].id]);
+    if (fee > 0) {
+      await client.query(`INSERT INTO freelance_wallets (user_id,balance,total_earned) VALUES ($1,$2,$2)
+        ON CONFLICT (user_id) DO UPDATE SET balance=freelance_wallets.balance+$2,total_earned=freelance_wallets.total_earned+$2,updated_at=now()`,
+        [req.user!.id, fee]);
+      await ledger(client as unknown as Db, { userId: req.user!.id, kind: "WITHDRAWAL_FEE", amount: fee, method: "upi",
+        reference: w.rows[0].id, note: `5% withdrawal fee on Rs ${amount} (net Rs ${net} paid to ${w.rows[0].upi_id ?? "bank"})`,
+        metadata: { withdrawalId: w.rows[0].id, grossInr: amount, feeInr: fee, netInr: net, contributorUserId: w.rows[0].user_id } });
+    }
+    await client.query("COMMIT");
+    await audit(pool as unknown as Db, req.user!.id, "WITHDRAWAL_CONFIRMED", "WITHDRAWAL", String(w.rows[0].id), { amount, fee, net });
+    await notify(w.rows[0].user_id, "WITHDRAWAL_COMPLETED", "Withdrawal completed",
+      `Rs ${net} has been sent to your UPI ${w.rows[0].upi_id ?? ""} (Rs ${amount} - 5% fee Rs ${fee}).`, "/#wallet");
+    ok(res, { id: w.rows[0].id, status: "COMPLETED", amount, fee, netAmount: net });
+  } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+});
+router.post("/pulse/admin/withdrawals/:id/reject", authenticate, requireAdmin, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Withdrawal not found" });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const w = await client.query(`SELECT id,wallet_id,user_id,amount,status FROM withdrawal_requests WHERE id=$1 FOR UPDATE`, [req.params.id]);
+    if (!w.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Withdrawal not found" }); }
+    if (w.rows[0].status !== "PENDING") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Already processed" }); }
+    const amount = Number(w.rows[0].amount);
+    await client.query(`UPDATE withdrawal_requests SET status='FAILED',processed_at=now() WHERE id=$1`, [w.rows[0].id]);
+    await client.query(`UPDATE freelance_wallets SET balance=balance+$2,total_withdrawn=GREATEST(0,total_withdrawn-$2),updated_at=now() WHERE id=$1`,
+      [w.rows[0].wallet_id, amount]);
+    await ledger(client as unknown as Db, { userId: w.rows[0].user_id, kind: "WITHDRAWAL_REFUND", amount, method: "upi",
+      reference: w.rows[0].id, note: `Withdrawal rejected by admin, Rs ${amount} returned to wallet` });
+    await client.query("COMMIT");
+    await audit(pool as unknown as Db, req.user!.id, "WITHDRAWAL_REJECTED", "WITHDRAWAL", String(w.rows[0].id), { amount });
+    await notify(w.rows[0].user_id, "WITHDRAWAL_REJECTED", "Withdrawal returned",
+      `Your withdrawal of Rs ${amount} could not be processed and the amount is back in your wallet.`, "/#wallet");
+    ok(res, { id: w.rows[0].id, status: "FAILED", refunded: amount });
+  } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 
 

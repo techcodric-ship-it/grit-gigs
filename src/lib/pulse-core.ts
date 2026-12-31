@@ -81,6 +81,16 @@ export function deriveSlots(reward: unknown, slots: unknown, budget: unknown): n
   return slots == null || slots === "" ? 1 : null;
 }
 
+/** Platform commission on an approved mission payout, deducted from the
+ *  reward inside escrow: Free businesses 10%, Business Pro 5%.
+ *  The business escrows the full reward; the contributor receives the net. */
+export function commissionFor(rewardInr: number, isPro: boolean): { pct: number; fee: number; net: number } {
+  const gross = Math.max(0, Math.round(Number(rewardInr) || 0));
+  const pct = isPro ? 5 : 10;
+  const fee = Math.round((gross * pct) / 100);
+  return { pct, fee, net: gross - fee };
+}
+
 /** Wallet transaction-history row for a ledger entry. Status is honest:
  *  withdrawals reflect their withdrawal_request status, rewards are already
  *  credited (APPROVED), escrow movements are COMPLETED movements. */
@@ -92,6 +102,8 @@ export function ledgerTransaction(kind: unknown, withdrawalStatus?: unknown): { 
     RAZORPAY_ESCROW_IN: "Campaign escrow funded (Razorpay)", CAMPAIGN_WALLET_PAY: "Campaign paid from wallet",
     CAMPAIGN_CLOSE_REFUND: "Unused escrow refund", SUBSCRIPTION: "Business subscription",
     DISPUTE_REFUND: "Dispute refund", RAZORPAY_REFUND_EVENT: "Razorpay refund",
+    PLATFORM_FEE: "Platform fee", WITHDRAWAL_FEE: "Withdrawal fee",
+    WITHDRAWAL_REFUND: "Withdrawal returned to wallet",
   };
   if (k === "WITHDRAWAL") {
     const s = String(withdrawalStatus ?? "PENDING").toUpperCase();

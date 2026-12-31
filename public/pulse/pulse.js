@@ -60,7 +60,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   feed:{hasMore:false,nextCursor:null,offset:0,loading:false,loaded:false,error:null},
   comments:{},openComments:{},savedPosts:null,profileUser:null,thread:null,
   missionFilter:{q:"",category:"",minReward:"",sort:""},missionsLoaded:false,
-  bizTab:"dashboard",adminTab:"submissions",cache:{},cacheErr:{},cacheAt:{},loading:{},
+  bizTab:"dashboard",adminTab:"dashboard",cache:{},cacheErr:{},cacheAt:{},loading:{},
   following:[],requested:[],followerIds:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all",profile:"posts",userprofile:"posts"},
   commQuery:"",msgQuery:"",msgReply:null,msgAttach:null,msgDraft:"",exploreQuery:"",exploreSearch:null,followBackPrompt:null,search:null,savedMissionIds:[],savedCommunitySlugs:[],
@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-22" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-23" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-22" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-22" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-23" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -686,7 +686,7 @@ function evidenceLinks(ev){
 function txRow(x){
   const amt=Number(x.amount??x.amount_inr??0);
   return `<div class="row-card"><span class="statico">${icon("wallet")}</span><div class="grow"><h3>${esc(x.title||String(x.kind||"Transaction").replace(/_/g," "))}</h3>
-  <p class="meta">${esc(x.method||"")}${x.method?" · ":""}${fmtDate(x.created_at)}</p></div>
+  <p class="meta">${esc(x.method||"")}${x.method?" · ":""}${fmtDate(x.created_at)}</p>${x.note?`<p class="meta tx-note">${esc(x.note)}</p>`:""}</div>
   <div class="stack right"><strong class="${amt>=0?"green":""}">${amt>=0?"+":"-"}${rs(Math.abs(amt))}</strong>
   ${x.status?`<span class="chip tx-status">${esc(String(x.status).replace(/_/g," "))}</span>`:""}</div></div>`;
 }
@@ -703,6 +703,7 @@ function viewWallet(){
    <small>Withdrawable ${rs(w.withdrawableBalance)}${Number(w.bonusBalance||0)?" · bonus "+rs(w.bonusBalance):""}</small>
    <div class="wallet-hero-btns"><button class="btn wallet-withdraw-btn" data-wallet-withdraw>Withdraw (UPI)</button>
    <button class="btn wallet-earn-btn" data-go="earn">Earn more</button></div></section>
+  <p class="meta wallet-fee-note">Approved mission payouts carry a platform fee, deducted before credit: 10% for Free businesses, 5% for Business Pro. Example: Rs 1,000 reward credits Rs 900 (Free) or Rs 950 (Business Pro).</p>
   <h3 class="section-title">Earnings Summary</h3>
   <div class="stats-grid wallet-summary">${statCard("wallet","Total Earned",rs(w.totalEarned),"Approved mission earnings")}${statCard("clock","Pending approval",rs(w.pendingApproval),num(w.pendingCount)+" submission"+(Number(w.pendingCount)===1?"":"s")+" in review")}${statCard("download","Withdrawn",rs(w.totalWithdrawn),num(w.payoutsCompleted)+" payouts completed")}${statCard("check","Payouts",num(w.payoutsCompleted),num(w.payoutsPending)+" pending"+(w.kycVerified?" · KYC verified":""))}</div>
   <div class="card" id="withdrawCard" style="margin-top:16px"><h3>Withdraw to UPI</h3><form class="form" id="withdrawForm">
@@ -864,7 +865,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-22" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-23" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1288,10 +1289,10 @@ const PLAN_FEATURES=[
  ["Basic analytics","Yes","Yes"],["Advanced analytics","No","Yes"],
  ["Detailed research reports","No","Yes"],["Audience targeting","Basic","Advanced"],
  ["Export reports","No","Yes"],["Team members","Limited (1)","Multiple (10)"],
- ["Priority support","No","Yes"],["Platform fee","Standard","Reduced"]];
+ ["Priority support","No","Yes"],["Platform fee","10% of approved payout","5% of approved payout"]];
 function planSummaryHtml(isPro=false){
-  const free=["3 active campaigns","Basic analytics","Basic audience targeting","1 team member","Standard platform fee"];
-  const pro=["50 active campaigns","Advanced analytics + detailed reports","CSV report export","Advanced audience targeting","10 team members","Priority support","Reduced platform fee"];
+  const free=["3 active campaigns","Basic analytics","Basic audience targeting","1 team member","10% platform fee on approved payouts"];
+  const pro=["50 active campaigns","Advanced analytics + detailed reports","CSV report export","Advanced audience targeting","10 team members","Priority support","5% platform fee on approved payouts"];
   const list=(items,ic)=>`<ul class="plan-list">${items.map(x=>`<li>${icon(ic)}<span>${x}</span></li>`).join("")}</ul>`;
   return `<div class="plan-summary">
    <div class="plan-option${isPro?"":" current"}"><div class="plan-option-head"><strong>Free</strong>${isPro?"":`<span class="plan-current-tag">Current plan</span>`}</div>
@@ -1473,7 +1474,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-22" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1492,7 +1493,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-22" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1502,7 +1503,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-22" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1525,7 +1526,7 @@ function bizBillingView(){
    <div class="stat"><span>Wallet balance</span><strong>${rs(b.walletBalance)}</strong></div>
    <div class="stat"><span>Support</span><strong>${isPro?"Priority":"Standard"}</strong></div></div>
   <div class="card plan-card" style="margin-top:16px"><div class="plan-head"><div><h3>Free vs Business Pro</h3>
-   <p class="plan-intro">Free is for starting small. Business Pro (${rs(proPrice)} for 30 days, paid from wallet) unlocks advanced analytics, detailed reports, CSV export, advanced targeting, more campaigns and team members, priority support and a reduced platform fee.</p></div>
+   <p class="plan-intro">Free is for starting small. Business Pro (${rs(proPrice)} for 30 days, paid from wallet) unlocks advanced analytics, detailed reports, CSV export, advanced targeting, more campaigns and team members, priority support and a 5% platform fee on approved payouts (Free is 10%).</p></div>
    ${isPro?`<span class="pro-badge big">${icon("zap")} Business Pro active</span>`
      :`<button class="btn" data-subscription="pro">Upgrade to Business Pro · ${rs(proPrice)} / 30 days</button>`}</div>
    ${planSummaryHtml(isPro)}
@@ -1550,50 +1551,140 @@ async function payCampaign(id,method){
 }
 
 /* ---------- Admin ---------- */
-const ADMIN_TABS=[["submissions","Submissions","/pulse/admin/submissions"],["users","Users","/pulse/admin/users"],
- ["businesses","Businesses","/pulse/admin/businesses"],["missions","Missions","/pulse/admin/missions"],
- ["payments","Payments","/pulse/admin/payments"],["reports","Reports","/pulse/admin/reports"],
- ["disputes","Disputes","/pulse/admin/disputes"],["audit","Audit logs","/pulse/admin/audit-logs"]];
+const ADMIN_TABS=[["dashboard","Dashboard","/pulse/admin/overview"],["users","Users","/pulse/admin/users"],
+ ["hubs","Hubs","/pulse/admin/hubs"],["posts","Posts","/pulse/admin/posts"],["reports","Reports","/pulse/admin/reports"],
+ ["missions","Missions","/pulse/admin/missions"],["campaigns","Campaigns","/pulse/admin/campaigns"],
+ ["submissions","Submissions","/pulse/admin/submissions"],["payments","Payments","/pulse/admin/payments"],
+ ["withdrawals","Withdrawals","/pulse/admin/withdrawals"],["plans","Businesses & Plans","/pulse/admin/plans"],
+ ["disputes","Disputes","/pulse/admin/disputes"],["audit","Audit","/pulse/admin/audit-logs"]];
+const adminChip=s=>`<span class="admin-chip ${String(s||"").toLowerCase().replace(/[^a-z]+/g,"-")}">${esc(String(s||"—").replace(/_/g," "))}</span>`;
+function adminDashboard(o){
+  const c=o.commission||{};
+  const cards=[
+    statCard("users","Users",num(o.users),num(o.users_7d)+" joined in 7 days"),
+    statCard("users","Hubs",num(o.hubs),num(o.posts)+" active posts"),
+    statCard("flag","Open reports",num(o.open_reports),num(o.open_disputes)+" open disputes"),
+    statCard("briefcase","Campaigns",num(o.campaigns),num(o.active_campaigns)+" active · "+num(o.open_missions)+" open missions"),
+    statCard("check","Submissions",num(o.in_review)+" in review",num(o.approved)+" approved"),
+    statCard("wallet","Escrow held",rs(o.escrow_inr),"Paid in "+rs(o.paid_inr)),
+    statCard("zap","Commission earned",rs(c.total_inr),"Free 10% "+rs(c.free_inr)+" · Pro 5% "+rs(c.pro_inr)+" · "+num(c.payouts)+" payouts"),
+    statCard("download","Payout queue",num(o.pending_withdrawals)+" pending",rs(o.pending_withdrawal_inr)+" requested"),
+    statCard("shield","Businesses",num(o.businesses),num(o.businesses_pending)+" pending verification"),
+    statCard("trophy","Business Pro",num(o.pro_subscriptions)+" active","5% fee · Free is 10%"),
+    statCard("wallet","Wallet balances",rs(o.wallet_balance_inr),"All user wallets"),
+  ].join("");
+  const queue=asList(o.recentWithdrawals).filter(w=>w.status==="PENDING");
+  return `<div class="stats-grid admin-stats">${cards}</div>
+  <section class="card admin-panel"><div class="admin-panel-head"><h3>Manual payout queue</h3>
+   <button class="btn small" data-admin-tab="withdrawals">Open withdrawals</button></div>
+   ${queue.length?`<div class="list">${queue.map(w=>adminRow("withdrawals",w)).join("")}</div>`
+     :`<p class="meta">No pending withdrawals. New UPI payout requests will appear here.</p>`}</section>
+  <section class="card admin-panel"><h3>Recent money movement</h3>
+   ${asList(o.recentLedger).length?`<div class="list">${asList(o.recentLedger).map(r=>adminRow("payments",r)).join("")}</div>`
+     :`<p class="meta">No ledger entries yet.</p>`}</section>`;
+}
 function viewAdmin(){
   if(!signedIn())return needLogin("Admin");
   const tab=ADMIN_TABS.find(t=>t[0]===state.adminTab)||ADMIN_TABS[0];
   load("admin:"+tab[0],tab[2]);
-  const tabs=`<div class="sortbar tabs-scroll">${ADMIN_TABS.map(t=>`<button class="${state.adminTab===t[0]?"active":""}" data-admin-tab="${t[0]}">${t[1]}</button>`).join("")}</div>`;
-  const gate=cacheView("admin:"+tab[0],"Loading "+tab[1].toLowerCase()+". Admin account required.");
-  if(gate)return head("Admin","Platform control","Moderation, verification, payouts and disputes.")+tabs+gate;
-  const rows=asList(state.cache["admin:"+tab[0]]?.[tab[0]]||state.cache["admin:"+tab[0]]);
-  const body=rows.length?rows.map(r=>adminRow(tab[0],r)).join("")
-    :emptyState("Nothing here","No "+tab[1].toLowerCase()+" to show right now.");
-  return `${head("Admin","Platform control","Moderation, verification, payouts and disputes.")}${tabs}<div class="list">${body}</div>`;
+  const tabs=`<div class="sortbar tabs-scroll admin-tabs">${ADMIN_TABS.map(t=>`<button class="${state.adminTab===t[0]?"active":""}" data-admin-tab="${t[0]}">${t[1]}</button>`).join("")}</div>`;
+  const headHtml=head("Admin","Platform control","Real numbers, moderation, manual payouts and commission. Admin account required.");
+  const gate=cacheView("admin:"+tab[0],"Loading "+tab[1].toLowerCase()+".");
+  if(gate)return headHtml+tabs+gate;
+  const data=state.cache["admin:"+tab[0]];
+  let body="";
+  if(tab[0]==="dashboard")body=adminDashboard(data||{});
+  else if(tab[0]==="payments"){
+    const ledger=asList(data?.ledger),pays=asList(data?.payments);
+    const fee=ledger.filter(r=>r.kind==="PLATFORM_FEE").reduce((a,r)=>a+Number(r.amount_inr||0),0);
+    body=`<div class="stats-grid admin-stats">${statCard("zap","Commission in ledger",rs(fee),"10% Free · 5% Business Pro")}
+      ${statCard("wallet","Campaign payments",num(pays.length),num(pays.filter(x=>x.status==="PAID").length)+" paid")}
+      ${statCard("chart","Ledger entries",num(ledger.length),"Latest shown")}</div>
+      <h3 class="section-title">Ledger</h3><div class="list">${ledger.length?ledger.map(r=>adminRow("payments",r)).join(""):emptyState("No ledger entries","Money movement will appear here.")}</div>
+      <h3 class="section-title">Campaign payments</h3><div class="list">${pays.length?pays.map(r=>adminRow("campaignPayments",r)).join(""):emptyState("No campaign payments","Razorpay and wallet escrow payments will appear here.")}</div>`;
+  }
+  else if(tab[0]==="plans"){
+    const biz=asList(data?.businesses),subs=asList(data?.subscriptions);
+    body=`<div class="stats-grid admin-stats">${statCard("shield","Businesses",num(biz.length),num(biz.filter(b=>b.verification_status==="PENDING").length)+" pending verification")}
+      ${statCard("trophy","Business Pro",num(biz.filter(b=>b.plan).length)+" active","5% platform fee")}
+      ${statCard("users","Free businesses",num(biz.filter(b=>!b.plan).length),"10% platform fee")}</div>
+      <h3 class="section-title">Businesses and plans</h3><div class="list">${biz.length?biz.map(r=>adminRow("plans",r)).join(""):emptyState("No businesses yet","Business profiles will appear here.")}</div>
+      <h3 class="section-title">Subscriptions</h3><div class="list">${subs.length?subs.map(r=>adminRow("subscriptions",r)).join(""):emptyState("No subscriptions yet","Business Pro subscriptions will appear here.")}</div>`;
+  }
+  else{
+    const rows=asList(data?.[tab[0]]||data);
+    body=rows.length?`<div class="list admin-list">${rows.map(r=>adminRow(tab[0],r)).join("")}</div>`
+      :emptyState("Nothing here","No "+tab[1].toLowerCase()+" to show right now.");
+    if(tab[0]==="withdrawals")body=`<section class="card admin-panel admin-queue-note"><h3>Manual UPI payout queue</h3>
+      <p class="meta">Pay the net amount to the UPI id from your bank/UPI app first, then tap Confirm paid. The 5% withdrawal fee is credited to your admin wallet on confirm. Reject returns the full amount to the user wallet.</p></section>`+body;
+  }
+  return `${headHtml}${tabs}${body}`;
 }
 function adminRow(tab,r){
-  if(tab==="submissions")return `<div class="row-card"><div class="grow"><h3>${esc(r.title)}</h3>
-    <p>${esc(r.business_name||"")} · ${esc(r.contributor||"")} · ${rs(r.reward)} · escrow ${rs(r.escrow_inr)} · ${esc(r.status)}</p>${evidenceLinks(r.evidence)}
-    ${r.status==="IN_REVIEW"?`<div class="row-actions"><button class="btn small" data-review="${r.id}:1">Approve</button><button class="btn ghost small" data-review="${r.id}:0">Reject</button></div>`:""}</div></div>`;
+  if(tab==="dashboard")return "";
+  if(tab==="withdrawals"){
+    const amt=Number(r.amount||0),fee=r.fee!==undefined?Number(r.fee):Math.round(amt*5/100),
+      net=r.netAmount!==undefined?Number(r.netAmount):Math.round(amt)-fee;
+    return `<div class="row-card admin-row payout-row"><span class="statico">${icon("download")}</span><div class="grow">
+     <h3>${rs(net)} to pay ${adminChip(r.status)}</h3>
+     <p class="meta">${esc(r.user_name||"Member")} · ${esc(r.email||"")} · requested ${rs(amt)} - 5% fee ${rs(fee)} · ${fmtDate(r.created_at)}${r.kyc_verified?" · KYC verified":""}</p>
+     ${r.upi_id?`<p class="admin-upi"><strong>UPI:</strong> <code>${esc(r.upi_id)}</code>
+       <button class="btn ghost small" data-copy-upi="${esc(r.upi_id)}">Copy UPI</button></p>`
+       :`<p class="meta">Bank: ${esc(r.bank_name||"")} · A/C ${esc(r.account_number||"")} · IFSC ${esc(r.ifsc_code||"")} · ${esc(r.account_name||"")}</p>`}
+     ${r.status==="PENDING"?`<div class="row-actions">
+       <button class="btn small" data-admin-withdraw="${r.id}:confirm">Confirm paid ${rs(net)}</button>
+       <button class="btn ghost small" data-admin-withdraw="${r.id}:reject">Reject and refund</button></div>`:""}
+    </div></div>`;
+  }
+  if(tab==="submissions")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.title)} ${adminChip(r.status)}</h3>
+    <p class="meta">${esc(r.business_name||"")} · ${esc(r.contributor||"")} · reward ${rs(r.reward)} · escrow ${rs(r.escrow_inr)}</p>${evidenceLinks(r.evidence)}
+    ${r.status==="IN_REVIEW"?`<div class="row-actions"><button class="btn small" data-review="${r.id}:1">Approve and pay</button><button class="btn ghost small" data-review="${r.id}:0">Reject</button></div>`:""}</div></div>`;
   if(tab==="users"){const name=r.name||((r.first_name||"")+" "+(r.last_name||"")).trim()||"Member";
-    return `<div class="row-card">${avatar(name,r.avatar_url)}<div class="grow"><h3>${esc(name)}</h3>
-    <p class="meta">${esc(r.email||"")} · ${esc(r.role||"USER")} · ${esc(r.status||"ACTIVE")} · joined ${fmtDate(r.created_at)}</p>
-    <div class="row-actions"><button class="btn ghost small" data-admin-user="${r.id}" data-current-role="${esc(r.role||"USER")}" data-current-status="${esc(r.status||"ACTIVE")}">Edit role / status</button>
+    return `<div class="row-card admin-row">${avatar(name,r.avatar||r.avatar_url)}<div class="grow"><h3>${esc(name)} ${adminChip(r.role||"USER")} ${r.is_active===false?adminChip("SUSPENDED"):""}</h3>
+    <p class="meta">${esc(r.email||"")} · ${esc(r.city||"")} · ${num(r.posts)} posts · ${num(r.missions_completed)} missions completed${r.kyc_verified?" · KYC verified":""} · joined ${fmtDate(r.created_at)}</p>
+    <div class="row-actions"><button class="btn ghost small" data-admin-user="${r.id}" data-current-role="${esc(r.role||"USER")}" data-current-status="${r.is_active===false?"SUSPENDED":"ACTIVE"}">Edit role / status</button>
     <button class="btn ghost small" data-user="${r.id}">View profile</button></div></div></div>`}
-  if(tab==="businesses")return `<div class="row-card"><div class="grow"><h3>${esc(r.name||r.business_name||"Business")}</h3>
-    <p class="meta">${esc(r.owner_name||r.owner_email||"")} · ${esc(r.category||"")} · ${esc(r.city||"")} · verification: ${esc(r.verification_status||r.verify_status||(r.is_verified?"VERIFIED":"PENDING"))}</p>
+  if(tab==="hubs")return `<div class="row-card admin-row"><span class="statico">${icon("users")}</span><div class="grow">
+    <h3>${esc(r.title||r.name)} <span class="meta">h/${esc(r.slug)}</span></h3>
+    <p class="meta">${num(r.members)} members · ${num(r.posts)} posts · ${esc(r.category||"")} ${esc(r.city||"")} · by ${esc(r.creator_name||"member")} · ${fmtDate(r.created_at)}</p>
     ${r.description?`<p>${esc(r.description)}</p>`:""}
-    <div class="row-actions"><button class="btn small" data-verify-business="${r.id}:1">Verify</button><button class="btn ghost small" data-verify-business="${r.id}:0">Reject verification</button></div></div></div>`;
-  if(tab==="missions")return `<div class="row-card"><div class="grow"><h3>${esc(r.title)}</h3>
-    <p class="meta">${esc(r.business_name||r.business||"")} · ${rs(r.reward)} · ${esc(r.status||"")} · ${num(r.slots_filled)}/${num(r.slots)} slots · ${esc(r.location||"")}</p>
+    <div class="row-actions"><button class="btn ghost small" data-admin-hub-delete="${r.id}">Delete hub</button></div></div></div>`;
+  if(tab==="posts")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.title)} ${adminChip(r.status)}</h3>
+    <p>${esc(String(r.body||"").slice(0,220))}</p>
+    <p class="meta">h/${esc(r.community_slug)} · ${esc(r.author_name||"")} · ${num(r.like_count)} likes · ${num(r.comments)} comments${Number(r.open_reports)?" · "+num(r.open_reports)+" open reports":""} · ${fmtDate(r.created_at)}</p>
+    ${r.status!=="REMOVED"?`<div class="row-actions"><button class="btn ghost small" data-admin-post-remove="${r.id}">Remove post</button></div>`:""}</div></div>`;
+  if(tab==="businesses"||tab==="plans"){
+    const isPro=!!r.plan;
+    return `<div class="row-card admin-row"><span class="statico">${icon("briefcase")}</span><div class="grow">
+    <h3>${esc(r.brand_name||r.name||"Business")} ${adminChip(r.verification_status||"PENDING")} ${isPro?`<span class="pro-badge">Business Pro · 5% fee</span>`:`<span class="admin-chip">Free · 10% fee</span>`}</h3>
+    <p class="meta">${esc(r.owner_name||"")} · ${esc(r.owner_email||"")} · ${esc(r.city||"")} · ${num(r.campaigns)} campaigns · commission earned ${rs(r.commission_inr)}${isPro?" · Pro until "+fmtDate(r.expires_at):""}</p>
+    ${r.description?`<p>${esc(r.description)}</p>`:""}
+    <div class="row-actions"><button class="btn small" data-verify-business="${r.id}:1">Verify</button><button class="btn ghost small" data-verify-business="${r.id}:0">Reject verification</button></div></div></div>`}
+  if(tab==="subscriptions")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(String(r.plan||"").toUpperCase())} ${adminChip(r.status)}</h3>
+    <p class="meta">${rs(r.amount_inr)} · ${fmtDate(r.starts_at)} to ${fmtDate(r.expires_at)}</p></div></div>`;
+  if(tab==="missions")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.title)} ${adminChip(r.status)} ${adminChip(r.payment_status)}</h3>
+    <p class="meta">${esc(r.business_name||"")} · reward ${rs(r.reward_inr??r.reward)} · escrow ${rs(r.escrow_inr)} · ${num(r.slots_filled)}/${num(r.slots)} slots · ${num(r.submissions)} submissions</p>
     ${r.status!=="CLOSED"?`<div class="row-actions"><button class="btn ghost small" data-admin-close-mission="${r.id}">Close mission</button></div>`:""}</div></div>`;
-  if(tab==="payments")return `<div class="row-card"><div class="grow"><h3>${esc(r.description||r.type||"Payment")}</h3>
-    <p class="meta">${rs(r.amount??r.amount_inr)} · ${esc(r.status||"")} · ${esc(r.user_name||r.business_name||"")} · ${fmtDate(r.created_at)}${r.reference?" · ref "+esc(r.reference):""}</p></div></div>`;
-  if(tab==="reports")return `<div class="row-card"><div class="grow"><h3>${esc(r.target_type||r.targetType||"Report")} report</h3>
-    <p>${esc(r.reason||"")}</p><p class="meta">By ${esc(r.reporter_name||r.reporter||"member")} · target ${esc(r.target_id||r.targetId||"")} · ${esc(r.status||"OPEN")} · ${fmtDate(r.created_at)}</p>
-    ${r.status!=="RESOLVED"?`<div class="row-actions"><button class="btn small" data-resolve-report="${r.id}:remove">Resolve: action taken</button><button class="btn ghost small" data-resolve-report="${r.id}:dismiss">Dismiss</button></div>`:""}</div></div>`;
-  if(tab==="disputes")return `<div class="row-card"><div class="grow"><h3>Dispute on submission ${esc(r.submission_id||"")}</h3>
-    <p>${esc(r.reason||"")}</p><p class="meta">Raised by ${esc(r.raised_by_name||r.raised_by||"member")} · ${esc(r.status||"OPEN")} · ${fmtDate(r.created_at)}</p>
+  if(tab==="campaigns")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.name||r.title)} ${adminChip(r.status)} ${adminChip(r.payment_status)} ${r.is_pro?`<span class="pro-badge">Pro 5%</span>`:`<span class="admin-chip">Free 10%</span>`}</h3>
+    <p class="meta">${esc(r.business_name||"")} · ${esc(r.owner_name||"")} · budget ${rs(r.budget_inr)} · escrow left ${rs(r.escrow_inr)} · reward ${rs(r.reward_inr)} · ${num(r.approved)} approved / ${num(r.submissions)} submissions · commission ${rs(r.commission_inr)}${Number(r.refunded_inr)?" · refunded "+rs(r.refunded_inr):""} · ${fmtDate(r.created_at)}</p></div></div>`;
+  if(tab==="payments"||tab==="campaignPayments"){
+    const amt=Number(r.amount_inr??r.amount??0);
+    return `<div class="row-card admin-row"><span class="statico">${icon(r.kind==="PLATFORM_FEE"?"zap":"wallet")}</span><div class="grow">
+    <h3>${esc(String(r.kind||r.method||"Payment").replace(/_/g," "))} ${r.status?adminChip(r.status):""}</h3>
+    <p class="meta">${amt<0?"-":"+"}${rs(Math.abs(amt))} · ${esc(r.user_name||"Platform")} · ${esc(r.method||"")} · ${fmtDate(r.created_at)}${r.gateway_payment_id?" · "+esc(r.gateway_payment_id):""}</p>
+    ${r.note?`<p class="meta tx-note">${esc(r.note)}</p>`:""}</div></div>`}
+  if(tab==="reports")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.target_type||"Report")} report ${adminChip(r.status)}</h3>
+    <p>${esc(r.reason||"")}</p><p class="meta">By ${esc(r.reporter_name||"member")} · target ${esc(r.target_id||"")} · ${fmtDate(r.created_at)}${r.resolution?" · "+esc(r.resolution):""}</p>
+    ${r.status==="OPEN"?`<div class="row-actions"><button class="btn small" data-resolve-report="${r.id}:remove">Remove content</button>
+    <button class="btn ghost small" data-resolve-report="${r.id}:suspend_user">Suspend user</button>
+    <button class="btn ghost small" data-resolve-report="${r.id}:dismiss">Dismiss</button></div>`:""}</div></div>`;
+  if(tab==="disputes")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.title||"Dispute")} ${adminChip(r.status)}</h3>
+    <p>${esc(r.reason||"")}</p><p class="meta">Raised by ${esc(r.raised_by_name||"member")} · reward ${rs(r.reward_inr)} · escrow ${rs(r.escrow_inr)} · submission ${esc(r.submission_status||"")} · ${fmtDate(r.created_at)}${r.resolution?" · "+esc(r.resolution):""}</p>
     ${evidenceLinks(r.evidence)}
-    ${r.status!=="RESOLVED"?`<div class="row-actions"><button class="btn small" data-resolve-dispute="${r.id}:Upheld after review">Uphold dispute</button><button class="btn ghost small" data-resolve-dispute="${r.id}:Rejected after review">Reject dispute</button></div>`:""}</div></div>`;
-  return `<div class="row-card"><div class="grow"><h3>${esc(r.action||r.event||"Event")}</h3>
-    <p class="meta">${esc(r.actor_name||r.actor||r.admin_name||"")} · ${esc(r.target_type||"")} ${esc(r.target_id||"")} · ${fmtDate(r.created_at)}</p>
-    ${r.details?`<p>${esc(typeof r.details==="string"?r.details:JSON.stringify(r.details))}</p>`:""}</div></div>`;
+    ${r.status==="OPEN"?`<div class="row-actions"><button class="btn small" data-resolve-dispute="${r.id}:Upheld after review">Uphold dispute</button><button class="btn ghost small" data-resolve-dispute="${r.id}:Rejected after review">Reject dispute</button></div>`:""}</div></div>`;
+  return `<div class="row-card admin-row"><div class="grow"><h3>${esc(String(r.action||"Event").replace(/_/g," "))}</h3>
+    <p class="meta">${esc(r.actor_name||"")} · ${esc(r.target_type||"")} ${esc(r.target_id||"")} · ${fmtDate(r.created_at)}</p>
+    ${r.detail?`<p class="meta">${esc(typeof r.detail==="string"?r.detail:JSON.stringify(r.detail))}</p>`:""}</div></div>`;
 }
 
 /* ---------- Modals: auth, report, dispute, edit, hub, analytics ---------- */
@@ -1601,7 +1692,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-22" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-23" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1730,13 +1821,15 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-22" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-23" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
      <div class="budget-row"><span>Contributor rewards</span><strong id="bpSubtotal">—</strong></div>
-     <div class="budget-total"><span>Total Estimated Budget</span><strong id="bpTotal">—</strong></div>
-     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow. Contributors are paid only after you approve their evidence.</span></p>
+     <div class="budget-row"><span id="bpFeeLabel">Platform fee (10% of approved payouts)</span><strong id="bpFee">—</strong></div>
+     <div class="budget-row"><span>Contributor receives per approval</span><strong id="bpNet">—</strong></div>
+     <div class="budget-total"><span>Total Estimated Budget (escrow)</span><strong id="bpTotal">—</strong></div>
+     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow. The platform fee is deducted from each approved payout, so you escrow the full reward and the contributor receives the net. Free plan fee is 10%; Business Pro is 5%.</span></p>
     </section>
     <section class="card guide-card"><h3><span class="budget-ico">${icon("book")}</span>Campaign Setup Guide</h3>
      <ul>${["Use a clear and specific title","Add detailed instructions and evidence needs","Set a fair reward and realistic deadline","Choose the right target audience","Review the total budget before publishing"].map(x=>`<li>${icon("check")}<span>${x}</span></li>`).join("")}</ul>
@@ -1971,7 +2064,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -2244,22 +2337,44 @@ document.addEventListener("click",async e=>{
     else if(d.verifyBusiness){
       const[id,v]=d.verifyBusiness.split(":");
       await busy(t,()=>post(`/pulse/admin/businesses/${id}/verify`,{status:v==="1"?"VERIFIED":"REJECTED"}));
-      invalidate("admin:businesses");render();toast(v==="1"?"Business verified":"Verification rejected");
+      invalidatePrefix("admin:");render();toast(v==="1"?"Business verified":"Verification rejected");
     }
     else if(d.adminCloseMission){
       if(!confirm("Close this mission?"))return;
       await busy(t,()=>post(`/pulse/admin/missions/${d.adminCloseMission}/close`,{}));
-      invalidate("admin:missions");render();toast("Mission closed");
+      invalidatePrefix("admin:");render();toast("Mission closed");
     }
     else if(d.resolveReport){
       const[id,resolution]=d.resolveReport.split(/:(.+)/);
       await busy(t,()=>post(`/pulse/admin/reports/${id}/resolve`,{action:resolution}));
-      invalidate("admin:reports");render();toast("Report resolved");
+      invalidatePrefix("admin:");render();toast("Report resolved");
+    }
+    else if(d.copyUpi){
+      if(navigator.clipboard)await navigator.clipboard.writeText(d.copyUpi);
+      toast("UPI id copied");
+    }
+    else if(d.adminWithdraw){
+      const[id,action]=d.adminWithdraw.split(":");
+      if(action==="confirm"&&!confirm("UPI-la net amount anuppittiya? Confirm panna payout completed aagum."))return;
+      if(action==="reject"&&!confirm("Reject panna full amount user wallet-ku return aagum. Confirm?"))return;
+      const r=await busy(t,()=>post(`/pulse/admin/withdrawals/${id}/${action}`,{}));
+      invalidatePrefix("admin:");invalidate("wallet");state.walletTx=null;render();
+      toast(action==="confirm"?`Payout confirmed, net ${rs(r.netAmount)}`:"Withdrawal rejected and refunded");
+    }
+    else if(d.adminHubDelete){
+      if(!confirm("Delete this hub? This cannot be undone."))return;
+      await busy(t,()=>api(`/pulse/admin/hubs/${d.adminHubDelete}`,{method:"DELETE"}));
+      invalidatePrefix("admin:");invalidatePrefix("communities:");render();toast("Hub deleted");
+    }
+    else if(d.adminPostRemove){
+      if(!confirm("Remove this post?"))return;
+      await busy(t,()=>post(`/pulse/admin/posts/${d.adminPostRemove}/remove`,{}));
+      invalidatePrefix("admin:");render();toast("Post removed");
     }
     else if(d.resolveDispute){
       const[id,resolution]=d.resolveDispute.split(/:(.+)/);
       await busy(t,()=>post(`/pulse/admin/disputes/${id}/resolve`,{resolution}));
-      invalidate("admin:disputes","admin:submissions");render();toast("Dispute resolved");
+      invalidatePrefix("admin:");render();toast("Dispute resolved");
     }
   }catch(err){toast(err.message||"Something went wrong")}
 });
@@ -2589,6 +2704,9 @@ document.addEventListener("input",e=>{
     const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
     set("bpReward",reward?rs(reward):"—");set("bpSlots",slots?num(slots):"—");
     set("bpSubtotal",reward&&slots?rs(reward*slots):"—");set("bpTotal",reward&&slots?rs(reward*slots):"—");
+    const feePct=isProPlan()?5:10,feeEach=Math.round(reward*feePct/100);
+    set("bpFeeLabel",`Platform fee (${feePct}% of approved payouts)`);
+    set("bpFee",reward&&slots?rs(feeEach*slots):"—");set("bpNet",reward?rs(reward-feeEach):"—");
     set("campCount",String(f.desc.value||"").length+" / 500");return}
   if(e.target.name==="mediaFiles"){const el=document.getElementById("uploadCount");
     if(el)el.textContent=e.target.files.length?e.target.files.length+" file"+(e.target.files.length>1?"s":"")+" selected":"";return}

@@ -1059,15 +1059,25 @@ router.post("/admin/withdrawals/confirm/:id", async (req: Request, res: Response
 
     const adminMsg = `✅ Your withdrawal of ₹${netAmount} has been processed and sent to your ${paymentMethod}.\n\nAmount: ₹${netAmount}\nDate: ${dateStr}\nTime: ${timeStr}\n\nThank you for using Grit&Gigs!`;
 
-    await _adminSendMessage(adminUser!.id, wd.userId, adminMsg, req, []);
-
-    await db.insert(notificationsTable).values({
-      userId: wd.userId,
-      type: "WITHDRAWAL_COMPLETED",
-      title: "Withdrawal completed",
-      message: `Your withdrawal of ₹${netAmount} has been processed and sent.`,
-      linkUrl: "/wallet",
-    });
+    // The money state is already committed above. Message/notification are
+    // best-effort: a failure here must not report the payout as failed,
+    // because a retry would only hit "Already processed".
+    try {
+      if (adminUser) await _adminSendMessage(adminUser.id, wd.userId, adminMsg, req, []);
+    } catch (err) {
+      console.error("withdrawal confirm message error:", err);
+    }
+    try {
+      await db.insert(notificationsTable).values({
+        userId: wd.userId,
+        type: "WITHDRAWAL_COMPLETED",
+        title: "Withdrawal completed",
+        message: `Your withdrawal of ₹${netAmount} has been processed and sent.`,
+        linkUrl: "/wallet",
+      });
+    } catch (err) {
+      console.error("withdrawal confirm notification error:", err);
+    }
 
     res.json({ success: true, message: `Withdrawal confirmed — ₹${netAmount} sent to user (₹${commission} commission credited to your wallet)` });
   } catch (err) {
