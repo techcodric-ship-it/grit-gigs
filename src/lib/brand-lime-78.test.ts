@@ -19,9 +19,9 @@ function cssFiles(dir: string): string[] {
     e.isDirectory() ? cssFiles(join(dir, e.name)) : e.name.endsWith(".css") ? [join(dir, e.name)] : []);
 }
 
-describe("brand-lime-78 no black-on-black letters", () => {
-  it("cache-busts brand-lime-78", () => {
-    expect(html).toContain("brand-lime-78");
+describe("brand-lime-79 no black-on-black letters", () => {
+  it("cache-busts brand-lime-79", () => {
+    expect(html).toContain("brand-lime-79");
     expect(html).not.toContain("brand-lime-77");
   });
 
@@ -43,7 +43,7 @@ describe("brand-lime-78 no black-on-black letters", () => {
   });
 
   it("dark surfaces carry white text/icons, incl. cross-rule cases", () => {
-    const layer = css.slice(css.indexOf("brand-lime-78: no black-on-black"));
+    const layer = css.slice(css.indexOf("brand-lime-79: no black-on-black"));
     for (const sel of [
       ".mission-card2 .mission-reward", ".gg-id-chip", ".rail-rank-score",
       ".stat-ico", ".admin-upi code", ".dpick-nav", ".fq-num", ".ev-file-ico",

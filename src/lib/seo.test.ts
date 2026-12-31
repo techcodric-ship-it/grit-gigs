@@ -132,7 +132,7 @@ describe("PULSE SEO rebrand", () => {
     for (const href of ["/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
-    expect(s).toContain("brand-lime-78");
+    expect(s).toContain("brand-lime-79");
     expect(s).not.toContain('href="/gritscore"');
     expect(s).not.toContain("brand-yellow-30");
   });
