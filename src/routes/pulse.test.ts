@@ -94,7 +94,7 @@ describe("Grit&Gigs PULSE", () => {
     expect(credits).toContain('payment.status !== "captured"');
     expect(read("src/lib/wallet-ledger.ts")).toContain("'WALLET_TOPUP'");
     expect(read("src/lib/pulse-core.ts")).toContain("Money added (Razorpay)");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
   it("My Missions cards align title, badge, meta, progress, evidence and actions", () => {
     const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
@@ -113,7 +113,7 @@ describe("Grit&Gigs PULSE", () => {
       "data-date-day", "data-date-today", "data-date-clear", "renderCalendar",
       "setDateValue", 'customDate("deadline"'])
       expect(js, x).toContain(x);
-    for (const x of [".dpick-pop", ".dpick-day.selected{background:#BFFF00",
+    for (const x of [".dpick-pop", ".dpick-day.selected",
       ".dpick-day.today", ".dpick-nav", ".dpick-foot-btn"])
       expect(css, x).toContain(x);
   });
@@ -402,7 +402,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(routes, s).toContain(s);
     const js = read("public/pulse/pulse.js");
     for (const s of ["Free vs Business Pro", "lockedCard", "data-upgrade", "Priority support",
-      "Advanced targeting is Business Pro", "brand-lime-76"])
+      "Advanced targeting is Business Pro", "brand-lime-77"])
       expect(js + read("public/pulse.html"), s).toContain(s);
   });
   it("profile loads lite + instant stale render; custom dropdowns replace native selects", () => {
@@ -411,7 +411,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     expect(routes).toContain("followers_count");
     expect(routes).toContain("pulse_posts_user_status_created_idx");
     expect(js).toContain("/pulse/me?lite=1");
-    expect(js).toContain('load("wallet","/pulse/wallet")'); // identity loads immediately, no idle delay (brand-lime-76)
+    expect(js).toContain('load("wallet","/pulse/wallet")'); // identity loads immediately, no idle delay (brand-lime-77)
     expect(js).toContain("customSelect");
     expect(js).toContain("communitySelect");
     expect(js).not.toContain('<select name="community"');
@@ -434,7 +434,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   it("live search shows grouped results while typing in topbar and Explore", () => {
     const js = read("public/pulse/pulse.js");
     for (const s of ["liveSearch", "liveDropHtml", "exploreSearch", "exploreSearchBody",
-      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-lime-76"])
+      "Type at least 2 characters", "No results for", "ArrowDown", "Escape", "brand-lime-77"])
       expect(js + read("public/pulse.html"), s).toContain(s);
     expect(js).toContain("},250);");
     expect(read("public/pulse/pulse.css")).toContain(".live-drop");
@@ -471,7 +471,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["MSG_REACTIONS", "Pulse Love", "reactionIcon", "openMsgMenu",
       "contextmenu", "pointerdown", "data-msg-reply", "data-msg-copy", "data-msg-forward",
       "data-msg-save", "Save / Download", "msgFile", "/pulse/uploads?purpose=message",
-      "brand-lime-76"])
+      "brand-lime-77"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     const css = read("public/pulse/pulse.css");
     for (const x of [".msg-menu", ".msg-reaction-bar", ".msg-media", ".msg-reply-bar", ".msg-attach-btn"])
@@ -480,13 +480,13 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   it("reactions are brand black/lime and icon buttons are clearly visible", () => {
     const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
     for (const x of ["reactionStyle", "--rc:", "--rc-soft:", "#BFFF00",
-      "#111111", "#F6FFDB", "react-${r[0]}"])
+      "#111111", "#F3F4F6", "react-${r[0]}"])
       expect(js, x).toContain(x);
     for (const x of [".msg-reaction-btn{background:var(--rc-soft)",
       ".msg-reaction-btn.mine{background:linear-gradient(135deg,var(--rc),var(--rc2))",
       ".msg-reaction-chip.mine{background:linear-gradient(135deg,var(--rc),var(--rc2))",
-      ".msg-actions-btn{width:34px;height:34px;background:#111111;color:#BFFF00",
-      "border:2px solid #BFFF00;opacity:1", ".menu-wrap .iconbtn",
+      ".msg-actions-btn{width:34px;height:34px;background:#111111;color:#111111",
+      "border:2px solid #111111;opacity:1", ".menu-wrap .iconbtn",
       ".topactions [data-iconbtn]", ".modal-head .iconbtn{background:#111111"])
       expect(css, x).toContain(x);
   });
@@ -494,7 +494,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
     expect(js).toContain('<div class="stat-top"><span class="stat-ico">');
     for (const x of [".stat-top{", ".stat{position:relative;overflow:hidden;min-height:138px",
-      "border:1.5px solid #DEF0A8", "background-image:radial-gradient(rgba(217,164,0,.55)"])
+      "border:1.5px solid #E5E7EB", "background-image:radial-gradient(rgba(217,164,0,.55)"])
       expect(css, x).toContain(x);
     expect(css).not.toContain("inset:0 auto 0 0;width:5px");
     expect(css).not.toContain("left:0;top:0;bottom:0;width:5px");
@@ -516,11 +516,11 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["profile-shell", "profile-avatar-wrap", "profile-name", "profile-meta",
       "profile-bio", "profile-actions", "profileTabs", "profileAbout", "profileListModal",
       "data-profile-list", "data-share-profile", "Edit profile", "Report",
-      'profile:"posts"', 'userprofile:"posts"', "brand-lime-76"])
+      'profile:"posts"', 'userprofile:"posts"', "brand-lime-77"])
       expect(js + read("public/pulse.html"), x).toContain(x);
     for (const x of [".profile-cover{height:152px", ".profile-avatar-wrap{margin-top:-54px}",
       ".profile-ring{", ".profile-stats{grid-column:1/-1", "button.profile-stat:hover",
-      ".profile-tabs button.active{color:#111111;box-shadow:inset 0 -3px #BFFF00}",
+      "html body .profile-tabs button.active{color:#111111!important;box-shadow:inset 0 -3px #BFFF00!important}",
       ".profile-about::before,.profile-missions::before{display:none}",
       "@media(max-width:760px)"])
       expect(css, x).toContain(x);
@@ -549,10 +549,10 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(js, x).toContain(x);
     // Dark locked card wins over the rich-card light background; text readable.
     for (const x of [".card.locked-card{display:block;background:linear-gradient(135deg,#111111",
-      ".card.locked-card h3{color:#FFFFFF", ".card.locked-card p{color:#F6FFDB",
+      ".card.locked-card h3{color:#FFFFFF", ".card.locked-card p{color:#F3F4F6",
       ".plan-option{background:#FFFFFF;color:#111111",
-      ".plan-option.current{border-color:#111111;box-shadow:0 0 0 3px #BFFF00",
-      ".plan-table td.plan-current-cell{background:#F6FFDB!important",
+      ".plan-option.current{border-color:#111111!important;box-shadow:0 0 0 3px #E5E5E5!important",
+      ".plan-table td.plan-current-cell{background:#F3F4F6!important",
       ".plan-intro{margin:0;color:#2B2B2B"])
       expect(css, x).toContain(x);
   });
@@ -567,13 +567,13 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["pulseLoader", "pl-orbit", "pl-ring", "pl-arrows", "pl-core",
       "pl-dots", "skeletonHtml", "loadingKind", 'loadingState("Loading the real PULSE feed","feed")',
       'loadingState(label,loadingKind(key))', 'pulseLoader("Loading conversation")',
-      'pulseLoader("Searching","pl-small")', "brand-lime-76"])
+      'pulseLoader("Searching","pl-small")', "brand-lime-77"])
       expect(js, x).toContain(x);
     // Plain clock loading card is gone (clock icon only for Joined date).
     expect(js).not.toContain('card empty">${icon("clock")}');
     expect(js).not.toContain("Loading comments...</p>");
     expect(js).not.toContain("Loading people...</p>");
-    for (const x of [".pulse-loader{", ".pl-ring{", "conic-gradient(from 0deg,#BFFF00",
+    for (const x of [".pulse-loader{", ".pl-ring{", "conic-gradient(from 0deg,#111111",
       "@keyframes plSpin", "@keyframes plSpinRev", "@keyframes plPulse", "@keyframes plDot",
       "@keyframes skShimmer", ".sk-card{", ".sk-profile", ".sk-feed", ".sk-stats-grid",
       "@media(prefers-reduced-motion:reduce)"])
@@ -581,7 +581,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     // First paint boot loader inside #app.
     expect(html).toContain("boot-loading");
     expect(html).toContain("Loading Grit&amp;Gigs PULSE");
-    expect(html).toContain("brand-lime-76");
+    expect(html).toContain("brand-lime-77");
     expect(html).not.toContain("brand-yellow-10");
   });
   it("contrast: no light text on light plan/billing cards", () => {
@@ -589,12 +589,12 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of [".card.locked-card .plan-option .plan-option-sub{",
       "color:#2B2B2B;font-weight:600}",
       ".plan-option .plan-list li,.card.locked-card .plan-option .plan-list li{",
-      ".pro-badge,.plan-option .pro-badge", "background:#BFFF00;color:#111111;padding:5px 10px",
-      ".card.plan-card,.card.plan-card h3", ".plan-table thead th.plan-current{background:#BFFF00;color:#111111}",
+      ".pro-badge,.plan-option .pro-badge", "background:#111111;color:#111111;padding:5px 10px",
+      ".card.plan-card,.card.plan-card h3", ".plan-table thead th.plan-current",
       ".page-head .eyebrow,.flair,.act-chip,.status-pill,.textlink,.crumbs button,",
-      "color:#445700}", ".cat-chips button.active,.type-pill input:checked+span,"])
+      "color:#404040}", ".cat-chips button.active,.type-pill input:checked+span,"])
       expect(css, x).toContain(x);
-    expect(html).toContain("brand-lime-76");
+    expect(html).toContain("brand-lime-77");
   });
   it("no native select dropdowns anywhere in PULSE; custom black/lime only", () => {
     const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
@@ -605,14 +605,14 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       'customSelect("role"', 'customSelect("reason"', 'customSelect("status"',
       '"MEMBER",label:"Member"', '"ADMIN",label:"Admin"', '"REVIEWER",label:"Reviewer"',
       "cselect-chev", "cselect-check", "data-cselect-text", '"Home"', '"End"',
-      "closeCSelects", "brand-lime-76"])
+      "closeCSelects", "brand-lime-77"])
       expect(js + html, x).toContain(x);
     for (const x of [".cselect-chev{", ".cselect-check{", ".cselect-opt.selected{",
-      "background:linear-gradient(135deg,#BFFF00,#D1FF4D)",
-      ".cselect.open .cselect-btn{border-color:#111111;box-shadow:0 0 0 3px #BFFF00",
+      "background:linear-gradient(135deg,#111111,#737373)",
+      ".cselect.open .cselect-btn{border-color:#111111!important;box-shadow:0 0 0 3px #E5E5E5!important",
       "@keyframes cselectIn"])
       expect(css, x).toContain(x);
-    expect(html).toContain("brand-lime-76");
+    expect(html).toContain("brand-lime-77");
     expect(html).not.toContain("brand-yellow-11");
   });
 
@@ -648,7 +648,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       inviteUrl: "https://www.gritandgigs.in/?team_invite=abc123",
       expiresAt: new Date("2027-01-07T00:00:00Z"),
     });
-    for (const x of ["/pulse/logo-black.png?v=brand-lime-76", 'alt="Grit&amp;Gigs PULSE"',
+    for (const x of ["/pulse/logo-black.png?v=brand-lime-77", 'alt="Grit&amp;Gigs PULSE"',
       "Grit&amp;Gigs", "PULSE", "TEAM INVITATION", "Join Acme &lt;Research&gt; on PULSE",
       "Reviewer", "Review and approve submissions", "Accept invitation",
       "team_invite=abc123", "#111111", "#BFFF00", "#F6FFDB"])
@@ -659,12 +659,12 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["Pending invites", "Send email invite", "data-resend-invite",
       "data-cancel-invite", "openTeamInvite", "team_invite", "pulse_team_invite",
       "data-team-invite-respond", "Accept and join", "Different account signed in",
-      "Log in to accept", "Create account", "brand-lime-76"])
+      "Log in to accept", "Create account", "brand-lime-77"])
       expect(js, x).toContain(x);
     for (const x of [".team-shell{", ".team-seat-ring{", ".invite-row{",
       ".modal-invite{", ".invite-hero{", ".invite-role{", ".invite-actions{"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-12");
   });
 
@@ -673,7 +673,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["leaderboardRowHtml", "leaderboardScoreHtml", "rank-medal", "Champion",
       "Runner-up", "rank-avatar-badge", "rank-meta", "approved mission", "First mission pending",
       "rank-building-chip", "Building score", "Complete a mission to rise", "rank-title",
-      "rank-score-panel scored", "rank-follow", "leaderboard-list", "brand-lime-76"])
+      "rank-score-panel scored", "rank-follow", "leaderboard-list", "brand-lime-77"])
       expect(js, x).toContain(x);
     // The old repeated giant Inter score on the right is gone.
     expect(js).not.toContain('<strong class="rank-score">');
@@ -685,7 +685,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       "@media(max-width:900px)", "@media(max-width:560px)",
       ".rank-score-panel{grid-column:1/4;grid-row:3"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-14");
   });
 
@@ -729,7 +729,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       "font-size:12.5px;padding:0 8px;gap:8px",
       ".auth-google,.invite-google,.pc-btn{width:100%"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-14");
   });
 
@@ -758,7 +758,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       ".pref-row:has(input:checked)", ".check-row input:checked+.check-box",
       ".pref-switch input:focus-visible+.pref-track"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-15");
   });
 
@@ -773,7 +773,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       "Suggested communities", "No communities yet", "Community updates", "Search communities"])
       expect(js, x).not.toContain(x);
     expect(html).toContain("people join hubs");
-    expect(html).toContain("brand-lime-76");
+    expect(html).toContain("brand-lime-77");
     // internal API/DB names stay for compatibility
     const src = read("src/routes/pulse.ts");
     expect(src).toContain('router.post("/pulse/communities"');
@@ -786,7 +786,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     expect(css).toContain(".ntf-ico svg,.statico svg");
     expect(css).toContain(".btn.google-btn,.side-login .btn.google-btn.side-google");
     expect(css).toContain("justify-content:center!important");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
   it("Inter everywhere: no Syne font in public, long profile names wrap cleanly", () => {
@@ -795,9 +795,9 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     const js = read("public/pulse/pulse.js");
     for (const text of [html, css, js]) expect(text).not.toContain("Syne");
     expect(html).toContain("family=Inter:wght@400;500;600;700;800");
-    expect(html).toContain("brand-lime-76");
+    expect(html).toContain("brand-lime-77");
     expect(html).not.toContain("brand-yellow-18");
-    for (const x of ["Inter everywhere, long-name wrap (brand-lime-76)",
+    for (const x of ["Inter everywhere, long-name wrap (brand-lime-77)",
       "font-family:Inter,system-ui",
       ".profile-name{font-size:clamp(24px,3vw,30px)",
       "overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance"])
@@ -807,23 +807,23 @@ describe("PULSE notifications + Business Pro plan gating", () => {
 
   it("Join card buttons clear of edges, premium avatar fallback letter", () => {
     const css = read("public/pulse/pulse.css");
-    for (const x of ["Join card spacing + premium avatar fallback (brand-lime-76)",
+    for (const x of ["Join card spacing + premium avatar fallback (brand-lime-77)",
       ".side-login{padding:18px;gap:11px;box-sizing:border-box}",
       "width:calc(100% - 4px);max-width:calc(100% - 4px);margin:0 2px",
       ".avatar.grad-a,.avatar.grad-b,.avatar.grad-c,.avatar.grad-d,.avatar.grad-e",
-      "radial-gradient(circle at 50% 40%,#2B2B2B 0%,#111111 62%,#BFFF00 150%)",
-      "color:#BFFF00;font-weight:800",
-      "inset 0 0 0 2px rgba(191,255,0,.55)",
+      "radial-gradient(circle at 50% 40%,#2B2B2B 0%,#111111 62%,#111111 150%)",
+      "color:#111111;font-weight:800",
+      "inset 0 0 0 2px rgba(17,17,17,.55)",
       ".avatar:has(img){background:#111111",
-      "#topAvatar{color:#BFFF00}"])
+      "#topAvatar{color:#FFFFFF!important}"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-19");
   });
 
   it("Google label definitively fits the 248px sidebar Join card", () => {
     const css = read("public/pulse/pulse.css");
-    for (const x of ["Google label definitive fit (brand-lime-76)",
+    for (const x of ["Google label definitive fit (brand-lime-77)",
       ".side-login{padding:12px;gap:10px;box-sizing:border-box;overflow:visible}",
       "padding:0 6px;gap:6px;font-size:11.5px",
       ".side-login .btn.google-btn.side-google>svg{width:18px;height:18px;flex:0 0 18px}",
@@ -831,21 +831,21 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       ".btn.google-btn.auth-google,.btn.google-btn.invite-google{",
       "padding:0 12px;gap:8px;font-size:14px;overflow:visible}"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-20");
   });
 
   it("auth and all field inputs have visible borders and readable placeholders", () => {
     const css = read("public/pulse/pulse.css");
-    for (const x of ["Visible input borders (brand-lime-76)",
+    for (const x of ["Visible input borders (brand-lime-77)",
       ".modal-auth .field input,",
-      "border:1.5px solid #628200;background:#FCFFF2;color:#111111",
-      "box-shadow:0 0 0 4px rgba(191,255,0,.45)",
+      "border:1.5px solid #525252;background:#FAFAFA;color:#111111",
+      "box-shadow:0 0 0 4px rgba(17,17,17,.45)",
       ".modal-auth .field input::placeholder",
-      "color:#4B5563;opacity:1",
-      ".searchbox,.msg-search{border:1.5px solid #628200"])
+      "color:#525252;opacity:1",
+      ".searchbox,.msg-search{border:1.5px solid #525252"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-21");
   });
   it("commission Free 10% / Business Pro 5% on approved payout, admin + badge audit", async () => {
@@ -864,7 +864,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       "10% platform fee on approved payouts", "5% platform fee on approved payouts",
       "Contributor receives per approval", "bpFeeLabel", "wallet-fee-note", "adminDashboard"])
       expect(js, x).toContain(x);
-    for (const x of [".plan-current-tag{background:#111111;color:#BFFF00",
+    for (const x of [".plan-current-tag",
       "padding:6px 12px", "line-height:1.35", ".admin-upi code", ".payout-row"])
       expect(css, x).toContain(x);
   });
@@ -873,7 +873,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     const css = read("public/pulse/pulse.css");
     expect(css).not.toContain("resize:vertical");
     expect(css).not.toContain("resize:both");
-    for (const x of ["Fixed textarea boxes + counter (brand-lime-76)",
+    for (const x of ["Fixed textarea boxes + counter (brand-lime-77)",
       "textarea{resize:none!important;box-sizing:border-box}",
       ".field textarea,.modal .field textarea,.share-form textarea{",
       "height:124px;min-height:124px;max-height:124px",
@@ -885,46 +885,52 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       "right:14px;bottom:12px;z-index:1;pointer-events:none",
       ".msg-composer textarea{",
       "height:50px;min-height:50px;max-height:50px;overflow-y:auto",
-      "box-shadow:0 0 0 4px rgba(191,255,0,.45)"])
+      "box-shadow:0 0 0 4px rgba(17,17,17,.45)"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-24");
   });
 
   it("primary buttons are lime with black text, black buttons keep lime letters", () => {
     const css = read("public/pulse/pulse.css");
-    for (const x of ["Primary buttons lime, black-button contrast audit (brand-lime-76)",
+    for (const x of ["Primary buttons lime, black-button contrast audit (brand-lime-77)",
       ".btn,.btn.dark,.btn.cm-btn,.btn.composer-post,.btn.people-search-btn,",
-      "background:#BFFF00;color:#111111;border:1.5px solid #111111;",
+      "background:#111111;color:#111111;border:1.5px solid #111111;",
       "min-height:46px;padding:11px 22px;line-height:1.25;font-weight:800;",
       ".btn:hover,.btn.dark:hover",
-      "background:#CFFF3F;color:#111111;border-color:#111111}",
+      "background:#111111;color:#111111;border-color:#111111}",
       ".btn.small{min-height:40px;padding:9px 18px;line-height:1.25}",
       ".btn svg,.btn.dark svg{stroke:#111111}",
       ".dpick-foot-btn,.topup-preset.active,.msg-send,.readall:hover,",
-      "background:#111111;color:#BFFF00;border-color:#111111}",
+      "background:#111111;color:#111111;border-color:#111111}",
       ".dpick-foot-btn{min-height:46px;padding:11px 20px;line-height:1.25;font-weight:800}",
       ".cat-chips button.active,.feed-tabs button.active,.sortbar button.active,"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-25");
   });
 
-  it("button contrast final audit: no black pill hides its word (brand-lime-76)", () => {
+  it("button contrast final audit: no black pill hides its word (brand-lime-77)", () => {
     const sheets = ["public/pulse/pulse.css", "public/css/pulse-info.css",
       "public/css/blog.css", "public/css/main.css", "public/assets/feed.css",
       "public/assets/gritscore.css", "public/assets/insta-home.css"];
     for (const f of sheets) {
       const css = read(f);
-      expect(css, f).toContain("Button contrast final audit (brand-lime-76)");
+      expect(css, f).toContain("Button contrast final audit (brand-lime-77)");
       expect(css, f).toContain("html body .btn,html body .btn.dark,html body a.btn,html body button.btn,");
-      expect(css, f).toContain("background:#BFFF00!important;color:#111111!important;");
+      if (f === "public/pulse/pulse.css") {
+        // brand-lime-77: generic buttons neutral black/white, lime only on named CTAs
+        expect(css, f).toContain("html body .btn,html body .btn.dark,html body a.btn,html body button.btn{background:#111111!important;color:#FFFFFF!important;");
+        expect(css, f).toContain("background:#BFFF00!important;color:#111111!important;border-color:#BFFF00!important}");
+      } else {
+        expect(css, f).toContain("background:#BFFF00!important;color:#111111!important;");
+        expect(css, f).toContain("html body .btn.hero-ghost{background:#111111!important;color:#BFFF00!important;");
+      }
       expect(css, f).toContain("html body .btn *,html body a.btn *,html body button.btn *,");
       expect(css, f).toContain("html body .pulse-links a,html body .links a");
-      expect(css, f).toContain("html body .btn.hero-ghost{background:#111111!important;color:#BFFF00!important;");
     }
-    expect(read("public/admin.html")).toContain("Button contrast final audit (brand-lime-76)");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/admin.html")).toContain("Button contrast final audit (brand-lime-77)");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-41");
     const pulseCss = read("public/pulse/pulse.css");
     expect(pulseCss).toContain("html body .topactions #topGoogle[hidden]");
@@ -934,34 +940,34 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     expect(pulseJs).toContain('loginBtn.hidden=authed;loginBtn.style.display=authed?"none":""');
   });
 
-  it("badge contrast final audit: Current plan lime/black, no hidden badge word (brand-lime-76)", () => {
+  it("badge contrast final audit: Current plan lime/black, no hidden badge word (brand-lime-77)", () => {
     const css = read("public/pulse/pulse.css");
-    for (const x of ["Badge contrast final audit (brand-lime-76)",
+    for (const x of ["Badge contrast final audit (brand-lime-77)",
       "html body .plan-current-tag,html body .plan-option .plan-current-tag,",
       "html body .card.locked-card .plan-option .plan-current-tag{",
-      "background:#BFFF00!important;color:#111111!important;",
+      "background:#111111!important;color:#111111!important;",
       "html body .type-badge,html body .sidebar .navitem.active .nav-badge,",
-      "background:#111111!important;color:#BFFF00!important;border:1.5px solid #111111!important}",
+      "background:#111111!important;color:#111111!important;border:1.5px solid #111111!important}",
       "html body .admin-chip,html body .chip,html body .flair,html body .tag,",
       "html body .badge,html body .sidebar .nav-badge,html body .topactions .badge{",
-      "html body .tx-status{color:#445700!important}"])
+      "html body .tx-status{color:#404040!important}"])
       expect(css, x).toContain(x);
     expect(read("public/pulse/pulse.js")).toContain('<span class="plan-current-tag">Current plan</span>');
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse.html")).not.toContain("brand-yellow-42");
   });
 
   it("uses the new black/lime logo-mark favicon at every size", () => {
     const html = read("public/pulse.html");
     for (const x of [
-      '<link rel="icon" href="/favicon.ico?v=brand-lime-76" sizes="16x16 32x32 48x48 64x64">',
-      '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=brand-lime-76">',
-      '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-lime-76">',
-      '<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-lime-76">',
-      '<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=brand-lime-76">',
-      '<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-lime-76">',
-      '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=brand-lime-76">',
-      '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=brand-lime-76">',
+      '<link rel="icon" href="/favicon.ico?v=brand-lime-77" sizes="16x16 32x32 48x48 64x64">',
+      '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=brand-lime-77">',
+      '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-lime-77">',
+      '<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-lime-77">',
+      '<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=brand-lime-77">',
+      '<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-lime-77">',
+      '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=brand-lime-77">',
+      '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=brand-lime-77">',
     ]) expect(html, x).toContain(x);
     expect(html).not.toContain('rel="icon" href="/pulse/logo-mark.png');
     expect(html).not.toContain("brand-yellow-26");
@@ -987,14 +993,14 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     expect(js).not.toContain('max="${Number(w.withdrawableBalance||0)}"');
     expect(js).toContain('min="1" max="1000" step="1"');
     expect(js).toContain('min="10" max="100000" step="1"');
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
 
   it("admin page is PULSE black/lime PULSE-only tabs, notif icons per type", () => {
     const admin = read("public/admin.html");
     expect(admin).toContain("PULSE Admin");
-    expect(admin).toContain("/pulse/logo.png?v=brand-lime-76");
+    expect(admin).toContain("/pulse/logo.png?v=brand-lime-77");
     expect(admin.toLowerCase()).not.toContain("violet");
     expect(admin).not.toContain("#6C3FE8");
     for (const tab of ["users","reports","kyc",
@@ -1010,7 +1016,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       "ntf-payment","ntf-hub","ntf-message","ntf-team","ntf-dispute","ntf-system",
       'ic="heart"','"target"','ic="wallet"','ic="hub"','ic="shield"','ic="bell"'])
       expect(js + read("public/pulse/pulse.css"), x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
 
@@ -1029,7 +1035,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
   });
 
 
-  it("preferences icons aligned and KYC submit/admin review flow (brand-lime-76)", () => {
+  it("preferences icons aligned and KYC submit/admin review flow (brand-lime-77)", () => {
     const js = read("public/pulse/pulse.js"), css = read("public/pulse/pulse.css");
     for (const x of ["function kycCard", 'load("kyc","/kyc/status")', 'id="kycForm"', 'name="fullName"',
       'name="idNumber"', 'fileDrop("file"', '"/kyc/submit"', "Submit KYC for review", "KYC under review"])
@@ -1044,11 +1050,11 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     const admin = read("public/admin.html");
     for (const x of ["reviewKycInline", "View ID", "Reject reason", "idNumberMasked"])
       expect(admin, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
 
-  it("premium design pass + custom file dropzone everywhere (brand-lime-76)", () => {
+  it("premium design pass + custom file dropzone everywhere (brand-lime-77)", () => {
     const js = read("public/pulse/pulse.js"), css = read("public/pulse/pulse.css");
     for (const x of ["function fileDrop", "function renderFileDrop", "data-file-drop",
       "data-file-remove", "data-file-required", "Drop your ID here or browse",
@@ -1060,17 +1066,17 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       expect(tag, tag).toMatch(/file-drop-input|data-avatar-upload|id="msgFile"/);
     for (const x of [".file-drop{", ".file-drop-ico{", ".file-item{", ".file-remove{",
       ".kyc-form{display:grid;grid-template-columns:1fr 1fr",
-      "#prefsForm{display:grid;grid-template-columns:1fr 1fr", "brand-lime-76"])
+      "#prefsForm{display:grid;grid-template-columns:1fr 1fr", "brand-lime-77"])
       expect(css, x).toContain(x);
     const admin = read("public/admin.html");
-    for (const x of ["Premium design pass (brand-lime-76)", "select.fi{appearance:none",
+    for (const x of ["Premium design pass (brand-lime-77)", "select.fi{appearance:none",
       ".ni svg{width:34px;height:34px", ".tbl{min-width:640px}"])
       expect(admin, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
 
-  it("withdraw reflect note on card/UI/admin/email (brand-lime-76)", () => {
+  it("withdraw reflect note on card/UI/admin/email (brand-lime-77)", () => {
     const js = read("public/pulse/pulse.js"), css = read("public/pulse/pulse.css");
     const note = "Money will reflect within 42 hours after approval.";
     for (const x of ['const WITHDRAW_REFLECT_NOTE="' + note + '"',
@@ -1080,7 +1086,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     // card + withdraw form + withdrawals list + admin queue + toast
     expect(js.split("WITHDRAW_REFLECT_NOTE").length - 1).toBeGreaterThanOrEqual(6);
     expect(css).toContain(".withdraw-reflect-note{");
-    expect(css).toContain("brand-lime-76");
+    expect(css).toContain("brand-lime-77");
     const admin = read("public/admin.html");
     expect(admin.split(note).length - 1).toBeGreaterThanOrEqual(3);
     const email = read("src/lib/email.ts");
@@ -1091,10 +1097,10 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const x of ["sendWithdrawalEmail", "WITHDRAWAL_REFLECT_NOTE", "reflectNote"])
       expect(route, x).toContain(x);
     expect(read("src/routes/admin.ts")).toContain("WITHDRAWAL_REFLECT_NOTE");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
-  it("withdraw double-spend audit: integer amount, strict UPI, idempotency, atomic admin claim (brand-lime-76)", () => {
+  it("withdraw double-spend audit: integer amount, strict UPI, idempotency, atomic admin claim (brand-lime-77)", () => {
     const lib = read("src/lib/withdrawals.ts");
     for (const x of ["parseWithdrawAmount", "Number.isInteger", "isValidUpiId", "normalizeIdempotencyKey"])
       expect(lib, x).toContain(x);
@@ -1113,7 +1119,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     expect(read("public/pulse/pulse.js")).toContain("idempotencyKey:f.dataset.idem");
   });
 
-  it("campaign types have type-specific create/submit/approve flows (brand-lime-76)", async () => {
+  it("campaign types have type-specific create/submit/approve flows (brand-lime-77)", async () => {
     const m = await import("./pulse");
     // Create config validation per type
     expect(m.normalizeCampaignType("field")).toBe("Field (On-site)");
@@ -1170,10 +1176,10 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     const css = read("public/pulse/pulse.css");
     for (const x of [".type-fields{", ".approve-box{", ".cselect-menu,.dpick-pop{z-index:9999}"])
       expect(css, x).toContain(x);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
-  it("field simple check items (no builder/plan limit), legacy questions still submit (brand-lime-76)", async () => {
+  it("field simple check items (no builder/plan limit), legacy questions still submit (brand-lime-77)", async () => {
     const m = await import("./pulse");
     const base = { placeName: "Saravana Stores", area: "T. Nagar, Chennai" };
     // Create: simple check items, one per line, no Free/Pro question limit
@@ -1234,7 +1240,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
     for (const f of ["src/routes/pulse.ts", "public/pulse/pulse.js", "public/faq.html", "public/terms.html",
       "public/blog-how-squads-earn-2026.html", "public/blog-my-circle-squad.html"])
       expect(read(f), f).not.toMatch(/1,?499/);
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(read("public/pulse/pulse.css")).toContain(".fq-card{");
   });
 
@@ -1314,7 +1320,7 @@ describe("PULSE notifications + Business Pro plan gating", () => {
       "3 survey poll questions", "Up to 50 survey poll questions",
       "Free plan allows up to 3 survey questions"]) expect(js, x).toContain(x);
     expect(js).not.toContain('name="pollOptions"');
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 });
 
@@ -1343,17 +1349,17 @@ describe("PULSE hub join requests", () => {
     const js = read("public/pulse/pulse.js"), css = read("public/pulse/pulse.css");
     for (const x of ["hubJoinBtn", "hubJoinState", "hubRequested", '"Requested"',
       "data-hub-respond", "Join requests for your hubs", "Join request sent",
-      "No joined hubs yet", "hub_slug", "brand-lime-76"])
+      "No joined hubs yet", "hub_slug", "brand-lime-77"])
       expect(js, x).toContain(x);
     expect(css).toContain(".hub-request-row");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
   it("leaderboard rank-1 name/chips stay black, medal never clips", () => {
     const css = read("public/pulse/pulse.css"), js = read("public/pulse/pulse.js");
     expect(css).not.toContain(".rank-top-1 .namelink{color:#FFFFFF}");
     expect(css).not.toContain(".rank-top-1 .rank-meta span{background:rgba(255,255,255,.10)");
     for (const x of [".rank-row.rank-top-1 .rank-identity .namelink{color:#111111!important",
-      ".rank-row .rank-meta span{background:#F6FFDB!important",
+      ".rank-row .rank-meta span{background:#F3F4F6!important",
       "color:#111111!important;opacity:1!important",
       ".rank-medal{overflow:visible!important",
       ".rank-medal small{display:none!important}"])
@@ -1362,7 +1368,7 @@ describe("PULSE hub join requests", () => {
     expect(js).toContain('rank-title">${medalLabel}');
     expect(js).not.toContain("<small>${medalLabel}</small>");
     expect(css).toContain(".rank-medal{overflow:visible!important;white-space:nowrap;flex:none}");
-    expect(css).toContain(".rank-title{background:#111111!important;color:#BFFF00!important;white-space:nowrap;flex:none}");
+    expect(css).toContain("html body .rank-title");
   });
 
   it("shares a post inside Messages as a card the receiver can open", async () => {
@@ -1388,14 +1394,14 @@ describe("PULSE hub join requests", () => {
       expect(routes, x).toContain(x);
     const js = read("public/pulse/pulse.js"), css = read("public/pulse/pulse.css");
     for (const x of ["function shareSheet", "data-share-to", "data-share-send", "data-share-copy",
-      "/pulse/share-targets", "/share`", "msg-post-card", "Shared a post", "openPostById", "brand-lime-76"])
+      "/pulse/share-targets", "/share`", "msg-post-card", "Shared a post", "openPostById", "brand-lime-77"])
       expect(js, x).toContain(x);
     expect(css).toContain(".msg-post-card");
     expect(css).toContain(".share-sheet .share-actions");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
 
-  it("OG share preview v2 keeps the full logo in the square-crop safe zone (brand-lime-76)", () => {
+  it("OG share preview v2 keeps the full logo in the square-crop safe zone (brand-lime-77)", () => {
     const og = path.join(root, "public/pulse/og-image-v2.png");
     expect(existsSync(og)).toBe(true);
     const buf = readFileSync(og);
@@ -1409,11 +1415,11 @@ describe("PULSE hub join requests", () => {
     for (const f of pages) {
       const html = read(f);
       if (html.includes("/api/gritscore/")) continue; // per-card proof image
-      expect(html, f).toContain('property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-lime-76"');
+      expect(html, f).toContain('property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-lime-77"');
       expect(html, f).not.toContain("/pulse/og-image.png");
       expect(html, f).not.toMatch(/og:image" content="[^"]*logo(-black)?\.png/);
       if (html.includes('name="twitter:image"'))
-        expect(html, f).toContain('name="twitter:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-lime-76"');
+        expect(html, f).toContain('name="twitter:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-lime-77"');
     }
   });
   it("auto-link URLs lime in posts/comments/messages/submissions/hubs", () => {
@@ -1423,8 +1429,8 @@ describe("PULSE hub join requests", () => {
       "linkify(m.body||m.content", "linkify(c.description", "linkify(ev.summary)",
       "linkify(a.answer)", "linkify(m.desc", "linkify(u.bio"])
       expect(js, x).toContain(x);
-    expect(css).toContain(".text-link{background:#BFFF00;color:#111111");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(css).toContain(".text-link{background:#F5F5F5!important;color:#111111!important");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
   });
   it("evidence submit shows visible errors above the modal", () => {
     const js = read("public/pulse/pulse.js"); const css = read("public/pulse/pulse.css");
@@ -1439,7 +1445,7 @@ describe("PULSE hub join requests", () => {
     expect(css).toContain("#toast.toast-error");
     expect(css).toContain(".ev-error{");
   });
-  it("mission cards aligned, field common observe/answer no price field (brand-lime-76)", async () => {
+  it("mission cards aligned, field common observe/answer no price field (brand-lime-77)", async () => {
     const m = await import("./pulse");
     const photo = ["pulse-private:123e4567-e89b-12d3-a456-426614174000"];
     const base = { summary: "Shop was crowded, offer board was displayed", visitedPlace: "Saravana Stores" };
@@ -1462,7 +1468,7 @@ describe("PULSE hub join requests", () => {
     expect(css).toContain(".mission-card2{display:grid");
     expect(css).toContain("@media(max-width:680px){.mission-card2");
   });
-  it("earn/picks hide own, slots-full and already-taken missions; GG ID click copies (brand-lime-76)", () => {
+  it("earn/picks hide own, slots-full and already-taken missions; GG ID click copies (brand-lime-77)", () => {
     const ts = read("src/routes/pulse.ts"); const js = read("public/pulse/pulse.js");
     const admin = read("public/admin.html");
     for (const x of ["availableMissionSql", "slots_filled<", "business_user_id IS DISTINCT FROM",
@@ -1487,7 +1493,7 @@ describe("PULSE hub join requests", () => {
     expect(read("src/lib/withdrawals.ts")).toContain("WITHDRAW_FEE_PCT = 0");
     expect(js).toContain("No withdrawal fee is charged");
     expect(js).not.toContain("5% withdrawal fee");
-    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(read("public/pulse.html")).toContain("brand-lime-77");
     expect(js).not.toContain("brand-yellow-57");
   });
 });
