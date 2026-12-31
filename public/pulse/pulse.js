@@ -31,6 +31,7 @@ function notifIcon(n){
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0).toLocaleString("en-IN");
 const rs=v=>"\u20B9"+num(v);
+const WITHDRAW_REFLECT_NOTE="Money will reflect within 42 hours after approval.";
 function fmtDate(x){if(!x)return"";const d=new Date(x);return isNaN(d)?String(x):d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
 function timeAgo(x){if(!x)return"";const s=(Date.now()-new Date(x))/1e3;if(isNaN(s))return String(x);if(s<60)return"now";if(s<3600)return Math.floor(s/60)+"m";if(s<86400)return Math.floor(s/3600)+"h";if(s<604800)return Math.floor(s/86400)+"d";return fmtDate(x)}
 
@@ -171,7 +172,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-33" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-34" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -199,7 +200,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-34" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -333,7 +334,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-34" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -787,8 +788,10 @@ function evidenceLinks(ev){
 }
 function txRow(x){
   const amt=Number(x.amount??x.amount_inr??0);
+  const isWithdraw=String(x.kind||"").toUpperCase()==="WITHDRAWAL"||/withdraw/i.test(String(x.title||""));
+  const note=isWithdraw?WITHDRAW_REFLECT_NOTE:x.note;
   return `<div class="row-card"><span class="statico">${icon("wallet")}</span><div class="grow"><h3>${esc(x.title||String(x.kind||"Transaction").replace(/_/g," "))}</h3>
-  <p class="meta">${esc(x.method||"")}${x.method?" · ":""}${fmtDate(x.created_at)}</p>${x.note?`<p class="meta tx-note">${esc(x.note)}</p>`:""}</div>
+  <p class="meta">${esc(x.method||"")}${x.method?" · ":""}${fmtDate(x.created_at)}</p>${note?`<p class="meta tx-note${isWithdraw?" withdraw-reflect-note":""}">${isWithdraw?icon("clock"):""}${esc(note)}</p>`:""}</div>
   <div class="stack right"><strong class="${amt>=0?"green":""}">${amt>=0?"+":"-"}${rs(Math.abs(amt))}</strong>
   ${x.status?`<span class="chip tx-status">${esc(String(x.status).replace(/_/g," "))}</span>`:""}</div></div>`;
 }
@@ -827,12 +830,12 @@ function viewWallet(){
   ${(()=>{const bal=Number(w.withdrawableBalance||0),can=bal>=minW;return `<div class="card" id="withdrawCard" style="margin-top:16px"><h3>Withdraw to UPI</h3>${can?"":`<p class="meta wallet-min-note">Minimum withdrawal is ${rs(minW)}. Your withdrawable balance is ${rs(bal)} — earn ${rs(minW-bal)} more from approved missions to withdraw.</p>`}<form class="form" id="withdrawForm">
    <div class="field"><label>Amount (Rs, minimum ${num(minW)})</label><input name="amount" type="number" inputmode="numeric" min="${can?minW:0}" max="${Math.max(bal,minW)}" step="1" placeholder="${can?num(minW):"Minimum "+num(minW)}" ${can?"required":"disabled"}></div>
    <div class="field"><label>UPI ID</label><input name="upi" ${can?"required":"disabled"} value="${esc(w.defaultUpiId||"")}" placeholder="yourname@okbank" pattern=".+@.+"></div>
-   <button class="btn" ${can?"":"disabled"}>Withdraw via UPI</button></form></div>`})()}
+   <button class="btn" ${can?"":"disabled"}>Withdraw via UPI</button><p class="meta withdraw-reflect-note">${icon("clock")}${WITHDRAW_REFLECT_NOTE}</p></form></div>`})()}
   <div class="sec-head"><h3 class="section-title">Recent Transactions</h3></div>
   ${txs.length?`<div class="list">${txs.map(txRow).join("")}</div>
     ${txs.length>=50&&state.walletHasMore!==false?`<div class="loadmore"><button class="btn ghost" data-wallet-more>Load more transactions</button></div>`:""}`
     :emptyState("No transactions yet","Approved mission earnings and withdrawals will appear here.")}
-  ${asList(w.withdrawals).length?`<h3 class="section-title">Withdrawals</h3><div class="list">${asList(w.withdrawals).map(x=>`<div class="row-card"><div class="grow"><h3>${rs(x.amount)} to ${esc(x.upi_id||x.upiId||"")}</h3><p class="meta">${esc(x.status)} · ${fmtDate(x.created_at)}</p></div></div>`).join("")}</div>`:""}`;
+  ${asList(w.withdrawals).length?`<h3 class="section-title">Withdrawals</h3><div class="list">${asList(w.withdrawals).map(x=>`<div class="row-card"><div class="grow"><h3>${rs(x.amount)} to ${esc(x.upi_id||x.upiId||"")}</h3><p class="meta">${esc(x.status)} · ${fmtDate(x.created_at)}</p>${String(x.status).toUpperCase()!=="REJECTED"?`<p class="meta withdraw-reflect-note">${icon("clock")}${WITHDRAW_REFLECT_NOTE}</p>`:""}</div></div>`).join("")}</div>`:""}`;
 }
 function viewScore(){
   if(!signedIn())return needLogin("GritScore");
@@ -983,7 +986,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-34" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1596,7 +1599,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-34" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1615,7 +1618,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-34" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1625,7 +1628,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-34" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1755,7 +1758,7 @@ function adminDashboard(o){
   <section class="card admin-panel"><div class="admin-panel-head"><h3>Manual payout queue</h3>
    <button class="btn small" data-admin-tab="withdrawals">Open withdrawals</button></div>
    ${queue.length?`<div class="list">${queue.map(w=>adminRow("withdrawals",w)).join("")}</div>`
-     :`<p class="meta">No pending withdrawals. New UPI payout requests will appear here.</p>`}</section>
+     :`<p class="meta">No pending withdrawals. New UPI payout requests will appear here.</p>`}<p class="meta withdraw-reflect-note">${icon("clock")}${WITHDRAW_REFLECT_NOTE}</p></section>
   <section class="card admin-panel"><h3>Recent money movement</h3>
    ${asList(o.recentLedger).length?`<div class="list">${asList(o.recentLedger).map(r=>adminRow("payments",r)).join("")}</div>`
      :`<p class="meta">No ledger entries yet.</p>`}</section>`;
@@ -1869,7 +1872,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-34" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1998,7 +2001,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-34" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2754,7 +2757,7 @@ document.addEventListener("submit",async e=>{
     if(!Number.isFinite(amt)||amt<minW)throw new Error("Minimum withdrawal is Rs "+minW+".");
     if(amt>bal)throw new Error("You can withdraw up to Rs "+bal+" right now.");
     await post("/pulse/wallet/withdraw",{amount:amt,upiId:d.get("upi")});
-    invalidate("me","wallet");state.walletTx=null;render();toast("Withdrawal requested");
+    invalidate("me","wallet");state.walletTx=null;render();toast("Withdrawal requested. "+WITHDRAW_REFLECT_NOTE);
   });
   if(f.id==="campaignForm")return run(async()=>{
     const draft=e.submitter?.dataset?.mode==="draft";

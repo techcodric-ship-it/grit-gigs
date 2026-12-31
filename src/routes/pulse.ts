@@ -12,7 +12,7 @@ import { computeGritScore, verifyRazorpaySignature, notificationCategory, NOTIFI
   LEADERBOARD_SCOPES, SAVED_TYPES, SEARCH_TYPES, deriveSlots, ledgerTransaction, gritMetrics,
   validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor } from "../lib/pulse-core";
 import { barterBonusFor } from "../gritscore/score";
-import { sendPulseTeamInviteEmail } from "../lib/email";
+import { sendPulseTeamInviteEmail, sendWithdrawalEmail, WITHDRAWAL_REFLECT_NOTE } from "../lib/email";
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
   myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor };
 
@@ -874,9 +874,10 @@ router.post("/pulse/wallet/withdraw", authenticate, async (req: Request, res: Re
     if (!w.rows[0] || Number(w.rows[0].balance) - Number(w.rows[0].bonus_balance||0) < amount) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: "Insufficient balance" }); }
     await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_withdrawn=total_withdrawn+$2,updated_at=now() WHERE id=$1`, [w.rows[0].id, amount]);
     const r = await client.query(`INSERT INTO withdrawal_requests (wallet_id,user_id,amount,upi_id,status) VALUES ($1,$2,$3,$4,'PENDING') RETURNING id,status`, [w.rows[0].id, req.user!.id, amount, upi]);
-    await ledger(client as unknown as Db, { userId: req.user!.id, kind: "WITHDRAWAL", amount: -amount, method: "upi", reference: r.rows[0].id, note: "Withdrawal requested" });
+    await ledger(client as unknown as Db, { userId: req.user!.id, kind: "WITHDRAWAL", amount: -amount, method: "upi", reference: r.rows[0].id, note: "Withdrawal requested. " + WITHDRAWAL_REFLECT_NOTE });
     await client.query("COMMIT");
-    ok(res, r.rows[0]);
+    if (req.user!.email) void sendWithdrawalEmail(req.user!.email, { status: "requested", amount, upiId: upi }).catch(() => {});
+    ok(res, { ...r.rows[0], reflectNote: WITHDRAWAL_REFLECT_NOTE });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 
@@ -2706,8 +2707,10 @@ router.post("/pulse/admin/withdrawals/:id/confirm", pulseAdminAuth, async (req: 
     }
     await client.query("COMMIT");
     await audit(pool as unknown as Db, req.user!.id, "WITHDRAWAL_CONFIRMED", "WITHDRAWAL", String(w.rows[0].id), { amount, fee, net });
-    await notify(w.rows[0].user_id, "WITHDRAWAL_COMPLETED", "Withdrawal completed",
-      `Rs ${net} has been sent to your UPI ${w.rows[0].upi_id ?? ""} (Rs ${amount} - 5% fee Rs ${fee}).`, "/#wallet");
+    await notify(w.rows[0].user_id, "WITHDRAWAL_COMPLETED", "Withdrawal approved",
+      `Rs ${net} has been sent to your UPI ${w.rows[0].upi_id ?? ""} (Rs ${amount} - 5% fee Rs ${fee}). ${WITHDRAWAL_REFLECT_NOTE}`, "/#wallet");
+    const wu = await pool.query(`SELECT email FROM users WHERE id=$1`, [w.rows[0].user_id]);
+    if (wu.rows[0]?.email) void sendWithdrawalEmail(wu.rows[0].email, { status: "approved", amount, netAmount: net, upiId: w.rows[0].upi_id }).catch(() => {});
     ok(res, { id: w.rows[0].id, status: "COMPLETED", amount, fee, netAmount: net });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });

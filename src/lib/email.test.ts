@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 // be set before the dynamic import below.
 process.env.DATABASE_URL ||= "postgres://user:pass@localhost:5432/dummy";
 
-const { layout, adminEmailHtml } = await import("./email");
+const { layout, adminEmailHtml, withdrawalEmailHtml, WITHDRAWAL_REFLECT_NOTE } = await import("./email");
 
 describe("email layout", () => {
   const html = layout("<p>Hello</p>");
@@ -60,5 +60,18 @@ describe("adminEmailHtml", () => {
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain("New: &lt;b&gt;Clips&lt;/b&gt; are live");
+  });
+});
+
+describe("withdrawalEmailHtml", () => {
+  it("shows the 42-hour reflect note on requested and approved mail", () => {
+    expect(WITHDRAWAL_REFLECT_NOTE).toBe("Money will reflect within 42 hours after approval.");
+    const req = withdrawalEmailHtml({ status: "requested", amount: 1, upiId: "user@okbank" });
+    expect(req).toContain("Withdrawal requested");
+    expect(req).toContain(WITHDRAWAL_REFLECT_NOTE);
+    const app = withdrawalEmailHtml({ status: "approved", amount: 100, netAmount: 95, upiId: "user@okbank" });
+    expect(app).toContain("Withdrawal approved");
+    expect(app).toContain("95");
+    expect(app).toContain(WITHDRAWAL_REFLECT_NOTE);
   });
 });

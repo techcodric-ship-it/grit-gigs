@@ -107,7 +107,7 @@ export function layout(content: string): string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
                 <tr>
                   <td style="padding-right:10px;vertical-align:middle;">
-                    <img src="${APP_URL}/favicon-192.png?v=brand-yellow-33" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
+                    <img src="${APP_URL}/favicon-192.png?v=brand-yellow-34" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
                   </td>
                   <td style="vertical-align:middle;font-size:23px;line-height:1;">${BRAND_LOCKUP}</td>
                 </tr>
@@ -232,7 +232,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-33`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-34`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -351,6 +351,37 @@ export async function sendOtpEmail(to: string, otp: string): Promise<boolean> {
       <p>Use the code below to verify your email address. It expires in <strong>10 minutes</strong>.</p>
       <div class="otp">${otp}</div>
       <p class="meta" style="text-align:center;">If you didn't request this, you can ignore this email.</p>`,
+  });
+}
+
+export const WITHDRAWAL_REFLECT_NOTE = "Money will reflect within 42 hours after approval.";
+
+/** Withdrawal requested/approved email body. The 42-hour reflect note is
+ *  shown clearly so users know when money reaches their UPI after approval. */
+export function withdrawalEmailHtml(opts: {
+  status: "requested" | "approved";
+  amount: number;
+  netAmount?: number;
+  upiId?: string | null;
+}): string {
+  const approved = opts.status === "approved";
+  const shown = approved && opts.netAmount !== undefined ? opts.netAmount : opts.amount;
+  return `<h1>${approved ? "Withdrawal approved" : "Withdrawal requested"}</h1>
+      <p>${approved
+        ? `Your withdrawal of <strong>&#8377;${htmlEscape(String(shown))}</strong> has been approved${opts.upiId ? ` and sent to your UPI <strong>${htmlEscape(opts.upiId)}</strong>` : ""}.`
+        : `We received your withdrawal request of <strong>&#8377;${htmlEscape(String(shown))}</strong>${opts.upiId ? ` to your UPI <strong>${htmlEscape(opts.upiId)}</strong>` : ""}. It is pending admin approval.`}</p>
+      <p style="background-color:#FFF6DB;border:1.5px solid #FFC400;border-radius:14px;padding:14px 16px;color:#111111;font-weight:700;">${WITHDRAWAL_REFLECT_NOTE}</p>
+      <p style="text-align:center;margin:24px 0;"><a href="${APP_URL}/#wallet" class="btn">View Wallet</a></p>`;
+}
+
+export async function sendWithdrawalEmail(
+  to: string,
+  opts: { status: "requested" | "approved"; amount: number; netAmount?: number; upiId?: string | null },
+): Promise<boolean> {
+  return sendResend({
+    to,
+    subject: opts.status === "approved" ? "Withdrawal approved — Grit&Gigs PULSE" : "Withdrawal requested — Grit&Gigs PULSE",
+    html: withdrawalEmailHtml(opts),
   });
 }
 

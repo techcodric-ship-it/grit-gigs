@@ -36,7 +36,7 @@ import { uploadToSupabase, ensureBucketExists, UPLOADS_BUCKET } from "../lib/sto
 import { PROJECT_ROOT } from "../lib/root";
 import { calcWithdrawFee } from "../lib/withdrawals";
 import { grantQuotaBundle } from "../lib/community-quota";
-import { sendAdminEmail, sendNotificationEmail, layout, adminEmailHtml } from "../lib/email";
+import { sendAdminEmail, sendNotificationEmail, sendWithdrawalEmail, WITHDRAWAL_REFLECT_NOTE, layout, adminEmailHtml } from "../lib/email";
 import { adminAuth } from "../middlewares/adminAuth";
 import { waitlistTable } from "./equity";
 import { creditReferrerReward, reverseReferrerReward } from "../lib/referrals";
@@ -1060,7 +1060,7 @@ router.post("/admin/withdrawals/confirm/:id", async (req: Request, res: Response
       ? `UPI ID: ${wd.upiId}`
       : `Bank: ${wd.bankName || "N/A"} · A/C: ${wd.accountNumber ? "xxxx" + wd.accountNumber.slice(-4) : "N/A"} · IFSC: ${wd.ifscCode || "N/A"} · Name: ${wd.accountName || "N/A"}`;
 
-    const adminMsg = `✅ Your withdrawal of ₹${netAmount} has been processed and sent to your ${paymentMethod}.\n\nAmount: ₹${netAmount}\nDate: ${dateStr}\nTime: ${timeStr}\n\nThank you for using Grit&Gigs!`;
+    const adminMsg = `✅ Your withdrawal of ₹${netAmount} has been approved and sent to your ${paymentMethod}.\n\nAmount: ₹${netAmount}\nDate: ${dateStr}\nTime: ${timeStr}\n\n${WITHDRAWAL_REFLECT_NOTE}\n\nThank you for using Grit&Gigs!`;
 
     // The money state is already committed above. Message/notification are
     // best-effort: a failure here must not report the payout as failed,
@@ -1075,14 +1075,23 @@ router.post("/admin/withdrawals/confirm/:id", async (req: Request, res: Response
         userId: wd.userId,
         type: "WITHDRAWAL_COMPLETED",
         title: "Withdrawal completed",
-        message: `Your withdrawal of ₹${netAmount} has been processed and sent.`,
+        message: `Your withdrawal of ₹${netAmount} has been approved and sent. ${WITHDRAWAL_REFLECT_NOTE}`,
         linkUrl: "/wallet",
       });
     } catch (err) {
       console.error("withdrawal confirm notification error:", err);
     }
 
-    res.json({ success: true, message: `Withdrawal confirmed — ₹${netAmount} sent to user (₹${commission} commission credited to your wallet)` });
+    try {
+      const [wdUser] = await db.select({ email: usersTable.email }).from(usersTable)
+        .where(eq(usersTable.id, wd.userId)).limit(1);
+      if (wdUser?.email) await sendWithdrawalEmail(wdUser.email,
+        { status: "approved", amount: Number(wd.amount), netAmount, upiId: wd.upiId });
+    } catch (err) {
+      console.error("withdrawal confirm email error:", err);
+    }
+
+    res.json({ success: true, message: `Withdrawal confirmed — ₹${netAmount} sent to user (₹${commission} commission credited to your wallet). ${WITHDRAWAL_REFLECT_NOTE}` });
   } catch (err) {
     console.error("confirm withdrawal error:", err);
     res.status(500).json({ success: false, message: "Failed to confirm withdrawal" });
