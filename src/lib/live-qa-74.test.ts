@@ -6,10 +6,10 @@ const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 
-describe("brand-lime-79 leaderboard rail rank + profile photo", () => {
-  it("cache-busts brand-lime-79", () => {
-    expect(html).toContain("brand-lime-79");
-    expect(css).toContain("brand-lime-79");
+describe("brand-lime-81 leaderboard rail rank + profile photo", () => {
+  it("cache-busts brand-lime-81", () => {
+    expect(html).toContain("brand-lime-81");
+    expect(css).toContain("brand-lime-81");
   });
 
   it("rail reads the profile photo the backend actually sends (avatar)", () => {
@@ -31,7 +31,7 @@ describe("brand-lime-79 leaderboard rail rank + profile photo", () => {
     expect(css).toContain("html body #rightRail .rail-rank{display:grid!important;grid-template-columns:28px 46px minmax(0,1fr) auto");
     expect(css).toContain("html body #rightRail .rail-rank-num{display:grid!important;place-items:center;width:28px;height:28px");
     expect(css).toContain("overflow:visible}");
-    expect(js).toContain('class="rail-rank-num" aria-label="Rank ${x.rank||i+1}"');
+    expect(js).toContain('class="rail-rank-num rail-rank-${r<=3?r:"plain"}" aria-label="Rank ${r}"');
     expect(js).toContain('class="rail-rank-avatar" data-user="${x.id}"');
   });
 });
