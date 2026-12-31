@@ -24,16 +24,17 @@ describe("old-design spots stay fixed", () => {
     expect(pub("admin.html")).toContain("await ggConfirm");
   });
 
-  it("admin is White + Violet light theme", () => {
+  it("admin is PULSE black/yellow theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("White + Violet light theme");
+    expect(s).toContain("PULSE black/yellow admin (brand-yellow-30)");
+    expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
 
   it("admin removed tabs stay removed, premium design present", () => {
     const s = pub("admin.html");
     expect(s).not.toMatch(/Grit Circles|Calculator Leads|data-p="(squads|withdrawals|referrals|tool-leads)"|id="ps-(squads|withdrawals|referrals|tool-leads)"/);
-    expect(s).toContain("Premium White+Violet admin (all tabs)");
+    expect(s).toContain("Premium White+Yellow admin (all tabs)");
     for (const tab of ["overview", "users", "logins", "orders", "gritscore", "reports", "kyc", "messages", "email", "activity"]) {
       expect(s).toContain(`data-p="${tab}"`);
       expect(s).toContain(`id="ps-${tab}"`);

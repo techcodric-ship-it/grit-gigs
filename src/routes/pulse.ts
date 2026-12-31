@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { pool } from "../db";
-import { authenticate, optionalAuth, requireAdmin, invalidateUserCache } from "../middlewares/authenticate";
+import { authenticate, optionalAuth, invalidateUserCache } from "../middlewares/authenticate";
+import { pulseAdminAuth } from "../middlewares/adminAuth";
 import { logger } from "../lib/logger";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -861,7 +862,7 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
 router.post("/pulse/wallet/withdraw", authenticate, async (req: Request, res: Response) => {
   const amount = Number(req.body?.amount);
   const upi = String(req.body?.upiId ?? "").trim();
-  if (!Number.isFinite(amount) || amount < 100) return res.status(400).json({ success: false, message: "Minimum withdrawal is Rs 100" });
+  if (!Number.isFinite(amount) || amount < 1) return res.status(400).json({ success: false, message: "Minimum withdrawal is Rs 1" });
   if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return res.status(400).json({ success: false, message: "Valid UPI id is required" });
   if (!(await guard(res))) return;
   const client = await pool.connect();
@@ -1023,6 +1024,13 @@ router.post("/pulse/notifications/read", authenticate, async (req: Request, res:
 });
 
 // ---- Messages ----
+router.get("/pulse/unread", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const r = await pool.query(`SELECT
+    (SELECT COUNT(*)::int FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL) AS messages,
+    (SELECT COUNT(*)::int FROM notifications WHERE user_id=$1 AND is_read=false) AS notifications`, [req.user!.id]);
+  ok(res, { unreadMessages: r.rows[0].messages, unreadNotifications: r.rows[0].notifications });
+});
 router.get("/pulse/messages", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const q=String(req.query.q??"").trim();
@@ -1108,7 +1116,8 @@ router.post("/pulse/messages/read", authenticate, async (req: Request, res: Resp
   if(req.body?.recipientId!==undefined&&!isUuid(req.body.recipientId))return res.status(400).json({success:false,message:"Valid recipientId is required"});
   if(req.body?.recipientId)await pool.query(`UPDATE pulse_messages SET read_at=now() WHERE recipient_id=$1 AND sender_id=$2 AND read_at IS NULL`,[req.user!.id,req.body.recipientId]);
   else await pool.query(`UPDATE pulse_messages SET read_at=now() WHERE recipient_id=$1 AND read_at IS NULL`,[req.user!.id]);
-  ok(res,{read:true});
+  const unread=await pool.query(`SELECT COUNT(*)::int AS n FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL`,[req.user!.id]);
+  ok(res,{read:true,unreadMessages:unread.rows[0].n});
 });
 
 // ---- My missions / business lists / admin review ----
@@ -1148,12 +1157,12 @@ router.get("/pulse/business/submissions", authenticate, async (req: Request, res
   const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.reward_inr,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE m.business_user_id=$1 ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
   ok(res,withEvidence(r.rows));
 });
-router.get("/pulse/admin/submissions", authenticate, requireAdmin, async (_req: Request, res: Response) => {
+router.get("/pulse/admin/submissions", pulseAdminAuth, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.business_name,m.reward_inr,m.escrow_inr,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 100`);
   ok(res,withEvidence(r.rows));
 });
-router.get("/pulse/admin/overview", authenticate, requireAdmin, async (_req: Request, res: Response) => {
+router.get("/pulse/admin/overview", pulseAdminAuth, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const [stats, commission, recentWithdrawals, recentLedger] = await Promise.all([
     pool.query(`SELECT
@@ -1830,7 +1839,8 @@ router.get("/pulse/messages/:userId", authenticate, async (req: Request, res: Re
     WHERE (m.sender_id=$1 AND m.recipient_id=$2) OR (m.sender_id=$2 AND m.recipient_id=$1) ORDER BY m.created_at DESC LIMIT $3`,
     [req.user!.id, req.params.userId, limit]);
   await pool.query(`UPDATE pulse_messages SET read_at=now() WHERE sender_id=$2 AND recipient_id=$1 AND read_at IS NULL`, [req.user!.id, req.params.userId]);
-  ok(res, { other: other.rows[0], messages: r.rows.reverse() });
+  const unread=await pool.query(`SELECT COUNT(*)::int AS n FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL`,[req.user!.id]);
+  ok(res, { other: other.rows[0], messages: r.rows.reverse(), unreadMessages: unread.rows[0].n });
 });
 router.post("/pulse/disputes", authenticate, async (req: Request, res: Response) => {
   const reason = String(req.body?.reason ?? "").trim();
@@ -2342,7 +2352,7 @@ router.get("/pulse/wallet", authenticate, async (req: Request, res: Response) =>
     pendingApproval: pending.rows[0].amount, pendingCount: pending.rows[0].count,
     totalEarned: Number(w.rows[0]?.total_earned ?? 0), totalWithdrawn: Number(w.rows[0]?.total_withdrawn ?? 0),
     payoutsCompleted: payouts.rows[0].completed, payoutsPending: payouts.rows[0].pending,
-    minWithdrawal: 100, kycVerified: !!kyc.rows[0]?.kyc_verified,
+    minWithdrawal: 1, kycVerified: !!kyc.rows[0]?.kyc_verified,
     defaultUpiId: mergePulseSettings(settingsRow.rows[0]?.prefs).payments.upiId,
     withdrawals: withdrawals.rows, transactions });
 });
@@ -2431,7 +2441,7 @@ router.get("/pulse/business/dashboard", authenticate, async (req: Request, res: 
 });
 
 // ---- Admin management ----
-router.get("/pulse/admin/users", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/users", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const q = String(req.query.q ?? "").trim();
   const like = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
@@ -2442,7 +2452,7 @@ router.get("/pulse/admin/users", authenticate, requireAdmin, async (req: Request
     ORDER BY created_at DESC LIMIT $2`, [like, parseLimit(req.query.limit, 100)]);
   ok(res, r.rows);
 });
-router.patch("/pulse/admin/users/:id", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.patch("/pulse/admin/users/:id", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "User not found" });
   const { suspended, role } = req.body ?? {};
@@ -2456,7 +2466,7 @@ router.patch("/pulse/admin/users/:id", authenticate, requireAdmin, async (req: R
   await audit(pool as unknown as Db, req.user!.id, "ADMIN_USER_UPDATED", "USER", String(req.params.id), { suspended, role });
   ok(res, r.rows[0]);
 });
-router.get("/pulse/admin/businesses", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/businesses", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const status = req.query.status ? String(req.query.status).toUpperCase() : null;
   const r = await pool.query(`SELECT p.id,p.brand_name,p.description,p.website,p.city,p.logo_url,p.verification_status,p.created_at,p.owner_user_id,
@@ -2466,7 +2476,7 @@ router.get("/pulse/admin/businesses", authenticate, requireAdmin, async (req: Re
     WHERE ($1::text IS NULL OR p.verification_status=$1) ORDER BY p.created_at DESC LIMIT 200`, [status]);
   ok(res, r.rows);
 });
-router.post("/pulse/admin/businesses/:id/verify", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.post("/pulse/admin/businesses/:id/verify", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const status = String(req.body?.status ?? "").toUpperCase();
   if (!["VERIFIED", "REJECTED", "PENDING"].includes(status)) return res.status(400).json({ success: false, message: "Status must be VERIFIED, REJECTED or PENDING" });
@@ -2477,7 +2487,7 @@ router.post("/pulse/admin/businesses/:id/verify", authenticate, requireAdmin, as
   await notify(r.rows[0].owner_user_id, "PULSE_BUSINESS_VERIFICATION", "Business verification updated", `${r.rows[0].brand_name} is now ${status.toLowerCase()}`, "/#business");
   ok(res, r.rows[0]);
 });
-router.get("/pulse/admin/missions", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/missions", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const status = req.query.status ? String(req.query.status).toUpperCase() : null;
   const r = await pool.query(`SELECT m.id,m.title,m.business_name,m.business_user_id,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.status,m.payment_status,m.deadline,m.created_at,
@@ -2486,7 +2496,7 @@ router.get("/pulse/admin/missions", authenticate, requireAdmin, async (req: Requ
     WHERE ($1::text IS NULL OR m.status=$1) ORDER BY m.created_at DESC LIMIT 200`, [status]);
   ok(res, r.rows);
 });
-router.post("/pulse/admin/missions/:id/close", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.post("/pulse/admin/missions/:id/close", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Mission not found" });
   const c = await pool.query(`SELECT id FROM pulse_campaigns WHERE mission_id=$1 ORDER BY created_at DESC LIMIT 1`, [req.params.id]);
@@ -2500,7 +2510,7 @@ router.post("/pulse/admin/missions/:id/close", authenticate, requireAdmin, async
   await audit(pool as unknown as Db, req.user!.id, "MISSION_CLOSED", "MISSION", String(req.params.id), {});
   ok(res, { missionId: req.params.id, status: "CLOSED", refunded: 0 });
 });
-router.get("/pulse/admin/payments", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/payments", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const [ledgerRows, payments] = await Promise.all([
     pool.query(`SELECT l.id,l.kind,l.amount_inr,l.method,l.reference,l.note,l.campaign_id,l.mission_id,l.submission_id,l.created_at,l.user_id,
@@ -2509,7 +2519,7 @@ router.get("/pulse/admin/payments", authenticate, requireAdmin, async (req: Requ
   ]);
   ok(res, { ledger: ledgerRows.rows, payments: payments.rows });
 });
-router.get("/pulse/admin/reports", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/reports", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const status = req.query.status ? String(req.query.status).toUpperCase() : null;
   const r = await pool.query(`SELECT r.id,r.target_type,r.target_id,r.reason,r.status,r.resolution,r.created_at,r.reporter_id,
@@ -2517,7 +2527,7 @@ router.get("/pulse/admin/reports", authenticate, requireAdmin, async (req: Reque
     WHERE ($1::text IS NULL OR r.status=$1) ORDER BY r.created_at DESC LIMIT 200`, [status]);
   ok(res, r.rows);
 });
-router.post("/pulse/admin/reports/:id/resolve", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.post("/pulse/admin/reports/:id/resolve", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const action = String(req.body?.action ?? "").toLowerCase();
   if (!["dismiss", "remove", "suspend_user"].includes(action)) return res.status(400).json({ success: false, message: "Action must be dismiss, remove or suspend_user" });
@@ -2544,7 +2554,7 @@ router.post("/pulse/admin/reports/:id/resolve", authenticate, requireAdmin, asyn
   await audit(pool as unknown as Db, req.user!.id, "REPORT_RESOLVED", "REPORT", String(req.params.id), { action, targetType, targetId });
   ok(res, r.rows[0]);
 });
-router.get("/pulse/admin/disputes", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/disputes", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const status = req.query.status ? String(req.query.status).toUpperCase() : null;
   const r = await pool.query(`SELECT d.id,d.submission_id,d.reason,d.status,d.resolution,d.refund_inr,d.created_at,d.raised_by,
@@ -2554,7 +2564,7 @@ router.get("/pulse/admin/disputes", authenticate, requireAdmin, async (req: Requ
     WHERE ($1::text IS NULL OR d.status=$1) ORDER BY d.created_at DESC LIMIT 200`, [status]);
   ok(res, r.rows);
 });
-router.post("/pulse/admin/disputes/:id/resolve", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.post("/pulse/admin/disputes/:id/resolve", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const resolution = String(req.body?.resolution ?? "").trim();
   const refund = Math.max(0, Number(req.body?.refund ?? 0));
@@ -2582,14 +2592,14 @@ router.post("/pulse/admin/disputes/:id/resolve", authenticate, requireAdmin, asy
     ok(res, r.rows[0]);
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
-router.get("/pulse/admin/audit-logs", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/audit-logs", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const r = await pool.query(`SELECT a.id,a.action,a.target_type,a.target_id,a.detail,a.created_at,a.actor_user_id,
     TRIM(CONCAT(u.first_name,' ',u.last_name)) AS actor_name FROM pulse_audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
     ORDER BY a.created_at DESC LIMIT $1`, [parseLimit(req.query.limit, 200)]);
   ok(res, r.rows);
 });
-router.get("/pulse/admin/hubs", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/hubs", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const r = await pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,c.created_at,c.creator_id,
     TRIM(CONCAT(u.first_name,' ',u.last_name)) AS creator_name,
@@ -2598,7 +2608,7 @@ router.get("/pulse/admin/hubs", authenticate, requireAdmin, async (req: Request,
     FROM pulse_communities c LEFT JOIN users u ON u.id=c.creator_id ORDER BY c.created_at DESC LIMIT $1`, [parseLimit(req.query.limit, 200)]);
   ok(res, r.rows);
 });
-router.delete("/pulse/admin/hubs/:id", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.delete("/pulse/admin/hubs/:id", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Hub not found" });
   const r = await pool.query(`DELETE FROM pulse_communities WHERE id=$1 RETURNING id,slug,name`, [req.params.id]);
@@ -2606,7 +2616,7 @@ router.delete("/pulse/admin/hubs/:id", authenticate, requireAdmin, async (req: R
   await audit(pool as unknown as Db, req.user!.id, "HUB_DELETED", "COMMUNITY", String(req.params.id), { slug: r.rows[0].slug });
   ok(res, r.rows[0]);
 });
-router.get("/pulse/admin/posts", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/posts", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const status = req.query.status ? String(req.query.status).toUpperCase() : null;
   const r = await pool.query(`SELECT p.id,p.community_slug,p.kind,p.title,p.body,p.status,p.like_count,p.vote_score,p.created_at,p.user_id,
@@ -2617,7 +2627,7 @@ router.get("/pulse/admin/posts", authenticate, requireAdmin, async (req: Request
     WHERE ($1::text IS NULL OR p.status=$1) ORDER BY p.created_at DESC LIMIT $2`, [status, parseLimit(req.query.limit, 200)]);
   ok(res, r.rows);
 });
-router.post("/pulse/admin/posts/:id/remove", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.post("/pulse/admin/posts/:id/remove", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Post not found" });
   const r = await pool.query(`UPDATE pulse_posts SET status='REMOVED' WHERE id=$1 RETURNING id,status`, [req.params.id]);
@@ -2625,7 +2635,7 @@ router.post("/pulse/admin/posts/:id/remove", authenticate, requireAdmin, async (
   await audit(pool as unknown as Db, req.user!.id, "POST_REMOVED", "POST", String(req.params.id), {});
   ok(res, r.rows[0]);
 });
-router.get("/pulse/admin/campaigns", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/campaigns", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const r = await pool.query(`SELECT c.id,c.name,c.budget_inr,c.status,c.payment_status,c.refunded_inr,c.created_at,c.business_user_id,
     TRIM(CONCAT(u.first_name,' ',u.last_name)) AS owner_name,u.email AS owner_email,
@@ -2638,7 +2648,7 @@ router.get("/pulse/admin/campaigns", authenticate, requireAdmin, async (req: Req
     ORDER BY c.created_at DESC LIMIT $1`, [parseLimit(req.query.limit, 200)]);
   ok(res, r.rows);
 });
-router.get("/pulse/admin/plans", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/plans", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const [businesses, subs] = await Promise.all([
     pool.query(`SELECT p.id,p.brand_name,p.verification_status,p.city,p.created_at,p.owner_user_id,
@@ -2658,7 +2668,7 @@ router.get("/pulse/admin/plans", authenticate, requireAdmin, async (req: Request
 /** Manual payout queue. Amount was already debited from the wallet at
  *  request time. Admin pays the net (after the 5% withdrawal fee) to the
  *  UPI id outside the platform, then confirms here. Reject refunds. */
-router.get("/pulse/admin/withdrawals", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.get("/pulse/admin/withdrawals", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const status = req.query.status ? String(req.query.status).toUpperCase() : null;
   const r = await pool.query(`SELECT w.id,w.wallet_id,w.user_id,w.amount,w.upi_id,w.bank_name,w.account_number,w.ifsc_code,w.account_name,
@@ -2674,7 +2684,7 @@ router.get("/pulse/admin/withdrawals", authenticate, requireAdmin, async (req: R
     return { ...w, feePct: 5, fee, netAmount: Math.round(Number(w.amount)) - fee };
   }));
 });
-router.post("/pulse/admin/withdrawals/:id/confirm", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.post("/pulse/admin/withdrawals/:id/confirm", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Withdrawal not found" });
   const client = await pool.connect();
@@ -2701,7 +2711,7 @@ router.post("/pulse/admin/withdrawals/:id/confirm", authenticate, requireAdmin, 
     ok(res, { id: w.rows[0].id, status: "COMPLETED", amount, fee, netAmount: net });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
-router.post("/pulse/admin/withdrawals/:id/reject", authenticate, requireAdmin, async (req: Request, res: Response) => {
+router.post("/pulse/admin/withdrawals/:id/reject", pulseAdminAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Withdrawal not found" });
   const client = await pool.connect();

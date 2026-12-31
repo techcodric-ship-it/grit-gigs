@@ -4,8 +4,30 @@
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const P={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',compass:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5z',plus:'M12 5v14M5 12h14',wallet:'M3 7a2 2 0 0 1 2-2h13v3M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Zm13 7h.01',
-users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',calendar:'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 5h16M8 3v4M16 3v4',paperclip:'M21 12.5 12.5 21a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4',reply:'M9 17 4 12l5-5M4 12h9a7 7 0 0 1 7 7v1',copy:'M8 8h12v12H8zM4 4h12v12',forward:'m15 17 5-5-5-5M20 12H11a7 7 0 0 0-7 7v1',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z'};
+users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',help:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',shield:'M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6zM9 12l2 2 4-4',message:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',heart:'M19.8 5.1a5 5 0 0 0-7.1 0L12 5.8l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z',comment:'M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z',share:'M22 2 11 13M22 2l-7 20-4-9-9-4z',bookmark:'M6 3h12v18l-6-4-6 4z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',flame:'M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.8 13 5 13 2c-3 2-5 5-5 8-1-.5-1.8-1.4-2.3-2.8C4.6 8.8 5 10 5 13c0 5 3 9 7 9Z',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',check:'m4 12 5 5L20 6',x:'M18 6 6 18M6 6l12 12',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',user:'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z',trophy:'M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1',pin:'M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',send:'M22 2 11 13M22 2l-7 20-4-9-9-4z',more:'M5 12h.01M12 12h.01M19 12h.01',flag:'M5 21V4m0 1h12l-2.5 4L17 13H5',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',trash:'M3 6h18M8 6V4h8v2m1 0-1 14H8L7 6',download:'M12 3v12m0 0 4-4m-4 4-4-4M4 21h16',back:'m15 6-6 6 6 6',zap:'M13 2 4 14h6l-1 8 9-12h-6z',lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',video:'M3 7h13v10H3zM16 10l5-3v10l-5-3',poll:'M5 20V10M12 20V4M19 20v-7',book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',calendar:'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 5h16M8 3v4M16 3v4',paperclip:'M21 12.5 12.5 21a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4',reply:'M9 17 4 12l5-5M4 12h9a7 7 0 0 1 7 7v1',copy:'M8 8h12v12H8zM4 4h12v12',forward:'m15 17 5-5-5-5M20 12H11a7 7 0 0 0-7 7v1',thumb:'M7 21V10M7 10l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7z',target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0-4a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z',hub:'M8 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm8 0a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',team:'M9 20a4 4 0 0 0-8 0M5 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm14 8a4 4 0 0 0-3-3.9M16 5.2a3.5 3.5 0 0 1 0 6.6M19 3v6M16 6h6',building:'M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 10h3a1 1 0 0 1 1 1v10M3 21h18M8 8h3M8 12h3M8 16h3',checkcircle:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-4-9 3 3 5.5-6',xcircle:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3.5-12.5 7 7m0-7-7 7',upload:'M12 16V4m0 0-4 4m4-4 4 4M4 16v4h16v-4',star:'m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z',box:'M21 8.2 12 3 3 8.2v7.6L12 21l9-5.2Z M3.3 8.3 12 13.3l8.7-5M12 13.3V21',link:'M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1',scale:'M12 3v18M6 21h12M12 6 5 6m7 0 7 0M5 6l-2.5 6a3.5 3.5 0 0 0 5 0L5 6Zm14 0-2.5 6a3.5 3.5 0 0 0 5 0L19 6Z'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.home}"/></svg>`;
+/* Notification icon by type: follow people, like heart, comment bubble,
+   mission target, payment wallet, hub circles, message, system bell,
+   team, dispute shield. Consistent 24px stroke icons, centered chips. */
+function notifIcon(n){
+  const t=String(n?.type||"").toUpperCase(),h=(t+" "+String(n?.title||"")).toUpperCase();
+  let k="system",ic="bell";
+  if(/FOLLOW/.test(h)){k="follow";ic="users"}
+  else if(/LIKE/.test(h)){k="like";ic="heart"}
+  else if(/COMMENT|REPLY/.test(h)){k="comment";ic="comment"}
+  else if(/TEAM/.test(h)){k="team";ic="team"}
+  else if(/DISPUTE/.test(h)){k="dispute";ic="shield"}
+  else if(/WITHDRAW|PAYMENT|ESCROW|WALLET|RELEASED|REFUND|CREDIT/.test(h)){k="payment";ic="wallet"}
+  else if(/MISSION|SUBMISSION|APPROVED|REJECTED|CAMPAIGN/.test(h)){k="mission";ic=/APPROVED/.test(h)?"checkcircle":/REJECTED/.test(h)?"xcircle":/SUBMISSION/.test(h)?"upload":"target"}
+  else if(/MESSAGE/.test(h)){k="message";ic="message"}
+  else if(/COMMUNITY|HUB/.test(h)){k="hub";ic="hub"}
+  else if(/BUSINESS|VERIFICATION/.test(h)){k="business";ic="building"}
+  else if(/REVIEW/.test(h)){k="review";ic="star"}
+  else if(/ORDER|DELIVER/.test(h)){k="order";ic="box"}
+  else if(/CHAIN/.test(h)){k="chain";ic="link"}
+  else if(/KYC|SECURITY|ACCOUNT/.test(h)){k="account";ic="lock"}
+  return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
+}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0).toLocaleString("en-IN");
 const rs=v=>"\u20B9"+num(v);
@@ -114,7 +136,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-29" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-30" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +164,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-30" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -154,7 +176,7 @@ function load(key,path,force=false){
   state.loading[key]=true;
   api(path).then(d=>{state.cache[key]=d;state.cacheAt[key]=Date.now();delete state.cacheErr[key];if(key==="me"&&d){state.me=d;
       if(d.unreadNotifications!==undefined)state.unread.notifications=Number(d.unreadNotifications);
-      if(d.unreadMessages!==undefined)state.unread.messages=Number(d.unreadMessages)}
+      if(d.unreadMessages!==undefined)state.unread.messages=Number(d.unreadMessages);renderChrome()}
       if(key.startsWith("notifications:")&&state.view==="notifications"){asList(d?.notifications||d).forEach(r=>r.is_read=true);markAllNotificationsRead()}
       if(key==="leaderboard:overall")state.leaderboard=asList(d)})
     .catch(e=>{state.cacheErr[key]=e.message;if(state.cache[key]===undefined)state.cache[key]=null})
@@ -276,7 +298,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-29" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-30" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -742,7 +764,7 @@ function viewWallet(){
   const gate=cacheView("wallet","Loading your wallet.");if(gate)return head("Wallet","Your earnings","")+gate;
   const w=state.cache.wallet||{};
   const txs=state.walletTx||asList(w.transactions);
-  const minW=Number(w.minWithdrawal||100);
+  const minW=Number(w.minWithdrawal||1);
   return `${head("Wallet","Your earnings, withdrawals and transactions.","Withdraw to UPI after a mission is approved. Payouts are processed by admin.")}
   <section class="wallet-hero"><span class="wallet-hero-ico">${icon("wallet")}</span>
    <span>Available Balance</span><strong>${rs(w.balance)}</strong>
@@ -911,7 +933,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-29" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-30" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1176,6 +1198,9 @@ function openThread(userId){
   if(!requireAuth())return;
   closeModal();closeMsgMenu();
   state.thread=userId;state.view="messages";state.msgReply=null;state.msgAttach=null;state.msgDraft="";
+  const conv=asList(state.cache.messages?.conversations||state.cache.messages).find(m=>String(m.other_id)===String(userId));
+  if(conv&&Number(conv.unread_count||0)>0){state.unread.messages=Math.max(0,state.unread.messages-Number(conv.unread_count));conv.unread_count=0}
+  post("/pulse/messages/read",{recipientId:userId}).then(r=>{if(r?.unreadMessages!==undefined){state.unread.messages=Number(r.unreadMessages);renderChrome()}}).catch(()=>{});
   invalidate("thread:"+userId);
   render();window.scrollTo({top:0});
   setTimeout(()=>document.querySelector(".msg-composer textarea")?.focus(),60);
@@ -1292,7 +1317,7 @@ function viewNotifications(){
   <button class="readall" data-notif-read>${icon("check")}<span>Mark all read</span></button></div>
   ${followBackPromptHtml()}
   ${rows.length?`<div class="ntf-card">${rows.map(n=>`<div class="ntf as-button ${n.is_read?"":"unread"}" role="button" tabindex="0" data-notif='${esc(JSON.stringify({id:n.id||"",type:n.type||"",title:n.title||"",isRead:!!n.is_read,link:n.link||n.link_url||n.url||"",targetType:n.target_type||n.targetType||"",targetId:n.target_id||n.targetId||""}))}'>
-    <span class="ntf-ico">${icon(n.type==="PULSE_FOLLOW_REQUEST"?"users":"bell")}</span><span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
+    ${notifIcon(n)}<span class="ntf-tx"><b>${esc(n.title||"Update")}</b>
     <span class="ntf-msg">${esc(n.message||n.body||"")}</span><span class="ntf-ago">${timeAgo(n.created_at)}</span>
     ${n.type==="PULSE_FOLLOW_REQUEST"&&n.request_pending&&n.actor_id?`<span class="ntf-actions"><button class="btn small" data-follow-respond="${n.actor_id}:1">Accept</button><button class="btn ghost small" data-follow-respond="${n.actor_id}:0">Reject</button></span>`
     :n.type==="PULSE_FOLLOW_REQUEST"&&n.actor_id&&followsMe({id:n.actor_id})&&!followStateOf({id:n.actor_id})?`<span class="ntf-actions">${followBtn({id:n.actor_id,follows_me:true},"btn small")}</span>`:""}</span>${n.is_read?"":`<span class="ntf-dot" aria-label="Unread"></span>`}</div>`).join("")}</div>`
@@ -1520,7 +1545,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-30" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1539,7 +1564,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-30" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1549,7 +1574,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-30" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1793,7 +1818,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-30" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1922,7 +1947,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-29" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-30" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -1977,7 +2002,33 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  wallet:viewWallet,gritscore:viewScore,profile:viewProfile,userprofile:viewUserProfile,saved:viewSaved,
  mymissions:viewMyMissions,leaderboard:viewLeaderboard,business:viewBusiness,createcampaign:viewCreateCampaign,messages:viewMessages,
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
-function badgeHtml(n){return Number(n)>0?`<span class="badge nav-badge">${num(n)}</span>`:""}
+function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
+/* Live unread badges: poll counts, update sidebar/topbar/mobile. */
+let unreadPolling=false;
+async function pollUnread(){
+  if(!signedIn()||unreadPolling||document.visibilityState!=="visible")return;
+  unreadPolling=true;
+  try{
+    const d=await api("/pulse/unread");
+    const next={messages:Number(d.unreadMessages||0),notifications:Number(d.unreadNotifications||0)};
+    const changed=next.messages!==state.unread.messages||next.notifications!==state.unread.notifications;
+    if(changed){
+      const grew=next.messages>state.unread.messages||next.notifications>state.unread.notifications;
+      state.unread=next;renderChrome();
+      const typing=document.activeElement?.matches?.(".msg-composer textarea")&&state.msgDraft;
+      if(grew&&!typing){
+        if(state.view==="messages"){invalidate("messages");if(state.thread)invalidate("thread:"+state.thread);render()}
+        else if(state.view==="notifications"){invalidatePrefix("notifications:");render()}
+      }
+    }
+  }catch(e){/* next poll retries */}
+  unreadPolling=false;
+}
+function startUnreadPoll(){
+  setInterval(pollUnread,15000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pollUnread()});
+  window.addEventListener("focus",pollUnread);
+}
 function renderRight(){
   const rail=$("#rightRail");if(!rail)return;
   const comms=state.homeSuggested?.length?state.homeSuggested:(asList(state.explore?.communities).length?asList(state.explore.communities):state.communities);
@@ -2038,7 +2089,7 @@ function renderChrome(){
    :`<div class="side-login"><strong>Join PULSE free</strong><span>Earn from real missions.</span>${googleBtn("side-google")}<button class="btn small side-login-btn" data-auth="login">Log in</button></div>`}
   $("#bottomNav").innerHTML=bottom.map(n=>n[0]==="create"
     ?`<button data-create-menu aria-label="Create">${icon(n[2])}${n[1]}</button>`
-    :`<button class="${state.view===n[0]?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}</button>`).join("");
+    :`<button class="${state.view===n[0]?"active":""}" data-go="${n[0]}"><span class="bottom-ico">${icon(n[2])}${n[0]==="profile"?badgeHtml(state.unread.messages+state.unread.notifications):""}</span>${n[1]}</button>`).join("");
   const scoreEl=$("#railScore"),walletEl=$("#railWallet"),meterEl=$("#railMeter"),ctaEl=$("#railAuth");
   if(state.me){
     if(scoreEl)scoreEl.textContent=num(state.me.gritScore?.score);
@@ -2615,7 +2666,7 @@ document.addEventListener("submit",async e=>{
   });
   if(f.id==="topupForm"){e.preventDefault();submitTopup(f);return}
   if(f.id==="withdrawForm")return run(async()=>{
-    const amt=Number(d.get("amount")),w=state.cache.wallet||{},minW=Number(w.minWithdrawal||100),bal=Number(w.withdrawableBalance||0);
+    const amt=Number(d.get("amount")),w=state.cache.wallet||{},minW=Number(w.minWithdrawal||1),bal=Number(w.withdrawableBalance||0);
     if(!Number.isFinite(amt)||amt<minW)throw new Error("Minimum withdrawal is Rs "+minW+".");
     if(amt>bal)throw new Error("You can withdraw up to Rs "+bal+" right now.");
     await post("/pulse/wallet/withdraw",{amount:amt,upiId:d.get("upi")});
@@ -2898,7 +2949,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Home"){e.preventDefault();days[0].focus()}
   else if(e.key==="End"){e.preventDefault();days[days.length-1].focus()}
 });
-bootstrap().then(()=>{const q=new URLSearchParams(location.search);
+startUnreadPoll();bootstrap().then(()=>{pollUnread();const q=new URLSearchParams(location.search);
  const invite=q.get("team_invite")||(()=>{try{return sessionStorage.getItem("pulse_team_invite")}catch(e){return null}})();
  if(invite)openTeamInvite(invite);
  else if(q.get("login")==="1"&&!signedIn())authModal("login");

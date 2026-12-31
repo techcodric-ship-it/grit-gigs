@@ -2555,7 +2555,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-yellow-29) =====
+/* ===== Inter everywhere, long-name wrap (brand-yellow-30) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2569,7 +2569,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-yellow-29) =====
+/* ===== Join card spacing + premium avatar fallback (brand-yellow-30) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2595,7 +2595,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#FFC400}
 
 
-/* ===== Google label definitive fit (brand-yellow-29) =====
+/* ===== Google label definitive fit (brand-yellow-30) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2616,7 +2616,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
     padding:0 8px;gap:6px;font-size:12.5px}
 }
 
-/* ===== Visible input borders (brand-yellow-29) =====
+/* ===== Visible input borders (brand-yellow-30) =====
    Auth Email/Password + every field: dark-gold border on warm bg,
    black border + yellow ring on focus, readable placeholder. */
 .field input,.field textarea,.field select,
@@ -2645,7 +2645,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .field input:disabled,.field textarea:disabled,.field select:disabled{
   border-color:#9A8A5A;background:#F3EFE2;color:#3F3F3F}
 
-/* ===== Commission + Admin + badge audit (brand-yellow-29) ===== */
+/* ===== Commission + Admin + badge audit (brand-yellow-30) ===== */
 .wallet-fee-note{background:#FFF6DB;border:1.5px solid #FFC400;border-radius:14px;
   padding:12px 14px;color:#111111;font-weight:600;line-height:1.55;margin:14px 0}
 .tx-note{color:#3F3F3F;font-weight:600}
@@ -2680,7 +2680,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   font:700 14px Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:640px){.admin-panel{padding:16px}.admin-upi code{word-break:break-all}}
 
-/* ===== Wallet Add money (brand-yellow-29) ===== */
+/* ===== Wallet Add money (brand-yellow-30) ===== */
 .wallet-add-btn{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:800}
 .wallet-add-btn:hover{background:#111111;color:#FFC400}
 .modal-topup{width:min(460px,100%)}
@@ -2699,7 +2699,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .topup-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:480px){.topup-presets{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== Custom calendar date picker (brand-yellow-29) ===== */
+/* ===== Custom calendar date picker (brand-yellow-30) ===== */
 .dpick{position:relative}
 .dpick-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:0 8px 0 16px;border:1.5px solid #B98A00;border-radius:14px;background:#FFFCF2;
@@ -2740,7 +2740,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   .dpick-day{min-height:44px}}
 
 
-/* ===== Fixed textarea boxes + counter (brand-yellow-29) =====
+/* ===== Fixed textarea boxes + counter (brand-yellow-30) =====
    No drag-resize handle anywhere in PULSE: composer, modal, share,
    campaign and message boxes keep a proper fixed height and scroll
    internally. The campaign counter sits inside bottom-right with
@@ -2776,7 +2776,7 @@ textarea{resize:none!important;box-sizing:border-box}
   .camp-objective textarea{height:142px;min-height:142px;max-height:142px;padding-bottom:42px}
 }
 
-/* ===== Primary buttons yellow, black-button contrast audit (brand-yellow-29) =====
+/* ===== Primary buttons yellow, black-button contrast audit (brand-yellow-30) =====
    Root cause: .btn.dark kept a black background while the later brand
    rule set .btn text to black, so its letter was black-on-black and
    invisible. Primary buttons are now yellow with black text everywhere,
@@ -2816,9 +2816,35 @@ textarea{resize:none!important;box-sizing:border-box}
 .cat-chips button.active,.feed-tabs button.active,.sortbar button.active,
 .tabs button.active,.save-toggle.saved,.type-pill input:checked+span{
   background:#FFC400;color:#111111;border-color:#111111;line-height:1.25}
-/* ===== New black/yellow favicon + apple touch icon (brand-yellow-29) ===== */
+/* ===== New black/yellow favicon + apple touch icon (brand-yellow-30) ===== */
 
 .seo-links{display:flex;flex-wrap:wrap;gap:6px 12px;padding:14px 18px;font-size:12px}.seo-links a{color:#3f3f3f;text-decoration:none;font-weight:600}.seo-links a:hover{color:#111;text-decoration:underline}
 
-/* Withdraw minimum note (brand-yellow-29) */
+/* Withdraw minimum note (brand-yellow-30) */
 .wallet-min-note{background:#FFF6DB;border:1.5px solid #FFC400;color:#111111;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.45;margin:0 0 14px}
+
+/* ===== Notification type icons premium (brand-yellow-30) ===== */
+.ntf-ico{border-radius:15px}
+.ntf-ico svg{width:23px;height:23px;margin:auto;display:block;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ntf-follow{background:linear-gradient(145deg,#111,#3A2E00);color:#FFC400;border-color:#FFC400}.ntf-follow svg{stroke:#FFC400}
+.ntf-like{background:linear-gradient(145deg,#FF4D6D,#C9184A);color:#fff;border-color:#FF8FA3}.ntf-like svg{stroke:#fff}
+.ntf-comment{background:linear-gradient(145deg,#0D9488,#134E4A);color:#fff;border-color:#5EEAD4}.ntf-comment svg{stroke:#fff}
+.ntf-mission{background:linear-gradient(145deg,#FFC400,#E6B000);color:#111;border-color:#111}.ntf-mission svg{stroke:#111}
+.ntf-payment{background:linear-gradient(145deg,#059669,#065F46);color:#fff;border-color:#6EE7B7}.ntf-payment svg{stroke:#fff}
+.ntf-hub{background:linear-gradient(145deg,#DB2777,#831843);color:#fff;border-color:#FBCFE8}.ntf-hub svg{stroke:#fff}
+.ntf-message{background:linear-gradient(145deg,#0D9488,#134E4A);color:#fff;border-color:#5EEAD4}.ntf-message svg{stroke:#fff}
+.ntf-team{background:linear-gradient(145deg,#EA580C,#9A3412);color:#fff;border-color:#FDBA74}.ntf-team svg{stroke:#fff}
+.ntf-dispute{background:linear-gradient(145deg,#DC2626,#7F1D1D);color:#fff;border-color:#FCA5A5}.ntf-dispute svg{stroke:#fff}
+.ntf-business{background:linear-gradient(145deg,#111111,#111111);color:#FFC400;border-color:#FFC400}.ntf-business svg{stroke:#FFC400}
+.ntf-review{background:linear-gradient(145deg,#F59E0B,#B45309);color:#fff;border-color:#FCD34D}.ntf-review svg{stroke:#fff}
+.ntf-order{background:linear-gradient(145deg,#0D9488,#134E4A);color:#fff;border-color:#5EEAD4}.ntf-order svg{stroke:#fff}
+.ntf-chain{background:linear-gradient(145deg,#DB2777,#831843);color:#fff;border-color:#FBCFE8}.ntf-chain svg{stroke:#fff}
+.ntf-account{background:linear-gradient(145deg,#111,#111111);color:#FFC400;border-color:#FFC400}.ntf-account svg{stroke:#FFC400}
+.ntf-system{background:#111;color:#FFC400;border-color:#FFC400}.ntf-system svg{stroke:#FFC400}
+
+/* ===== Live unread badges (brand-yellow-30) ===== */
+.badge,.sidebar .nav-badge,.topactions .badge{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:850}
+.sidebar .navitem.active .nav-badge{background:#111111;color:#FFC400;border-color:#111111}
+.bottom-ico{position:relative;display:grid;place-items:center;line-height:0}
+.bottom-ico .badge{position:absolute;top:-7px;right:-13px;min-width:18px;height:18px;padding:0 5px;font-size:10px}
+.bottomnav button{position:relative}

@@ -369,8 +369,8 @@ router.post("/users/me/change-email", authenticate, async (req: Request, res: Re
 
 router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res: Response): Promise<void> => {
   const { amount, upiId } = req.body;
-  if (!amount || amount < 100) {
-    res.status(400).json({ success: false, message: "Minimum withdrawal is ₹100" });
+  if (!amount || amount < 1) {
+    res.status(400).json({ success: false, message: "Minimum withdrawal is ₹1" });
     return;
   }
   if (!upiId || !upiId.includes("@")) {
