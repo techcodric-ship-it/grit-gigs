@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { dedupePeopleRows, escrowRemaining, pctOrNull } from "./pulse-core";
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-describe("brand-yellow-71 money/hub/sidebar/stat/fade", () => {
+describe("brand-yellow-72 money/hub/sidebar/stat/fade", () => {
   const js = read("public/pulse/pulse.js");
   const css = read("public/pulse/pulse.css");
   const api = read("src/routes/pulse.ts");
 
-  it("cache-busts brand-yellow-71", () => {
-    expect(read("public/pulse.html")).toContain("brand-yellow-71");
-    expect(js).toContain("brand-yellow-71");
+  it("cache-busts brand-yellow-72", () => {
+    expect(read("public/pulse.html")).toContain("brand-yellow-72");
+    expect(js).toContain("brand-yellow-72");
   });
 
   it("money semantics: mission earnings only, paid vs pending payouts", () => {
@@ -74,7 +74,7 @@ describe("brand-yellow-71 money/hub/sidebar/stat/fade", () => {
   });
 
   it("sidebar settings reachable, stats compact, no fade", () => {
-    expect(css).toContain("brand-yellow-71: money/hub/sidebar/stat/fade lock");
+    expect(css).toContain("brand-yellow-72: money/hub/sidebar/stat/fade lock");
     expect(css).toContain("#sideProfile{position:static!important");
     expect(css).toMatch(/@media\(min-width:1101px\)\{[^}]*\.stats-grid\{grid-template-columns:repeat\(4/);
     expect(css).toContain("html body #app *,html body #rightRail *,html body .sidebar *{animation:none!important}");
