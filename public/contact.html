@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/favicon.ico?v=brand-yellow-28"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-28"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-28"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-28"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-28"/>
+    <link rel="icon" href="/favicon.ico?v=brand-yellow-38"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-38"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-38"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-38"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-38"/>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Contact Grit&Gigs PULSE — Support in India</title>
@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/main.css?v=6"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 .nav-logo-mark img{width:26px;height:26px;object-fit:contain;display:block;border-radius:7px;}
   .nav-logo-mark{width:auto!important;min-width:44px!important;padding:0 8px!important;}
@@ -27,22 +27,16 @@
   .contact-item strong{min-width:80px;color:var(--ink);}
   @media(max-width:600px){.page-hero h1{font-size:1.8rem;}.page-content{padding:0 16px 60px;}}
 </style>
-</head>
+<link rel="stylesheet" href="/css/pulse-info.css?v=brand-yellow-38"/></head>
 <body>
 
 <nav class="nav">
   <div class="nav-inner">
     <a href="/" class="nav-logo">
-      <div class="nav-logo-mark"><img src="/logo.svg?v=4" alt="" width="32" height="32"></div>
+      <div class="nav-logo-mark"><img src="/pulse/logo.png?v=brand-yellow-38" alt="" width="32" height="32"></div>
       <span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span>
     </a>
-    <div class="nav-links">
-      <a href="/#how-it-works">How it works</a>
-      <a href="/#barter">Skill Exchange</a>
-      <a href="/explore">Explore</a>
-      <a href="/explore?kind=BARTER">Barter</a>
-      <a href="/#about">About</a>
-    </div>
+    <div class="nav-links"><a href="/">PULSE</a><a href="/gritscore">GritScore</a><a href="/about">About</a><a href="/faq">FAQ</a><a href="/answers">Answers</a><a href="/blog">Blog</a><a href="/contact">Contact</a></div>
     <div class="nav-actions" id="siteNavActions">
       <button class="btn btn-secondary btn-sm" onclick="location.href='/?login=1'">Sign in</button>
       <button class="btn btn-primary btn-sm" onclick="location.href='/?signup=1'">Join free</button>
@@ -55,7 +49,7 @@
           var u = t && (function () { try { return JSON.parse(localStorage.getItem('se_user') || 'null'); } catch (e) { return null; } })();
           var el = document.getElementById('siteNavActions');
           if (u && u.firstName && el) {
-            el.innerHTML = '<a href="/feed" class="btn btn-secondary btn-sm">Hi, ' + u.firstName + '</a>' +
+            el.innerHTML = '<a href="/" class="btn btn-secondary btn-sm">Hi, ' + u.firstName + '</a>' +
               '<button class="btn btn-primary btn-sm" onclick="window.doLogout && window.doLogout()">Sign out</button>';
           }
         } catch (e) {}
@@ -78,47 +72,32 @@
 
 <div class="page-hero">
   <h1>Contact Us</h1>
-  <p>We'd love to hear from you. Get in touch with the Grit&Gigs team.</p>
+  <p>Connecting Businesses. Empowering People. Get help with hubs, missions, campaigns, wallet, KYC, withdrawals or GritScore.</p>
 </div>
 
 <div class="page-content">
-  <div class="contact-details">
-    <div class="contact-item">
-      <strong>Email:</strong>
-      <span>support@gritandgigs.in</span>
-    </div>
-    <div class="contact-item">
-      <strong>Location:</strong>
-      <span>Chennai, Tamil Nadu, India</span>
-    </div>
-    <div class="contact-item">
-      <strong>Instagram:</strong>
-      <span>@gritandgigs</span>
-    </div>
-  </div>
-
-  <p style="margin-top:32px;">For support inquiries, please email us at <a href="mailto:support@gritandgigs.in">support@gritandgigs.in</a>. We typically respond within 24 hours on business days.</p>
+<div class="pulse-grid">
+<div class="pulse-card"><h3>People</h3><p>Help with hubs, paid missions, submissions, wallet earnings, KYC and UPI withdrawals.</p></div>
+<div class="pulse-card"><h3>Businesses</h3><p>Help with campaigns, escrow, submission review, team invites and plans. Commission is 10% on Free and 5% on Business Pro; approved withdrawals reflect within 42 hours after approval.</p></div>
+<div class="pulse-card"><h3>GritScore</h3><p>Help with scorecards, proof, referees, Pro and sharing your card.</p></div>
 </div>
-
+<div class="contact-details">
+<div class="contact-item"><strong>Email</strong><span><a href="mailto:support@gritandgigs.in">support@gritandgigs.in</a></span></div>
+<div class="contact-item"><strong>Location</strong><span>Chennai, Tamil Nadu, India</span></div>
+<div class="contact-item"><strong>Instagram</strong><span><a href="https://www.instagram.com/gritandgigs/">@gritandgigs</a></span></div>
+</div>
+<div class="pulse-note"><strong>Before you write:</strong> check the <a href="/faq">FAQ</a> and <a href="/answers">Answers</a>. For money questions, include your campaign or withdrawal reference — never send your password, OTP or full ID number by email.</div>
+<div class="pulse-links"><a href="/">Open PULSE</a><a href="/gritscore">GritScore</a><a href="/about">About</a><a href="/faq">FAQ</a><a href="/answers">Answers</a><a href="/blog">Blog</a><a href="/contact">Contact</a></div></div>
 <footer class="footer">
   <div class="wrap foot">
     <div class="foot-brand">
       <a class="nav-logo" href="/" aria-label="Grit&amp;Gigs home">
-        <div class="nav-logo-mark"><img src="/logo.svg?v=4" alt="" width="32" height="32"></div>
+        <div class="nav-logo-mark"><img src="/pulse/logo.png?v=brand-yellow-38" alt="" width="32" height="32"></div>
         <span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span>
       </a>
-      <p>India's skill exchange — barter skills for free, share your work, and build a reputation the whole community can see.</p>
+      <p>Connecting Businesses. Empowering People. Businesses run paid missions and research; people join hubs, earn, withdraw to UPI and build GritScore proof.</p>
     </div>
-    <div class="foot-col">
-      <h4>Platform</h4>
-      <a href="/explore?kind=BARTER">Skill Exchange</a>
-      <a href="/explore">Explore</a>
-      <a href="/gritscore">GritScore</a>
-      <a href="rate-calculator.html">Rate calculator</a>
-      <a href="refer-and-earn.html">Refer &amp; earn</a>
-    </div>
-    <div class="foot-col">
-      <h4>Company</h4>
+    <div class="foot-col"><h4>Platform</h4><a href="/">Hubs &amp; missions</a><a href="/gritscore">GritScore</a><a href="/faq">FAQ</a><a href="/answers">Answers</a></div><div class="foot-col"><h4>Company</h4>
       <a href="about.html">About us</a>
       <a href="blog.html">Blog</a>
       <a href="careers.html">Careers</a>
@@ -134,8 +113,8 @@
       <a href="faq.html">FAQ</a>
     </div>
     <div class="foot-copy">
-      <span>© 2026 Grit&amp;Gigs Technologies Pvt. Ltd. All rights reserved.</span>
-      <span>Built with love in Chennai, India</span>
+      <span>© 2026 Grit&amp;Gigs PULSE. All rights reserved.</span>
+      <span>Built in Chennai, India</span>
     </div>
   </div>
 </footer>

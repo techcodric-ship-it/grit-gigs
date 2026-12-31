@@ -54,7 +54,7 @@ describe("SEO keyword landing pages", () => {
   });
 
   it("gritscore and blog index carry keyword meta", () => {
-    expect(read("gritscore/index.html")).toMatch(/<title>GritScore — Proof Score for Freelancers in India/);
+    expect(read("gritscore/index.html")).toMatch(/<title>GritScore on Grit&Gigs PULSE — 300–900 Proof Score/);
     expect(read("gritscore/index.html")).toMatch(/name="keywords" content="[^"]*proof score/);
     const blog = read("blog.html");
     expect(blog).toMatch(/<title>[^<]*Grit&Gigs PULSE Blog[^<]*GritScore/);
@@ -112,7 +112,7 @@ describe("AEO/GEO answer-engine layer", () => {
     expect(answers).toMatch(/<title>[^<]*Answers/);
     expect((answers.match(/<details>/g) || []).length).toBeGreaterThanOrEqual(20);
     for (const f of ["faq.html", "about.html"]) {
-      expect(read(f).toLowerCase(), f).not.toMatch(/escrow|income passport|microequity/);
+      expect(read(f).toLowerCase(), f).not.toMatch(/income passport|microequity|skill barter platform/);
     }
   });
 });
@@ -133,7 +133,7 @@ describe("PULSE SEO rebrand", () => {
     for (const href of ["/gritscore", "/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
-    expect(s).toContain("brand-yellow-37");
+    expect(s).toContain("brand-yellow-38");
     expect(s).not.toContain("brand-yellow-30");
   });
   it("sitemap homepage is fresh and robots blocks api", () => {

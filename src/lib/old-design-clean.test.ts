@@ -26,7 +26,7 @@ describe("old-design spots stay fixed", () => {
 
   it("admin is PULSE black/yellow theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/yellow admin (brand-yellow-37)");
+    expect(s).toContain("PULSE black/yellow admin (brand-yellow-38)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
@@ -57,7 +57,26 @@ describe("old-design spots stay fixed", () => {
       ["pulse-withdrawals","/pulse/admin/withdrawals"],["pulse-business","/pulse/admin/plans"],
       ["pulse-disputes","/pulse/admin/disputes"],["pulse-audit","/pulse/admin/audit-logs"]])
       expect(s).toContain(`'${tab}':'${ep}'`);
-    expect(s).toContain("brand-yellow-37");
+    expect(s).toContain("brand-yellow-38");
+  });
+
+  it("info pages are PULSE black/yellow with current money/KYC facts (brand-yellow-38)", () => {
+    const pages = ["gritscore/index.html", "about.html", "faq.html", "answers.html", "blog.html", "contact.html"];
+    for (const f of pages) {
+      const s = pub(f);
+      expect(s, f).toContain("Connecting Businesses. Empowering People.");
+      expect(s, f).toContain("/css/pulse-info.css?v=brand-yellow-38");
+      expect(s, f).toContain("/pulse/logo.png?v=brand-yellow-38");
+      expect(s, f).toMatch(/10%.*5%|10% \/ 5%/s);
+      expect(s, f).toContain("KYC");
+      expect(s, f).toContain("42 hours");
+      for (const href of ["/gritscore", "/about", "/faq", "/blog", "/contact"])
+        expect(s, `${f} ${href}`).toContain(`href="${href}"`);
+      expect(s, f).not.toMatch(/logo\.svg|explore\?kind=BARTER|India's first platform|zero commission|0% commission|₹500 for every friend|empower 1M/i);
+    }
+    for (const f of pages.filter((f) => f !== "blog.html"))
+      expect(pub(f), f).not.toMatch(/skill barter|skill exchange|#6C3FE8/i);
+    expect(pub("css/pulse-info.css")).toContain("brand-yellow-38");
   });
 
   it("blog tables scroll on mobile and mockups are noindex", () => {
