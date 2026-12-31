@@ -78,6 +78,8 @@ export const pulseMissionsTable = pgTable("pulse_missions", {
   status: text("status").default("OPEN").notNull(),
   escrowInr: real("escrow_inr").default(0).notNull(),
   minGritScore: integer("min_grit_score").default(0).notNull(),
+  campaignType: text("campaign_type").default("Online").notNull(),
+  typeConfig: jsonb("type_config").default({}).notNull(),
   paymentStatus: text("payment_status").default("UNPAID").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

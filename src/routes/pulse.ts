@@ -43,6 +43,107 @@ export function validateMissionInput(b: Record<string, unknown>): string | null 
   return null;
 }
 
+/* ---- Campaign types: Online / Field / Survey / App Testing ---- */
+export const CAMPAIGN_TYPES = ["Online", "Field (On-site)", "Survey", "App Testing"] as const;
+export type CampaignType = typeof CAMPAIGN_TYPES[number];
+export function normalizeCampaignType(v: unknown): CampaignType {
+  const s = String(v ?? "").trim().toLowerCase();
+  if (s.startsWith("field")) return "Field (On-site)";
+  if (s.startsWith("survey")) return "Survey";
+  if (s.startsWith("app")) return "App Testing";
+  return "Online";
+}
+const typeLines = (v: unknown, max = 10): string[] =>
+  (Array.isArray(v) ? v : String(v ?? "").split(/\n+/)).map((x) => String(x).trim()).filter(Boolean).slice(0, max);
+const typeUrl = (v: unknown): string | null => {
+  const s = String(v ?? "").trim();
+  return /^https?:\/\/[^\s]+\.[^\s]+$/.test(s) && s.length <= 500 ? s : null;
+};
+const typeText = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
+/** Type-specific campaign setup. Returns {config} or {error}. */
+export function normalizeCampaignConfig(type: CampaignType, raw: any): { config?: Record<string, unknown>; error?: string } {
+  const b = (raw && typeof raw === "object") ? raw : {};
+  if (type === "Online") {
+    const websiteUrl = typeUrl(b.websiteUrl ?? b.taskUrl ?? b.url);
+    if (!websiteUrl) return { error: "Online campaign needs a valid website/task link" };
+    const checkItems = typeLines(b.checkItems ?? b.checklist);
+    if (!checkItems.length) return { error: "Add at least one thing contributors must check (one per line)" };
+    return { config: { websiteUrl, checkItems } };
+  }
+  if (type === "Field (On-site)") {
+    const placeName = typeText(b.placeName ?? b.place, 160), area = typeText(b.area ?? b.city, 160);
+    if (placeName.length < 2) return { error: "Field campaign needs the shop/place name" };
+    if (area.length < 2) return { error: "Field campaign needs the area/city" };
+    const checkItems = typeLines(b.checkItems ?? b.checklist);
+    if (!checkItems.length) return { error: "Add at least one thing contributors must check on-site (one per line)" };
+    return { config: { placeName, area, checkItems } };
+  }
+  if (type === "Survey") {
+    const questions = typeLines(b.questions);
+    if (!questions.length) return { error: "Survey campaign needs at least one question (one per line, up to 10)" };
+    if (questions.some((q) => q.length > 300)) return { error: "Survey questions must be under 300 characters" };
+    return { config: { questions } };
+  }
+  const appName = typeText(b.appName, 120), appLink = typeUrl(b.appLink ?? b.appUrl);
+  if (appName.length < 2) return { error: "App Testing campaign needs the app name" };
+  if (!appLink) return { error: "App Testing campaign needs a valid app/store link" };
+  const platform = ["Android", "iOS", "Web", "Android + iOS"].includes(String(b.platform)) ? String(b.platform) : "Android";
+  const testSteps = typeLines(b.testSteps ?? b.steps);
+  if (!testSteps.length) return { error: "Add at least one test step (one per line)" };
+  return { config: { appName, appLink, platform, testSteps } };
+}
+/** Type-specific evidence. Returns {evidence} or {error}. */
+export function validateSubmissionEvidence(type: CampaignType, config: any, body: any, files: string[]):
+  { evidence?: Record<string, unknown>; error?: string } {
+  const summary = typeText(body?.summary, 2000);
+  const base: Record<string, unknown> = { type, summary, files };
+  if (type === "Survey") {
+    const questions: string[] = Array.isArray(config?.questions) ? config.questions : [];
+    const answers = Array.isArray(body?.answers) ? body.answers.map((a: unknown) => typeText(a, 1000)) : [];
+    if (!questions.length) return { error: "This survey has no questions set" };
+    if (answers.length !== questions.length || answers.some((a) => !a))
+      return { error: "Answer every survey question before submitting" };
+    return { evidence: { ...base, summary: summary || answers.join(" | ").slice(0, 2000),
+      answers: questions.map((q, i) => ({ question: q, answer: answers[i] })) } };
+  }
+  if (summary.length < 10) return { error: "Write a short summary of what you found (at least 10 characters)" };
+  if (type === "Online") {
+    const link = body?.link ? typeUrl(body.link) : null;
+    if (body?.link && !link) return { error: "Evidence link must be a valid http(s) link" };
+    if (!link && !files.length) return { error: "Online mission: add your result link or a screenshot" };
+    return { evidence: { ...base, link } };
+  }
+  if (type === "Field (On-site)") {
+    const visitedPlace = typeText(body?.visitedPlace ?? body?.place, 200);
+    const price = Number(body?.price);
+    if (visitedPlace.length < 2) return { error: "Enter the place/shop you visited" };
+    if (!Number.isFinite(price) || price < 0 || price > 10000000) return { error: "Enter the price you saw (Rs, 0 or more)" };
+    if (!files.length) return { error: "Field mission: upload a clear photo from the place" };
+    return { evidence: { ...base, visitedPlace, price, link: body?.link ? typeUrl(body.link) : null } };
+  }
+  const device = typeText(body?.device, 120);
+  if (device.length < 2) return { error: "Enter your device model (example: Redmi Note 13)" };
+  const rating = body?.rating == null || body.rating === "" ? null : Number(body.rating);
+  if (rating !== null && (!Number.isInteger(rating) || rating < 1 || rating > 5)) return { error: "Rating must be 1-5" };
+  if (!files.length) return { error: "App Testing mission: upload a screenshot or screen recording" };
+  return { evidence: { ...base, device, osVersion: typeText(body?.osVersion, 60) || null,
+    rating, bugFound: body?.bugFound === true || body?.bugFound === "yes" } };
+}
+export const APPROVAL_CHECKLISTS: Record<CampaignType, [string, string][]> = {
+  "Online": [["linkOrScreenshot", "Result link / screenshot opens and matches the task"],
+    ["matchesTask", "Every check item is covered"], ["findingsClear", "Findings are clear and believable"]],
+  "Field (On-site)": [["placeMatches", "Visited place matches the campaign place/area"],
+    ["photoClear", "Photo is clear and taken on-site"], ["priceVisible", "Price/detail in the photo matches the submitted value"]],
+  "Survey": [["allAnswered", "Every question is answered"], ["answersRelevant", "Answers are relevant, not copy-paste"],
+    ["noSpam", "No spam / fake-looking answers"]],
+  "App Testing": [["deviceGiven", "Device model is given"], ["stepsDone", "All test steps were completed"],
+    ["feedbackClear", "Feedback/bugs are clear"], ["screenshotClear", "Screenshot/recording shows the app"]],
+};
+export function validateApprovalChecklist(type: CampaignType, checklist: unknown): string | null {
+  const done = new Set(Array.isArray(checklist) ? checklist.map(String) : []);
+  const missing = APPROVAL_CHECKLISTS[type].filter(([k]) => !done.has(k));
+  return missing.length ? `Tick every approval check first: ${missing.map(([, l]) => l).join("; ")}` : null;
+}
 
 export const SUBSCRIPTION_PLANS: Record<string, number> = { basic: 499, pro: 1499 };
 export function subscriptionPrice(plan: unknown): number | null {
@@ -276,6 +377,8 @@ ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS city TEXT;
 CREATE INDEX IF NOT EXISTS pulse_communities_city_idx ON pulse_communities(lower(city));
 ALTER TABLE pulse_posts ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS min_grit_score INT NOT NULL DEFAULT 0;
+ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS campaign_type TEXT NOT NULL DEFAULT 'Online';
+ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS type_config JSONB NOT NULL DEFAULT '{}';
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS business_profile_id UUID;
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS refunded_inr REAL NOT NULL DEFAULT 0;
@@ -773,6 +876,9 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
   if (!Number.isInteger(minGrit) || minGrit < 0 || minGrit > 900) return res.status(400).json({ success: false, message: "minGritScore must be 0-900" });
   const deadline = req.body.deadline ? new Date(req.body.deadline) : null;
   if (deadline && (Number.isNaN(deadline.getTime()) || deadline <= new Date())) return res.status(400).json({ success: false, message: "Deadline must be in the future" });
+  const campaignType = normalizeCampaignType(req.body.type ?? req.body.campaignType);
+  const typeCfg = normalizeCampaignConfig(campaignType, req.body.typeConfig ?? req.body);
+  if (typeCfg.error) return res.status(400).json({ success: false, message: typeCfg.error });
   if (usesAdvancedTargeting(req.body) && !(await businessPlan(req.user!.id)).isPro)
     return planRequired(res, "Advanced audience targeting (target audience / minimum GritScore)");
   const client = await pool.connect();
@@ -787,8 +893,10 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
     profile = (await client.query(`INSERT INTO pulse_business_profiles (owner_user_id,brand_name,brand_name_lower) VALUES ($1,$2,$3) RETURNING id,brand_name,verification_status`, [req.user!.id, business, business.toLowerCase()])).rows[0];
   }
   const m = await client.query(
-    `INSERT INTO pulse_missions (business_user_id,business_name,title,description,category,reward_inr,slots,location,deadline,min_grit_score,status,payment_status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'PENDING_PAYMENT','UNPAID') RETURNING id,title,reward_inr AS reward,slots,status,deadline,min_grit_score`,
-    [req.user!.id, profile.brand_name, String(req.body.title).trim(), String(req.body.description ?? ""), String(req.body.category ?? "research").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 60) || "research", Number(req.body.reward), Number(req.body.slots ?? 1), String(req.body.location ?? "Online").trim().slice(0, 120) || "Online", deadline, minGrit],
+    `INSERT INTO pulse_missions (business_user_id,business_name,title,description,category,reward_inr,slots,location,deadline,min_grit_score,campaign_type,type_config,status,payment_status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'PENDING_PAYMENT','UNPAID') RETURNING id,title,reward_inr AS reward,slots,status,deadline,min_grit_score,campaign_type,type_config`,
+    [req.user!.id, profile.brand_name, String(req.body.title).trim(), String(req.body.description ?? ""), String(req.body.category ?? "research").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 60) || "research", Number(req.body.reward), Number(req.body.slots ?? 1),
+     campaignType === "Field (On-site)" ? `${(typeCfg.config as any).placeName}, ${(typeCfg.config as any).area}` : String(req.body.location ?? "Online").trim().slice(0, 120) || "Online",
+     deadline, minGrit, campaignType, JSON.stringify(typeCfg.config)],
   );
   const budget = Number(req.body.reward) * Number(req.body.slots ?? 1);
   const c=await client.query(`INSERT INTO pulse_campaigns (business_user_id,mission_id,name,budget_inr,status,payment_status,business_profile_id) VALUES ($1,$2,$3,$4,'PENDING_PAYMENT','UNPAID',$5) RETURNING id`, [req.user!.id, m.rows[0].id, String(req.body.title).trim(), budget, profile.id]);
@@ -823,12 +931,16 @@ router.post("/pulse/missions/:id/accept", authenticate, async (req: Request, res
 });
 
 router.post("/pulse/missions/:id/submit", authenticate, async (req: Request, res: Response) => {
-  const summary = String(req.body?.summary ?? "").trim();
-  if (summary.length < 10) return res.status(400).json({ success: false, message: "Evidence summary is required" });
   if (!(await guard(res))) return;
+  const mission = await pool.query(`SELECT campaign_type,type_config FROM pulse_missions WHERE id=$1`, [req.params.id]);
+  if (!mission.rows[0]) return res.status(404).json({ success: false, message: "Mission not found" });
+  const files = Array.isArray(req.body?.files) ? req.body.files.filter((f: unknown) => evidenceFileAllowed(f)).slice(0, 10) : [];
+  const checked = validateSubmissionEvidence(normalizeCampaignType(mission.rows[0].campaign_type),
+    mission.rows[0].type_config ?? {}, req.body ?? {}, files);
+  if (checked.error) return res.status(400).json({ success: false, message: checked.error });
   const r = await pool.query(
     `UPDATE pulse_submissions SET status='IN_REVIEW',evidence=$3,updated_at=now() WHERE mission_id=$1 AND user_id=$2 AND status IN ('ACCEPTED','REJECTED') RETURNING id,status`,
-    [req.params.id, req.user!.id, JSON.stringify({ summary, link: typeof req.body?.link==='string'&&/^https?:\/\//.test(req.body.link)?req.body.link:null, files:Array.isArray(req.body?.files)?req.body.files.filter((f:unknown)=>evidenceFileAllowed(f)).slice(0,10):[] })],
+    [req.params.id, req.user!.id, JSON.stringify(checked.evidence)],
   );
   if (!r.rows[0]) return res.status(409).json({ success: false, message: "Mission is not open for evidence submission" });
   const biz=await pool.query(`SELECT business_user_id,title FROM pulse_missions WHERE id=$1`,[req.params.id]);
@@ -842,12 +954,16 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const s = await client.query(`SELECT s.user_id,s.status,m.reward_inr,m.escrow_inr,m.business_user_id,m.id AS mission_id,m.title FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.id=$1 FOR UPDATE OF s,m`, [req.params.id]);
+    const s = await client.query(`SELECT s.user_id,s.status,s.evidence,m.reward_inr,m.escrow_inr,m.business_user_id,m.id AS mission_id,m.title,m.campaign_type FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.id=$1 FOR UPDATE OF s,m`, [req.params.id]);
     if (!s.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Submission not found" }); }
     if (s.rows[0].status !== "IN_REVIEW") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Only submissions in review can be reviewed" }); }
     if (req.user!.role!=="ADMIN" && s.rows[0].business_user_id!==req.user!.id) { await client.query("ROLLBACK"); return res.status(403).json({ success: false, message: "Only the business or admin can review" }); }
+    if (approve) { const cerr = validateApprovalChecklist(normalizeCampaignType(s.rows[0].campaign_type), req.body?.checklist);
+      if (cerr) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: cerr }); } }
     if (approve && Number(s.rows[0].escrow_inr) < Number(s.rows[0].reward_inr)) { await client.query("ROLLBACK"); return res.status(402).json({ success: false, message: "Campaign escrow is not funded. Business payment is required before approval." }); }
-    await client.query(`UPDATE pulse_submissions SET status=$2,review_note=$3,updated_at=now() WHERE id=$1`, [req.params.id, approve ? "APPROVED" : "REJECTED", req.body?.note ?? null]);
+    await client.query(`UPDATE pulse_submissions SET status=$2,review_note=$3,evidence=evidence || $4::jsonb,updated_at=now() WHERE id=$1`,
+      [req.params.id, approve ? "APPROVED" : "REJECTED", req.body?.note ?? null,
+       JSON.stringify(approve ? { approvalChecklist: req.body.checklist } : {})]);
     if (!approve) await client.query(`UPDATE pulse_missions SET slots_filled=GREATEST(0,slots_filled-1) WHERE id=$1`,[s.rows[0].mission_id]);
     // Platform commission comes out of the escrowed reward on approval:
     // Free business 10%, Business Pro 5%. Contributor receives the net.
@@ -1151,7 +1267,7 @@ router.get("/pulse/my-missions", authenticate, async (req: Request, res: Respons
   const statuses=myMissionStatuses(req.query.status);
   if(statuses&&statuses[0]==="__INVALID__")return res.status(400).json({success:false,message:"status must be all, in-progress, submitted, approved, rejected or cancelled"});
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id AS submission_id,s.status,s.evidence,s.review_note,s.created_at,s.updated_at,m.id AS mission_id,m.title,m.business_name,m.reward_inr AS reward,m.location,m.category,m.deadline FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND ($2::text[] IS NULL OR s.status=ANY($2)) ORDER BY s.updated_at DESC LIMIT $3`,[req.user!.id,statuses,parseLimit(req.query.limit,100)]);
+  const r=await pool.query(`SELECT s.id AS submission_id,s.status,s.evidence,s.review_note,s.created_at,s.updated_at,m.id AS mission_id,m.title,m.business_name,m.reward_inr AS reward,m.location,m.category,m.deadline,m.campaign_type,m.type_config FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND ($2::text[] IS NULL OR s.status=ANY($2)) ORDER BY s.updated_at DESC LIMIT $3`,[req.user!.id,statuses,parseLimit(req.query.limit,100)]);
   ok(res,withEvidence(r.rows));
 });
 router.get("/pulse/my-missions/summary", authenticate, async (req: Request, res: Response) => {
@@ -1169,7 +1285,7 @@ router.get("/pulse/my-missions/summary", authenticate, async (req: Request, res:
 });
 router.get("/pulse/business/campaigns", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT c.id,c.name,c.budget_inr,c.status,c.payment_status,c.created_at,c.closed_at,c.refunded_inr,m.id AS mission_id,m.title,m.description,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.location,m.category,m.deadline,m.status AS mission_status,
+  const r=await pool.query(`SELECT c.id,c.name,c.budget_inr,c.status,c.payment_status,c.created_at,c.closed_at,c.refunded_inr,m.id AS mission_id,m.title,m.description,m.reward_inr,m.slots,m.slots_filled,m.escrow_inr,m.location,m.category,m.deadline,m.campaign_type,m.type_config,m.status AS mission_status,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id) submissions,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='IN_REVIEW') in_review,
    (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id AND s.status='APPROVED') approved,
@@ -1180,12 +1296,12 @@ router.get("/pulse/business/campaigns", authenticate, async (req: Request, res: 
 });
 router.get("/pulse/business/submissions", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.reward_inr,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE m.business_user_id=$1 ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
+  const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.reward_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE m.business_user_id=$1 ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
   ok(res,withEvidence(r.rows));
 });
 router.get("/pulse/admin/submissions", pulseAdminAuth, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.business_name,m.reward_inr,m.escrow_inr,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 100`);
+  const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.business_name,m.reward_inr,m.escrow_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 100`);
   ok(res,withEvidence(r.rows));
 });
 router.get("/pulse/admin/overview", pulseAdminAuth, async (_req: Request, res: Response) => {
@@ -1802,7 +1918,7 @@ router.get("/pulse/missions", optionalAuth, async (req: Request, res: Response) 
     : sort === "deadline" ? "m.deadline ASC NULLS LAST,m.created_at DESC"
     : "m.created_at DESC";
   const like = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
-  const r = await pool.query(`SELECT m.id,m.title,m.description,m.business_name AS business,m.business_user_id,m.reward_inr AS reward,m.slots,m.slots_filled,m.location,m.category,m.status,m.deadline,m.min_grit_score,m.created_at,
+  const r = await pool.query(`SELECT m.id,m.title,m.description,m.business_name AS business,m.business_user_id,m.reward_inr AS reward,m.slots,m.slots_filled,m.location,m.category,m.status,m.deadline,m.min_grit_score,m.campaign_type,m.type_config,m.created_at,
     (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.mission_id=m.id) AS submissions,
     EXISTS(SELECT 1 FROM pulse_saved_missions sm WHERE sm.mission_id=m.id AND sm.user_id=$8) AS saved_by_me,
     EXISTS(SELECT 1 FROM pulse_submissions ms WHERE ms.mission_id=m.id AND ms.user_id=$8) AS joined_by_me
@@ -1810,10 +1926,12 @@ router.get("/pulse/missions", optionalAuth, async (req: Request, res: Response) 
     AND ($1::text IS NULL OR m.title ILIKE $1 OR m.description ILIKE $1 OR m.business_name ILIKE $1)
     AND ($2::text IS NULL OR lower(m.category)=lower($2)) AND m.reward_inr>=$3
     AND ($5::text IS NULL OR m.location ILIKE $5)
-    AND ($6::text IS NULL OR ($6='online' AND lower(m.location) LIKE '%online%') OR ($6='field' AND lower(m.location) NOT LIKE '%online%'))
+    AND ($6::text IS NULL OR ($6='online' AND m.campaign_type='Online') OR ($6='field' AND m.campaign_type='Field (On-site)')
+      OR ($6='surveys' AND m.campaign_type='Survey') OR ($6='app-testing' AND m.campaign_type='App Testing'))
     AND ($7::text[] IS NULL OR lower(m.category)=ANY($7))
     ORDER BY ${order} LIMIT $4`, [like, category, minReward, limit, location ? `%${location.replace(/[\\%_]/g, "\\$&")}%` : null,
-      tabFilter.location, tabFilter.categories, req.user?.id ?? null]);
+      (["online","field","surveys","app-testing"].includes(String(req.query.tab ?? "").toLowerCase()) ? String(req.query.tab).toLowerCase() : tabFilter.location),
+      null, req.user?.id ?? null]);
   let missions = r.rows;
   if (req.user) {
     const u = await pool.query(`SELECT skills_offered FROM users WHERE id=$1`, [req.user.id]);
