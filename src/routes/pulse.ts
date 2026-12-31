@@ -13,6 +13,7 @@ import { computeGritScore, verifyRazorpaySignature, notificationCategory, NOTIFI
   validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor } from "../lib/pulse-core";
 import { barterBonusFor } from "../gritscore/score";
 import { sendPulseTeamInviteEmail, sendWithdrawalEmail, WITHDRAWAL_REFLECT_NOTE } from "../lib/email";
+import { calcWithdrawFee, parseWithdrawAmount, isValidUpiId, normalizeIdempotencyKey } from "../lib/withdrawals";
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
   myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor };
 
@@ -366,6 +367,20 @@ ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS total_earned NUMERIC(12,2
 ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS total_spent NUMERIC(12,2) DEFAULT 0 NOT NULL;
 ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS total_withdrawn NUMERIC(12,2) DEFAULT 0 NOT NULL;
 ALTER TABLE freelance_wallets ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now() NOT NULL;
+CREATE TABLE IF NOT EXISTS withdrawal_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  wallet_id UUID NOT NULL REFERENCES freelance_wallets(id),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  amount REAL NOT NULL,
+  upi_id TEXT,
+  bank_name TEXT, account_number TEXT, ifsc_code TEXT, account_name TEXT,
+  status TEXT NOT NULL DEFAULT 'PENDING',
+  processed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE withdrawal_requests ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS withdrawal_requests_user_idem_uidx
+  ON withdrawal_requests(user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
 DO $$
 DECLARE
   summary JSONB;
@@ -860,20 +875,30 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
 });
 
 router.post("/pulse/wallet/withdraw", authenticate, async (req: Request, res: Response) => {
-  const amount = Number(req.body?.amount);
+  const amount = parseWithdrawAmount(req.body?.amount);
   const upi = String(req.body?.upiId ?? "").trim();
-  if (!Number.isFinite(amount) || amount < 1) return res.status(400).json({ success: false, message: "Minimum withdrawal is Rs 1" });
-  if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return res.status(400).json({ success: false, message: "Valid UPI id is required" });
+  const idem = normalizeIdempotencyKey(req.body?.idempotencyKey);
+  if (amount === null) return res.status(400).json({ success: false, message: "Enter a whole rupee amount (minimum Rs 1)" });
+  if (!isValidUpiId(upi)) return res.status(400).json({ success: false, message: "Valid UPI id is required" });
   if (!(await guard(res))) return;
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const kyc = await client.query(`SELECT kyc_verified FROM users WHERE id=$1`, [req.user!.id]);
+    // Lock the user row so a KYC revocation cannot race past this check,
+    // and the wallet row so withdraw/campaign-pay/plan debits serialise:
+    // money requested for withdrawal is debited here, immediately, so it
+    // can never also fund a campaign (no double spend).
+    const kyc = await client.query(`SELECT kyc_verified FROM users WHERE id=$1 FOR UPDATE`, [req.user!.id]);
     if (!kyc.rows[0]?.kyc_verified) { await client.query("ROLLBACK"); return res.status(403).json({ success: false, message: "Complete KYC verification before withdrawing" }); }
     const w = await client.query(`SELECT id,balance,bonus_balance FROM freelance_wallets WHERE user_id=$1 FOR UPDATE`, [req.user!.id]);
+    if (idem) {
+      const dup = await client.query(`SELECT id,status FROM withdrawal_requests WHERE user_id=$1 AND idempotency_key=$2`, [req.user!.id, idem]);
+      if (dup.rows[0]) { await client.query("COMMIT"); return ok(res, { ...dup.rows[0], duplicate: true, reflectNote: WITHDRAWAL_REFLECT_NOTE }); }
+    }
     if (!w.rows[0] || Number(w.rows[0].balance) - Number(w.rows[0].bonus_balance||0) < amount) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: "Insufficient balance" }); }
-    await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_withdrawn=total_withdrawn+$2,updated_at=now() WHERE id=$1`, [w.rows[0].id, amount]);
-    const r = await client.query(`INSERT INTO withdrawal_requests (wallet_id,user_id,amount,upi_id,status) VALUES ($1,$2,$3,$4,'PENDING') RETURNING id,status`, [w.rows[0].id, req.user!.id, amount, upi]);
+    const debit = await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_withdrawn=total_withdrawn+$2,updated_at=now() WHERE id=$1 AND balance-COALESCE(bonus_balance,0)>=$2`, [w.rows[0].id, amount]);
+    if (!debit.rowCount) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: "Insufficient balance" }); }
+    const r = await client.query(`INSERT INTO withdrawal_requests (wallet_id,user_id,amount,upi_id,status,idempotency_key) VALUES ($1,$2,$3,$4,'PENDING',$5) RETURNING id,status`, [w.rows[0].id, req.user!.id, amount, upi, idem]);
     await ledger(client as unknown as Db, { userId: req.user!.id, kind: "WITHDRAWAL", amount: -amount, method: "upi", reference: r.rows[0].id, note: "Withdrawal requested. " + WITHDRAWAL_REFLECT_NOTE });
     await client.query("COMMIT");
     if (req.user!.email) void sendWithdrawalEmail(req.user!.email, { status: "requested", amount, upiId: upi }).catch(() => {});
@@ -1242,7 +1267,8 @@ router.post("/pulse/campaigns/:id/pay", authenticate, async (req: Request, res: 
       const amt=Number(cc.rows[0].budget_inr);
       const w=await client.query(`SELECT id,balance FROM freelance_wallets WHERE user_id=$1 FOR UPDATE`,[req.user!.id]);
       if(!w.rows[0]||Number(w.rows[0].balance)<amt){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Insufficient wallet balance. Top up or pay with Razorpay."});}
-      await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_spent=total_spent+$2,updated_at=now() WHERE id=$1`,[w.rows[0].id,amt]);
+      const debit=await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_spent=total_spent+$2,updated_at=now() WHERE id=$1 AND balance>=$2`,[w.rows[0].id,amt]);
+      if(!debit.rowCount){await client.query("ROLLBACK");return res.status(400).json({success:false,message:"Insufficient wallet balance. Top up or pay with Razorpay."});}
       await client.query(`INSERT INTO pulse_payments (campaign_id,mission_id,business_user_id,amount_inr,method,status) VALUES ($1,$2,$3,$4,'wallet','PAID')`,[cc.rows[0].id,cc.rows[0].mission_id,req.user!.id,amt]);
       await ledger(client as unknown as Db, { userId: req.user!.id, campaignId: cc.rows[0].id, missionId: cc.rows[0].mission_id, kind: "CAMPAIGN_WALLET_PAY", amount: -amt, method: "wallet", note: "Campaign paid from wallet into escrow" });
       await client.query(`UPDATE pulse_campaigns SET status='ACTIVE',payment_status='PAID' WHERE id=$1`,[cc.rows[0].id]);
@@ -2146,7 +2172,8 @@ router.post("/pulse/business/subscription", authenticate, async (req: Request, r
     await client.query("BEGIN");
     const w = await client.query(`SELECT id,balance FROM freelance_wallets WHERE user_id=$1 FOR UPDATE`, [req.user!.id]);
     if (!w.rows[0] || Number(w.rows[0].balance) < price) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: "Insufficient wallet balance for this plan" }); }
-    await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_spent=total_spent+$2,updated_at=now() WHERE id=$1`, [w.rows[0].id, price]);
+    const debit = await client.query(`UPDATE freelance_wallets SET balance=balance-$2,total_spent=total_spent+$2,updated_at=now() WHERE id=$1 AND balance>=$2`, [w.rows[0].id, price]);
+    if (!debit.rowCount) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: "Insufficient wallet balance for this plan" }); }
     const current = await client.query(`SELECT expires_at FROM pulse_subscriptions WHERE user_id=$1 AND status='ACTIVE' AND expires_at>now() ORDER BY expires_at DESC LIMIT 1`, [req.user!.id]);
     const starts = current.rows[0] ? new Date(current.rows[0].expires_at) : new Date();
     const expires = new Date(starts.getTime() + 30 * 24 * 3600 * 1000);
@@ -2681,8 +2708,8 @@ router.get("/pulse/admin/withdrawals", pulseAdminAuth, async (req: Request, res:
     ORDER BY CASE WHEN w.status='PENDING' THEN 0 ELSE 1 END, w.created_at DESC LIMIT $2`,
     [status, parseLimit(req.query.limit, 200)]);
   ok(res, r.rows.map((w: any) => {
-    const fee = Math.round(Number(w.amount) * 5 / 100);
-    return { ...w, feePct: 5, fee, netAmount: Math.round(Number(w.amount)) - fee };
+    const { feePct, commission: fee, netAmount } = calcWithdrawFee(Number(w.amount));
+    return { ...w, feePct, fee, netAmount };
   }));
 });
 router.post("/pulse/admin/withdrawals/:id/confirm", pulseAdminAuth, async (req: Request, res: Response) => {
@@ -2695,7 +2722,7 @@ router.post("/pulse/admin/withdrawals/:id/confirm", pulseAdminAuth, async (req: 
     if (!w.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Withdrawal not found" }); }
     if (w.rows[0].status !== "PENDING") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Already processed" }); }
     const amount = Number(w.rows[0].amount);
-    const fee = Math.round(amount * 5 / 100), net = Math.round(amount) - fee;
+    const { commission: fee, netAmount: net } = calcWithdrawFee(amount);
     await client.query(`UPDATE withdrawal_requests SET status='COMPLETED',processed_at=now() WHERE id=$1`, [w.rows[0].id]);
     if (fee > 0) {
       await client.query(`INSERT INTO freelance_wallets (user_id,balance,total_earned) VALUES ($1,$2,$2)

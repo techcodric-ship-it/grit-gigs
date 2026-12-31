@@ -46,8 +46,15 @@ export function adminAuth(req: Request, res: Response, next: NextFunction): void
 export async function pulseAdminAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     let userId: string | null = null;
+    // A valid /admin login token (X-Admin-Key) is itself proof of admin:
+    // /admin/login only issues it to the founder account, whose DB role
+    // may still be USER. Check it first so a stale Bearer token in the
+    // same request cannot shadow it into a 403.
+    let viaAdminKey = false;
+    const adminKey = req.headers["x-admin-key"] as string | undefined;
+    if (adminKey && isAdminKeyValid(adminKey)) viaAdminKey = true;
     const authHeader = req.headers.authorization;
-    if (authHeader?.startsWith("Bearer ")) {
+    if (!viaAdminKey && authHeader?.startsWith("Bearer ")) {
       try { userId = verifyAccessToken(authHeader.split(" ")[1]).userId; } catch { userId = null; }
     }
     if (!userId) {
@@ -82,13 +89,13 @@ export async function pulseAdminAuth(req: Request, res: Response, next: NextFunc
       res.status(401).json({ success: false, message: "Admin user not found" });
       return;
     }
-    if (u.role !== "ADMIN") {
+    if (!viaAdminKey && u.role !== "ADMIN") {
       res.status(403).json({ success: false, message: "Admin access required" });
       return;
     }
     req.user = {
       id: u.id, firstName: u.first_name, lastName: u.last_name, email: u.email,
-      role: u.role, profilePhoto: u.profile_photo, city: u.city,
+      role: "ADMIN", profilePhoto: u.profile_photo, city: u.city,
       reputationScore: u.reputation_score, isActive: u.is_active,
       ggId: "G&G-" + String(u.id).replace(/-/g, "").slice(0, 8).toUpperCase(),
     };

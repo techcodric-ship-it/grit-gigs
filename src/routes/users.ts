@@ -24,7 +24,7 @@ import { signedSensitiveUrl, withSignedFile } from "../lib/sensitive-files";
 import { createUpiPayout, createBankPayout } from "../lib/razorpay";
 import { PROJECT_ROOT } from "../lib/root";
 import { logger } from "../lib/logger";
-import { calcWithdrawFee, WITHDRAW_FEE_PCT } from "../lib/withdrawals";
+import { calcWithdrawFee, WITHDRAW_FEE_PCT, parseWithdrawAmount, isValidUpiId, normalizeIdempotencyKey } from "../lib/withdrawals";
 import { generateWalletStatementPdf, generateTransactionReceiptPdf, isDebitType } from "../lib/wallet-statement";
 import { gritscoreEntitlementsTable } from "../gritscore/schema";
 import multer from "multer";
@@ -368,12 +368,14 @@ router.post("/users/me/change-email", authenticate, async (req: Request, res: Re
 });
 
 router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res: Response): Promise<void> => {
-  const { amount, upiId } = req.body;
-  if (!amount || amount < 1) {
-    res.status(400).json({ success: false, message: "Minimum withdrawal is ₹1" });
+  const amount = parseWithdrawAmount(req.body?.amount);
+  const upiId = String(req.body?.upiId ?? "").trim();
+  const idem = normalizeIdempotencyKey(req.body?.idempotencyKey);
+  if (amount === null) {
+    res.status(400).json({ success: false, message: "Enter a whole rupee amount (minimum ₹1)" });
     return;
   }
-  if (!upiId || !upiId.includes("@")) {
+  if (!isValidUpiId(upiId)) {
     res.status(400).json({ success: false, message: "Provide a valid UPI ID" });
     return;
   }
@@ -387,27 +389,35 @@ router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res:
     res.status(400).json({ success: false, message: "Complete KYC verification before withdrawing. Submit a government ID from your profile." });
     return;
   }
+  const { feePct, commission, netAmount } = calcWithdrawFee(amount);
+  if (idem) {
+    const dup: any = await db.execute(sql`SELECT id FROM withdrawal_requests WHERE user_id = ${req.user!.id} AND idempotency_key = ${idem}`);
+    if (dup.rows?.length) {
+      res.json({ success: true, message: "Withdrawal request already submitted.", data: { amount, feePct, commission, netAmount, status: "PENDING", duplicate: true } });
+      return;
+    }
+  }
   const withdrawableBalance = Number(wallet.balance) - Number(wallet.bonusBalance || 0);
   if (withdrawableBalance < amount) {
     res.status(400).json({ success: false, message: "Insufficient withdrawable balance. Referral bonuses can only be used on the platform." });
     return;
   }
 
-  const { feePct, commission, netAmount } = calcWithdrawFee(Number(amount));
 
   try {
     await db.transaction(async (tx) => {
+      const kycRows: any = await tx.execute(sql`SELECT kyc_verified FROM users WHERE id = ${req.user!.id} FOR UPDATE`);
+      if (!kycRows.rows?.[0]?.kyc_verified) throw new Error("KYC_REQUIRED");
+      if (idem) {
+        const dup: any = await tx.execute(sql`SELECT id FROM withdrawal_requests WHERE user_id = ${req.user!.id} AND idempotency_key = ${idem}`);
+        if (dup.rows?.length) throw new Error("DUPLICATE_REQUEST");
+      }
       const deductResult = await tx.execute(
         sql`UPDATE ${freelanceWalletsTable} SET balance = balance - ${amount}, total_withdrawn = COALESCE(total_withdrawn, 0) + ${amount}, updated_at = NOW() WHERE id = ${wallet.id} AND balance - COALESCE(bonus_balance, 0) >= ${amount}`
       );
       if (deductResult.rowCount === 0) throw new Error("Insufficient balance");
 
-      await tx.insert(withdrawalRequestsTable).values({
-        walletId: wallet.id,
-        userId: req.user!.id,
-        amount,
-        upiId,
-      });
+      await tx.execute(sql`INSERT INTO withdrawal_requests (wallet_id, user_id, amount, upi_id, idempotency_key) VALUES (${wallet.id}, ${req.user!.id}, ${amount}, ${upiId}, ${idem})`);
 
       await tx.insert(transactionsTable).values({
         userId: req.user!.id,
@@ -433,7 +443,11 @@ router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res:
       data: { amount, feePct, commission, netAmount, status: "PENDING" },
     });
   } catch (e) {
-    if (e instanceof Error && e.message === "Insufficient balance") {
+    if (e instanceof Error && e.message === "DUPLICATE_REQUEST") {
+      res.json({ success: true, message: "Withdrawal request already submitted.", data: { amount, feePct, commission, netAmount, status: "PENDING", duplicate: true } });
+    } else if (e instanceof Error && e.message === "KYC_REQUIRED") {
+      res.status(400).json({ success: false, message: "Complete KYC verification before withdrawing. Submit a government ID from your profile." });
+    } else if (e instanceof Error && e.message === "Insufficient balance") {
       res.status(400).json({ success: false, message: "Insufficient balance" });
     } else {
       res.status(500).json({ success: false, message: "Withdrawal failed. Please try again." });
