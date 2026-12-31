@@ -26,7 +26,9 @@ describe("single-box Grit&Gigs logo", () => {
     expect(svg).toMatch(/fill="#0A0A0F"/);
     expect(svg).toMatch(/fill="#6C3FE8"/);
     expect((svg.match(/<path\b/g) || []).length).toBe(2);
-    expect(read("favicon.svg")).toBe(svg);
+    // Root favicon now carries the black/yellow PULSE logo-mark, not old G&G.
+    expect(read("favicon.svg")).toContain("data:image/png;base64,");
+    expect(read("favicon.svg")).not.toContain("#6C3FE8");
   });
 
   it("does not wrap the logo box in a second nav/footer box", () => {
@@ -52,8 +54,9 @@ describe("single-box Grit&Gigs logo", () => {
     const page = read("index.html");
     expect(page).toMatch(/\/logo\.svg\?v=4/);
     expect(page).toMatch(/\/logo-og\.png\?v=6/);
-    expect(page).toMatch(/favicon-32\.png\?v=11/);
-    expect(page).toMatch(/apple-touch-icon\.png\?v=5/);
+    expect(page).toMatch(/favicon\.ico\?v=brand-yellow-27/);
+    expect(page).toMatch(/favicon-32\.png\?v=brand-yellow-27/);
+    expect(page).toMatch(/apple-touch-icon\.png\?v=brand-yellow-27/);
     expect(page).toMatch(/professional-platform\.css\?v=7/);
     expect(read("feed.html")).toMatch(/feed\.css\?v=99/);
     expect(page).not.toMatch(/\/logo\.svg\?v=3/);
