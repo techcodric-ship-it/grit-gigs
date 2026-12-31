@@ -31,7 +31,7 @@ export { computeGritScore, verifyRazorpaySignature, notificationCategory, missio
 
 const router = Router();
 
-export const PULSE_PALETTE = ["#111111", "#FFC400", "#FFF6DB", "#FFFFFF", "#64748B", "#FAFAF7"] as const;
+export const PULSE_PALETTE = ["#111111", "#BFFF00", "#F6FFDB", "#FFFFFF", "#64748B", "#F9FAF7"] as const;
 
 export function validatePostInput(b: Record<string, unknown>): string | null {
   if (!b.title || String(b.title).trim().length < 3) return "Title is required";

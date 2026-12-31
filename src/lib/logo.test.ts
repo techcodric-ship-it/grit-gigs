@@ -24,9 +24,9 @@ describe("single-box Grit&Gigs logo", () => {
     const svg = read("logo.svg");
     expect(svg).toMatch(/scale\(0\.6077 1\)/);
     expect(svg).toMatch(/fill="#0A0A0F"/);
-    expect(svg).toMatch(/fill="#FFC400"/);
+    expect(svg).toMatch(/fill="#BFFF00"/);
     expect((svg.match(/<path\b/g) || []).length).toBe(2);
-    // Root favicon now carries the black/yellow PULSE logo-mark, not old G&G.
+    // Root favicon now carries the black/lime PULSE logo-mark, not old G&G.
     expect(read("favicon.svg")).toContain("data:image/png;base64,");
     expect(read("favicon.svg")).not.toContain("#6C3FE8");
   });
@@ -36,7 +36,7 @@ describe("single-box Grit&Gigs logo", () => {
       const css = read(sheet);
       // High specificity is required: many pages carry inline !important rules.
       expect(css).toMatch(/html body \.nav-logo \.nav-logo-mark:has\(img\)/);
-      expect(css).toContain("white-logo pill + readable dark CTA (brand-yellow-75)");
+      expect(css).toContain("white-logo pill + readable dark CTA (brand-lime-76)");
       expect(css).toMatch(/\.pulse-cta-card p[^}]*color:#ffffff!important/);
       expect(css).toMatch(/\.nav-logo-mark:has\(img\)[^}]*background:#ffffff!important/);
     }
@@ -55,11 +55,11 @@ describe("single-box Grit&Gigs logo", () => {
   it("busts logo, favicon and social-image caches", () => {
     const page = read("index.html");
     expect(page).not.toContain("/logo.svg");
-    expect(page).toContain("/pulse/logo-black.png?v=brand-yellow-75");
+    expect(page).toContain("/pulse/logo-black.png?v=brand-lime-76");
     expect(page).not.toContain("/logo-og.png");
-    expect(page).toMatch(/favicon\.ico\?v=brand-yellow-75/);
-    expect(page).toMatch(/favicon-32\.png\?v=brand-yellow-75/);
-    expect(page).toMatch(/apple-touch-icon\.png\?v=brand-yellow-75/);
+    expect(page).toMatch(/favicon\.ico\?v=brand-lime-76/);
+    expect(page).toMatch(/favicon-32\.png\?v=brand-lime-76/);
+    expect(page).toMatch(/apple-touch-icon\.png\?v=brand-lime-76/);
     expect(page).toMatch(/professional-platform\.css\?v=7/);
     expect(read("feed.html")).toMatch(/feed\.css\?v=99/);
     expect(page).not.toMatch(/\/logo\.svg\?v=3/);

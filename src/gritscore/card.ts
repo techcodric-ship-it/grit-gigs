@@ -86,10 +86,10 @@ const BASE: Tokens = {
   chipInk: "#2A3350", starEmpty: "#CBD1DF", starFrontEmpty: "rgba(255,255,255,0.28)",
 };
 const TEMPLATES: Record<string, Partial<Tokens>> = {
-  pulse: { accent: "#FFC400", paper: "#FFF6DB" },
+  pulse: { accent: "#BFFF00", paper: "#F6FFDB" },
   gold: {
     accent: "#E2BC6B", frontBg: "#0A0A0B", frontInk: "#F6EBD0", frontMuted: "#B7A87F", frontFaint: "#8C7F5E",
-    photoA: "#6B5326", photoB: "#1A1508", photoC: "#1A1508", brandBg: "rgba(10,10,11,0.55)", brandInk: "#F6EBD0",
+    photoA: "#6B5326", photoB: "#0F1206", photoC: "#0F1206", brandBg: "rgba(10,10,11,0.55)", brandInk: "#F6EBD0",
     trustBg: "rgba(226,188,107,0.13)", trustInk: "#F6EBD0", monoInk: "rgba(246,235,208,0.18)",
     paper: "#111113", ink: "#F3E8CC", body: "#D8CCA9", muted: "#9C9072", line: "#2E2C26",
     cardBg: "#1B1B1E", chipBg: "#1B1B1E", chipInk: "#F3E8CC", starEmpty: "rgba(243,232,204,0.22)",
@@ -178,7 +178,7 @@ function proTick(x: number, y: number, size: number): string {
   // Crisp seal: white halo separates it from dark/photo backgrounds, thick
   // white check stays legible at download size (was a tiny purple blob).
   const s = size / 24;
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><path fill="#FFC400" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></g>`;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><path fill="#BFFF00" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></g>`;
 }
 function stars(x: number, y: number, size: number, value: number, empty: string): string {
   // Five glyphs, filled portion clipped like the real .gs-flip-stars.
@@ -188,7 +188,7 @@ function stars(x: number, y: number, size: number, value: number, empty: string)
   const id = `st${Math.round(x)}_${Math.round(y)}_${Math.round(size)}`;
   return `<clipPath id="${id}"><rect x="${x}" y="${y - size}" width="${(w * pct).toFixed(1)}" height="${size * 1.4}"/></clipPath>` +
     `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" letter-spacing="1" fill="${empty}">${glyphs}</text>` +
-    `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" letter-spacing="1" fill="#E8962A" clip-path="url(#${id})">${glyphs}</text>`;
+    `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" letter-spacing="1" fill="#94AD13" clip-path="url(#${id})">${glyphs}</text>`;
 }
 
 /** Front face SVG inner content (680x1320), mirroring .gs-flip-front. */
@@ -310,7 +310,7 @@ function frontInner(data: CardData, photoDataUri?: string | null): string {
 const BADGE: Record<CardItem["badgeKind"], { bg: string; ink: string }> = {
   ok: { bg: "#DDF3E8", ink: "#0F6A45" },
   link: { bg: "#E1E7FF", ink: "#2A43B0" },
-  warn: { bg: "#FFF1D6", ink: "#8A5A00" },
+  warn: { bg: "#F7FFD6", ink: "#4D6100" },
   barter: { bg: "#E3F4FA", ink: "#1F6E8C" },
   self: { bg: "#E9ECF4", ink: "#5B6479" },
 };

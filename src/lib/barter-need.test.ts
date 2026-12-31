@@ -57,9 +57,9 @@ describe("barter need on feed cards", () => {
 
   it("draws an exchange arrow between the two sides", () => {
     expect(APP).toContain("class=\"barter-swap\"");
-    // Green up arrow, PULSE yellow down arrow: an offer goes out, a need comes back.
+    // Green up arrow, PULSE lime down arrow: an offer goes out, a need comes back.
     expect(APP).toMatch(/barter-swap[\s\S]{0,400}stroke="#22C55E"/);
-    expect(APP).toMatch(/barter-swap[\s\S]{0,900}stroke="#FFC400"/);
+    expect(APP).toMatch(/barter-swap[\s\S]{0,900}stroke="#BFFF00"/);
     expect(CSS).toMatch(/\.barter-swap \{[^}]*border-radius: 50%/);
   });
 

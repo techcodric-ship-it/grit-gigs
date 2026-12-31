@@ -4,24 +4,24 @@ import { join } from "node:path";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-describe("brand-yellow-75 saved button state", () => {
+describe("brand-lime-76 saved button state", () => {
   const js = read("public/pulse/pulse.js");
   const css = read("public/pulse/pulse.css");
   const api = read("src/routes/pulse.ts");
 
-  it("cache-busts brand-yellow-75", () => {
-    expect(read("public/pulse.html")).toContain("brand-yellow-75");
-    expect(js).toContain("brand-yellow-75");
-    expect(css).toContain("brand-yellow-75: saved state");
+  it("cache-busts brand-lime-76", () => {
+    expect(read("public/pulse.html")).toContain("brand-lime-76");
+    expect(js).toContain("brand-lime-76");
+    expect(css).toContain("brand-lime-76: saved state");
   });
 
-  it("post Save becomes Saved with a yellow pill and filled bookmark", () => {
+  it("post Save becomes Saved with a lime pill and filled bookmark", () => {
     expect(js).toContain('saved=isPostSaved(p)');
     expect(js).toContain('<span>${saved?"Saved":"Save"}</span>');
     expect(js).toContain('aria-pressed="${saved}"');
     expect(css).toContain(".post-actions .act.saved");
     expect(css).toContain(".save-toggle.saved");
-    expect(css).toMatch(/\.act\.saved,[\s\S]*background:#FFC400!important;color:#111111!important/);
+    expect(css).toMatch(/\.act\.saved,[\s\S]*background:#BFFF00!important;color:#111111!important/);
     expect(css).toMatch(/\.act\.saved svg,[\s\S]*fill:#111111!important;stroke:#111111!important/);
   });
 

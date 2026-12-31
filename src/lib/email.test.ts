@@ -10,10 +10,10 @@ const { layout, adminEmailHtml, withdrawalEmailHtml, WITHDRAWAL_REFLECT_NOTE, pu
 describe("email layout", () => {
   const html = layout("<p>Hello</p>");
 
-  it("PULSE black/yellow lockup, old PULSE yellow gone", () => {
+  it("PULSE black/lime lockup, old PULSE lime gone", () => {
     expect(html).toContain("white-space:nowrap");
     expect(html).toContain("color:#111111;");
-    expect(html).toContain("background-color:#FFC400");
+    expect(html).toContain("background-color:#BFFF00");
     expect(html).toContain(">PULSE</span>");
     expect(html).not.toContain("#6C3FE8");
     expect(html).not.toContain("violet");
@@ -21,7 +21,7 @@ describe("email layout", () => {
   });
 
   it("shows the logo, white card and footer links", () => {
-    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-75");
+    expect(html).toContain("/pulse/logo-black.png?v=brand-lime-76");
     expect(html).toContain("background-color:#ffffff");
     expect(html).toContain("Connecting Businesses. Empowering People.");
     expect(html).toContain("/#earn");
@@ -39,10 +39,10 @@ describe("adminEmailHtml", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("Hey!<br/>We shipped something.");
     expect(html).toContain("Open Grit&amp;Gigs");
-    expect(html).toContain('bgcolor="#FFC400"');
+    expect(html).toContain('bgcolor="#BFFF00"');
   });
 
-  it("eyebrow is PULSE lockup, not uppercase, no PULSE yellow", () => {
+  it("eyebrow is PULSE lockup, not uppercase, no PULSE lime", () => {
     expect(html).toContain("A message from");
     expect(html).toContain(">PULSE</span>");
     expect(html).not.toContain("#6C3FE8");
@@ -70,11 +70,11 @@ describe("withdrawalEmailHtml", () => {
 });
 
 describe("pulseTeamInviteEmailHtml", () => {
-  it("black/yellow, logo on white pill, no PULSE yellow", () => {
+  it("black/lime, logo on white pill, no PULSE lime", () => {
     const html = pulseTeamInviteEmailHtml({ brandName: "Acme", inviterName: "Asha", role: "ADMIN", inviteUrl: "https://www.gritandgigs.in/invite/x", expiresAt: new Date("2027-01-07") });
-    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-75");
+    expect(html).toContain("/pulse/logo-black.png?v=brand-lime-76");
     expect(html).toContain("background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px");
-    expect(html).toContain("#FFC400");
+    expect(html).toContain("#BFFF00");
     expect(html).not.toContain("#6C3FE8");
   });
 });

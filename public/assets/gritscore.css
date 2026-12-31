@@ -1,7 +1,7 @@
 /* ==========================================================================
    GritScore: proof score cards
    Light, professional theme that matches the main Grit&Gigs app: white page,
-   white cards, hairline borders, PULSE yellow signal colour, Inter for
+   white cards, hairline borders, PULSE lime signal colour, Inter for
    display type and Inter for body copy. Shared by /gritscore,
    /gritscore/admin, /gritscore/referee and the public /score/:slug page.
    ========================================================================== */
@@ -19,14 +19,14 @@
   --gs-ink: #181522;
   --gs-ink-2: #474254;
   --gs-ink-3: #716C7E;
-  --gs-accent: #FFC400;
-  --gs-accent-2: #FFC400;
+  --gs-accent: #BFFF00;
+  --gs-accent-2: #BFFF00;
   --gs-accent-deep: #111111;
-  --gs-accent-soft: #FFF6DB;
+  --gs-accent-soft: #F6FFDB;
   --gs-ok: #137A4D;
   --gs-ok-soft: #EAF8F0;
-  --gs-warn: #9A6400;
-  --gs-warn-soft: #FFF6E5;
+  --gs-warn: #576C00;
+  --gs-warn-soft: #FAFFE5;
   --gs-bad: #B7342C;
   --gs-bad-soft: #FDEDEC;
   --gs-radius: 18px;
@@ -89,7 +89,7 @@ a:hover { text-decoration: underline; }
 .gs-brand:hover { text-decoration: none; }
 /* Exact same logo as home/feed .topnav: single-box 32px mark (the SVG owns
    the white box, no bordered tile around it), 10px gap, Inter 800 wordmark
-   with black "Grit" and PULSE yellow "&Gigs". */
+   with black "Grit" and PULSE lime "&Gigs". */
 .gs-brand-mark {
   flex: 0 0 auto;
   width: 32px;
@@ -107,7 +107,7 @@ a:hover { text-decoration: underline; }
   color: #0A0A0F;
   white-space: nowrap;
 }
-.gs-brand-amp { color: #FFC400; margin-left: 3px; }
+.gs-brand-amp { color: #BFFF00; margin-left: 3px; }
 .gs-brand-sep { color: var(--gs-line-strong); font-weight: 600; }
 .gs-brand-product {
   font-family: var(--gs-font-display);
@@ -125,7 +125,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   margin-left: 6px;
   padding: 0 5px;
   border-radius: 99px;
-  background: #FFC400;
+  background: #BFFF00;
   color: #fff;
   font-family: 'Inter', var(--gs-font-display);
   font-size: 8px;
@@ -401,11 +401,11 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   border: 1px solid currentColor;
   background: var(--gs-surface-2);
 }
-.gs-tier-Starter { color: #6B6780; background: #F3F0FA; border-color: #E7DFC8; }
-.gs-tier-Rising { color: #FFC400; background: #F1EBFF; border-color: #DDD0FF; }
+.gs-tier-Starter { color: #6B6780; background: #F3F0FA; border-color: #E0E7C8; }
+.gs-tier-Rising { color: #BFFF00; background: #F1EBFF; border-color: #DDD0FF; }
 .gs-tier-Solid { color: #0F7A5A; background: #EAF9F2; border-color: #C9EEDD; }
-.gs-tier-Elite { color: #111111; background: #FFF6DB; border-color: #DED0FF; }
-.gs-tier-Legend { color: #8A5A00; background: #FFF6E0; border-color: #F3E2B8; }
+.gs-tier-Elite { color: #111111; background: #F6FFDB; border-color: #DED0FF; }
+.gs-tier-Legend { color: #4D6100; background: #F8FFE0; border-color: #E6F3B8; }
 
 .gs-verify {
   display: inline-flex;
@@ -514,7 +514,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   cursor: pointer;
   transition: color 0.12s ease, transform 0.12s ease;
 }
-.gs-star.on { color: #F2A93B; }
+.gs-star.on { color: #A5C60D; }
 .gs-star:hover { transform: scale(1.12); }
 .gs-stars.readonly .gs-star { cursor: default; font-size: 1rem; }
 .gs-stars.readonly .gs-star:hover { transform: none; }
@@ -879,7 +879,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   border-radius: 18px;
   background:
     radial-gradient(420px 180px at 8% -40%, rgba(108, 63, 232, 0.12), transparent 70%),
-    #FAFAF7;
+    #F9FAF7;
 }
 .gs-promo.ok {
   border-color: rgba(19, 122, 77, 0.24);
@@ -1075,10 +1075,10 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
    ========================================================================== */
 
 [data-gs-template="pulse"] {
-  --gs-accent: #FFC400;
-  --gs-accent-2: #FFC400;
+  --gs-accent: #BFFF00;
+  --gs-accent-2: #BFFF00;
   --gs-accent-deep: #111111;
-  --gs-accent-soft: #FFF6DB;
+  --gs-accent-soft: #F6FFDB;
   --gs-t-cover: radial-gradient(120% 160% at 100% 0%, #E9DEFF 0%, #F7F2FF 44%, #FFFFFF 100%);
   --gs-t-cover-line: #E4D8FA;
   --gs-t-ink: #181522;
@@ -1086,7 +1086,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   --gs-t-chip-bg: #FFFFFF;
   --gs-t-chip-ink: #4C3A78;
   --gs-t-chip-line: #E2D6F7;
-  --gs-t-avatar: linear-gradient(135deg, #FFC400 0%, #A678FF 100%);
+  --gs-t-avatar: linear-gradient(135deg, #BFFF00 0%, #A678FF 100%);
   --gs-t-avatar-ink: #FFFFFF;
   --gs-t-score: #3B1F86;
 }
@@ -1269,7 +1269,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 .gs-preview-title { margin: 0; font-family: var(--gs-font-display); font-size: 1.15rem; letter-spacing: -0.02em; }
 .gs-preview-mood { margin: 3px 0 0; font-size: 0.78rem; color: var(--gs-ink-3); }
 .gs-preview-close { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--gs-line); border-radius: 50%; background: #fff; color: var(--gs-ink-2); cursor: pointer; }
-.gs-preview-close:hover { background: #FFF6DB; color: #FFC400; border-color: #E7DFC8; }
+.gs-preview-close:hover { background: #F6FFDB; color: #BFFF00; border-color: #E0E7C8; }
 .gs-preview-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .gs-preview-stage { padding: 16px 20px 6px; }
 .gs-preview-stage .gs-flip-scene { width: min(310px, 100%); margin: 0 auto; }
@@ -1333,7 +1333,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 }
 .gs-flip-tilt.live { transition: transform 0.08s linear; }
 .gs-flip {
-  --gs-flip-accent: #FFC400;
+  --gs-flip-accent: #BFFF00;
   --gs-flip-accent-ink: #0A0A0B;
   --gs-flip-front-bg: #11182B;
   --gs-flip-front-ink: #FFFFFF;
@@ -1396,9 +1396,9 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   background: radial-gradient(70% 28% at 100% 0, color-mix(in srgb, var(--gs-flip-accent) 24%, transparent), transparent);
 }
 
-/* Template accents. The free card is PULSE yellow; Pro designs re-skin the same
+/* Template accents. The free card is PULSE lime; Pro designs re-skin the same
    card by swapping tokens, so every design keeps identical markup and logic. */
-[data-gs-template="pulse"] .gs-flip { --gs-flip-accent: #FFC400; --gs-flip-paper: #FFF6DB; --gs-flip-edge: rgba(139, 108, 255, 0.32); }
+[data-gs-template="pulse"] .gs-flip { --gs-flip-accent: #BFFF00; --gs-flip-paper: #F6FFDB; --gs-flip-edge: rgba(139, 108, 255, 0.32); }
 
 [data-gs-template="gold"] .gs-flip {
   --gs-flip-accent: #E2BC6B;
@@ -1407,7 +1407,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   --gs-flip-front-ink: #F6EBD0;
   --gs-flip-front-muted: #B7A87F;
   --gs-flip-front-faint: #8C7F5E;
-  --gs-flip-photo: radial-gradient(100% 70% at 70% 10%, #6B5326, #1A1508 70%);
+  --gs-flip-photo: radial-gradient(100% 70% at 70% 10%, #6B5326, #0F1206 70%);
   --gs-flip-brand-bg: rgba(10, 10, 11, 0.55);
   --gs-flip-trust-bg: rgba(226, 188, 107, 0.13);
   --gs-flip-trust-ink: #F6EBD0;
@@ -1618,7 +1618,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 }
 
 [data-gs-template="gold"] .gs-flip-name {
-  background: linear-gradient(100deg, #F8E7B0, #C9973F 35%, #F8E7B0 55%, #B98A34 80%);
+  background: linear-gradient(100deg, #E6F8B0, #7C9029 35%, #E6F8B0 55%, #6F8224 80%);
   background-size: 220% 100%;
   background-position: calc(var(--gs-mx, 50) * 1%) 0;
   -webkit-background-clip: text;
@@ -2155,7 +2155,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
 }
 .gs-flip-badge.b-ok { background: #DDF3E8; color: #0F6A45; }
 .gs-flip-badge.b-link { background: #EDE9FE; color: #111111; }
-.gs-flip-badge.b-warn { background: #FFF1D6; color: #8A5A00; }
+.gs-flip-badge.b-warn { background: #F7FFD6; color: #4D6100; }
 .gs-flip-badge.b-barter { background: #DDF3E8; color: #0F6A45; }
 .gs-flip-badge.b-self { background: #F1EEF9; color: #55506E; }
 .gs-flip-empty { margin: 0; font-size: 3.1cqw; line-height: 1.45; color: var(--gs-flip-muted); }
@@ -2206,7 +2206,7 @@ a.gs-brand-product:hover { text-decoration: none; color: var(--gs-accent); }
   top: 0;
   overflow: hidden;
   white-space: nowrap;
-  color: #E8962A;
+  color: #94AD13;
 }
 
 .gs-flip-skills { display: flex; flex-wrap: wrap; gap: 1.6cqw; }
@@ -2407,7 +2407,7 @@ html.gs-public #gsPreviewModal { display: none !important; }
 .gs-first-tip[hidden] { display: none !important; }
 .gs-first-tip-title { font: 700 .88rem/1.4 var(--gs-font-body, inherit); margin: 0 0 4px; color: var(--gs-ink); }
 .gs-first-tip-body { margin: 0; font-size: .8rem; line-height: 1.5; color: #5f596d; }
-.gs-first-tip-go { margin-top: 10px; border: 0; background: transparent; color: #FFC400; font: 700 .78rem/1 var(--gs-font-body, inherit); padding: 0; cursor: pointer; }
+.gs-first-tip-go { margin-top: 10px; border: 0; background: transparent; color: #BFFF00; font: 700 .78rem/1 var(--gs-font-body, inherit); padding: 0; cursor: pointer; }
 .gs-first-tip-go:hover { color: #5330c5; text-decoration: underline; }
 .gs-first-tip-x { position: absolute; top: 8px; right: 8px; border: 0; background: transparent; color: #716C7E; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
 .gs-first-tip-x:hover { color: var(--gs-ink); }
@@ -2426,20 +2426,20 @@ html.gs-public #gsPreviewModal { display: none !important; }
 /* Designed confirm dialog (replaces native confirm) */
 .gs-confirm-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(24,16,48,.52);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
 .gs-confirm{background:#fff;border-radius:22px;max-width:400px;width:100%;padding:26px 24px 22px;box-shadow:0 28px 70px rgba(53,28,120,.30),0 0 0 1px #eee7ff;text-align:center}
-.gs-confirm-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#FFF6DB,#e4d8ff);color:#FFC400}
+.gs-confirm-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#F6FFDB,#e4d8ff);color:#BFFF00}
 .gs-confirm.danger .gs-confirm-ic{background:linear-gradient(135deg,#ffe4e6,#fecdd3);color:#e11d48}
 .gs-confirm-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .gs-confirm h3{margin:0 0 8px;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#1d1830}
 .gs-confirm p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#7c7594}
 .gs-confirm-actions{display:flex;gap:12px}
 .gs-confirm-actions button{flex:1;min-height:48px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer}
-.gs-confirm-cancel{background:#fff;border:1.5px solid #E7DFC8;color:#3d3658}
+.gs-confirm-cancel{background:#fff;border:1.5px solid #E0E7C8;color:#3d3658}
 .gs-confirm-cancel:hover{background:#f6f2ff}
 .gs-confirm-ok{background:linear-gradient(135deg,#fb7185,#e11d48);border:none;color:#fff;box-shadow:0 10px 24px rgba(225,29,72,.30)}
 @media (max-width:640px){.gs-confirm-backdrop{align-items:flex-end;padding:0}.gs-confirm{max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
 
 .gs-toast{display:flex;align-items:center;gap:11px;text-align:left;border-radius:16px;padding:12px 16px;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-color:#e6defc;box-shadow:0 18px 44px rgba(53,28,120,.22);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.25,1.15)}
-.gs-toast-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#FFC400,#FFC400);color:#fff}
+.gs-toast-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#BFFF00,#BFFF00);color:#fff}
 .gs-toast.err .gs-toast-ic{background:linear-gradient(135deg,#fb7185,#e11d48)}
 .gs-toast-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.gs-toast{transition:opacity .15s}}
@@ -2458,7 +2458,7 @@ html.gs-public #gsPreviewModal { display: none !important; }
   .gs-input, .gs-textarea, .gs-select { font-size: 16px; }
 }
 
-/* PULSE logo audit (brand-yellow-75): wide black logo on light, white logo on dark footer. */
+/* PULSE logo audit (brand-lime-76): wide black logo on light, white logo on dark footer. */
 html body .nav-logo .nav-logo-mark:has(img),html body .nav-logo-mark:has(img),html body .topnav .nav-logo-mark:has(img),html body header .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img){flex:0 0 auto!important;width:154px!important;min-width:154px!important;height:44px!important;max-height:44px!important;padding:2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex!important;align-items:center!important}
 html body .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important;object-fit:contain!important;display:block!important;border-radius:0!important}
 html body .nav-logo:has(.nav-logo-mark img) .nav-logo-text{display:none!important}
@@ -2467,12 +2467,12 @@ html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:ha
 html body .gs-brand-mark:has(img){width:154px!important;min-width:154px!important;height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important}
 html body .gs-brand-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important;object-fit:contain!important;border-radius:0!important}
 html body .pulse-links a,html body .links a{background:#111!important;color:#fff!important;border:1.5px solid #111!important;text-decoration:none!important}
-html body .pulse-links a:hover,html body .links a:hover{background:#FFC400!important;color:#111!important}
+html body .pulse-links a:hover,html body .links a:hover{background:#BFFF00!important;color:#111!important}
 @media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:124px!important;min-width:124px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:154px!important;min-width:154px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
 
-/* PULSE white-logo pill + readable dark CTA (brand-yellow-75) */
+/* PULSE white-logo pill + readable dark CTA (brand-lime-76) */
 html body .pulse-cta-card,html body .pulse-cta-card p,html body .page-content .pulse-cta-card p{color:#ffffff!important}
-html body .pulse-cta-card h2{color:#FFC400!important}
+html body .pulse-cta-card h2{color:#BFFF00!important}
 html body .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important;overflow:hidden!important;box-sizing:border-box!important}
 html body .nav-logo-mark:has(img){width:176px!important;min-width:176px!important;height:50px!important;max-height:50px!important}
 html body .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important;object-fit:contain!important}
@@ -2481,12 +2481,12 @@ html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:ha
 html body a.logo:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;display:inline-flex!important;align-items:center!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important}
 @media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:146px!important;min-width:146px!important;height:44px!important;max-height:44px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:176px!important;min-width:176px!important;height:50px!important;max-height:50px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
 
-/* ===== Button contrast final audit (brand-yellow-75) =====
+/* ===== Button contrast final audit (brand-lime-76) =====
    Screenshot bug: a wide black pill still showed no word. Every text
-   button/link-button is now yellow background + black text with
+   button/link-button is now lime background + black text with
    !important so no earlier/later sheet, inline class combo, visited
    link or nested span can turn the letter dark on black.
-   Remaining black icon-only chips keep yellow icons. */
+   Remaining black icon-only chips keep lime icons. */
 html body .btn,html body .btn.dark,html body a.btn,html body button.btn,
 html body .btn-primary,html body .btn-join,html body .btn-cta,html body .calc-cta,
 html body .cta-primary,html body .signup-btn,html body .auth-submit,
@@ -2495,7 +2495,7 @@ html body .cm-btn,html body .composer-post,html body .people-search-btn,
 html body .dpick-foot-btn,html body .topup-preset.active,html body .readall,
 html body .pulse-links a,html body .links a,html body .file-drop-btn,
 html body input[type="submit"],html body input[type="button"]{
-  background:#FFC400!important;color:#111111!important;
+  background:#BFFF00!important;color:#111111!important;
   border:1.5px solid #111111!important;text-decoration:none!important;
   opacity:1!important;text-shadow:none!important}
 html body .btn *,html body a.btn *,html body button.btn *,
@@ -2507,17 +2507,17 @@ html body .btn:hover,html body .btn.dark:hover,html body a.btn:hover,
 html body .btn-primary:hover,html body .btn-join:hover,html body .btn-cta:hover,
 html body .pulse-links a:hover,html body .links a:hover,
 html body .topup-submit:hover:not(:disabled),html body .dpick-foot-btn:hover{
-  background:#FFD23F!important;color:#111111!important;border-color:#111111!important}
+  background:#CFFF3F!important;color:#111111!important;border-color:#111111!important}
 html body .btn:visited,html body a.btn:visited,html body .pulse-links a:visited,
 html body .links a:visited{color:#111111!important}
 html body .btn:disabled,html body button.btn:disabled,html body .btn[disabled]{
-  background:#FFE27A!important;color:#111111!important;opacity:.75!important}
+  background:#DDFF7A!important;color:#111111!important;opacity:.75!important}
 html body .btn.ghost,html body .btn-secondary,html body .btn2{
   background:#FFFFFF!important;color:#111111!important;border:1.5px solid #111111!important}
 html body .btn.ghost:hover,html body .btn-secondary:hover,html body .btn2:hover{
-  background:#FFF6DB!important;color:#111111!important}
-html body .btn.soft{background:#FFF6DB!important;color:#111111!important;border:1.5px solid #B98A00!important}
-html body .btn.hero-ghost{background:#111111!important;color:#FFC400!important;border:1.5px solid #FFC400!important}
-html body .btn.hero-ghost *{color:#FFC400!important}
-html body .btn.hero-ghost:hover{background:#FFC400!important;color:#111111!important}
+  background:#F6FFDB!important;color:#111111!important}
+html body .btn.soft{background:#F6FFDB!important;color:#111111!important;border:1.5px solid #628200!important}
+html body .btn.hero-ghost{background:#111111!important;color:#BFFF00!important;border:1.5px solid #BFFF00!important}
+html body .btn.hero-ghost *{color:#BFFF00!important}
+html body .btn.hero-ghost:hover{background:#BFFF00!important;color:#111111!important}
 html body .btn.hero-ghost:hover *{color:#111111!important}

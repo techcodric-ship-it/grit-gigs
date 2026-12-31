@@ -30,11 +30,11 @@ export function isDebitType(type: string): boolean {
   return DEBIT_TYPES.has(type);
 }
 
-const YELLOW = "#FFC400";
-const DARK_GOLD = "#7C5700";
+const LIME = "#BFFF00";
+const DARK_GOLD = "#445700";
 const INK = "#111111";
 const MUTED = "#5B6479";
-const LINE = "#F3E2A7";
+const LINE = "#E0F3A7";
 
 function fmt(n: number): string {
   return Math.abs(n).toLocaleString("en-IN", {
@@ -51,7 +51,7 @@ function fmtDate(d: Date | string): string {
 }
 
 /** Wallet transaction statement PDF with the exact Grit&Gigs logo mark
- *  (public/pulse/logo-mark.png) + PULSE black/yellow. */
+ *  (public/pulse/logo-mark.png) + PULSE black/lime. */
 export function generateWalletStatementPdf(data: StatementData): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {
@@ -91,7 +91,7 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
           left, 72, { width, align: "right" },
         );
 
-      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(YELLOW).lineWidth(2).stroke();
+      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(LIME).lineWidth(2).stroke();
 
       // Account
       doc.font("Helvetica-Bold").fontSize(11).fillColor(INK).text(data.name || "Account holder", left, 112);
@@ -107,7 +107,7 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
       ];
       let y = 152;
       const header = () => {
-        doc.rect(left, y, width, 22).fillColor(YELLOW).fill();
+        doc.rect(left, y, width, 22).fillColor(LIME).fill();
         doc.font("Helvetica-Bold").fontSize(8.5).fillColor(INK);
         for (const c of cols) doc.text(c.label, c.x + 4, y + 7, { width: c.w - 8, align: c.align || "left" });
         y += 22;
@@ -202,7 +202,7 @@ export function generateTransactionReceiptPdf(data: ReceiptData): Promise<Buffer
       doc.fillColor(INK).text("&Gigs PULSE", textX + gritW, 50, { lineBreak: false });
       doc.font("Helvetica").fontSize(9).fillColor(MUTED).text("gritandgigs.in", textX, 72);
       doc.font("Helvetica-Bold").fontSize(15).fillColor(INK).text("Payment Receipt", left, 50, { width, align: "right" });
-      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(YELLOW).lineWidth(2).stroke();
+      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(LIME).lineWidth(2).stroke();
       const t = data.transaction, debit = isDebitType(t.type);
       const dt = new Date(t.createdAt);
       const rows: Array<[string, string]> = [

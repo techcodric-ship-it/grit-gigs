@@ -6,9 +6,9 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 
-describe("brand-yellow-75 live QA", () => {
-  it("cache-busts brand-yellow-75", () => {
-    expect(html).toContain("brand-yellow-75");
+describe("brand-lime-76 live QA", () => {
+  it("cache-busts brand-lime-76", () => {
+    expect(html).toContain("brand-lime-76");
     expect(html).not.toContain("brand-yellow-60");
   });
   it("notification text strips UUIDs and converts Rs to rupee", () => {
@@ -68,7 +68,7 @@ describe("brand-yellow-75 live QA", () => {
   });
 });
 
-describe("brand-yellow-75 mobile + live bugs", () => {
+describe("brand-lime-76 mobile + live bugs", () => {
   const ts = readFileSync("src/routes/pulse.ts", "utf8");
   it("mobile topbar/search/hero/stat/bottomnav fit 360-430", () => {
     expect(css).toContain(".topbar{height:auto!important");

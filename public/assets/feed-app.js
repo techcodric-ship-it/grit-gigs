@@ -527,11 +527,11 @@
     m.id = 'phoneModal';
     m.innerHTML =
       '<div class="modal" style="background:linear-gradient(180deg,#FBF9FF,#fff 34%);border-radius:26px;padding:26px">' +
-      '<div aria-hidden="true" style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#FFC400,#111111);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;margin-bottom:16px">&#9742;</div>' +
+      '<div aria-hidden="true" style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#BFFF00,#111111);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;margin-bottom:16px">&#9742;</div>' +
       '<h3>Add your phone number</h3>' +
       '<div class="sub">Required to join Grit&amp;Gigs. Takes 10 seconds.</div>' +
       '<div class="fld"><label>Phone (WhatsApp)</label><input type="tel" id="phoneInput" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"/></div>' +
-      '<label style="display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin:14px 0 4px;padding:15px;cursor:pointer;background:#fff;border:1.5px solid #E7DFC8;border-radius:16px;color:#4A4364;box-shadow:0 8px 24px rgba(255,196,0,.07)"><span aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:11px;background:#E9FFF3;color:#128C4B;display:grid;place-items:center;font-weight:900">&#10003;</span><span style="flex:1"><strong style="display:block;font-size:14.5px;color:#1D1830">WhatsApp barter updates</strong>Yes, message me on WhatsApp about my barters and matches. Optional &mdash; reply STOP anytime to opt out.</span><input type="checkbox" id="phoneWhatsappOptIn" style="width:20px;height:20px;margin-top:6px;flex:none;accent-color:#FFC400;cursor:pointer"/></label>' +
+      '<label style="display:flex;gap:12px;align-items:flex-start;font-size:13.5px;line-height:1.5;margin:14px 0 4px;padding:15px;cursor:pointer;background:#fff;border:1.5px solid #E0E7C8;border-radius:16px;color:#4A4364;box-shadow:0 8px 24px rgba(191,255,0,.07)"><span aria-hidden="true" style="width:34px;height:34px;flex:none;border-radius:11px;background:#E9FFF3;color:#128C4B;display:grid;place-items:center;font-weight:900">&#10003;</span><span style="flex:1"><strong style="display:block;font-size:14.5px;color:#1D1830">WhatsApp barter updates</strong>Yes, message me on WhatsApp about my barters and matches. Optional &mdash; reply STOP anytime to opt out.</span><input type="checkbox" id="phoneWhatsappOptIn" style="width:20px;height:20px;margin-top:6px;flex:none;accent-color:#BFFF00;cursor:pointer"/></label>' +
       '<div class="err" id="phoneErr"></div>' +
       '<div class="actions">' +
       '<button class="ghost" id="phoneCancel">Sign out</button>' +
@@ -630,7 +630,7 @@
       box.className = 'g-box';
       box.innerHTML =
         '<button type="button" class="g-btn" title="Continue with Google">' +
-        '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C33.5 42.6 43.6 36.9 43.6 20.1z"/></svg>' +
+        '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#8BB700" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C33.5 42.6 43.6 36.9 43.6 20.1z"/></svg>' +
         'Continue with Google' +
         '</button>';
       var anchor = card.querySelector('.sub') || card.querySelector('h3');
@@ -643,7 +643,7 @@
 
   // ── avatar / handles ──
   function avatarFor(u) {
-    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-yellow-75';
+    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-lime-76';
     if (u && u.profilePhoto) return u.profilePhoto;
     var seed = (u && (u.email || u.firstName)) || 'grit';
     return 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(seed) + '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true';
@@ -803,7 +803,7 @@
     if (!u || !u.kycVerified) return '';
     return ' <span class="vh" title="KYC verified"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>';
   }
-  // Name badges in the app: green KYC Verified only. The PULSE yellow Pro
+  // Name badges in the app: green KYC Verified only. The PULSE lime Pro
   // tick lives only on GritScore card surfaces, not next to app names.
   function badgesHtml(u) { return kycBadgeHtml(u); }
   function commentAuthorName(a) {
@@ -1445,7 +1445,7 @@
       needLine = '<div class="barter-need' + (p.wantText ? '' : ' barter-need-empty') + '">' +
         '<div class="barter-trade-head">The trade</div>' +
         '<div class="barter-trade-row offers"><span class="barter-need-label">Offers</span><span class="barter-need-text">' + esc(offerSummary(p, full)) + '</span></div>' +
-        '<div class="barter-swap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 10V3m0 0L8.5 6.5M12 3l3.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14v7m0 0-3.5-3.5M12 21l3.5-3.5" stroke="#FFC400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+        '<div class="barter-swap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 10V3m0 0L8.5 6.5M12 3l3.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14v7m0 0-3.5-3.5M12 21l3.5-3.5" stroke="#BFFF00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
         '<div class="barter-trade-row needs' + (p.wantText ? '' : ' empty') + '"><span class="barter-need-label">Needs</span>' + needRow + '</div>' +
         '</div>';
     }
@@ -1875,7 +1875,7 @@
     }
     var body = m.querySelector('.modal');
     var likersHead = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><b style="font-size:16px;">Likes</b>' +
-      '<button id="likersClose" aria-label="Close" style="flex:none;width:40px;height:40px;border:none;border-radius:50%;background:#F3EFFF;color:#FFC400;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+      '<button id="likersClose" aria-label="Close" style="flex:none;width:40px;height:40px;border:none;border-radius:50%;background:#F3EFFF;color:#BFFF00;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
     body.innerHTML = likersHead + '<div class="loading">Loading…</div>';
     m.classList.add('open');
     api('/community/posts/' + postId + '/likers').then(function (r) {
@@ -1888,7 +1888,7 @@
       }
       var html = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
         '<b style="font-size:16px;">' + Number(d.total || users.length).toLocaleString('en-IN') + ' likes</b>' +
-        '<button id="likersClose" aria-label="Close" style="flex:none;width:40px;height:40px;border:none;border-radius:50%;background:#F3EFFF;color:#FFC400;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+        '<button id="likersClose" aria-label="Close" style="flex:none;width:40px;height:40px;border:none;border-radius:50%;background:#F3EFFF;color:#BFFF00;display:grid;place-items:center;cursor:pointer;"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
       users.forEach(function (u) {
         html += '<a data-liker href="/profile.html?id=' + esc(u.id) + '" style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;text-decoration:none;color:inherit;">' +
           '<img src="' + esc(avatarFor(u)) + '" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;"/>' +

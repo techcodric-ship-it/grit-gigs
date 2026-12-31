@@ -240,7 +240,7 @@
     var s = String(name || '').replace(/[^A-Za-z0-9]/g, '');
     return (s.charAt(0) || 'G').toUpperCase();
   }
-  // Group avatar: photo when we have one, PULSE yellow initial tile otherwise.
+  // Group avatar: photo when we have one, PULSE lime initial tile otherwise.
   function groupAvatarHtml(name, photo, cls) {
     if (photo) return '<img class="' + cls + '" src="' + c.esc(photo) + '" alt=""/>';
     return '<div class="' + cls + ' grp-tile" aria-hidden="true">' + c.esc(initialOf(name)) + '</div>';
@@ -420,7 +420,7 @@
       var item = document.createElement('div');
       item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '') + (unread ? ' unread' : '');
       item.innerHTML = av +
-        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (!cv.isGroup && cv.otherUser ? c.badgesHtml(cv.otherUser) : '') + (cv.isGroup ? ' <span style="color:#FFC400;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
+        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (!cv.isGroup && cv.otherUser ? c.badgesHtml(cv.otherUser) : '') + (cv.isGroup ? ' <span style="color:#BFFF00;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
         '<div class="clast">' + c.esc(last) + '</div></div>' +
         '<div class="cmeta">' + (lastAt ? '<div>' + c.esc(lastAt) + '</div>' : '') + (unread ? '<div class="badge">' + unread + '</div>' : '') + '</div>';
       item.addEventListener('click', function () { openConv(cv.id); });
@@ -437,7 +437,7 @@
     var incoming = convs.filter(isPendingIncoming)
       .filter(function (cv) { return !term || convName(cv).toLowerCase().indexOf(term) !== -1; });
     if (!incoming.length) {
-      el.innerHTML = '<div class="req-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>'
+      el.innerHTML = '<div class="req-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:#BFFF00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>'
         + '<b>' + (term ? 'No matching requests' : 'No message requests') + '</b>'
         + (term ? 'No request matches that search.' : 'When someone you don\'t follow yet messages you, their request will land here.') + '</div>';
       return;
@@ -825,7 +825,7 @@
   }
 
   // ── delivery / read ticks (own messages) ──
-  // readAt -> PULSE yellow double tick; other person online -> grey double tick
+  // readAt -> PULSE lime double tick; other person online -> grey double tick
   // (delivered); otherwise a single grey tick (sent).
   function tickHtml(m) {
     if (!m || m.senderId !== meId) return '';
@@ -965,11 +965,11 @@
   // too, so the old long-press-to-reply is not lost.
   var REACTIONS = [
     { key: 'love', label: 'Love', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e93d82" d="M12 20.3 4.9 13a4.7 4.7 0 0 1 6.6-6.6l.5.5.5-.5A4.7 4.7 0 0 1 19.1 13Z"/><circle cx="8.6" cy="8.2" r="1.5" fill="#fff" opacity=".55"/></svg>' },
-    { key: 'fire', label: 'On fire', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff7a18" d="M12 2.8c1 2.9 4.6 5.2 4.6 9.2a4.6 4.6 0 1 1-9.2 0c0-1.7.8-3.1 1.8-4.4.4 1 1 1.8 1.9 2.3C10.7 7.3 11.1 4.9 12 2.8Z"/><path fill="#ffc53d" d="M12 21a2.7 2.7 0 0 1-2.7-2.7c0-1.8 1.5-2.8 2.7-4.6 1.2 1.8 2.7 2.8 2.7 4.6A2.7 2.7 0 0 1 12 21Z"/></svg>' },
-    { key: 'bolt', label: 'Energy', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb020" stroke="#e8890c" stroke-width="1.2" stroke-linejoin="round" d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z"/></svg>' },
-    { key: 'star', label: 'Star', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc531" stroke="#e8a00c" stroke-width="1.2" stroke-linejoin="round" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9Z"/></svg>' },
+    { key: 'fire', label: 'On fire', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff7a18" d="M12 2.8c1 2.9 4.6 5.2 4.6 9.2a4.6 4.6 0 1 1-9.2 0c0-1.7.8-3.1 1.8-4.4.4 1 1 1.8 1.9 2.3C10.7 7.3 11.1 4.9 12 2.8Z"/><path fill="#D4FF3D" d="M12 21a2.7 2.7 0 0 1-2.7-2.7c0-1.8 1.5-2.8 2.7-4.6 1.2 1.8 2.7 2.8 2.7 4.6A2.7 2.7 0 0 1 12 21Z"/></svg>' },
+    { key: 'bolt', label: 'Energy', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#A2C900" stroke="#8AA208" stroke-width="1.2" stroke-linejoin="round" d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z"/></svg>' },
+    { key: 'star', label: 'Star', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#A4D500" stroke="#82A208" stroke-width="1.2" stroke-linejoin="round" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9Z"/></svg>' },
     { key: 'swap', label: 'Swap', svg: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0aa596" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12.5M13.5 3.8 16.7 7l-3.2 3.2"/><path d="M20 17H7.5M10.5 13.8 7.3 17l3.2 3.2"/></svg>' },
-    { key: 'crown', label: 'Legend', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="1.5" fill="#ffc531"/><circle cx="4.3" cy="8" r="1.3" fill="#ffc531"/><circle cx="19.7" cy="8" r="1.3" fill="#ffc531"/><path fill="#FFC400" d="M3.2 17.6h17.6L19.2 8.8l-4.7 4.1L12 5.6l-2.5 7.3L4.8 8.8Z"/><rect x="4" y="19" width="16" height="2.2" rx="1.1" fill="#FFC400"/></svg>' }
+    { key: 'crown', label: 'Legend', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="1.5" fill="#A4D500"/><circle cx="4.3" cy="8" r="1.3" fill="#A4D500"/><circle cx="19.7" cy="8" r="1.3" fill="#A4D500"/><path fill="#BFFF00" d="M3.2 17.6h17.6L19.2 8.8l-4.7 4.1L12 5.6l-2.5 7.3L4.8 8.8Z"/><rect x="4" y="19" width="16" height="2.2" rx="1.1" fill="#BFFF00"/></svg>' }
   ];
   var REACTION_BY_KEY = {};
   REACTIONS.forEach(function (r) { REACTION_BY_KEY[r.key] = r; });
@@ -1966,7 +1966,7 @@
     var term = ($('groupPeopleSearch').value || '').trim();
     el.innerHTML = '';
     if (!groupCreate.people.length) {
-      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#BFFF00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
         + (term ? 'No one matches that search.' : 'Search anyone — followers/following are added directly, anyone else gets an invite.') + '</div>';
       return;
     }
@@ -2178,7 +2178,7 @@
       var el = $('gdInviteList');
       el.innerHTML = '';
       if (!people.length) {
-        el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+        el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#BFFF00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
           + (term ? 'No one matches that search.' : 'Search anyone to invite them, or follow people to add them directly.') + '</div>';
         return;
       }
@@ -2751,7 +2751,7 @@
     var term = ($('newChatSearch').value || '').trim();
     el.innerHTML = '';
     if (!newChat.people.length) {
-      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>'
+      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#BFFF00;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>'
         + (term ? 'No matches' : 'No one to message yet') + '</b>'
         + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers, then message them here.') + '</div>';
       return;

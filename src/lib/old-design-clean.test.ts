@@ -9,7 +9,7 @@ describe("old-design spots stay fixed", () => {
     for (const f of ["assets/feed.css", "profile.html", "notifications.html", "explore.html"]) {
       expect(pub(f)).not.toMatch(/#0095f6|#2563eb|ico-blue/i);
     }
-    expect(pub("assets/feed.css")).toContain("--blue: #FFC400");
+    expect(pub("assets/feed.css")).toContain("--blue: #BFFF00");
   });
 
   it("no native confirm/alert/prompt in app flows", () => {
@@ -24,16 +24,16 @@ describe("old-design spots stay fixed", () => {
     expect(pub("admin.html")).toContain("function ggConfirm");
   });
 
-  it("admin is PULSE black/yellow theme", () => {
+  it("admin is PULSE black/lime theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/yellow admin (brand-yellow-75)");
+    expect(s).toContain("PULSE black/lime admin (brand-lime-76)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
 
   it("admin is PULSE only, old platform tabs removed", () => {
     const s = pub("admin.html");
-    expect(s).toContain("Premium White+Yellow admin (all tabs)");
+    expect(s).toContain("Premium White+Lime admin (all tabs)");
     for (const tab of ["users", "reports", "kyc", "pulse-dashboard", "pulse-hubs", "pulse-posts",
       "pulse-campaigns", "pulse-submissions", "pulse-payments", "pulse-withdrawals",
       "pulse-business", "pulse-disputes", "pulse-audit"]) {
@@ -57,16 +57,16 @@ describe("old-design spots stay fixed", () => {
       ["pulse-withdrawals","/pulse/admin/withdrawals"],["pulse-business","/pulse/admin/plans"],
       ["pulse-disputes","/pulse/admin/disputes"],["pulse-audit","/pulse/admin/audit-logs"]])
       expect(s).toContain(`'${tab}':'${ep}'`);
-    expect(s).toContain("brand-yellow-75");
+    expect(s).toContain("brand-lime-76");
   });
 
-  it("info pages are PULSE black/yellow with current money/KYC facts (brand-yellow-75)", () => {
+  it("info pages are PULSE black/lime with current money/KYC facts (brand-lime-76)", () => {
     const pages = ["gritscore/index.html", "about.html", "faq.html", "answers.html", "blog.html", "contact.html"];
     for (const f of pages) {
       const s = pub(f);
       expect(s, f).toContain("Connecting Businesses. Empowering People.");
-      expect(s, f).toContain("/css/pulse-info.css?v=brand-yellow-75");
-      expect(s, f).toContain("/pulse/logo-black.png?v=brand-yellow-75");
+      expect(s, f).toContain("/css/pulse-info.css?v=brand-lime-76");
+      expect(s, f).toContain("/pulse/logo-black.png?v=brand-lime-76");
       expect(s, f).not.toMatch(/<img[^>]+logo-white\.png/);
       if (f !== "gritscore/index.html") expect(s, f).not.toContain('href="/gritscore"');
       expect(s, f).toMatch(/10%.*5%|10% \/ 5%/s);
@@ -78,14 +78,14 @@ describe("old-design spots stay fixed", () => {
     }
     for (const f of pages.filter((f) => f !== "blog.html"))
       expect(pub(f), f).not.toMatch(/skill barter|skill exchange|#6C3FE8/i);
-    expect(pub("css/pulse-info.css")).toContain("brand-yellow-75");
+    expect(pub("css/pulse-info.css")).toContain("brand-lime-76");
   });
 
-  it("footer company/legal pages and blog index are PULSE-clean (brand-yellow-75)", () => {
+  it("footer company/legal pages and blog index are PULSE-clean (brand-lime-76)", () => {
     for (const f of ["about.html","blog.html","careers.html","press.html","contact.html","terms.html","privacy.html","refund.html","cookie.html","faq.html"]) {
       const s = pub(f);
-      expect(s, f).toContain("/css/pulse-info.css?v=brand-yellow-75");
-      expect(s, f).toContain("/pulse/logo-black.png?v=brand-yellow-75");
+      expect(s, f).toContain("/css/pulse-info.css?v=brand-lime-76");
+      expect(s, f).toContain("/pulse/logo-black.png?v=brand-lime-76");
       expect(s, f).not.toMatch(/<img[^>]+logo-white\.png/);
       expect(s, f).not.toContain('href="/gritscore"');
       expect(s, f).not.toMatch(/href="\/(barter|skill-exchange|skill-swap|proof-score|explore)(\?|")/);
@@ -120,7 +120,7 @@ describe("old-design spots stay fixed", () => {
     const admin = pub("admin.html");
     expect(admin).toContain(".nb-item{width:min(440px,100%)");
     expect(admin).not.toMatch(/📭|📦|💸|📣|🧮|📢|🔨|🗑|💬|✉️|📄/);
-    // Google callback is light White+PULSE yellow, not dark plain
+    // Google callback is light White+PULSE lime, not dark plain
     expect(pub("google-callback.html")).not.toContain("#0A0A0F");
     expect(pub("google-callback.html")).toContain('class="card"');
     // Emoji tile placeholders replaced with SVG on explore/profile/buy-more/rate
@@ -137,7 +137,7 @@ describe("old-design spots stay fixed", () => {
     expect(pub("feed.html")).toMatch(/onboarding\.js\?v=5/);
   });
 
-  it("post detail, PULSE yellow sign-in, no boot flash", () => {
+  it("post detail, PULSE lime sign-in, no boot flash", () => {
     const app = pub("assets/feed-app.js");
     expect(app).toContain("renderPost(r.d.data, { full: true })");
     expect(app).toContain("post-tappable");
@@ -183,7 +183,7 @@ describe("post author badges", () => {
   });
 
   it("Pro tick only on GritScore cards, KYC badge stays in app", () => {
-    // App name spots: no PULSE yellow Pro tick anywhere.
+    // App name spots: no PULSE lime Pro tick anywhere.
     for (const f of ["assets/feed-app.js", "assets/feed.css", "assets/messages.js", "explore.html", "profile.html", "feed.html", "orders.html"]) {
       expect(pub(f), f).not.toMatch(/proTickHtml|PRO_TICK|pProTick|\.ptick/);
     }
@@ -193,7 +193,7 @@ describe("post author badges", () => {
     expect(pub("profile.html")).toContain('id="pVerified"');
     // Card surfaces keep the tick: owner card, public card, sample/preview, share/PDF.
     expect(pub("gritscore/index.html")).toContain("gs-pro-tick");
-    // Emma C. sample card: PULSE yellow Pro tick on BOTH front and back.
+    // Emma C. sample card: PULSE lime Pro tick on BOTH front and back.
     expect(pub("gritscore/index.html").match(/Emma C\. <svg class="gs-s-verified"/g)).toHaveLength(2);
     // Index Preview User sample: tick on both front and back.
     expect(pub("index.html").match(/Preview User <svg class="pcard-pro-tick"/g)).toHaveLength(2);
@@ -203,7 +203,7 @@ describe("post author badges", () => {
     expect(card).toContain("proTick(");
   });
 
-  it("profile loading is a White+PULSE yellow skeleton, not plain text", () => {
+  it("profile loading is a White+PULSE lime skeleton, not plain text", () => {
     const profile = pub("profile.html");
     expect(profile).not.toContain('id="loading">Loading profile');
     for (const cls of ["psk-banner", "psk-avatar", "psk-name", "psk-actions", "psk-stats"]) {

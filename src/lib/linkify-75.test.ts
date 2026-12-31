@@ -9,13 +9,13 @@ const chunk = js.slice(js.indexOf("const esc="), js.indexOf("const num="));
 const linkify = new Function(`${chunk}; return linkify;`)() as (s: string) => string;
 const links = (s: string) => [...linkify(s).matchAll(/<a class="text-link" href="([^"]+)"/g)].map((m) => m[1]);
 
-describe("brand-yellow-75 linkify only real links", () => {
-  it("cache-busts brand-yellow-75", () => {
-    expect(html).toContain("brand-yellow-75");
-    expect(js).toContain("brand-yellow-75");
+describe("brand-lime-76 linkify only real links", () => {
+  it("cache-busts brand-lime-76", () => {
+    expect(html).toContain("brand-lime-76");
+    expect(js).toContain("brand-lime-76");
   });
 
-  it("screenshot case: Next.js stays plain, GitHub link turns yellow", () => {
+  it("screenshot case: Next.js stays plain, GitHub link turns lime", () => {
     const post =
       "Offer: single-page portfolio website (Home, About, Work, and Contact sections)—from UI layout " +
       "to full front-end development (HTML/CSS/React or Next.js). Need: 1 custom logo. " +

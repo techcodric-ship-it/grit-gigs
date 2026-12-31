@@ -83,10 +83,10 @@ GritScore is a 300–900 scorecard on Grit&Gigs that turns your checked work ite
 Strictly: self-reported work scores lowest, checked evidence scores more, and referee-confirmed work, reviews and completed barters lift it further. High scores need several checked items — around 742 typically means five scored items plus a referee and reviews.
 
 ### Is GritScore free?
-Yes. The free plan includes one scorecard in the PULSE yellow design with a watermark. GritScore Pro is ₹99 once for 30 days with no auto-renewal.
+Yes. The free plan includes one scorecard in the PULSE lime design with a watermark. GritScore Pro is ₹99 once for 30 days with no auto-renewal.
 
 ### What does GritScore Pro include?
-Up to 20 cards, all 5 designs (PULSE yellow, Gold, Web, Carbon, Arctic), no watermark, PDF export, full score breakdown and tips, rescans, a Pro tick on the card, a Hire me button, one-tap WhatsApp sharing and card view tracking.
+Up to 20 cards, all 5 designs (PULSE lime, Gold, Web, Carbon, Arctic), no watermark, PDF export, full score breakdown and tips, rescans, a Pro tick on the card, a Hire me button, one-tap WhatsApp sharing and card view tracking.
 
 ### How do barters affect my GritScore?
 Each completed barter adds verified proof to both sides' cards automatically and raises each score modestly — about +18 for the first, decreasing per barter, capped in total.
@@ -96,5 +96,5 @@ Yes. Every card has a public link you can paste on WhatsApp or LinkedIn, and you
 
 ## Pricing
 - Barter, offers, messaging, reviews: free.
-- GritScore Free: 1 card, PULSE yellow design, watermark.
-- GritScore Pro: ₹99 once for 30 days, no auto-renewal; up to 20 cards, 5 designs (PULSE yellow, Gold, Web, Carbon, Arctic), no watermark, PDF, full breakdown, rescans, Pro tick on cards, Hire me, WhatsApp sharing, view tracking.
+- GritScore Free: 1 card, PULSE lime design, watermark.
+- GritScore Pro: ₹99 once for 30 days, no auto-renewal; up to 20 cards, 5 designs (PULSE lime, Gold, Web, Carbon, Arctic), no watermark, PDF, full breakdown, rescans, Pro tick on cards, Hire me, WhatsApp sharing, view tracking.

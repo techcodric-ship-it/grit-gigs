@@ -21,7 +21,7 @@ describe("gritscore card images", () => {
     expect(svg).toContain("Emma C.");
     expect(svg).toContain("742");
     expect(svg).toContain("3 items");
-    expect(svg).toContain("#FFC400"); // Pro tick
+    expect(svg).toContain("#BFFF00"); // Pro tick
   });
   it("back carries proof story, bars, reviews and skills", () => {
     const svg = cardBackSvg(data);
