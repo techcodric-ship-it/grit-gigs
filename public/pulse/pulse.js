@@ -29,6 +29,24 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Auto-link URLs in user text (brand-yellow-50): http/https/www only,
+   everything escaped first-class, trailing punctuation trimmed. */
+function linkify(s){
+ const raw=String(s??"");let out="",last=0;
+ const re=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;let m;
+ while((m=re.exec(raw))){
+  let url=m[0],tail="";
+  while(url&&/[.,;:!?]$/.test(url)){tail=url.slice(-1)+tail;url=url.slice(0,-1)}
+  for(const[open,close]of[["(",")"],["[","]"],["{","}"]]){
+   while(url.endsWith(close)&&url.split(close).length>url.split(open).length){tail=close+tail;url=url.slice(0,-1)}
+  }
+  if(!url)continue;
+  const href=/^www\./i.test(url)?"https://"+url:url;
+  out+=esc(raw.slice(last,m.index))+`<a class="text-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`+esc(tail);
+  last=m.index+m[0].length;
+ }
+ return out+esc(raw.slice(last));
+}
 const num=v=>Number(v||0).toLocaleString("en-IN");
 const rs=v=>"\u20B9"+num(v);
 const WITHDRAW_REFLECT_NOTE="Money will reflect within 42 hours after approval.";
@@ -185,7 +203,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-49" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-50" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -213,7 +231,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-49" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-50" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -270,7 +288,7 @@ function mediaHtml(p){
 function commentRow(c){
   const name=c.author_name||c.author||c.user_name||"Member";
   const uid=c.author_id||c.user_id;
-  return `<div class="comment-row">${avatar(name,c.author_avatar||c.avatar_url,"sm")}<p><strong>${uid?`<button class="namelink" data-user="${uid}">${esc(name)}</button>`:esc(name)}</strong> ${esc(c.content||c.body||c.text||"")}<span class="meta"> · ${timeAgo(c.created_at)}</span></p></div>`;
+  return `<div class="comment-row">${avatar(name,c.author_avatar||c.avatar_url,"sm")}<p><strong>${uid?`<button class="namelink" data-user="${uid}">${esc(name)}</button>`:esc(name)}</strong> ${linkify(c.content||c.body||c.text||"")}<span class="meta"> · ${timeAgo(c.created_at)}</span></p></div>`;
 }
 function postCard(p){
   const c=commOf(p);
@@ -292,7 +310,7 @@ function postCard(p){
      <button data-save="${p.id}">${icon("bookmark")} ${saved?"Remove from saved":"Save post"}</button>
      ${!isMine(p)?`<button data-report="post:${p.id}">${icon("flag")} Report post</button>`:""}
    </div></div></div>
-  <div class="post-body"><h2>${esc(p.title)}</h2>${p.body?`<p>${esc(p.body)}</p>`:""}${pollHtml(p)}</div>
+  <div class="post-body"><h2>${linkify(p.title)}</h2>${p.body?`<p>${linkify(p.body)}</p>`:""}${pollHtml(p)}</div>
   ${mediaHtml(p)}
   <div class="post-actions">
    <button class="act ${liked?"liked":""}" data-like="${p.id}" aria-label="Like">${icon("thumb")}<span>${num(p.likes??p.like_count??0)}</span></button>
@@ -347,7 +365,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-49" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-50" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -456,7 +474,7 @@ function viewHome(){
 function communityBanner(c){
   const joined=hubJoinState(c)==="MEMBER";
   const owner=myId()&&String(c.owner_id||c.creator_id||c.created_by||"")===String(myId());
-  return `<div class="card comm-banner">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><h2>${esc(c.name)}</h2><p>${esc(c.description||"")}</p>
+  return `<div class="card comm-banner">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><h2>${esc(c.name)}</h2><p>${linkify(c.description||"")}</p>
   <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
   <div class="stack">${signedIn()?`${hubJoinBtn(c)}
   ${saveBtn("community",c.slug,isCommunitySaved(c),"Save hub")}
@@ -538,7 +556,7 @@ async function loadExplore(tab="foryou"){
 }
 function communityRow(c){
   const saved=isCommunitySaved(c);
-  return `<div class="row-card community-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow community-copy"><h3>${esc(c.name)}</h3><p>${esc(c.description||"")}</p>
+  return `<div class="row-card community-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow community-copy"><h3>${esc(c.name)}</h3><p>${linkify(c.description||"")}</p>
   <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.posts!==undefined?`<span class="chip">${num(c.posts)} posts</span>`:""}${c.city?`<span class="chip">${icon("pin")} ${esc(c.city)}</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
   <div class="community-actions">${signedIn()?`${hubJoinBtn(c)}${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
   <button class="btn ghost small" data-community="${esc(c.slug)}">Open</button></div></div>`;
@@ -619,7 +637,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-49): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-50): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -793,7 +811,7 @@ function typeBriefHtml(m){
  else rows=[["App",[c.appName,c.platform].filter(Boolean).join(" · ")],["App link",c.appLink],["Test steps",(c.testSteps||[]).join(" · ")]];
  rows=rows.filter(r=>r[1]);
  return `<div class="type-brief"><div class="type-brief-head">${typeBadge(m)}<span>${CAMPAIGN_TYPE_META[t].hint}</span></div>
- ${rows.map(r=>`<p><strong>${esc(r[0])}:</strong> ${/^https?:/.test(r[1])?`<button type="button" class="linkbtn" data-evidence="${esc(r[1])}">${esc(r[1])}</button>`:esc(r[1])}</p>`).join("")}</div>`;
+ ${rows.map(r=>`<p><strong>${esc(r[0])}:</strong> ${linkify(r[1])}</p>`).join("")}</div>`;
 }
 function normMission(m){
   return {id:m.id,title:m.title,business:m.business||m.business_name||"",reward:m.reward,campaign_type:m.campaign_type,type_config:m.type_config,
@@ -805,7 +823,7 @@ function normMission(m){
 function missionCard(raw){
   const m=raw.business!==undefined&&raw.desc!==undefined?raw:normMission(raw);
   const saved=isMissionSaved(m);
-  return `<div class="row-card mission"><span class="mission-thumb">${icon("briefcase")}</span><div class="grow"><h3>${esc(m.title)}</h3><p>${esc(m.desc||m.business||"Open for mission details.")}</p>
+  return `<div class="row-card mission"><span class="mission-thumb">${icon("briefcase")}</span><div class="grow"><h3>${esc(m.title)}</h3><p>${linkify(m.desc||m.business||"Open for mission details.")}</p>
   <div class="mission-meta">${typeBadge(m)}${m.place?`<span>${icon("pin")} ${esc(m.place)}</span>`:""}${m.category?`<span>${esc(m.category)}</span>`:""}<span>${m.time}</span>${m.matchScore!==undefined&&m.matchScore!==null?`<span>${num(m.matchScore)}% match</span>`:""}</div></div>
   <div class="stack right"><span class="reward">${rs(m.reward)}</span>${m.slots?`<span class="meta">${m.slots}</span>`:""}
   ${signedIn()?saveBtn("mission",m.id,saved,"Save"):""}<button class="btn soft small" data-mission="${m.id}">View Details</button></div></div>`;
@@ -855,7 +873,7 @@ function missionModal(id){
   if(!m){toast("Mission not found. Refresh the list.");return}
   modal(`<div class="modal-head"><div><div class="eyebrow">Paid mission</div><h2>${esc(m.title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
   <p style="color:var(--muted)">${esc(m.business)} · ${esc(m.place)} · ${esc(m.time)}${m.slots?" · "+esc(m.slots):""}</p>
-  <div class="reward" style="font-size:34px">${rs(m.reward)}</div><p>${esc(m.desc)}</p>
+  <div class="reward" style="font-size:34px">${rs(m.reward)}</div><p>${linkify(m.desc)}</p>
   ${typeBriefHtml(m)}
   <p class="meta">Fake evidence lowers GritScore and blocks payout.</p>
   ${signedIn()?`<button class="btn" data-accept="${m.id}">Accept mission</button> ${saveBtn("mission",m.id,isMissionSaved(m),"Save mission")} <button class="btn ghost" data-report="mission:${m.id}">Report mission</button>`
@@ -918,10 +936,10 @@ function evidenceLinks(ev){
     ev.device?["Device",ev.device+(ev.osVersion?" · "+ev.osVersion:"")]:null,
     ev.rating?["Rating",ev.rating+" / 5"]:null,
     ev.bugFound!==undefined&&ev.type==="App Testing"?["Bug found",ev.bugFound?"Yes":"No"]:null].filter(Boolean);
-  const answers=ev.selectedOption?`<p class="ev-answer"><strong>${esc(ev.question||"Survey")}</strong><br>Selected: <strong>${esc(ev.selectedOption)}</strong>${ev.optionalText?`<br>${esc(ev.optionalText)}`:""}</p>`
-    :Array.isArray(ev.answers)?ev.answers.map((a,i)=>`<p class="ev-answer"><strong>${i+1}. ${esc(a.question)}</strong><br>${esc(a.answer)}</p>`).join(""):"";
+  const answers=ev.selectedOption?`<p class="ev-answer"><strong>${esc(ev.question||"Survey")}</strong><br>Selected: <strong>${esc(ev.selectedOption)}</strong>${ev.optionalText?`<br>${linkify(ev.optionalText)}`:""}</p>`
+    :Array.isArray(ev.answers)?ev.answers.map((a,i)=>`<p class="ev-answer"><strong>${i+1}. ${esc(a.question)}</strong><br>${linkify(a.answer)}</p>`).join(""):"";
   return `${facts.length?`<div class="ev-facts">${facts.map(f=>`<span><small>${esc(f[0])}</small><strong>${esc(f[1])}</strong></span>`).join("")}</div>`:""}
-   ${answers}${ev.summary&&!answers?`<p>${esc(ev.summary)}</p>`:""}
+   ${answers}${ev.summary&&!answers?`<p>${linkify(ev.summary)}</p>`:""}
    ${ev.link?`<p><button class="linkbtn" data-evidence="${esc(ev.link)}">Open evidence link</button></p>`:""}
    ${files.map((f,i)=>{const url=typeof f==="string"?f:f.url;return url?`<p><button class="linkbtn" data-evidence="${esc(url)}">Open evidence file ${i+1}</button></p>`:""}).join("")}`;
 }
@@ -1125,13 +1143,13 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-49" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-50" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
       <h1 class="profile-name">${esc(name)}${u.is_verified||u.verified?` <span class="verified" title="Verified">${icon("check")}</span>`:""}</h1>
       ${meta?`<div class="profile-meta">${meta}</div>`:""}
-      <p class="profile-bio">${esc(u.bio||"PULSE contributor")}</p>
+      <p class="profile-bio">${linkify(u.bio||"PULSE contributor")}</p>
     </div>
     <div class="profile-actions row-actions">${actions}</div>
     <div class="profile-stats" role="group" aria-label="Profile stats">
@@ -1148,7 +1166,7 @@ function profileTabs(group){
    `<button type="button" role="tab" aria-selected="${active===x[0]}" class="${active===x[0]?"active":""}" data-tab="${group}:${x[0]}">${icon(x[2])}<span>${x[1]}</span></button>`).join("")}</div>`;
 }
 function profileAbout(u,chips=""){
-  return `<div class="card about-card profile-about"><div class="profile-about-head"><span class="profile-about-ico">${icon("user")}</span><h3>About</h3></div><p>${esc(u.bio||"PULSE contributor")}</p>
+  return `<div class="card about-card profile-about"><div class="profile-about-head"><span class="profile-about-ico">${icon("user")}</span><h3>About</h3></div><p>${linkify(u.bio||"PULSE contributor")}</p>
   ${chips?`<div class="chips">${chips}</div>`:""}</div>`;
 }
 function profileListModal(kind,uid){
@@ -1480,12 +1498,12 @@ function threadPane(){
     const sep=day&&day!==lastDay?`<div class="msg-date-sep">${esc(day)}</div>`:"";
     lastDay=day||lastDay;
     const read=mine&&(m.read_at||m.is_read);
-    const replyPreview=m.reply_to_id?`<span class="msg-quote"><strong>${String(m.reply_sender_id||"")===String(myId())?"You":esc(name)}</strong><span>${esc(m.reply_body||(m.reply_attachment?(m.reply_attachment.kind==="image"?"Photo":m.reply_attachment.kind==="video"?"Video":"File"):"Message"))}</span></span>`:"";
+    const replyPreview=m.reply_to_id?`<span class="msg-quote"><strong>${String(m.reply_sender_id||"")===String(myId())?"You":esc(name)}</strong><span>${linkify(m.reply_body||(m.reply_attachment?(m.reply_attachment.kind==="image"?"Photo":m.reply_attachment.kind==="video"?"Video":"File"):"Message"))}</span></span>`:"";
     return `${sep}<div class="msg-row${mine?" mine":""}">
       ${mine?"":avatar(name,other.avatar_url||other.avatar,"msg-av-sm")}
       <div class="msg-bubble-wrap" data-msg-bubble="${m.id}">
       <button type="button" class="msg-actions-btn" data-msg-actions="${m.id}" aria-label="Message actions">${icon("more")}</button>
-      <div class="msg-bubble">${m.forwarded?`<span class="msg-forwarded">${icon("forward")} Forwarded</span>`:""}${replyPreview}${msgAttachmentHtml(m)}${(m.body||m.content)?`<p>${esc(m.body||m.content||"")}</p>`:""}
+      <div class="msg-bubble">${m.forwarded?`<span class="msg-forwarded">${icon("forward")} Forwarded</span>`:""}${replyPreview}${msgAttachmentHtml(m)}${(m.body||m.content)?`<p>${linkify(m.body||m.content||"")}</p>`:""}
       <span class="msg-time">${esc(msgClock(m.created_at))}${read?`<span class="msg-ticks" aria-label="Read">${icon("check")}${icon("check")}</span>`:""}</span></div>
       ${msgReactionsHtml(m)}</div></div>`;
   }).join("");
@@ -1824,7 +1842,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-49" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-50" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1843,7 +1861,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-49" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-50" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1853,7 +1871,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-49" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-50" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2052,10 +2070,10 @@ function adminRow(tab,r){
   if(tab==="hubs")return `<div class="row-card admin-row"><span class="statico">${icon("users")}</span><div class="grow">
     <h3>${esc(r.title||r.name)} <span class="meta">h/${esc(r.slug)}</span></h3>
     <p class="meta">${num(r.members)} members · ${num(r.posts)} posts · ${esc(r.category||"")} ${esc(r.city||"")} · by ${esc(r.creator_name||"member")} · ${fmtDate(r.created_at)}</p>
-    ${r.description?`<p>${esc(r.description)}</p>`:""}
+    ${r.description?`<p>${linkify(r.description)}</p>`:""}
     <div class="row-actions"><button class="btn ghost small" data-admin-hub-delete="${r.id}">Delete hub</button></div></div></div>`;
   if(tab==="posts")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.title)} ${adminChip(r.status)}</h3>
-    <p>${esc(String(r.body||"").slice(0,220))}</p>
+    <p>${linkify(String(r.body||"").slice(0,220))}</p>
     <p class="meta">h/${esc(r.community_slug)} · ${esc(r.author_name||"")} · ${num(r.like_count)} likes · ${num(r.comments)} comments${Number(r.open_reports)?" · "+num(r.open_reports)+" open reports":""} · ${fmtDate(r.created_at)}</p>
     ${r.status!=="REMOVED"?`<div class="row-actions"><button class="btn ghost small" data-admin-post-remove="${r.id}">Remove post</button></div>`:""}</div></div>`;
   if(tab==="businesses"||tab==="plans"){
@@ -2063,7 +2081,7 @@ function adminRow(tab,r){
     return `<div class="row-card admin-row"><span class="statico">${icon("briefcase")}</span><div class="grow">
     <h3>${esc(r.brand_name||r.name||"Business")} ${adminChip(r.verification_status||"PENDING")} ${isPro?`<span class="pro-badge">Business Pro · 5% fee</span>`:`<span class="admin-chip">Free · 10% fee</span>`}</h3>
     <p class="meta">${esc(r.owner_name||"")} · ${esc(r.owner_email||"")} · ${esc(r.city||"")} · ${num(r.campaigns)} campaigns · commission earned ${rs(r.commission_inr)}${isPro?" · Pro until "+fmtDate(r.expires_at):""}</p>
-    ${r.description?`<p>${esc(r.description)}</p>`:""}
+    ${r.description?`<p>${linkify(r.description)}</p>`:""}
     <div class="row-actions"><button class="btn small" data-verify-business="${r.id}:1">Verify</button><button class="btn ghost small" data-verify-business="${r.id}:0">Reject verification</button></div></div></div>`}
   if(tab==="subscriptions")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(String(r.plan||"").toUpperCase())} ${adminChip(r.status)}</h3>
     <p class="meta">${rs(r.amount_inr)} · ${fmtDate(r.starts_at)} to ${fmtDate(r.expires_at)}</p></div></div>`;
@@ -2097,7 +2115,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-49" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-50" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2227,7 +2245,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-49" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-50" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
