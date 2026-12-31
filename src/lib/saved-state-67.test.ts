@@ -4,15 +4,15 @@ import { join } from "node:path";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-describe("brand-yellow-74 saved button state", () => {
+describe("brand-yellow-75 saved button state", () => {
   const js = read("public/pulse/pulse.js");
   const css = read("public/pulse/pulse.css");
   const api = read("src/routes/pulse.ts");
 
-  it("cache-busts brand-yellow-74", () => {
-    expect(read("public/pulse.html")).toContain("brand-yellow-74");
-    expect(js).toContain("brand-yellow-74");
-    expect(css).toContain("brand-yellow-74: saved state");
+  it("cache-busts brand-yellow-75", () => {
+    expect(read("public/pulse.html")).toContain("brand-yellow-75");
+    expect(js).toContain("brand-yellow-75");
+    expect(css).toContain("brand-yellow-75: saved state");
   });
 
   it("post Save becomes Saved with a yellow pill and filled bookmark", () => {

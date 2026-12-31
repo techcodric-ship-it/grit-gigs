@@ -26,7 +26,7 @@ describe("old-design spots stay fixed", () => {
 
   it("admin is PULSE black/yellow theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/yellow admin (brand-yellow-74)");
+    expect(s).toContain("PULSE black/yellow admin (brand-yellow-75)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
@@ -57,16 +57,16 @@ describe("old-design spots stay fixed", () => {
       ["pulse-withdrawals","/pulse/admin/withdrawals"],["pulse-business","/pulse/admin/plans"],
       ["pulse-disputes","/pulse/admin/disputes"],["pulse-audit","/pulse/admin/audit-logs"]])
       expect(s).toContain(`'${tab}':'${ep}'`);
-    expect(s).toContain("brand-yellow-74");
+    expect(s).toContain("brand-yellow-75");
   });
 
-  it("info pages are PULSE black/yellow with current money/KYC facts (brand-yellow-74)", () => {
+  it("info pages are PULSE black/yellow with current money/KYC facts (brand-yellow-75)", () => {
     const pages = ["gritscore/index.html", "about.html", "faq.html", "answers.html", "blog.html", "contact.html"];
     for (const f of pages) {
       const s = pub(f);
       expect(s, f).toContain("Connecting Businesses. Empowering People.");
-      expect(s, f).toContain("/css/pulse-info.css?v=brand-yellow-74");
-      expect(s, f).toContain("/pulse/logo-black.png?v=brand-yellow-74");
+      expect(s, f).toContain("/css/pulse-info.css?v=brand-yellow-75");
+      expect(s, f).toContain("/pulse/logo-black.png?v=brand-yellow-75");
       expect(s, f).not.toMatch(/<img[^>]+logo-white\.png/);
       if (f !== "gritscore/index.html") expect(s, f).not.toContain('href="/gritscore"');
       expect(s, f).toMatch(/10%.*5%|10% \/ 5%/s);
@@ -78,14 +78,14 @@ describe("old-design spots stay fixed", () => {
     }
     for (const f of pages.filter((f) => f !== "blog.html"))
       expect(pub(f), f).not.toMatch(/skill barter|skill exchange|#6C3FE8/i);
-    expect(pub("css/pulse-info.css")).toContain("brand-yellow-74");
+    expect(pub("css/pulse-info.css")).toContain("brand-yellow-75");
   });
 
-  it("footer company/legal pages and blog index are PULSE-clean (brand-yellow-74)", () => {
+  it("footer company/legal pages and blog index are PULSE-clean (brand-yellow-75)", () => {
     for (const f of ["about.html","blog.html","careers.html","press.html","contact.html","terms.html","privacy.html","refund.html","cookie.html","faq.html"]) {
       const s = pub(f);
-      expect(s, f).toContain("/css/pulse-info.css?v=brand-yellow-74");
-      expect(s, f).toContain("/pulse/logo-black.png?v=brand-yellow-74");
+      expect(s, f).toContain("/css/pulse-info.css?v=brand-yellow-75");
+      expect(s, f).toContain("/pulse/logo-black.png?v=brand-yellow-75");
       expect(s, f).not.toMatch(/<img[^>]+logo-white\.png/);
       expect(s, f).not.toContain('href="/gritscore"');
       expect(s, f).not.toMatch(/href="\/(barter|skill-exchange|skill-swap|proof-score|explore)(\?|")/);
