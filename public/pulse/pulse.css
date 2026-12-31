@@ -1587,31 +1587,31 @@ html,body{overflow-x:clip}
 /* Brand lime/black (logo match) */
 :root{--line:rgba(17,17,17,.13)}
 a{color:#111111}
-.btn{background:#111111;color:#111111;border-color:#111111;box-shadow:0 8px 20px rgba(17,17,17,.35)}
-.btn:hover{background:#111111;color:#111111;border-color:#111111}
+.btn{background:#111111;color:#FFFFFF;border-color:#111111;box-shadow:0 8px 20px rgba(17,17,17,.35)}
+.btn:hover{background:#111111;color:#FFFFFF;border-color:#111111}
 .btn.ghost{background:#FFFFFF;color:#111111;border:1px solid rgba(17,17,17,.2);box-shadow:none}
-.badge,.sidebar .nav-badge{background:#111111;color:#111111}
+.badge,.sidebar .nav-badge{background:#111111;color:#FFFFFF}
 .sidebar{background:linear-gradient(180deg,#111111,#111111 75%,#111111);padding-bottom:30px}
 .sidebar .navitem:hover{background:rgba(17,17,17,.16);color:#FFFFFF}
-.sidebar .navitem.active{background:#111111;color:#111111;box-shadow:0 8px 20px rgba(17,17,17,.35)}
-.sidebar .navitem.active .nav-badge{background:#111111;color:#111111}
+.sidebar .navitem.active{background:#111111;color:#FFFFFF;box-shadow:0 8px 20px rgba(17,17,17,.35)}
+.sidebar .navitem.active .nav-badge{background:#111111;color:#FFFFFF}
 .sidebar>*{flex:none}
 .create-mission{margin-top:18px;overflow:visible;background:linear-gradient(160deg,rgba(17,17,17,.30),rgba(17,17,17,.07));border:1px solid rgba(17,17,17,.65)}
 .create-mission .cm-btn{width:100%}
 #sideProfile .btn{width:100%}
 .bottomnav button.active{color:#111111}
-.bottomnav button.active svg{color:#111111;background:#111111;border-radius:999px;padding:2px 10px;width:auto;height:28px}
-.bottomnav button[data-go="create"]{background:#111111;color:#111111}
+.bottomnav button.active svg{color:#FFFFFF;background:#111111;border-radius:999px;padding:2px 10px;width:auto;height:28px}
+.bottomnav button[data-go="create"]{background:#111111;color:#FFFFFF}
 .linkbtn,.poll-add,.poll-yours,.poll button span b{color:#111111}
-.poll-num{color:#111111;background:#111111}
+.poll-num{color:#FFFFFF;background:#111111}
 .poll-remove:hover{color:#111111}
 .verified{color:#111111}.verified svg{fill:#111111;stroke:#111111}
 .hero{background:radial-gradient(560px 300px at 82% 20%,rgba(17,17,17,.35),transparent 60%),linear-gradient(115deg,#111111 55%,#111111)}
 .hero-mark,.cover-mark,.camp-mark{object-fit:contain}
 .avatar.grad-a,.avatar{background:linear-gradient(135deg,#111111,#111111);color:#FFFFFF}
-.sortbar button.active{background:#111111;color:#111111}
-.vote .up.on,.vote .down.on{background:#111111;color:#111111}
-::selection{background:#111111;color:#111111}
+.sortbar button.active{background:#111111;color:#FFFFFF}
+.vote .up.on,.vote .down.on{background:#111111;color:#FFFFFF}
+::selection{background:#111111;color:#FFFFFF}
 
 /* Brand lime-2: white sidebar, black text, new logo, GritScore fix */
 .sidebar{background:#FFFFFF;color:#111111;border-right:1px solid rgba(17,17,17,.13);box-shadow:12px 0 34px rgba(17,17,17,.07);scrollbar-color:rgba(17,17,17,.25) transparent;padding-bottom:30px}
@@ -1621,17 +1621,17 @@ a{color:#111111}
 .sidebar .navitem{color:#111111}
 .sidebar .navitem svg{color:#111111}
 .sidebar .navitem:hover{background:#F3F4F6;color:#111111;border-color:rgba(17,17,17,.65);transform:none}
-.sidebar .navitem.active{background:#111111;color:#111111;border-color:#111111;box-shadow:0 8px 20px rgba(17,17,17,.35)}
+.sidebar .navitem.active{background:#111111;color:#FFFFFF;border-color:#111111;box-shadow:0 8px 20px rgba(17,17,17,.35)}
 .sidebar .navitem.active svg{color:#111111}
-.sidebar .nav-badge{background:#111111;color:#111111;box-shadow:none}
-.sidebar .navitem.active .nav-badge{background:#111111;color:#111111}
+.sidebar .nav-badge{background:#111111;color:#FFFFFF;box-shadow:none}
+.sidebar .navitem.active .nav-badge{background:#111111;color:#FFFFFF}
 .nav-more-label{color:#64748B}
 .nav-more-label::after{background:linear-gradient(90deg,rgba(17,17,17,.18),transparent)}
 .biz-sub{border-left-color:rgba(17,17,17,.18)}
 .biz-subitem{color:#111111}
 .biz-subitem svg{color:#111111}
 .biz-subitem:hover{background:#F3F4F6;color:#111111}
-.biz-subitem.active{background:#111111;color:#111111;font-weight:800}
+.biz-subitem.active{background:#111111;color:#FFFFFF;font-weight:800}
 .side-profile{background:#FAFAFA;border:1px solid rgba(17,17,17,.13);color:#111111}
 .side-profile:hover{background:#F3F4F6}
 .side-profile .grow>span{color:#64748B}
@@ -1640,10 +1640,10 @@ a{color:#111111}
 .create-mission{background:linear-gradient(160deg,#F3F4F6,#FFFFFF);border:1px solid rgba(17,17,17,.75);box-shadow:0 14px 30px rgba(17,17,17,.08);overflow:visible}
 .create-mission h3{color:#111111;white-space:normal}
 .create-mission p{color:#64748B}
-.cm-icon{background:#111111;color:#111111;box-shadow:0 8px 18px rgba(17,17,17,.4)}
+.cm-icon{background:#111111;color:#FFFFFF;box-shadow:0 8px 18px rgba(17,17,17,.4)}
 .cm-icon svg{color:#111111}
-.create-mission .cm-btn{width:100%;background:#111111;color:#111111;border-color:#111111}
-.create-mission .cm-btn:hover{background:#111111;color:#111111;border-color:#111111}
+.create-mission .cm-btn{width:100%;background:#111111;color:#FFFFFF;border-color:#111111}
+.create-mission .cm-btn:hover{background:#111111;color:#FFFFFF;border-color:#111111}
 .hero-mark,.cover-mark,.camp-mark{background:transparent;object-fit:contain}
 .hero-art{background:transparent}
 .score-hero,.score-card{background:radial-gradient(560px 340px at 50% -10%,rgba(17,17,17,.45),transparent 65%),linear-gradient(180deg,#111111,#111111 72%,rgba(17,17,17,.55) 165%);color:#FFFFFF}
@@ -1659,10 +1659,10 @@ a{color:#111111}
 .score-scale i{background:linear-gradient(90deg,#F3F4F6,#111111)}
 .scale-nums{color:#F3F4F6}
 .score-stats div{background:#FFFFFF;color:#111111}
-.score-stats svg{color:#111111;background:#111111;border-radius:10px;padding:5px;width:32px;height:32px}
+.score-stats svg{color:#FFFFFF;background:#111111;border-radius:10px;padding:5px;width:32px;height:32px}
 .score-stats span{color:#64748B}
 .score-name{color:#F3F4F6}
-.score-hero .btn{background:#111111;color:#111111;border-color:#111111}
+.score-hero .btn{background:#111111;color:#FFFFFF;border-color:#111111}
 .score-hero .btn:hover{background:#FFFFFF;color:#111111;border-color:#FFFFFF}
 @media(max-width:1180px){.side-logo img{width:58px}}
 
@@ -1683,26 +1683,26 @@ a{color:#111111}
 .scale-nums{display:flex;justify-content:space-between;max-width:540px;margin:10px auto 0;color:#F3F4F6;font:700 12px/1.3 Inter,sans-serif}
 .score-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px auto 8px;max-width:680px}
 .score-stats div{background:#FFFFFF;color:#111111;border-radius:16px;padding:18px 8px;display:grid;justify-items:center;align-content:center;gap:5px;min-height:112px}
-.score-stats svg{width:34px;height:34px;padding:7px;border-radius:11px;background:#111111;color:#111111}
+.score-stats svg{width:34px;height:34px;padding:7px;border-radius:11px;background:#111111;color:#FFFFFF}
 .score-stats span{color:#64748B;font-size:12.5px;line-height:1.3}
 .score-stats strong{font:800 19px/1.2 Inter,sans-serif;color:#111111}
 .score-name{color:#F3F4F6;font-size:14px;line-height:1.55;margin:16px 0}
-.score-hero .btn{background:#111111;color:#111111;border-color:#111111;min-height:50px;padding:13px 30px;font-weight:800}
+.score-hero .btn{background:#111111;color:#FFFFFF;border-color:#111111;min-height:50px;padding:13px 30px;font-weight:800}
 .score-hero .btn:hover{background:#FFFFFF;color:#111111;border-color:#FFFFFF}
 @media(max-width:640px){.score-hero,.score-card{padding:26px 18px}.score-shield{gap:12px}.shield-core{width:168px;height:168px}.shield-core strong{font-size:56px}.laurel{width:42px;height:42px}.score-stats{grid-template-columns:repeat(2,1fr)}}
 /* Business Pro plan gating */
 .locked-card{display:flex;gap:14px;align-items:center;background:#111111;color:#FFFFFF;border:1px solid #111111;border-radius:20px;padding:18px;margin:16px 0}
 .locked-card h3{color:#FFFFFF;margin:0 0 4px}.locked-card p{color:#F3F4F6;margin:0}
-.locked-ico{flex:none;width:44px;height:44px;border-radius:50%;background:#111111;color:#111111;display:grid;place-items:center}
+.locked-ico{flex:none;width:44px;height:44px;border-radius:50%;background:#111111;color:#FFFFFF;display:grid;place-items:center}
 .locked-ico svg{width:22px;height:22px}
-.pro-badge{display:inline-flex;align-items:center;gap:4px;background:#111111;color:#111111;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;vertical-align:middle}
+.pro-badge{display:inline-flex;align-items:center;gap:4px;background:#111111;color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;vertical-align:middle}
 .pro-badge.big{padding:9px 14px;font-size:12px}.pro-badge svg{width:14px;height:14px}
 .plan-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .plan-table-wrap{overflow-x:auto;border:1px solid #F3F4F6;border-radius:16px}
 .plan-table{width:100%;border-collapse:collapse;min-width:520px;background:#FFFFFF}
 .plan-table th,.plan-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #F3F4F6;vertical-align:middle}
 .plan-table thead th{background:#111111;color:#FFFFFF}
-.plan-table thead th.plan-current{background:#111111;color:#111111}
+.plan-table thead th.plan-current{background:#111111;color:#FFFFFF}
 .plan-table tbody tr:last-child td{border-bottom:0}
 .plan-yes{color:#111111;font-weight:700}.plan-yes svg{width:15px;height:15px;vertical-align:-2px}
 .plan-no{color:#64748B}.plan-no svg{width:14px;height:14px;vertical-align:-2px}
@@ -1723,7 +1723,7 @@ a{color:#111111}
 .cselect-opt small{display:block;color:#64748B;font-weight:500;font-size:12.5px;margin-top:1px}
 .cselect-opt svg{width:17px;height:17px;flex:none;opacity:0}
 .cselect-opt:hover,.cselect-opt:focus-visible{background:#F3F4F6;outline:none}
-.cselect-opt.selected{background:#111111;color:#111111}
+.cselect-opt.selected{background:#111111;color:#FFFFFF}
 .cselect-opt.selected small{color:#111111}
 .cselect-opt.selected svg{opacity:1}
 .cselect-empty{display:grid;justify-items:center;gap:6px;padding:20px 14px;text-align:center;color:#111111}
@@ -1743,7 +1743,7 @@ a{color:#111111}
 .home-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stat{min-height:132px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid rgba(17,17,17,.08);border-radius:20px;background:linear-gradient(160deg,#FFFFFF,#F3F4F6 170%);box-shadow:0 10px 28px rgba(17,17,17,.06);transition:transform .18s,border-color .18s,box-shadow .18s}
 .stat:hover{transform:translateY(-3px);border-color:#111111;box-shadow:0 16px 34px rgba(17,17,17,.1)}
-.stat-ico{width:38px;height:38px;border-radius:12px;background:#111111;color:#111111;display:grid;place-items:center;margin-bottom:8px}
+.stat-ico{width:38px;height:38px;border-radius:12px;background:#111111;color:#FFFFFF;display:grid;place-items:center;margin-bottom:8px}
 .stat-ico svg{width:19px;height:19px}
 .stat-label{color:#64748B;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
 .stat strong{font:800 30px Inter,sans-serif;line-height:1.15;color:#111111;margin-top:2px}
@@ -1765,7 +1765,7 @@ a{color:#111111}
 .live-item .grow{display:grid;min-width:0}
 .live-item strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-item small{color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.live-ico{flex:none;width:36px;height:36px;border-radius:11px;background:#111111;color:#111111;display:grid;place-items:center}
+.live-ico{flex:none;width:36px;height:36px;border-radius:11px;background:#111111;color:#FFFFFF;display:grid;place-items:center}
 .live-ico svg{width:18px;height:18px}
 .live-empty{padding:16px 12px;color:#64748B;font-weight:600}
 .live-loading{color:#111111}
@@ -1793,9 +1793,9 @@ a{color:#111111}
 .msg-file{display:flex;align-items:center;gap:10px;background:#FAFAFA;border:1px solid #F3F4F6;border-radius:14px;padding:10px 12px;margin-bottom:6px;min-width:min(280px,68vw);color:#111111}
 .msg-file strong{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .msg-file small{color:#64748B;font-size:11.5px}
-.msg-file-ico{flex:none;width:38px;height:38px;border-radius:12px;background:#111111;color:#111111;display:grid;place-items:center}
+.msg-file-ico{flex:none;width:38px;height:38px;border-radius:12px;background:#111111;color:#FFFFFF;display:grid;place-items:center}
 .msg-file-ico svg{width:19px;height:19px}
-.msg-save-btn{flex:none;display:inline-flex;align-items:center;gap:5px;background:#111111;color:#111111;border:0;border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:800}
+.msg-save-btn{flex:none;display:inline-flex;align-items:center;gap:5px;background:#111111;color:#FFFFFF;border:0;border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:800}
 .msg-save-btn svg{width:15px;height:15px}
 .msg-reactions{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
 .msg-row.mine .msg-reactions{justify-content:flex-end}
@@ -1840,8 +1840,8 @@ a{color:#111111}
   letter-spacing:-.02em;color:#111111}
 .card .meta,.post-card .meta,.community-card .meta,.mission-card .meta{color:#64748B;line-height:1.55}
 .stat{overflow:hidden}
-.stat-ico{background:#111111!important;color:#111111!important;box-shadow:0 8px 18px rgba(17,17,17,.22)}
-.mission-card .reward,.mission-reward{background:#111111;color:#111111;border-radius:999px;padding:6px 13px;font-weight:800}
+.stat-ico{background:#111111!important;color:#FFFFFF!important;box-shadow:0 8px 18px rgba(17,17,17,.22)}
+.mission-card .reward,.mission-reward{background:#111111;color:#FFFFFF;border-radius:999px;padding:6px 13px;font-weight:800}
 .community-card .avatar,.row-card .avatar{box-shadow:0 0 0 3px #F3F4F6,0 8px 18px rgba(17,17,17,.14)}
 .leader-row:nth-child(1){background:linear-gradient(120deg,#111111,#111111 60%,#111111 160%);color:#FFFFFF}
 .leader-row:nth-child(1) .meta{color:#F3F4F6}
@@ -1876,31 +1876,31 @@ a{color:#111111}
 .msg-reaction-chip.mine b{color:var(--rc-on)}
 
 /* ... actions: black chip, lime dots, always visible (never faint). */
-.msg-actions-btn{width:34px;height:34px;background:#111111;color:#111111;
+.msg-actions-btn{width:34px;height:34px;background:#111111;color:#FFFFFF;
   border:2px solid #111111;opacity:1;cursor:pointer;
   box-shadow:0 8px 20px rgba(17,17,17,.30)}
 .msg-row:not(.mine) .msg-actions-btn{right:-42px}
 .msg-row.mine .msg-actions-btn{left:-42px}
 .msg-actions-btn svg{width:19px;height:19px;stroke-width:3.4}
-.msg-actions-btn:hover,.msg-actions-btn:focus-visible{background:#111111;color:#111111;
+.msg-actions-btn:hover,.msg-actions-btn:focus-visible{background:#111111;color:#FFFFFF;
   border-color:#111111;opacity:1;transform:translateY(-50%) scale(1.1);
   box-shadow:0 10px 24px rgba(17,17,17,.45)}
 @media(hover:none){.msg-actions-btn{opacity:1}}
 
 /* Other faint icon buttons get the same clear treatment. */
-.menu-wrap .iconbtn{width:38px;height:38px;background:#111111;color:#111111;
+.menu-wrap .iconbtn{width:38px;height:38px;background:#111111;color:#FFFFFF;
   border:2px solid #111111;box-shadow:0 6px 16px rgba(17,17,17,.22)}
 .menu-wrap .iconbtn svg{stroke-width:3.2}
-.menu-wrap .iconbtn:hover{background:#111111;color:#111111;border-color:#111111}
+.menu-wrap .iconbtn:hover{background:#111111;color:#FFFFFF;border-color:#111111}
 .topactions [data-iconbtn]{background:#FFFFFF;border:2px solid #111111;color:#111111;
   box-shadow:0 6px 16px rgba(17,17,17,.12)}
-.topactions [data-iconbtn]:hover{background:#111111;color:#111111;border-color:#111111}
-.modal-head .iconbtn{background:#111111;color:#111111;border:2px solid #111111;
+.topactions [data-iconbtn]:hover{background:#111111;color:#FFFFFF;border-color:#111111}
+.modal-head .iconbtn{background:#111111;color:#FFFFFF;border:2px solid #111111;
   box-shadow:0 6px 16px rgba(17,17,17,.22)}
-.modal-head .iconbtn:hover{background:#111111;color:#111111;border-color:#111111}
-.msg-attach-btn{background:#111111;border:2px solid #111111;color:#111111;
+.modal-head .iconbtn:hover{background:#111111;color:#FFFFFF;border-color:#111111}
+.msg-attach-btn{background:#111111;border:2px solid #111111;color:#FFFFFF;
   box-shadow:0 8px 20px rgba(17,17,17,.40)}
-.msg-attach-btn:hover{background:#111111;color:#111111}
+.msg-attach-btn:hover{background:#111111;color:#FFFFFF}
 .btn.ghost{background:#FFFFFF;color:#111111;border:2px solid #111111}
 .btn.ghost:hover{background:#F3F4F6;border-color:#111111;color:#111111}
 .post-actions .iconbtn{color:#111111}
@@ -1925,7 +1925,7 @@ a{color:#111111}
   box-shadow:0 18px 40px rgba(17,17,17,.12),0 6px 18px rgba(17,17,17,.16)}
 .stat-top{position:relative;z-index:1;display:flex;align-items:center;gap:11px;margin-bottom:14px;padding-right:44px}
 .stat-ico{flex:none;width:42px;height:42px;border-radius:13px;margin:0;display:grid;place-items:center;
-  background:#111111!important;color:#111111!important;box-shadow:0 8px 18px rgba(17,17,17,.22)}
+  background:#111111!important;color:#FFFFFF!important;box-shadow:0 8px 18px rgba(17,17,17,.22)}
 .stat-ico svg{width:21px;height:21px}
 .stat-label{color:#64748B;font-size:11.5px;font-weight:800;letter-spacing:.07em;
   text-transform:uppercase;line-height:1.35}
@@ -1990,7 +1990,7 @@ a{color:#111111}
 .profile-name{margin:0;font:800 30px/1.18 Inter,sans-serif;color:#111111;
   letter-spacing:-.01em;overflow-wrap:anywhere}
 .profile-name .verified{display:inline-grid;place-items:center;width:22px;height:22px;
-  border-radius:50%;background:#111111;color:#111111;vertical-align:2px}
+  border-radius:50%;background:#111111;color:#FFFFFF;vertical-align:2px}
 .profile-name .verified svg{width:13px;height:13px;stroke-width:3}
 .profile-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:#64748B;
   font-size:13px;font-weight:650}
@@ -2028,7 +2028,7 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .profile-about-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
 .profile-about-head h3,.profile-missions h3{margin:0;font-size:17px}
 .profile-about-ico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;
-  place-items:center;background:#111111;color:#111111}
+  place-items:center;background:#111111;color:#FFFFFF}
 .profile-about-ico svg{width:19px;height:19px}
 .profile-about p{margin:0;color:#2B2B2B;line-height:1.65;overflow-wrap:anywhere}
 .profile-about .chips{margin-top:14px}
@@ -2080,7 +2080,7 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .plan-option.current{border-color:#111111;box-shadow:0 0 0 3px #111111,0 14px 32px rgba(17,17,17,.14)}
 .plan-option-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .plan-option-head strong{font:800 19px Inter,sans-serif;color:#111111}
-.plan-current-tag{background:#111111;color:#111111;font-size:11px;font-weight:800;
+.plan-current-tag{background:#111111;color:#FFFFFF;font-size:11px;font-weight:800;
   letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:5px 10px;white-space:nowrap}
 .plan-option-sub{margin:7px 0 12px;color:#3F3F3F;font-size:13.5px;line-height:1.55}
 .plan-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -2208,9 +2208,9 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .plan-option .plan-list svg{color:#404040}
 .plan-option-head strong,.card.locked-card .plan-option-head strong{color:#111111}
 /* Badges: always readable pairings. */
-.plan-current-tag{background:#111111;color:#111111}
+.plan-current-tag{background:#111111;color:#FFFFFF}
 .pro-badge,.plan-option .pro-badge,.card.locked-card .plan-option .pro-badge{
-  background:#111111;color:#111111;padding:5px 10px;font-weight:850}
+  background:#111111;color:#FFFFFF;padding:5px 10px;font-weight:850}
 /* Locked card itself stays dark with light text (outside plan options). */
 .card.locked-card .locked-top h3{color:#FFFFFF}
 .card.locked-card .locked-top p,.card.locked-card>.locked-note{color:#F3F4F6}
@@ -2219,7 +2219,7 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .plan-intro,.plan-table,.plan-table th,.plan-table td,.plan-table td strong{
   color:#111111}
 .plan-table thead th{background:#111111;color:#FFFFFF}
-.plan-table thead th.plan-current{background:#111111;color:#111111}
+.plan-table thead th.plan-current{background:#111111;color:#FFFFFF}
 .plan-yes{color:#111111}.plan-no{color:#3F3F3F}
 .field-lock,.card.plan-card .field-lock{color:#2B2B2B;font-weight:700}
 .field input:disabled{color:#3F3F3F}
@@ -2233,13 +2233,13 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .post-actions .act:hover,.composer-actions>button:hover,.cat-chips button:hover,
 .feed-tabs button:hover,.sortbar button:hover,.btn.soft,.linkbtn{
   color:#404040}
-.btn.soft:hover,.linkbtn:hover{background:#111111;color:#111111}
+.btn.soft:hover,.linkbtn:hover{background:#111111;color:#FFFFFF}
 .opp-icon,.trend-ico,.cat-ico,.set-ico,.am-icon,.rail-ico,.rail-empty-ico,
 .budget-ico,.mission-thumb,.empty svg,.msg-empty-ico,.composer-actions svg,
 .upload-btn svg,.budget-info svg,.guide-card li svg,.type-pill span svg,
 .follow-sec h3 svg,.poll-preview-title svg,.score-stats svg{
   color:#404040}
-.score-stats svg{background:#111111;color:#111111}
+.score-stats svg{background:#111111;color:#FFFFFF}
 /* White text on lime fills is faint: black text instead. */
 .cat-chips button.active,.type-pill input:checked+span,
 .type-pill input:checked+span svg,.camp-steps li.active>span,.st-approved,
@@ -2257,20 +2257,20 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .cselect-btn:hover{border-color:#111111}
 .cselect-btn:focus-visible{outline:none;border-color:#111111;box-shadow:0 0 0 3px #111111}
 .cselect-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cselect-chev{flex:none;width:30px;height:30px;border-radius:10px;background:#111111;color:#111111;display:grid;place-items:center}
+.cselect-chev{flex:none;width:30px;height:30px;border-radius:10px;background:#111111;color:#FFFFFF;display:grid;place-items:center}
 .cselect-chev svg{width:16px;height:16px;transition:transform .18s}
 .cselect.open .cselect-btn{border-color:#111111;box-shadow:0 0 0 3px #111111;background:#FFFFFF}
-.cselect.open .cselect-chev{background:#111111;color:#111111}
+.cselect.open .cselect-chev{background:#111111;color:#FFFFFF}
 .cselect.open .cselect-chev svg{transform:rotate(180deg)}
 .cselect-menu{border:1.5px solid #111111;border-radius:18px;padding:7px;box-shadow:0 24px 54px rgba(17,17,17,.22);animation:cselectIn .16s ease;scrollbar-width:thin;scrollbar-color:#111111 #F3F4F6}
 @keyframes cselectIn{from{opacity:0;transform:translateY(-5px) scale(.99)}to{opacity:1;transform:none}}
 .cselect-opt{padding:12px 13px;border-radius:13px;font-weight:700}
 .cselect-opt-text{min-width:0}
 .cselect-opt small{color:#33400D;font-weight:600}
-.cselect-check{flex:none;width:26px;height:26px;border-radius:50%;background:#111111;color:#111111;display:grid;place-items:center;opacity:0;transform:scale(.7);transition:.15s}
+.cselect-check{flex:none;width:26px;height:26px;border-radius:50%;background:#111111;color:#FFFFFF;display:grid;place-items:center;opacity:0;transform:scale(.7);transition:.15s}
 .cselect-check svg{width:15px;height:15px;opacity:1}
 .cselect-opt:hover,.cselect-opt:focus-visible{background:#F3F4F6;outline:none;box-shadow:inset 0 0 0 1.5px #111111}
-.cselect-opt.selected{background:linear-gradient(135deg,#111111,#737373);color:#111111;box-shadow:0 6px 16px rgba(17,17,17,.35)}
+.cselect-opt.selected{background:linear-gradient(135deg,#111111,#737373);color:#FFFFFF;box-shadow:0 6px 16px rgba(17,17,17,.35)}
 .cselect-opt.selected small{color:#111111}
 .cselect-opt.selected .cselect-check{opacity:1;transform:scale(1)}
 @media(prefers-reduced-motion:reduce){.cselect-menu{animation:none}.cselect-chev svg,.cselect-check{transition:none}}
@@ -2288,10 +2288,10 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .team-section-title svg{width:20px;height:20px;stroke:#111111;fill:none;stroke-width:2}
 .team-row{align-items:center}
 .team-row h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.team-role-chip{display:inline-flex;align-items:center;background:#111111;color:#111111;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.team-role-chip{display:inline-flex;align-items:center;background:#111111;color:#FFFFFF;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
 .invite-pending{display:inline-flex;background:#F3F4F6;color:#404040;border:1px solid #111111;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
 .invite-row{background:linear-gradient(135deg,#FFFFFF,#F3F4F6);border-color:#111111}
-.invite-avatar{flex:0 0 auto;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#111111;color:#111111;box-shadow:0 10px 24px rgba(17,17,17,.18)}
+.invite-avatar{flex:0 0 auto;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#111111;color:#FFFFFF;box-shadow:0 10px 24px rgba(17,17,17,.18)}
 .invite-avatar svg{width:23px;height:23px;stroke:#111111;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .team-invite-form{margin-top:26px;padding:22px;border:1.5px solid #111111;border-radius:22px;background:linear-gradient(135deg,#F3F4F6,#FFFFFF 62%)}
 .team-invite-copy{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
@@ -2350,7 +2350,7 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .rank-medal svg{width:17px;height:17px;stroke-width:2.2}
 .rank-medal strong{font:800 21px/1 Inter,sans-serif}
 .rank-medal small{font-size:8.5px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:#404040}
-.rank-medal-1{background:linear-gradient(145deg,#737373,#111111 58%,#525252);border-color:#111111;color:#111111;
+.rank-medal-1{background:linear-gradient(145deg,#737373,#111111 58%,#525252);border-color:#111111;color:#FFFFFF;
   box-shadow:0 12px 26px rgba(17,17,17,.42),inset 0 1px 0 rgba(255,255,255,.65)}
 .rank-medal-1 small{color:#111111}
 .rank-medal-2{background:linear-gradient(145deg,#FFFFFF,#F3F4F6);border-color:#111111;box-shadow:0 10px 24px rgba(17,17,17,.14)}
@@ -2360,13 +2360,13 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .rank-avatar .avatar{width:58px;height:58px;font-size:22px;border:3px solid #FFFFFF;
   box-shadow:0 0 0 2px #111111,0 12px 26px rgba(17,17,17,.18)}
 .rank-avatar-badge{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:50%;
-  display:grid;place-items:center;background:#111111;color:#111111;border:2px solid #FFFFFF;
+  display:grid;place-items:center;background:#111111;color:#FFFFFF;border:2px solid #FFFFFF;
   box-shadow:0 7px 16px rgba(17,17,17,.28)}
 .rank-avatar-badge svg{width:13px;height:13px;fill:#111111;stroke:#111111}
 .rank-identity{min-width:0}
 .rank-identity h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:17px;line-height:1.2}
 .rank-identity .namelink{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
-.rank-you{display:inline-flex;padding:3px 8px;border-radius:999px;background:#111111;color:#111111;
+.rank-you{display:inline-flex;padding:3px 8px;border-radius:999px;background:#111111;color:#FFFFFF;
   font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
 .rank-meta{display:flex;flex-wrap:wrap;gap:6px}
 .rank-meta span{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 9px;border-radius:999px;
@@ -2381,7 +2381,7 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .rank-score-value{display:block;margin:2px 0 8px;font:800 27px/1 Inter,sans-serif;color:#111111}
 .rank-score-value small{margin-left:3px;font:700 11px Inter,sans-serif;color:#64748B}
 .rank-building-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;
-  background:#111111;color:#111111;font-size:11.5px;font-weight:850;line-height:1;white-space:nowrap}
+  background:#111111;color:#FFFFFF;font-size:11.5px;font-weight:850;line-height:1;white-space:nowrap}
 .rank-building-chip svg{width:14px;height:14px;stroke-width:2.2}
 .rank-score-panel.building small{display:block;margin-top:7px;color:#2B2B2B;font-size:11px;font-weight:650;line-height:1.35}
 .rank-score-track{display:block;height:7px;margin-top:10px;border-radius:999px;overflow:hidden;
@@ -2397,9 +2397,9 @@ button.profile-stat:focus-visible{outline:3px solid #111111;outline-offset:2px}
 .rank-me{outline:2px solid rgba(17,17,17,.72);outline-offset:2px}
 .your-pos{gap:16px;border-radius:22px}
 .your-pos .rank-score-panel{width:178px;flex:none}
-.rail-rank-score{flex:none;padding:5px 8px;border-radius:999px;background:#111111;color:#111111;
+.rail-rank-score{flex:none;padding:5px 8px;border-radius:999px;background:#111111;color:#FFFFFF;
   font-size:11px;font-weight:850;line-height:1.2;text-align:center}
-.rail-rank-score.scored{background:#111111;color:#111111;font-size:13px}
+.rail-rank-score.scored{background:#111111;color:#FFFFFF;font-size:13px}
 @media(max-width:900px){
   .rank-row{grid-template-columns:52px 54px minmax(0,1fr) auto;gap:13px}
   .rank-medal{width:50px}.rank-avatar,.rank-avatar .avatar{width:54px;height:54px}
@@ -2473,14 +2473,14 @@ input[type="checkbox"]{accent-color:#111111}
 .pref-group-head{display:flex;align-items:center;gap:12px;padding:2px 2px 8px}
 .pref-group-head strong{display:block;font-size:15.5px;color:#111111}
 .pref-group-head span{display:block;font-size:12.5px;color:#3F3F3F;margin-top:1px}
-.pref-group-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#111111;color:#111111;flex:none;box-shadow:0 8px 18px rgba(17,17,17,.18)}
+.pref-group-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#111111;color:#FFFFFF;flex:none;box-shadow:0 8px 18px rgba(17,17,17,.18)}
 .pref-group-ico svg{width:21px;height:21px}
 .pref-row{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1.5px solid #E5E7EB;border-radius:16px;background:#FFFFFF;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
 .pref-row:hover{border-color:#111111;box-shadow:0 10px 24px rgba(17,17,17,.08);transform:translateY(-1px)}
 .pref-row:has(input:checked){border-color:#111111;background:linear-gradient(120deg,#FFFFFF 55%,#F3F4F6)}
 .pref-ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#F3F4F6;color:#404040;flex:none;border:1px solid #E5E7EB}
 .pref-ico svg{width:21px;height:21px}
-.pref-row:has(input:checked) .pref-ico{background:#111111;color:#111111;border-color:#111111}
+.pref-row:has(input:checked) .pref-ico{background:#111111;color:#FFFFFF;border-color:#111111}
 .pref-tx{flex:1;min-width:0}
 .pref-tx strong{display:block;font-size:14.5px;color:#111111;line-height:1.25}
 .pref-tx span{display:block;font-size:12.5px;color:#3F3F3F;line-height:1.4;margin-top:2px}
@@ -2497,7 +2497,7 @@ input[type="checkbox"]{accent-color:#111111}
 .check-row input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .check-box{width:30px;height:30px;border-radius:10px;border:2px solid #D1D5DB;background:#F3F4F6;display:grid;place-items:center;flex:none;color:transparent;transition:background .18s,border-color .18s,color .18s,transform .18s}
 .check-box svg{width:17px;height:17px;stroke-width:3}
-.check-row input:checked+.check-box{background:#111111;border-color:#111111;color:#111111;transform:scale(1.05)}
+.check-row input:checked+.check-box{background:#111111;border-color:#111111;color:#FFFFFF;transform:scale(1.05)}
 .check-row:has(input:checked){border-color:#111111;background:linear-gradient(120deg,#FFFFFF 55%,#F3F4F6)}
 .check-row input:focus-visible+.check-box{outline:3px solid #111111;outline-offset:2px}
 .check-tx strong{display:block;font-size:14.5px;color:#111111}
@@ -2507,13 +2507,13 @@ input[type="checkbox"]{accent-color:#111111}
 @media(prefers-reduced-motion:reduce){.pref-row,.pref-track,.pref-track i,.check-box{transition:none}.pref-row:hover{transform:none}}
 
 /* ===== Icon contrast audit: black chips, lime icons (brand-yellow-18) ===== */
-.pref-group-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#111111;color:#111111;flex:none;border:1.5px solid #111111;box-shadow:0 8px 18px rgba(17,17,17,.22)}
+.pref-group-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#111111;color:#FFFFFF;flex:none;border:1.5px solid #111111;box-shadow:0 8px 18px rgba(17,17,17,.22)}
 .pref-group-ico svg{width:22px;height:22px;stroke:#111111;stroke-width:2.2}
 .ntf-ico,.statico,.shield-badge,.camp-head-icon,.poll-head-icon,.your-pos-badge,
 .stat-ico,.live-ico,.msg-file-ico,.msg-actions-btn,.menu-wrap .iconbtn,
 .modal-head .iconbtn,.cselect-chev,.check-row input:checked+.check-box,
 .pref-row:has(input:checked) .pref-ico,.rank-top-1 .rank-building-chip{
-  background:#111111;color:#111111}
+  background:#111111;color:#FFFFFF}
 .ntf-ico svg,.statico svg,.shield-badge svg,.camp-head-icon svg,.poll-head-icon svg,
 .your-pos-badge svg,.stat-ico svg,.live-ico svg,.msg-file-ico svg,.msg-actions-btn svg,
 .menu-wrap .iconbtn svg,.modal-head .iconbtn svg,.cselect-chev svg,
@@ -2521,7 +2521,7 @@ input[type="checkbox"]{accent-color:#111111}
 .rank-top-1 .rank-building-chip svg,.topactions [data-iconbtn]:hover svg,
 .msg-attach-btn:hover svg,.btn.dark svg,.btn:hover svg{
   stroke:#111111;stroke-width:2.2}
-.topactions [data-iconbtn]:hover,.msg-attach-btn:hover{background:#111111;color:#111111}
+.topactions [data-iconbtn]:hover,.msg-attach-btn:hover{background:#111111;color:#FFFFFF}
 .msg-send,.bottomnav button[data-create-menu],.bottomnav button[data-go="create"]{color:#111111}
 .msg-send svg,.bottomnav button[data-create-menu] svg,.bottomnav button[data-go="create"] svg{stroke:#111111;stroke-width:2.4}
 
@@ -2537,14 +2537,14 @@ input[type="checkbox"]{accent-color:#111111}
 .topactions .btn.top-google>.g-mark{flex:0 0 20px;margin:0}
 
 /* ===== Notification/preference icon chips centered (brand-yellow-18) ===== */
-.pref-group-ico,.ntf-ico{width:46px;height:46px;flex:0 0 46px;border-radius:15px;display:grid;place-items:center;padding:0;line-height:0;background:#111111;color:#111111;border:1.5px solid #111111;box-shadow:0 9px 20px rgba(17,17,17,.24)}
+.pref-group-ico,.ntf-ico{width:46px;height:46px;flex:0 0 46px;border-radius:15px;display:grid;place-items:center;padding:0;line-height:0;background:#111111;color:#FFFFFF;border:1.5px solid #111111;box-shadow:0 9px 20px rgba(17,17,17,.24)}
 .pref-group-ico svg,.ntf-ico svg{width:23px;height:23px;margin:auto;display:block;stroke:#111111;stroke-width:2.1;fill:none}
 .pref-ico,.set-ico,.opp-icon,.trend-ico,.cat-ico,.rail-ico,.am-icon,.statico,.live-ico{line-height:0}
 .pref-ico svg,.set-ico svg,.opp-icon svg,.trend-ico svg,.cat-ico svg,.rail-ico svg,.am-icon svg,.statico svg,.live-ico svg{margin:auto;display:block}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-lime-77) =====
+/* ===== Inter everywhere, long-name wrap (brand-lime-78) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2558,7 +2558,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-lime-77) =====
+/* ===== Join card spacing + premium avatar fallback (brand-lime-78) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2573,7 +2573,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar.grad-a,.ring .avatar,.suggest>.avatar,.profile-ring .avatar.lg,
 .rank-avatar .avatar,.community-card .avatar,.row-card .avatar{
   background:radial-gradient(circle at 50% 40%,#2B2B2B 0%,#111111 62%,#111111 150%);
-  color:#111111;font-weight:800;letter-spacing:0;
+  color:#FFFFFF;font-weight:800;letter-spacing:0;
   text-shadow:0 1px 6px rgba(0,0,0,.45);
   box-shadow:inset 0 0 0 2px rgba(17,17,17,.55),0 0 0 2px #FFFFFF,0 6px 16px rgba(17,17,17,.18)}
 .avatar.grad-b{background:radial-gradient(circle at 35% 30%,#2B2B2B 0%,#111111 60%,#111111 145%)}
@@ -2584,7 +2584,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#111111}
 
 
-/* ===== Google label definitive fit (brand-lime-77) =====
+/* ===== Google label definitive fit (brand-lime-78) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2605,7 +2605,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
     padding:0 8px;gap:6px;font-size:12.5px}
 }
 
-/* ===== Visible input borders (brand-lime-77) =====
+/* ===== Visible input borders (brand-lime-78) =====
    Auth Email/Password + every field: dark-gold border on warm bg,
    black border + lime ring on focus, readable placeholder. */
 .field input,.field textarea,.field select,
@@ -2634,7 +2634,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .field input:disabled,.field textarea:disabled,.field select:disabled{
   border-color:#616C3F;background:#EFF3E2;color:#3F3F3F}
 
-/* ===== Commission + Admin + badge audit (brand-lime-77) ===== */
+/* ===== Commission + Admin + badge audit (brand-lime-78) ===== */
 .wallet-fee-note{background:#F3F4F6;border:1.5px solid #111111;border-radius:14px;
   padding:12px 14px;color:#111111;font-weight:600;line-height:1.55;margin:14px 0}
 .tx-note{color:#3F3F3F;font-weight:600}
@@ -2642,14 +2642,14 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .plan-current-tag,.pro-badge,.admin-chip,.chip,.flair,.tag,.tx-status,.invite-pending{
   display:inline-flex;align-items:center;gap:5px;line-height:1.35;white-space:nowrap;
   padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.04em}
-.plan-current-tag{background:#111111;color:#111111;border:1.5px solid #111111;
+.plan-current-tag{background:#111111;color:#FFFFFF;border:1.5px solid #111111;
   text-transform:uppercase;box-shadow:0 4px 12px rgba(17,17,17,.25)}
-.pro-badge{background:#111111;color:#111111;border:1.5px solid #111111;text-transform:uppercase}
+.pro-badge{background:#111111;color:#FFFFFF;border:1.5px solid #111111;text-transform:uppercase}
 .pro-badge.big{padding:10px 16px;font-size:12.5px}
 .admin-chip{background:#F3F4F6;color:#111111;border:1.5px solid #525252;text-transform:uppercase}
-.admin-chip.pending,.admin-chip.in-review,.admin-chip.open{background:#111111;color:#111111;border-color:#111111}
+.admin-chip.pending,.admin-chip.in-review,.admin-chip.open{background:#111111;color:#FFFFFF;border-color:#111111}
 .admin-chip.approved,.admin-chip.completed,.admin-chip.paid,.admin-chip.verified,.admin-chip.active,.admin-chip.resolved{
-  background:#111111;color:#111111;border-color:#111111}
+  background:#111111;color:#FFFFFF;border-color:#111111}
 .admin-chip.rejected,.admin-chip.failed,.admin-chip.removed,.admin-chip.suspended,.admin-chip.closed{
   background:#FFFFFF;color:#111111;border-color:#111111}
 .plan-option-head{flex-wrap:wrap}
@@ -2665,30 +2665,30 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .admin-row h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.4}
 .payout-row{border:1.5px solid #111111}
 .admin-upi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
-.admin-upi code{background:#111111;color:#111111;border-radius:10px;padding:7px 12px;
+.admin-upi code{background:#111111;color:#FFFFFF;border-radius:10px;padding:7px 12px;
   font:700 14px Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:640px){.admin-panel{padding:16px}.admin-upi code{word-break:break-all}}
 
-/* ===== Wallet Add money (brand-lime-77) ===== */
-.wallet-add-btn{background:#111111;color:#111111;border:1.5px solid #111111;font-weight:800}
-.wallet-add-btn:hover{background:#111111;color:#111111}
+/* ===== Wallet Add money (brand-lime-78) ===== */
+.wallet-add-btn{background:#111111;color:#FFFFFF;border:1.5px solid #111111;font-weight:800}
+.wallet-add-btn:hover{background:#111111;color:#FFFFFF}
 .modal-topup{width:min(460px,100%)}
 .topup-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .topup-preset{min-height:52px;border-radius:14px;border:1.5px solid #525252;background:#FAFAFA;
   color:#111111;font:800 16px Inter,sans-serif;cursor:pointer;transition:all .15s}
 .topup-preset:hover{border-color:#111111;background:#F3F4F6}
-.topup-preset.active{background:#111111;color:#111111;border-color:#111111;
+.topup-preset.active{background:#111111;color:#FFFFFF;border-color:#111111;
   box-shadow:0 8px 18px rgba(17,17,17,.25)}
 .topup-note{line-height:1.55;color:#3F3F3F;font-weight:600;margin:0}
 .topup-error{background:#FFF1F1;border:1.5px solid #D64545;color:#8F1D1D;border-radius:12px;
   padding:11px 13px;font-weight:700;line-height:1.45;margin:0}
-.topup-submit{width:100%;min-height:54px;background:#111111;color:#111111;
+.topup-submit{width:100%;min-height:54px;background:#111111;color:#FFFFFF;
   border:1.5px solid #111111;font:800 16px Inter,sans-serif}
-.topup-submit:hover:not(:disabled){background:#111111;color:#111111}
+.topup-submit:hover:not(:disabled){background:#111111;color:#FFFFFF}
 .topup-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:480px){.topup-presets{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== Custom calendar date picker (brand-lime-77) ===== */
+/* ===== Custom calendar date picker (brand-lime-78) ===== */
 .dpick{position:relative}
 .dpick-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:0 8px 0 16px;border:1.5px solid #525252;border-radius:14px;background:#FAFAFA;
@@ -2696,7 +2696,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .dpick-btn:hover{border-color:#111111;background:#F3F4F6}
 .dpick-btn:focus-visible{outline:none;border-color:#111111;box-shadow:0 0 0 4px rgba(17,17,17,.45)}
 .dpick-label.placeholder{color:#64748B;font-weight:600}
-.dpick-ico{flex:none;width:38px;height:38px;border-radius:11px;background:#111111;color:#111111;
+.dpick-ico{flex:none;width:38px;height:38px;border-radius:11px;background:#111111;color:#FFFFFF;
   display:grid;place-items:center}
 .dpick-ico svg{width:20px;height:20px}
 .dpick-pop{position:absolute;z-index:60;top:calc(100% + 8px);left:0;width:min(340px,calc(100vw - 40px));
@@ -2705,8 +2705,8 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .dpick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .dpick-head strong{font:800 17px Inter,sans-serif;color:#111111}
 .dpick-nav{width:40px;height:40px;border-radius:12px;border:1.5px solid #111111;background:#111111;
-  color:#111111;display:grid;place-items:center;cursor:pointer}
-.dpick-nav:hover{background:#111111;color:#111111}
+  color:#FFFFFF;display:grid;place-items:center;cursor:pointer}
+.dpick-nav:hover{background:#111111;color:#FFFFFF}
 .dpick-nav svg{width:19px;height:19px}
 .dpick-next{display:grid;place-items:center;transform:rotate(180deg)}
 .dpick-week,.dpick-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
@@ -2715,21 +2715,21 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   color:#111111;font:700 14.5px Inter,sans-serif;cursor:pointer}
 .dpick-day:hover:not(:disabled){background:#F3F4F6;border-color:#111111}
 .dpick-day.today{border-color:#111111;box-shadow:inset 0 0 0 1.5px #111111}
-.dpick-day.selected{background:#111111;color:#111111;border-color:#111111;font-weight:800;
+.dpick-day.selected{background:#111111;color:#FFFFFF;border-color:#111111;font-weight:800;
   box-shadow:0 6px 14px rgba(17,17,17,.45)}
 .dpick-day:disabled{opacity:.32;cursor:not-allowed}
 .dpick-day:focus-visible,.dpick-nav:focus-visible,.dpick-foot-btn:focus-visible{
   outline:none;box-shadow:0 0 0 3px rgba(17,17,17,.65)}
 .dpick-foot{display:flex;gap:10px;margin-top:14px}
 .dpick-foot-btn{flex:1;min-height:44px;border-radius:12px;border:1.5px solid #111111;
-  background:#111111;color:#111111;font:800 14px Inter,sans-serif;cursor:pointer}
+  background:#111111;color:#FFFFFF;font:800 14px Inter,sans-serif;cursor:pointer}
 .dpick-foot-btn.ghost{background:#FFFFFF;color:#111111}
-.dpick-foot-btn:hover{background:#111111;color:#111111}
+.dpick-foot-btn:hover{background:#111111;color:#FFFFFF}
 @media(max-width:480px){.dpick-pop{left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px))}
   .dpick-day{min-height:44px}}
 
 
-/* ===== Fixed textarea boxes + counter (brand-lime-77) =====
+/* ===== Fixed textarea boxes + counter (brand-lime-78) =====
    No drag-resize handle anywhere in PULSE: composer, modal, share,
    campaign and message boxes keep a proper fixed height and scroll
    internally. The campaign counter sits inside bottom-right with
@@ -2765,7 +2765,7 @@ textarea{resize:none!important;box-sizing:border-box}
   .camp-objective textarea{height:142px;min-height:142px;max-height:142px;padding-bottom:42px}
 }
 
-/* ===== Primary buttons lime, black-button contrast audit (brand-lime-77) =====
+/* ===== Primary buttons lime, black-button contrast audit (brand-lime-78) =====
    Root cause: .btn.dark kept a black background while the later brand
    rule set .btn text to black, so its letter was black-on-black and
    invisible. Primary buttons are now lime with black text everywhere,
@@ -2773,12 +2773,12 @@ textarea{resize:none!important;box-sizing:border-box}
    and roomy padding so no letter is clipped or faint. */
 .btn,.btn.dark,.btn.cm-btn,.btn.composer-post,.btn.people-search-btn,
 .create-mission .cm-btn,.wallet-add-btn,.topup-submit,.msg-new-btn{
-  background:#111111;color:#111111;border:1.5px solid #111111;
+  background:#111111;color:#FFFFFF;border:1.5px solid #111111;
   min-height:46px;padding:11px 22px;line-height:1.25;font-weight:800;
   box-shadow:0 8px 20px rgba(17,17,17,.35)}
 .btn:hover,.btn.dark:hover,.btn.cm-btn:hover,.create-mission .cm-btn:hover,
 .wallet-add-btn:hover,.topup-submit:hover:not(:disabled),.msg-new-btn:hover{
-  background:#111111;color:#111111;border-color:#111111}
+  background:#111111;color:#FFFFFF;border-color:#111111}
 .btn.small{min-height:40px;padding:9px 18px;line-height:1.25}
 .btn>span,.btn.dark>span{color:inherit}
 .btn svg,.btn.dark svg{stroke:#111111}
@@ -2786,59 +2786,59 @@ textarea{resize:none!important;box-sizing:border-box}
 .btn.ghost{background:#FFFFFF;color:#111111;border:1.5px solid #111111;box-shadow:none}
 .btn.ghost:hover{background:#F3F4F6;color:#111111;border-color:#111111}
 .btn.soft{background:#F3F4F6;color:#111111;border:1.5px solid #525252;box-shadow:none}
-.btn.soft:hover,.linkbtn:hover{background:#111111;color:#111111}
+.btn.soft:hover,.linkbtn:hover{background:#111111;color:#FFFFFF}
 .btn.hero-ghost{background:rgba(255,255,255,.10);color:#FFFFFF;border:1.5px solid rgba(255,255,255,.75)}
-.btn.hero-ghost:hover{background:#111111;color:#111111;border-color:#111111}
-.score-hero .btn,.locked-card .btn{background:#111111;color:#111111;border-color:#111111}
+.btn.hero-ghost:hover{background:#111111;color:#FFFFFF;border-color:#111111}
+.score-hero .btn,.locked-card .btn{background:#111111;color:#FFFFFF;border-color:#111111}
 .score-hero .btn:hover{background:#FFFFFF;color:#111111;border-color:#FFFFFF}
 /* Remaining black buttons: lime letter/icon, never black-on-black. */
 .dpick-foot-btn,.topup-preset.active,.msg-send,.readall:hover,
 .dpick-nav:hover,.bottomnav button[data-create-menu],
 .bottomnav button[data-go="create"]{
-  background:#111111;color:#111111;border-color:#111111}
+  background:#111111;color:#FFFFFF;border-color:#111111}
 .dpick-foot-btn{min-height:46px;padding:11px 20px;line-height:1.25;font-weight:800}
 .dpick-foot-btn.ghost{background:#FFFFFF;color:#111111}
-.dpick-foot-btn:hover{background:#111111;color:#111111}
+.dpick-foot-btn:hover{background:#111111;color:#FFFFFF}
 .topup-preset.active{padding:11px 16px;line-height:1.25}
 .msg-send svg,.bottomnav button[data-create-menu] svg,
 .bottomnav button[data-go="create"] svg{stroke:#111111}
 .cat-chips button.active,.feed-tabs button.active,.sortbar button.active,
 .tabs button.active,.save-toggle.saved,.type-pill input:checked+span{
-  background:#111111;color:#111111;border-color:#111111;line-height:1.25}
-/* ===== New black/lime favicon + apple touch icon (brand-lime-77) ===== */
+  background:#111111;color:#FFFFFF;border-color:#111111;line-height:1.25}
+/* ===== New black/lime favicon + apple touch icon (brand-lime-78) ===== */
 
 .seo-links{display:flex;flex-wrap:wrap;gap:6px 12px;padding:14px 18px;font-size:12px}.seo-links a{color:#3f3f3f;text-decoration:none;font-weight:600}.seo-links a:hover{color:#111;text-decoration:underline}
 
-/* Withdraw minimum note (brand-lime-77) */
+/* Withdraw minimum note (brand-lime-78) */
 .wallet-min-note{background:#F3F4F6;border:1.5px solid #111111;color:#111111;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.45;margin:0 0 14px}
 
-/* ===== Notification type icons premium (brand-lime-77) ===== */
+/* ===== Notification type icons premium (brand-lime-78) ===== */
 .ntf-ico{border-radius:15px}
 .ntf-ico svg{width:23px;height:23px;margin:auto;display:block;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.ntf-follow{background:linear-gradient(145deg,#111,#111111);color:#111111;border-color:#111111}.ntf-follow svg{stroke:#111111}
+.ntf-follow{background:linear-gradient(145deg,#111,#111111);color:#FFFFFF;border-color:#111111}.ntf-follow svg{stroke:#111111}
 .ntf-like{background:linear-gradient(145deg,#FF4D6D,#C9184A);color:#fff;border-color:#FF8FA3}.ntf-like svg{stroke:#fff}
 .ntf-comment{background:linear-gradient(145deg,#0D9488,#134E4A);color:#fff;border-color:#5EEAD4}.ntf-comment svg{stroke:#fff}
-.ntf-mission{background:linear-gradient(145deg,#111111,#79A100);color:#111;border-color:#111}.ntf-mission svg{stroke:#111}
+.ntf-mission{background:linear-gradient(145deg,#111111,#79A100);color:#FFFFFF;border-color:#111}.ntf-mission svg{stroke:#111}
 .ntf-payment{background:linear-gradient(145deg,#059669,#065F46);color:#fff;border-color:#6EE7B7}.ntf-payment svg{stroke:#fff}
 .ntf-hub{background:linear-gradient(145deg,#DB2777,#831843);color:#fff;border-color:#FBCFE8}.ntf-hub svg{stroke:#fff}
 .ntf-message{background:linear-gradient(145deg,#0D9488,#134E4A);color:#fff;border-color:#5EEAD4}.ntf-message svg{stroke:#fff}
 .ntf-team{background:linear-gradient(145deg,#EA580C,#9A3412);color:#fff;border-color:#EBFD74}.ntf-team svg{stroke:#fff}
 .ntf-dispute{background:linear-gradient(145deg,#DC2626,#7F1D1D);color:#fff;border-color:#FCA5A5}.ntf-dispute svg{stroke:#fff}
-.ntf-business{background:linear-gradient(145deg,#111111,#111111);color:#111111;border-color:#111111}.ntf-business svg{stroke:#111111}
+.ntf-business{background:linear-gradient(145deg,#111111,#111111);color:#FFFFFF;border-color:#111111}.ntf-business svg{stroke:#111111}
 .ntf-review{background:linear-gradient(145deg,#F59E0B,#B45309);color:#fff;border-color:#FCD34D}.ntf-review svg{stroke:#fff}
 .ntf-order{background:linear-gradient(145deg,#0D9488,#134E4A);color:#fff;border-color:#5EEAD4}.ntf-order svg{stroke:#fff}
 .ntf-chain{background:linear-gradient(145deg,#DB2777,#831843);color:#fff;border-color:#FBCFE8}.ntf-chain svg{stroke:#fff}
-.ntf-account{background:linear-gradient(145deg,#111,#111111);color:#111111;border-color:#111111}.ntf-account svg{stroke:#111111}
-.ntf-system{background:#111;color:#111111;border-color:#111111}.ntf-system svg{stroke:#111111}
+.ntf-account{background:linear-gradient(145deg,#111,#111111);color:#FFFFFF;border-color:#111111}.ntf-account svg{stroke:#111111}
+.ntf-system{background:#111;color:#FFFFFF;border-color:#111111}.ntf-system svg{stroke:#111111}
 
-/* ===== Live unread badges (brand-lime-77) ===== */
-.badge,.sidebar .nav-badge,.topactions .badge{background:#111111;color:#111111;border:1.5px solid #111111;font-weight:850}
-.sidebar .navitem.active .nav-badge{background:#111111;color:#111111;border-color:#111111}
+/* ===== Live unread badges (brand-lime-78) ===== */
+.badge,.sidebar .nav-badge,.topactions .badge{background:#111111;color:#FFFFFF;border:1.5px solid #111111;font-weight:850}
+.sidebar .navitem.active .nav-badge{background:#111111;color:#FFFFFF;border-color:#111111}
 .bottom-ico{position:relative;display:grid;place-items:center;line-height:0}
 .bottom-ico .badge{position:absolute;top:-7px;right:-13px;min-width:18px;height:18px;padding:0 5px;font-size:10px}
 .bottomnav button{position:relative}
 
-/* ===== Preferences icon alignment + KYC (brand-lime-77) ===== */
+/* ===== Preferences icon alignment + KYC (brand-lime-78) ===== */
 .pref-group-head,.pref-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;column-gap:13px}
 .pref-group-head{grid-template-columns:46px minmax(0,1fr)}
 .pref-group-ico,.pref-ico{width:46px!important;height:46px!important;flex:0 0 46px!important;display:grid!important;place-items:center!important;padding:0!important;line-height:0!important;box-sizing:border-box}
@@ -2847,12 +2847,12 @@ textarea{resize:none!important;box-sizing:border-box}
 .kyc-head{display:flex;align-items:center;gap:13px}
 .kyc-head h3{margin:0 0 4px}.kyc-head p{margin:0}
 .kyc-status{flex:none;padding:7px 11px;border-radius:999px;background:#F3F4F6;border:1.5px solid #111111;color:#111111;font-size:11px;font-weight:800;letter-spacing:.04em}
-.kyc-approved{background:#111111;color:#111111}.kyc-rejected{background:#FFF1F1;border-color:#E5484D;color:#8B1E24}
+.kyc-approved{background:#111111;color:#FFFFFF}.kyc-rejected{background:#FFF1F1;border-color:#E5484D;color:#8B1E24}
 .kyc-form{margin-top:16px}
 @media(max-width:520px){.pref-group-head,.pref-row{grid-template-columns:42px minmax(0,1fr) auto;column-gap:11px}.pref-group-head{grid-template-columns:42px minmax(0,1fr)}.pref-group-ico,.pref-ico{width:42px!important;height:42px!important;flex-basis:42px!important}.pref-group-ico svg,.pref-ico svg{width:20px!important;height:20px!important}.kyc-head{align-items:flex-start;flex-wrap:wrap}}
 
 /* ===== Premium design pass: admin-adjacent cards, KYC, preferences,
-   custom file dropzone (brand-lime-77) ===== */
+   custom file dropzone (brand-lime-78) ===== */
 .card{border-radius:22px}
 #set-account,#set-privacy,#set-notifications,.kyc-card{padding:24px;border:1.5px solid rgba(17,17,17,.14);
  background:linear-gradient(160deg,#fff 55%,#FAFAFA);box-shadow:0 14px 36px rgba(17,17,17,.07)}
@@ -2860,7 +2860,7 @@ textarea{resize:none!important;box-sizing:border-box}
 .settings-menu{border-radius:20px;border:1.5px solid rgba(17,17,17,.14)}
 .settings-menu button{min-height:56px;padding:14px 18px;font-size:15px;gap:14px}
 .settings-menu .set-ico{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:grid;place-items:center;
- background:#111;color:#111111;border:1.5px solid #111111;line-height:0}
+ background:#111;color:#FFFFFF;border:1.5px solid #111111;line-height:0}
 .settings-menu .set-ico svg{width:20px;height:20px;display:block;margin:auto}
 .settings-menu .am-chev{font-size:22px;color:#404040;line-height:1}
 /* Preferences */
@@ -2878,14 +2878,14 @@ textarea{resize:none!important;box-sizing:border-box}
 #prefsForm>.btn{grid-column:1/-1;justify-self:start;min-width:210px;min-height:50px}
 .support-row{border:1.5px solid #E5E7EB;border-radius:18px;padding:16px;margin:18px 0 14px}
 .support-row .set-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
- background:#111;color:#111111;border:1.5px solid #111111;line-height:0}
+ background:#111;color:#FFFFFF;border:1.5px solid #111111;line-height:0}
 .support-row .set-ico svg{width:22px;height:22px;display:block;margin:auto}
 /* KYC */
 .kyc-card{position:relative;overflow:hidden}
 .kyc-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#111,#111111)}
 .kyc-head{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:15px}
 .kyc-head .pref-ico{width:52px!important;height:52px!important;flex-basis:52px!important;border-radius:16px;
- background:#111!important;color:#111111!important;border:1.5px solid #111111!important}
+ background:#111!important;color:#FFFFFF!important;border:1.5px solid #111111!important}
 .kyc-head .pref-ico svg{width:25px!important;height:25px!important}
 .kyc-head h3{font-size:19px;letter-spacing:-.02em;color:#111}
 .kyc-head .meta{font-size:13.5px;line-height:1.55;color:#3F3F3F}
@@ -2903,12 +2903,12 @@ textarea{resize:none!important;box-sizing:border-box}
 .file-drop-main{display:flex;align-items:center;gap:15px;padding:18px;cursor:pointer;min-height:86px}
 .file-drop-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .file-drop-ico{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;
- background:#111;color:#111111;border:1.5px solid #111111;box-shadow:0 10px 22px rgba(17,17,17,.22);line-height:0}
+ background:#111;color:#FFFFFF;border:1.5px solid #111111;box-shadow:0 10px 22px rgba(17,17,17,.22);line-height:0}
 .file-drop-ico svg{width:25px;height:25px;display:block;margin:auto}
 .file-drop-tx{flex:1;min-width:0;display:grid;gap:3px}
 .file-drop-tx strong{font-size:15.5px;color:#111;letter-spacing:-.01em}
 .file-drop-tx span{font-size:13px;line-height:1.45;color:#3F3F3F}
-.file-drop-btn{flex:none;padding:10px 18px;border-radius:999px;background:#111111;color:#111;
+.file-drop-btn{flex:none;padding:10px 18px;border-radius:999px;background:#111111;color:#FFFFFF;
  border:1.5px solid #111;font-size:13.5px;font-weight:800;box-shadow:0 6px 16px rgba(17,17,17,.4)}
 .file-list{display:grid;gap:9px;padding:0 14px 14px}
 .file-list[hidden]{display:none}
@@ -2939,16 +2939,16 @@ textarea{resize:none!important;box-sizing:border-box}
 }
 @media(prefers-reduced-motion:reduce){.file-drop{transition:none}.file-drop.drag-over{transform:none}}
 
-/* ===== Withdraw reflect note (brand-lime-77) ===== */
+/* ===== Withdraw reflect note (brand-lime-78) ===== */
 .withdraw-reflect-note{display:flex;align-items:center;gap:7px;color:#111111!important;font-weight:700;line-height:1.45}
 .withdraw-reflect-note svg{width:16px;height:16px;flex:0 0 auto;stroke:#525252;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #withdrawCard .withdraw-reflect-note{margin:12px 2px 0;background:#F3F4F6;border:1.5px solid #111111;border-radius:12px;padding:10px 12px}
 
-/* PULSE white-logo pill (brand-lime-77) */
+/* PULSE white-logo pill (brand-lime-78) */
 .side-logo img,.mobile-logo .logo-img{background:#fff;border:1.5px solid #111;border-radius:999px;padding:5px 12px;box-sizing:border-box;box-shadow:0 4px 14px rgba(17,17,17,.10)}
 
-/* ---- Campaign types: simple professional type flow (brand-lime-77) ---- */
-.type-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#111111;color:#111111;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
+/* ---- Campaign types: simple professional type flow (brand-lime-78) ---- */
+.type-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#111111;color:#FFFFFF;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
 .type-badge svg{width:13px;height:13px}
 .type-brief{margin:12px 0;padding:14px 16px;border:1.5px solid #E5E7EB;border-radius:16px;background:linear-gradient(120deg,#FFFFFF 55%,#F3F4F6);display:grid;gap:6px}
 .type-brief p{margin:0;color:#111111;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
@@ -2956,7 +2956,7 @@ textarea{resize:none!important;box-sizing:border-box}
 .type-fields{margin:4px 0 16px;padding:18px;border:1.5px solid #111111;border-radius:18px;background:#FFFFFF;box-shadow:0 14px 34px rgba(17,17,17,.07);display:grid;gap:14px}
 .type-fields:empty{display:none}
 .type-fields-head{display:flex;align-items:center;gap:12px}
-.type-fields-head>svg{width:40px;height:40px;padding:10px;border-radius:13px;background:#111111;color:#111111;flex:none}
+.type-fields-head>svg{width:40px;height:40px;padding:10px;border-radius:13px;background:#111111;color:#FFFFFF;flex:none}
 .type-fields-head strong{display:block;font-size:16px;color:#111111}
 .type-fields-head span{color:#64748B;font-size:13px}
 .type-fields .field label em,.ev-form .field label em{color:#525252;font-style:normal}
@@ -2988,7 +2988,7 @@ textarea{resize:none!important;box-sizing:border-box}
  .cselect-menu{max-height:min(280px,60dvh)}
 }
 
-/* ===== Button contrast final audit (brand-lime-77) =====
+/* ===== Button contrast final audit (brand-lime-78) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now lime background + black text with
    !important so no earlier/later sheet, inline class combo, visited
@@ -3002,7 +3002,7 @@ html body .cm-btn,html body .composer-post,html body .people-search-btn,
 html body .dpick-foot-btn,html body .topup-preset.active,html body .readall,
 html body .pulse-links a,html body .links a,html body .file-drop-btn,
 html body input[type="submit"],html body input[type="button"]{
-  background:#111111!important;color:#111111!important;
+  background:#111111!important;color:#FFFFFF!important;
   border:1.5px solid #111111!important;text-decoration:none!important;
   opacity:1!important;text-shadow:none!important}
 html body .btn *,html body a.btn *,html body button.btn *,
@@ -3014,7 +3014,7 @@ html body .btn:hover,html body .btn.dark:hover,html body a.btn:hover,
 html body .btn-primary:hover,html body .btn-join:hover,html body .btn-cta:hover,
 html body .pulse-links a:hover,html body .links a:hover,
 html body .topup-submit:hover:not(:disabled),html body .dpick-foot-btn:hover{
-  background:#111111!important;color:#111111!important;border-color:#111111!important}
+  background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
 html body .btn:visited,html body a.btn:visited,html body .pulse-links a:visited,
 html body .links a:visited{color:#111111!important}
 html body .btn:disabled,html body button.btn:disabled,html body .btn[disabled]{
@@ -3024,19 +3024,19 @@ html body .btn.ghost,html body .btn-secondary,html body .btn2{
 html body .btn.ghost:hover,html body .btn-secondary:hover,html body .btn2:hover{
   background:#F3F4F6!important;color:#111111!important}
 html body .btn.soft{background:#F3F4F6!important;color:#111111!important;border:1.5px solid #525252!important}
-html body .btn.hero-ghost{background:#111111!important;color:#111111!important;border:1.5px solid #111111!important}
+html body .btn.hero-ghost{background:#111111!important;color:#FFFFFF!important;border:1.5px solid #111111!important}
 html body .btn.hero-ghost *{color:#111111!important}
-html body .btn.hero-ghost:hover{background:#111111!important;color:#111111!important}
+html body .btn.hero-ghost:hover{background:#111111!important;color:#FFFFFF!important}
 html body .btn.hero-ghost:hover *{color:#111111!important}
 
-/* Topbar auth visibility (brand-lime-77): Google/Log in only logged out.
+/* Topbar auth visibility (brand-lime-78): Google/Log in only logged out.
    Root cause: a later .topactions .btn.top-google display:inline-flex!important
    beat the earlier [hidden] rule, so Google stayed visible when logged in. */
 html body .topactions #topGoogle[hidden],html body .topactions #topLogin[hidden],
 html body .topactions .btn.top-google[hidden],html body .topactions .btn.top-login[hidden],
 html body #topAvatar[hidden],html body #topChev[hidden]{display:none!important}
 
-/* Survey poll (brand-lime-77) */
+/* Survey poll (brand-lime-78) */
 .survey-poll{display:grid;gap:10px}
 .survey-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid #E5E7EB;border-radius:16px;background:#FFFFFF;font-weight:700;color:#111111;cursor:pointer}
 .survey-opt input{position:absolute;opacity:0;pointer-events:none}
@@ -3049,11 +3049,11 @@ html body #topAvatar[hidden],html body #topChev[hidden]{display:none!important}
 .survey-bar i{display:block;height:100%;border-radius:999px;background:#111111;border-right:2px solid #111111}
 @media(max-width:560px){.survey-bar-row{grid-template-columns:1fr 44px 28px}.survey-bar{grid-column:1/-1;order:4}}
 
-/* Dropdown portal anchor (brand-lime-77): portaled to body, fixed to anchor */
+/* Dropdown portal anchor (brand-lime-78): portaled to body, fixed to anchor */
 body>.cselect-menu,body>.dpick-pop{position:fixed!important;z-index:9999!important;transform:none!important;right:auto!important}
 body>.cselect-menu[hidden],body>.dpick-pop[hidden]{display:none!important}
 
-/* ===== Badge contrast final audit (brand-lime-77) =====
+/* ===== Badge contrast final audit (brand-lime-78) =====
    Screenshot bug: Free "Current plan" pill was a black bar with no word.
    Root cause: .plan-option span{color:#111111} (0,1,1) outranked
    .plan-current-tag{color:#111111} (0,1,0), so black text sat on the
@@ -3062,11 +3062,11 @@ body>.cselect-menu[hidden],body>.dpick-pop[hidden]{display:none!important}
    parent span/h3/card rule can hide a badge word again. */
 html body .plan-current-tag,html body .plan-option .plan-current-tag,
 html body .card.locked-card .plan-option .plan-current-tag{
-  background:#111111!important;color:#111111!important;
+  background:#111111!important;color:#FFFFFF!important;
   border:1.5px solid #111111!important;opacity:1!important;text-shadow:none!important}
 html body .pro-badge,html body .plan-option .pro-badge,
 html body .card.locked-card .plan-option .pro-badge{
-  background:#111111!important;color:#111111!important;border:1.5px solid #111111!important}
+  background:#111111!important;color:#FFFFFF!important;border:1.5px solid #111111!important}
 html body .pro-badge svg,html body .plan-current-tag svg{
   color:#111111!important;stroke:#111111!important}
 /* Black badges keep lime words. */
@@ -3074,7 +3074,7 @@ html body .type-badge,html body .sidebar .navitem.active .nav-badge,
 html body .admin-chip.approved,html body .admin-chip.completed,
 html body .admin-chip.paid,html body .admin-chip.verified,
 html body .admin-chip.active,html body .admin-chip.resolved{
-  background:#111111!important;color:#111111!important;border:1.5px solid #111111!important}
+  background:#111111!important;color:#FFFFFF!important;border:1.5px solid #111111!important}
 html body .type-badge svg{color:#111111!important;stroke:#111111!important}
 /* Light badges keep black words; count badges lime/black. */
 html body .admin-chip,html body .chip,html body .flair,html body .tag,
@@ -3082,28 +3082,28 @@ html body .invite-pending{
   background:#F3F4F6!important;color:#111111!important;border:1.5px solid #525252!important}
 html body .admin-chip.pending,html body .admin-chip.in-review,
 html body .admin-chip.open{
-  background:#111111!important;color:#111111!important;border-color:#111111!important}
+  background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
 html body .admin-chip.rejected,html body .admin-chip.failed,
 html body .admin-chip.removed,html body .admin-chip.suspended,
 html body .admin-chip.closed{
   background:#FFFFFF!important;color:#111111!important;border-color:#111111!important}
 html body .badge,html body .sidebar .nav-badge,html body .topactions .badge{
-  background:#111111!important;color:#111111!important;border:1.5px solid #111111!important}
+  background:#111111!important;color:#FFFFFF!important;border:1.5px solid #111111!important}
 html body .msg-badge{color:#FFFFFF!important}
 html body .tx-status{color:#404040!important}
 
-/* Field question builder (brand-lime-77): dynamic questions, 4 options each */
+/* Field question builder (brand-lime-78): dynamic questions, 4 options each */
 .fq-intro{margin:0 0 12px}
 .fq-list{display:grid;gap:14px}
 .fq-card{border:1.5px solid #111111;border-radius:18px;background:#F3F4F6;padding:16px;display:grid;gap:12px;box-shadow:0 10px 24px rgba(17,17,17,.06)}
 .fq-head{display:flex;align-items:center;gap:10px}
-.fq-num{flex:none;width:30px;height:30px;border-radius:50%;background:#111111;border:2px solid #111111;color:#111111;font-weight:850;display:grid;place-items:center}
+.fq-num{flex:none;width:30px;height:30px;border-radius:50%;background:#111111;border:2px solid #111111;color:#FFFFFF;font-weight:850;display:grid;place-items:center}
 .fq-head strong{color:#111111;font-size:16px}
 .fq-remove{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1.5px solid #111111;background:#FFFFFF;color:#111111;font-weight:750;font-size:13px;padding:7px 12px;border-radius:999px;cursor:pointer}
 .fq-remove:hover{background:#F3F4F6}
 .fq-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fq-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
-.fq-add{display:inline-flex;align-items:center;gap:7px;border:2px dashed #111111;background:#111111;color:#111111;font-weight:850;font-size:14px;padding:11px 18px;border-radius:999px;cursor:pointer}
+.fq-add{display:inline-flex;align-items:center;gap:7px;border:2px dashed #111111;background:#111111;color:#FFFFFF;font-weight:850;font-size:14px;padding:11px 18px;border-radius:999px;cursor:pointer}
 .fq-add:hover:not(:disabled){background:#F3F4F6}
 .fq-add:disabled{opacity:.45;cursor:not-allowed}
 .fq-hint{color:#64748B;font-size:13px;font-weight:650}
@@ -3111,7 +3111,7 @@ html body .tx-status{color:#404040!important}
 .field-result-q .meta{margin:0 0 2px;color:#111111}
 @media(max-width:640px){.fq-options{grid-template-columns:1fr}.fq-card{padding:14px 12px}.fq-actions{align-items:flex-start;flex-direction:column;gap:8px}}
 
-/* ===== Leaderboard clean premium rows (brand-lime-77) =====
+/* ===== Leaderboard clean premium rows (brand-lime-78) =====
    Root cause of the mess: a later generic card rule repainted the
    dark rank-1 row with a light background while its name/chips stayed
    white (invisible), and CHAMPION/RUNNER-UP clipped inside the narrow
@@ -3150,9 +3150,9 @@ html body .rank-identity .namelink{color:#111111!important;font-size:16.5px;font
   max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .rank-identity .namelink:hover{color:#404040!important}
 html body .rank-title{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;
-  background:#111111;color:#111111;font-size:10.5px;font-weight:850;letter-spacing:.06em;
+  background:#111111;color:#FFFFFF;font-size:10.5px;font-weight:850;letter-spacing:.06em;
   text-transform:uppercase;line-height:1;white-space:nowrap}
-html body .rank-you{background:#111111;color:#111111;border:1.5px solid #111111}
+html body .rank-you{background:#111111;color:#FFFFFF;border:1.5px solid #111111}
 html body .rank-meta{display:flex;flex-wrap:wrap;gap:6px}
 html body .rank-meta span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;
   border-radius:999px;background:#F3F4F6!important;border:1px solid #737373!important;
@@ -3163,7 +3163,7 @@ html body .rank-score-panel{padding:12px 14px;border-radius:16px;background:#F3F
 html body .rank-top-1 .rank-score-panel{background:#FFFFFF!important;border-color:#111111}
 html body .rank-score-label{color:#404040}
 html body .rank-score-value{color:#111111}
-html body .rank-building-chip{background:#111111;color:#111111}
+html body .rank-building-chip{background:#111111;color:#FFFFFF}
 html body .rank-score-panel.building small{color:#333333;font-weight:650}
 html body .rank-score-track{height:6px;background:#E1EFB8;box-shadow:none}
 html body .rank-score-track.building-track i{background:#111111}
@@ -3201,7 +3201,7 @@ html body .plan-price small{font:700 15px Inter,sans-serif;letter-spacing:0;colo
 html body .plan-option.pro .plan-price{color:#111111!important}
 @media(max-width:560px){html body .plan-price{font-size:30px}}
 
-/* ===== Hub join requests + leaderboard rank-1 visibility (brand-lime-77) =====
+/* ===== Hub join requests + leaderboard rank-1 visibility (brand-lime-78) =====
    Rank-1 name/chips must stay black on the light card: pin with the
    highest specificity in the sheet and !important, medal never clips. */
 .hub-request-list{margin-bottom:18px}
@@ -3218,9 +3218,9 @@ html body .leaderboard-list .rank-row .rank-meta span{background:#F3F4F6!importa
 html body .leaderboard-list .rank-row .rank-meta svg{color:#404040!important;stroke:#404040!important}
 html body .leaderboard-list .rank-medal{overflow:visible!important;white-space:nowrap;flex:none}
 html body .leaderboard-list .rank-medal small{display:none!important}
-html body .leaderboard-list .rank-title{background:#111111!important;color:#111111!important;white-space:nowrap;flex:none}
+html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFFFF!important;white-space:nowrap;flex:none}
 
-/* Share inside PULSE Messages (brand-lime-77) */
+/* Share inside PULSE Messages (brand-lime-78) */
 .share-sheet .share-preview{display:flex;gap:12px;align-items:center;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:16px;padding:12px 14px;margin:4px 0 14px}
 .share-sheet .share-preview .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
 .share-sheet .share-preview strong{color:#111111;font-size:15px;line-height:1.3}
@@ -3236,7 +3236,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .msg-post-card{display:flex;gap:12px;align-items:stretch;text-align:left;width:100%;max-width:340px;background:#FFFFFF;border:1.5px solid #D1D5DB;border-radius:16px;padding:10px;cursor:pointer;font:inherit}
 .msg-post-card:hover{border-color:#111111;background:#F3F4F6}
 .msg-post-card img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none}
-.msg-post-card .msg-post-ico{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;background:#111111;color:#111111;flex:none}
+.msg-post-card .msg-post-ico{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;background:#111111;color:#FFFFFF;flex:none}
 .msg-post-card .msg-post-ico svg{width:26px;height:26px}
 .msg-post-card .grow{display:flex;flex-direction:column;gap:3px;min-width:0}
 .msg-post-card small{display:flex;align-items:center;gap:5px;color:#404040;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.02em}
@@ -3247,18 +3247,18 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .post-flash{outline:3px solid #111111;outline-offset:3px;transition:outline-color .4s}
 @media (max-width:560px){.share-sheet .share-actions .btn{flex:1}.msg-post-card{max-width:100%}}
 
-/* GG ID chip (brand-lime-77) */
-.gg-id-chip{display:inline-flex;align-items:center;background:#111111;color:#111111;border:1.5px solid #111111;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:.06em;white-space:nowrap;vertical-align:2px;cursor:pointer;font-family:inherit}.gg-id-chip:hover{background:#111111;color:#111111}.gg-id-chip:focus-visible{outline:3px solid #111111;outline-offset:2px}.sub-profile-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 8px}.sub-profile-wrap .sub-profile{margin:0}
+/* GG ID chip (brand-lime-78) */
+.gg-id-chip{display:inline-flex;align-items:center;background:#111111;color:#FFFFFF;border:1.5px solid #111111;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:.06em;white-space:nowrap;vertical-align:2px;cursor:pointer;font-family:inherit}.gg-id-chip:hover{background:#111111;color:#FFFFFF}.gg-id-chip:focus-visible{outline:3px solid #111111;outline-offset:2px}.sub-profile-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 8px}.sub-profile-wrap .sub-profile{margin:0}
 .profile-meta .gg-id-chip{color:#111111}
 
-/* Auto-linked URLs: lime highlight, black readable text (brand-lime-77) */
-.text-link{background:#111111;color:#111111!important;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;border-radius:4px;padding:0 3px;word-break:break-all}
-.text-link:hover{background:#111111;color:#111111!important}
+/* Auto-linked URLs: lime highlight, black readable text (brand-lime-78) */
+.text-link{background:#111111;color:#FFFFFF!important;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;border-radius:4px;padding:0 3px;word-break:break-all}
+.text-link:hover{background:#111111;color:#FFFFFF!important}
 
 #toast.toast-error{background:#B91C1C;color:#FFFFFF;border:2px solid #111111}
 .ev-error{outline:2px solid #E5484D;outline-offset:3px;border-radius:16px}
 
-/* Submission contributor profile (brand-lime-77) */
+/* Submission contributor profile (brand-lime-78) */
 .sub-profile{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;margin:10px 0 8px;padding:8px 14px 8px 8px;border:1.5px solid #111111;border-radius:999px;background:#F3F4F6;color:#111111;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .sub-profile:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(17,17,17,.14)}
 .sub-profile:focus-visible{outline:3px solid #111111;outline-offset:2px}
@@ -3270,7 +3270,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .sub-meta{margin:4px 0 10px}
 @media(max-width:560px){.sub-profile{width:100%;border-radius:18px}.sub-profile-copy strong{white-space:normal}}
 
-/* My Missions card alignment (brand-lime-77) */
+/* My Missions card alignment (brand-lime-78) */
 .my-missions-list{display:grid;gap:14px}
 .my-mission-card{align-items:stretch;padding:20px 22px}
 .my-mission-body{display:grid;gap:10px;min-width:0;width:100%}
@@ -3290,7 +3290,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .my-mission-actions:empty{display:none}
 @media(max-width:560px){.my-mission-card{padding:16px}.my-mission-head{gap:10px}.my-mission-head h3{font-size:17px}.my-mission-actions .btn{flex:1}}
 
-/* Mission cards best design/alignment (brand-lime-77) */
+/* Mission cards best design/alignment (brand-lime-78) */
 .mission-card2{display:grid;grid-template-columns:64px minmax(0,1fr) 168px;gap:18px;align-items:start;padding:20px 22px}
 .mission-card2 .mission-thumb{width:64px;height:64px;border-radius:18px}
 .mission-body{display:grid;gap:6px;min-width:0}
@@ -3301,7 +3301,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .mission-chip{display:inline-flex;align-items:center;gap:5px;background:#F3F4F6;border:1px solid #9CA3AF;color:#304000;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
 .mission-chip svg{width:13px;height:13px;flex:none}
 .mission-side{display:grid;gap:8px;justify-items:stretch;text-align:center}
-.mission-card2 .mission-reward{background:#111111;color:#111111;border-radius:16px;padding:10px 12px;font-size:24px;font-weight:850;line-height:1.1}
+.mission-card2 .mission-reward{background:#111111;color:#FFFFFF;border-radius:16px;padding:10px 12px;font-size:24px;font-weight:850;line-height:1.1}
 .mission-slots{color:#64748B;font-size:12.5px;font-weight:700}
 .mission-actions{display:grid;gap:8px}
 .mission-actions .btn{width:100%;justify-content:center;min-height:40px}
@@ -3313,11 +3313,11 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .mission-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}
 .mission-actions .btn:only-child{grid-column:1/-1}}
 
-/* Evidence lightbox preview (brand-lime-77) */
+/* Evidence lightbox preview (brand-lime-78) */
 .ev-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
 .ev-file{display:flex;align-items:center;gap:12px;text-align:left;background:#F3F4F6;border:1px solid #9CA3AF;border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;color:#111111;transition:border-color .15s,background .15s}
 .ev-file:hover{background:#EDFFB3;border-color:#111111}
-.ev-file-ico{flex:none;width:42px;height:42px;display:grid;place-items:center;background:#111111;color:#111111;border-radius:12px}
+.ev-file-ico{flex:none;width:42px;height:42px;display:grid;place-items:center;background:#111111;color:#FFFFFF;border-radius:12px}
 .ev-file-ico svg{width:20px;height:20px}
 .ev-file-tx{display:grid;gap:1px;min-width:0}
 .ev-file-tx strong{font-size:14px}
@@ -3339,10 +3339,10 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .ev-download{margin-inline:auto}
 @media(max-width:560px){.ev-files{grid-template-columns:1fr}.ev-lightbox-actions .btn{flex:1;justify-content:center}.ev-download{margin-inline:0}}
 
-/* brand-lime-77: custom confirm popup + campaign cover */
+/* brand-lime-78: custom confirm popup + campaign cover */
 .pulse-confirm-back{position:fixed;inset:0;z-index:9998;background:rgba(17,17,17,.58);backdrop-filter:blur(5px);display:grid;place-items:center;padding:18px}
 .pulse-confirm{background:#fff;width:min(420px,100%);border-radius:24px;padding:26px;text-align:center;box-shadow:0 28px 70px rgba(17,17,17,.30)}
-.pulse-confirm-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#111111;color:#111111;margin-bottom:12px}
+.pulse-confirm-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#111111;color:#FFFFFF;margin-bottom:12px}
 .pulse-confirm-ic svg{width:26px;height:26px}
 .pulse-confirm h3{margin:0 0 8px;font:800 22px Inter,sans-serif;color:#111111}
 .pulse-confirm p{margin:0 0 18px;color:#64748B;line-height:1.55}
@@ -3354,7 +3354,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .mission-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .mission-detail-cover{width:100%;max-height:240px;object-fit:cover;border-radius:18px;margin-bottom:16px;display:block}
 
-/* Campaign analytics mobile alignment (brand-lime-77) */
+/* Campaign analytics mobile alignment (brand-lime-78) */
 .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0!important}
 .analytics-stat{min-width:0;padding:14px}
 .analytics-stat span{display:block;overflow-wrap:anywhere}
@@ -3363,7 +3363,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .modal .survey-bar-row span:first-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){.analytics-grid{gap:10px}.analytics-stat{padding:12px}.analytics-stat strong{font-size:18px}}
 
-/* Premium campaign/report cards (brand-lime-77) */
+/* Premium campaign/report cards (brand-lime-78) */
 .camp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
 .camp-card{background:#fff;border:1.5px solid #111;border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 #111111;display:flex;flex-direction:column;min-width:0}
 .camp-cover{position:relative;height:150px;background:linear-gradient(135deg,#111 0%,#151D00 55%,#111111 140%);overflow:hidden}
@@ -3373,7 +3373,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .camp-cover-icon svg{width:54px;height:54px}
 .camp-chip{position:absolute;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1.5px solid #111;background:#fff;color:#111;font-size:12px;font-weight:800;max-width:calc(100% - 24px)}
 .camp-chip i{width:8px;height:8px;border-radius:50%;background:#111;flex:none}
-.camp-chip.live{background:#111111}.camp-chip.pending{background:#F3F4F6}.camp-chip.closed{background:#111;color:#111111}
+.camp-chip.live{background:#111111}.camp-chip.pending{background:#F3F4F6}.camp-chip.closed{background:#111;color:#FFFFFF}
 .camp-chip:first-of-type{left:12px}.camp-chip.type{right:12px;background:#111;color:#fff}
 .camp-body{padding:16px;display:grid;gap:12px;flex:1}
 .camp-body h3{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
@@ -3391,7 +3391,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#1111
 .biz-panel{border:1.5px solid #111!important;border-radius:20px!important;box-shadow:5px 5px 0 #EBFFB3}
 @media(max-width:560px){.camp-grid{grid-template-columns:minmax(0,1fr);padding:0 12px}.camp-card{box-shadow:4px 4px 0 #111111}.camp-cover{height:132px}.camp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.camp-actions .btn{flex-basis:calc(50% - 4px)}}
 
-/* Mobile 360-430 full alignment/overflow guard (brand-lime-77) */
+/* Mobile 360-430 full alignment/overflow guard (brand-lime-78) */
 html,body{overflow-x:clip}
 *,*::before,*::after{box-sizing:border-box}
 img,video,svg{max-width:100%}
@@ -3418,7 +3418,7 @@ table{display:block;overflow-x:auto}
 }
 @media(max-width:360px){.stats-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 10px}.camp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* brand-lime-77 live QA: <=1100 sidebar collapse, stat truncate, hub/search */
+/* brand-lime-78 live QA: <=1100 sidebar collapse, stat truncate, hub/search */
 @media(max-width:1100px) and (min-width:761px){
   .sidebar{width:82px!important;padding:20px 10px!important;overflow-x:hidden}
   .mainwrap{margin-left:82px!important}
@@ -3436,13 +3436,13 @@ table{display:block;overflow-x:auto}
 .stat-top{min-width:0}.stat-label{min-width:0}
 .hub-handle{margin:0 0 2px;font-size:13px;font-weight:800;color:#476100;letter-spacing:.02em}
 .comm-banner h2{overflow-wrap:anywhere}
-.chip-joined{background:#111!important;color:#111111!important}
+.chip-joined{background:#111!important;color:#FFFFFF!important}
 .composer-login-note{margin:10px 4px 0}
 .comment-login{align-items:center}
 .post-highlight{outline:3px solid #111111;outline-offset:2px;transition:outline-color .3s}
 .live-group{padding:8px 12px 4px;font-size:11px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#64748B}
 
-/* ===== brand-lime-77: mobile premium + live QA ===== */
+/* ===== brand-lime-78: mobile premium + live QA ===== */
 /* Stat labels wrap, never truncate (desktop + mobile + dashboard/reports) */
 .stat-label,.stat strong,.stat-sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 .stat-top{padding-right:0!important;align-items:flex-start}
@@ -3490,7 +3490,7 @@ body.auth-pending #sideProfile .side-login{visibility:hidden!important}
   .bottomnav button svg{width:23px;height:23px}
   .bottomnav button.active{background:transparent!important;color:#111!important}
   .bottomnav button.active svg{background:#111111;border-radius:999px;padding:2px 12px;width:auto;height:26px}
-  .bottomnav button[data-create-menu]{width:52px!important;height:52px!important;margin:-18px auto 0!important;justify-self:center;background:#111!important;color:#111111!important;border:2px solid #111111;box-shadow:0 10px 24px rgba(17,17,17,.25)!important}
+  .bottomnav button[data-create-menu]{width:52px!important;height:52px!important;margin:-18px auto 0!important;justify-self:center;background:#111!important;color:#FFFFFF!important;border:2px solid #111111;box-shadow:0 10px 24px rgba(17,17,17,.25)!important}
   .bottomnav .badge{position:absolute;top:-2px;right:calc(50% - 22px);z-index:2}
   .page-head h1{font-size:25px!important;line-height:1.2}
   .post,.card,.row-card{border-radius:18px!important}
@@ -3509,7 +3509,7 @@ body.auth-pending #sideProfile .side-login{visibility:hidden!important}
   .stat{padding:12px!important}.stat strong{font-size:22px!important}
 }
 
-/* ===== brand-lime-77: live bug specificity lock ===== */
+/* ===== brand-lime-78: live bug specificity lock ===== */
 html body #app .card,html body #app .post,html body #app .row-card,html body #app .stat,html body #app .mini-card,html body #app .profile-card,html body #app .composer,html body #rightRail section{animation:none!important;opacity:1!important;transform:none}
 html body #app .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #app .stat{min-width:0!important;overflow:visible!important}
@@ -3524,7 +3524,7 @@ html body #app .comm-banner .chip{background:#F3F4F6!important;color:#111111!imp
 html body #app .camp-stat span,html body #app .camp-stat strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
 @media(max-width:760px){html body #app .comm-banner{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important}html body #app .comm-banner .stack{grid-column:1/-1!important}}
 
-/* ===== brand-lime-77 mobile premium: every tab ===== */
+/* ===== brand-lime-78 mobile premium: every tab ===== */
 @media(max-width:760px){
  html body{background:#FAFAFA!important}
  html body .topbar{padding:10px 14px!important;box-shadow:0 8px 28px rgba(17,17,17,.07)}
@@ -3559,12 +3559,12 @@ html body #app .camp-stat span,html body #app .camp-stat strong{white-space:norm
 }
 @media(max-width:380px){html body .shell{padding-left:10px!important;padding-right:10px!important}html body .hero-slide{padding:20px 16px 44px!important}html body #app .stat{padding:13px!important}}
 
-/* ===== brand-lime-77: mobile Business nav + profile menu ===== */
+/* ===== brand-lime-78: mobile Business nav + profile menu ===== */
 .profile-business-menu{margin:14px 0;padding:18px}
 .profile-business-head{display:flex;align-items:center;gap:14px}
 .profile-business-head h3{margin:0 0 4px;font-size:20px}
 .profile-business-head p{margin:0;color:var(--muted);line-height:1.45}
-.profile-business-ico{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:16px;background:#111;color:#111111}
+.profile-business-ico{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:16px;background:#111;color:#FFFFFF}
 .profile-business-ico svg{width:24px;height:24px}
 .profile-business-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
 .profile-business-grid button{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:1px solid #E5E7EB;border-radius:16px;background:#FCFFF4;color:#111;font:inherit;font-weight:750;text-align:left;cursor:pointer}
@@ -3617,7 +3617,7 @@ html body #app .analytics-stat strong{font-size:19px!important}
 .msg-reaction-btn svg,.msg-reaction-chip svg{fill:#111111!important;fill-opacity:.55!important;stroke:#111111!important}
 .msg-reaction-btn span,.msg-reaction-chip b{color:#111111!important}
 .msg-reaction-btn:hover{background:#111111!important;border-color:#111111!important}
-.msg-reaction-btn.mine,.msg-reaction-chip.mine{background:#111111!important;border-color:#111111!important;color:#111111!important}
+.msg-reaction-btn.mine,.msg-reaction-chip.mine{background:#111111!important;border-color:#111111!important;color:#FFFFFF!important}
 .msg-reaction-btn.mine svg,.msg-reaction-chip.mine svg{fill:#111111!important;fill-opacity:1!important;stroke:#111111!important}
 .msg-reaction-btn.mine span,.msg-reaction-chip.mine b{color:#111111!important}
 .msg-reaction-btn:focus-visible{outline:3px solid #111111!important;outline-offset:2px}
@@ -3628,14 +3628,14 @@ html body #app .analytics-stat strong{font-size:19px!important}
 #toast{transition:none!important}
 .post-highlight{transition:none!important}
 /* Mission unavailable + identity placeholder */
-.mission-unavailable{background:#111111!important;color:#111111!important;border:1px solid #111111}
+.mission-unavailable{background:#111111!important;color:#FFFFFF!important;border:1px solid #111111}
 .mission-unavailable svg{color:#111111}
 .mission-unavailable-note{display:flex;gap:8px;align-items:center;background:#F3F4F6;border:1px solid #111111;border-radius:12px;padding:10px 12px;color:#111111;font-weight:650}
 .mission-unavailable-note svg{width:17px;height:17px;flex:none}
 .identity-skel{display:block;width:100%;height:100%;min-width:20px;min-height:20px;border-radius:50%;background:#F3F4F6;border:1.5px solid #111111}
 .side-profile.identity-loading{cursor:default}
 
-/* ===== brand-lime-77: stat/sidebar/fade final lock ===== */
+/* ===== brand-lime-78: stat/sidebar/fade final lock ===== */
 /* Desktop stats: one compact row of 4, never oversized 2x2 blocks. */
 @media(min-width:1101px){
   html body #app .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
@@ -3665,22 +3665,22 @@ html body #app .hero-carousel,html body #app .page-head,html body #app .section-
 html body #app .feed-tabs,html body #app .tabs,html body #rightRail section,html body #rightRail .profile-card,
 html body #rightRail .mini-card{animation:none!important;opacity:1!important}
 
-/* ===== brand-lime-77: saved state is unmistakably lime ===== */
+/* ===== brand-lime-78: saved state is unmistakably lime ===== */
 html body #app .post-actions .act.saved,
 html body #app .save-toggle.saved{
-  background:#111111!important;color:#111111!important;
+  background:#111111!important;color:#FFFFFF!important;
   border:1.5px solid #111111!important;
   box-shadow:0 6px 16px rgba(17,17,17,.38)!important}
 html body #app .post-actions .act.saved:hover,
 html body #app .save-toggle.saved:hover{
-  background:#111111!important;color:#111111!important}
+  background:#111111!important;color:#FFFFFF!important}
 html body #app .post-actions .act.saved svg,
 html body #app .save-toggle.saved svg{
   fill:#111111!important;stroke:#111111!important;color:#111111!important}
-html body #app .menu button.saved{background:#111111!important;color:#111111!important;font-weight:800}
+html body #app .menu button.saved{background:#111111!important;color:#FFFFFF!important;font-weight:800}
 html body #app .menu button.saved svg{fill:#111111!important;stroke:#111111!important}
 
-/* ===== brand-lime-77: money/hub/sidebar/stat/fade lock ===== */
+/* ===== brand-lime-78: money/hub/sidebar/stat/fade lock ===== */
 /* Sidebar: profile is in normal flow (never sticky over Settings/nav);
    the whole column scrolls and every item stays reachable. */
 @media(min-width:761px){
@@ -3717,7 +3717,7 @@ html body #app .pl-dots i{animation:plDot 1.2s ease-in-out infinite!important}
 html body #app .sk-line,html body #app .sk-avatar,html body #app .sk-cover,html body #app .sk-media,
 html body #app .sk-pill,html body #app .sk-stat,html body #app .sk-statcard{animation:skShimmer 1.35s linear infinite!important}
 
-/* ===== brand-lime-77: hub buttons, sidebar submenu, reload flash ===== */
+/* ===== brand-lime-78: hub buttons, sidebar submenu, reload flash ===== */
 /* Hub banner actions: one wrapping row, never a narrow stacked column. */
 html body #app .comm-banner .hub-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;flex:none!important;max-width:100%}
 html body #app .comm-banner .hub-actions .btn{width:auto!important;flex:0 1 auto!important;white-space:nowrap}
@@ -3736,7 +3736,7 @@ body.auth-pending .topactions #topAvatar,body.auth-pending .topactions #topChev{
   html body .sidebar .biz-subitem{display:flex!important;align-items:center!important;gap:6px!important;min-height:34px!important;padding:6px 8px!important;border-radius:9px!important;color:#111111!important;font-size:12.5px!important;font-weight:650!important;text-align:left!important;white-space:normal!important;line-height:1.15}
   html body .sidebar .biz-subitem svg{width:15px!important;height:15px!important;flex:none;color:#111111!important}
   html body .sidebar .biz-subitem:hover{background:#F3F4F6!important;color:#111111!important}
-  html body .sidebar .biz-subitem.active{background:#111111!important;color:#111111!important;font-weight:850!important}
+  html body .sidebar .biz-subitem.active{background:#111111!important;color:#FFFFFF!important;font-weight:850!important}
   html body .sidebar #sideProfile{position:static!important;flex:none!important;margin-top:12px!important}
   html body .sidebar .create-mission,html body .sidebar .seo-links{flex:none!important}
 }
@@ -3746,7 +3746,7 @@ body.auth-pending .topactions #topAvatar,body.auth-pending .topactions #topChev{
   html body .sidebar .biz-subitem svg{width:19px!important;height:19px!important}
 }
 
-/* brand-lime-77 business/earn fixes */
+/* brand-lime-78 business/earn fixes */
 html body #app .biz-sub{grid-template-columns:1fr!important}
 html body .biz-subitem{min-width:0;white-space:normal;overflow-wrap:anywhere}
 html body .cat-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -3765,7 +3765,7 @@ body.auth-pending .topbar .top-actions,body.auth-pending #topAvatar,body.auth-pe
 .msg-ticks{opacity:.75}.msg-ticks.read{color:#111111;opacity:1}
 .msg-seen{display:block;text-align:right;font-size:11px;font-weight:600;color:#64748B;margin-top:3px}
 
-/* brand-lime-77 final sidebar lock: single column, no wrap/clip */
+/* brand-lime-78 final sidebar lock: single column, no wrap/clip */
 @media(min-width:1101px){
  html body .sidebar .biz-sub{display:grid!important;grid-template-columns:1fr!important;gap:2px!important;margin:4px 0 8px 10px!important;padding-left:10px!important}
  html body .sidebar .biz-subitem{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;min-height:36px!important}
@@ -3794,7 +3794,7 @@ body.auth-pending .topbar .top-actions,body.auth-pending #topAvatar,body.auth-pe
  html body #app .team-row .row-actions .btn{flex:1}
 }
 
-/* ===== Leaderboard rail rank + profile photo (brand-lime-77) =====
+/* ===== Leaderboard rail rank + profile photo (brand-lime-78) =====
    Root causes: backend sends profile photo as `avatar`, rail read only
    `avatar_url` (initial letter always); generic `.suggest span` display:block
    beat `.rail-rank-num` display:grid, so numbers sat top-left and clipped.
@@ -3809,9 +3809,9 @@ html body .avatar{position:relative}
 html body .avatar .avatar-initial{display:grid;place-items:center;width:100%;height:100%;line-height:1}
 html body .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 
-/* ===== Electric lime rebrand contrast (brand-lime-77) =====
+/* ===== Electric lime rebrand contrast (brand-lime-78) =====
    #111111 carries black text only (15.7:1); white on lime is 1.2:1. */
-html body ::selection{background:#111111;color:#111111}
+html body ::selection{background:#111111;color:#FFFFFF}
 html body .badge,html body .bubble.mine,html body .sidebar .navitem.active,
 html body .sidebar .nav-badge,html body .topactions .badge,html body .biz-subitem.active,
 html body .cat-chips button.active,html body .cat-chips button:hover,
@@ -3824,10 +3824,10 @@ html body .bottomnav button[data-go="create"],html body .bottomnav button[data-c
 html body .grad-a,html body .grad-b,html body .grad-c,html body .grad-d,html body .grad-e,
 html body .statico,html body .ntf-ico,html body .camp-head-icon,html body .poll-head-icon,
 html body .shield-badge,html body .cm-icon,html body .msg-send,html body .rank-top .rank-num,
-html body .your-pos-badge{background:linear-gradient(145deg,#111111,#404040)!important;color:#111111!important}
+html body .your-pos-badge{background:linear-gradient(145deg,#111111,#404040)!important;color:#FFFFFF!important}
 html body .comment-like.liked{color:#404040}
 
-/* ===== brand-lime-77: electric lime ONLY where it earns attention =====
+/* ===== brand-lime-78: electric lime ONLY where it earns attention =====
    Lime (#BFFF00) is reserved for: hero card, active tab/nav switch, logo,
    like/upvote, and the primary CTAs (Create, View Profile, Post, Add money,
    Withdraw (UPI), Earn more, Join, Create hub, Post question, Browse paid
@@ -3904,7 +3904,7 @@ html body .composer-post:hover,html body .wallet-add-btn:hover,
 html body .wallet-withdraw-btn:hover,html body .wallet-earn-btn:hover,
 html body [data-create-community]:hover,html body [data-upgrade]:hover,
 html body [data-subscription="pro"]:hover{filter:brightness(.96)}
-/* brand-lime-77 neutral button/badge contrast (generic buttons are black/white) */
+/* brand-lime-78 neutral button/badge contrast (generic buttons are black/white) */
 html body .btn,html body .btn.dark,html body a.btn,html body button.btn{background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
 html body .btn *,html body a.btn *,html body button.btn *{color:inherit!important}
 html body .btn:hover,html body .btn.dark:hover{background:#262626!important;color:#FFFFFF!important}
@@ -3922,7 +3922,7 @@ html body .cselect-opt.selected{background:#F5F5F5!important;color:#111111!impor
 html body .cselect.open .cselect-btn{border-color:#111111!important;box-shadow:0 0 0 3px #E5E5E5!important}
 html body .plan-option.current{border-color:#111111!important;box-shadow:0 0 0 3px #E5E5E5!important}
 html body .profile-tabs button.active{color:#111111!important;box-shadow:inset 0 -3px #BFFF00!important}
-/* brand-lime-77 CTA lime re-asserted above neutral .btn */
+/* brand-lime-78 CTA lime re-asserted above neutral .btn */
 html body button.top-create,html body .bottomnav button[data-create-menu],
 html body .bottomnav button[data-go="create"],
 html body button.pc-btn[data-go="profile"],html body button.composer-post,
@@ -3936,3 +3936,55 @@ html body button[data-upgrade],html body button[data-subscription="pro"],
 html body #app .hero-btns button.btn{
   background:#BFFF00!important;color:#111111!important;border-color:#BFFF00!important}
 html body #app .hero-btns button.btn.hero-ghost{background:transparent!important;color:#BFFF00!important;border:1.5px solid #BFFF00!important}
+
+/* ===== brand-lime-78: no black-on-black letters anywhere =====
+   Root cause: selective-lime pass turned lime backgrounds black while the
+   black text stayed, so labels/icons vanished (mission reward, GG ID chip,
+   rank chips, icon chips, admin chips, date picker, saved, reactions...).
+   Rule: black background always carries white text/icons; lime (hero,
+   active tab/nav, like/upvote, named CTAs) always carries black text.
+   This layer re-asserts every dark surface explicitly, incl. cross-rule
+   cases (shield label/icon on the black circle, evidence lightbox icon). */
+html body .poll-num,html body .cm-icon,html body .create-mission .cm-btn,
+html body .score-stats svg,html body .locked-ico,html body .stat-ico,
+html body .live-ico,html body .msg-file-ico,html body .msg-save-btn,
+html body .mission-card .reward,html body .mission-reward,
+html body .mission-card2 .mission-reward,html body .msg-actions-btn,
+html body .menu-wrap .iconbtn,html body .modal-head .iconbtn,
+html body .msg-attach-btn,html body .profile-name .verified,
+html body .profile-about-ico,html body .cselect-chev,html body .cselect-check,
+html body .team-role-chip,html body .invite-avatar,html body .rank-avatar-badge,
+html body .rank-you,html body .rank-building-chip,html body .rail-rank-score,
+html body .pref-group-ico,html body .pref-row:has(input:checked) .pref-ico,
+html body .check-row input:checked+.check-box,html body .ntf-ico,
+html body .admin-upi code,html body .topup-submit,html body .dpick-ico,
+html body .dpick-nav,html body .dpick-foot-btn,html body .ntf-system,
+html body .settings-menu .set-ico,html body .support-row .set-ico,
+html body .kyc-head .pref-ico,html body .file-drop-ico,html body .file-drop-btn,
+html body .type-badge,html body .type-fields-head>svg,html body .fq-num,
+html body .fq-add,html body .rank-title,html body .msg-post-card .msg-post-ico,
+html body .gg-id-chip,html body .ev-file-ico,html body .pulse-confirm-ic,
+html body .camp-chip.closed,html body .chip-joined,
+html body .profile-business-ico,html body .msg-reaction-btn.mine,
+html body .msg-reaction-chip.mine,html body .mission-unavailable,
+html body #app .post-actions .act.saved,html body #app .menu button.saved,
+html body .kyc-approved,html body .pro-badge,html body .plan-current-tag,
+html body .plan-table thead th.plan-current{
+  background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
+html body .admin-chip.pending,html body .admin-chip.in-review,html body .admin-chip.open{
+  background:#FEF3C7!important;color:#92400E!important;border-color:#FDE68A!important}
+html body .admin-chip.approved,html body .admin-chip.completed,html body .admin-chip.paid,
+html body .admin-chip.verified,html body .admin-chip.active,html body .admin-chip.resolved{
+  background:#DCFCE7!important;color:#166534!important;border-color:#BBF7D0!important}
+html body .shield-core span,html body .shield-core svg{color:#FFFFFF!important}
+html body .ev-lightbox-file svg,html body .ev-lightbox .pulse-loader{color:#FFFFFF!important}
+html body .stat-ico svg,html body .live-ico svg,html body .pref-group-ico svg,
+html body .ntf-ico svg,html body .set-ico svg,html body .file-drop-ico svg,
+html body .ev-file-ico svg,html body .pulse-confirm-ic svg,
+html body .profile-business-ico svg,html body .msg-file-ico svg,
+html body .dpick-ico svg,html body .locked-ico svg,html body .cm-icon svg{
+  color:#FFFFFF!important;stroke:currentColor}
+html body .gg-id-chip:hover,html body .fq-add:hover,html body .dpick-nav:hover,
+html body .dpick-foot-btn:hover,html body .topup-submit:hover:not(:disabled),
+html body .msg-save-btn:hover,html body .file-drop-btn:hover{
+  background:#262626!important;color:#FFFFFF!important}

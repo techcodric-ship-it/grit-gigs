@@ -58,7 +58,7 @@ html { scrollbar-gutter: stable; }
     padding: 0 6px;
     border-radius: 99px;
     background: #BFFF00;
-    color: #fff;
+    color: #111111;
     font-family: 'Inter', sans-serif;
     font-size: 9px;
     font-weight: 700;
@@ -105,12 +105,12 @@ html { scrollbar-gutter: stable; }
   .app-side-topskill:hover { border-color:#c9bcf5; box-shadow:0 10px 28px rgba(191,255,0,.14); }
   .app-side-topskill:focus-visible { outline:2px solid #BFFF00; outline-offset:2px; }
   .app-side-topskill-head { display:flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
-  .app-side-topskill-icon { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border-radius:50%; color:#BFFF00; background:#F6FFDB; }
+  .app-side-topskill-icon { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border-radius:50%; color:#111111; background:#F6FFDB; }
   .app-side-topskill-icon svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .app-side-topskill-eyebrow { font-family:Inter,system-ui,sans-serif; font-size:12.5px; font-weight:700; letter-spacing:0; line-height:1.3; color:#BFFF00; white-space:nowrap; }
   .app-side-topskill-name { font-family:Inter,system-ui,sans-serif; font-size:18px; font-weight:800; line-height:1.25; letter-spacing:0; color:#17151d; max-width:100%; overflow-wrap:break-word; }
   .app-side-topskill-trend { font-family:Inter,system-ui,sans-serif; font-size:13px; font-weight:500; line-height:1.4; color:#6b6880; }
-  .app-side-topskill-cta { margin-top:7px; display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; font-family:Inter,system-ui,sans-serif; font-size:13px; font-weight:700; line-height:1.2; color:#fff; background:#BFFF00; }
+  .app-side-topskill-cta { margin-top:7px; display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; font-family:Inter,system-ui,sans-serif; font-size:13px; font-weight:700; line-height:1.2; color:#111111; background:#BFFF00; }
   .app-side-topskill:hover .app-side-topskill-cta { background:#5b32c8; }
   @media (prefers-reduced-motion: reduce) { .app-side-topskill{transition:none} }
 
@@ -138,7 +138,7 @@ html { scrollbar-gutter: stable; }
   .app-left-sidebar { display: none; }
 }
 
-/* ===== Button contrast final audit (brand-lime-77) =====
+/* ===== Button contrast final audit (brand-lime-78) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now lime background + black text with
    !important so no earlier/later sheet, inline class combo, visited

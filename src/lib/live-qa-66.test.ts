@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-describe("brand-lime-77 live remaining fixes", () => {
+describe("brand-lime-78 live remaining fixes", () => {
   const js = read("public/pulse/pulse.js");
   const css = read("public/pulse/pulse.css");
   const api = read("src/routes/pulse.ts");
 
-  it("cache-busts brand-lime-77", () => {
-    expect(read("public/pulse.html")).toContain("brand-lime-77");
-    expect(js).toContain("brand-lime-77");
+  it("cache-busts brand-lime-78", () => {
+    expect(read("public/pulse.html")).toContain("brand-lime-78");
+    expect(js).toContain("brand-lime-78");
   });
 
   it("GritScore 300 is a real score, unknown is a dash not Building", () => {
@@ -43,7 +43,7 @@ describe("brand-lime-77 live remaining fixes", () => {
   });
 
   it("stat/sidebar/fade final lock", () => {
-    expect(css).toContain("brand-lime-77: stat/sidebar/fade final lock");
+    expect(css).toContain("brand-lime-78: stat/sidebar/fade final lock");
     expect(css).toMatch(/@media\(min-width:1101px\)\{[^}]*\.stats-grid\{grid-template-columns:repeat\(4/);
     expect(css).toContain("height:100dvh!important");
     expect(css).toContain("#sideProfile{position:sticky!important");
