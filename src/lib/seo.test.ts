@@ -43,8 +43,8 @@ describe("SEO keyword landing pages", () => {
 
   it("homepage title and footer target the keywords", () => {
     const s = read("index.html");
-    expect(s).toMatch(/<title>[^<]*Skill Barter[^<]*Skill Exchange in India/);
-    expect(s).toMatch(/name="keywords" content="[^"]*skill barter[^"]*skill swap[^"]*GritScore/);
+    expect(s).toMatch(/<title>[^<]*Grit&Gigs PULSE[^<]*Paid Missions[^<]*Earn Money in India/);
+    expect(s).toMatch(/name="keywords" content="[^"]*paid missions India[^"]*hubs[^"]*GritScore/);
     for (const href of ["/barter", "/skill-exchange", "/skill-swap", "/proof-score"]) {
       expect(s).toContain(`href="${href}"`);
     }
@@ -56,7 +56,7 @@ describe("SEO keyword landing pages", () => {
     expect(read("gritscore/index.html")).toMatch(/<title>GritScore — Proof Score for Freelancers in India/);
     expect(read("gritscore/index.html")).toMatch(/name="keywords" content="[^"]*proof score/);
     const blog = read("blog.html");
-    expect(blog).toMatch(/<title>[^<]*Skill Barter[^<]*GritScore Blog/);
+    expect(blog).toMatch(/<title>[^<]*Grit&Gigs PULSE Blog[^<]*GritScore/);
     expect(blog).toMatch(/property="og:image"/);
     expect(blog).toMatch(/"@type":"Blog"/);
   });
@@ -80,7 +80,7 @@ describe("SEO keyword landing pages", () => {
 describe("AEO/GEO answer-engine layer", () => {
   it("llms.txt and llms-full.txt carry entity facts", () => {
     const llms = read("llms.txt");
-    expect(llms).toMatch(/^# Grit&Gigs/);
+    expect(llms).toMatch(/^# Grit&Gigs PULSE/);
     for (const fact of ["300–900", "₹99", "both sides deliver", "/answers", "/barter", "/gritscore"]) {
       expect(llms).toContain(fact);
     }
@@ -113,5 +113,29 @@ describe("AEO/GEO answer-engine layer", () => {
     for (const f of ["faq.html", "about.html"]) {
       expect(read(f).toLowerCase(), f).not.toMatch(/escrow|income passport|microequity/);
     }
+  });
+});
+
+describe("PULSE SEO rebrand", () => {
+  it("pulse homepage has canonical, OG, Twitter and schema graph", () => {
+    const s = read("pulse.html");
+    expect(s).toMatch(/<title>Grit&Gigs PULSE — Paid Missions, Hubs & Earn Money in India<\/title>/);
+    expect(s).toContain('<link rel="canonical" href="https://www.gritandgigs.in/">');
+    expect(s).toMatch(/name="keywords" content="[^"]*paid missions India[^"]*earn money online India[^"]*GritScore/);
+    expect(s).toMatch(/property="og:title" content="[^"]*PULSE/);
+    expect(s).toMatch(/name="twitter:card" content="summary_large_image"/);
+    expect(s).not.toMatch(/aggregateRating|ratingValue/);
+    const blocks = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    const types = blocks.flatMap((b) => (JSON.parse(b[1])["@graph"] ?? []).map((n: any) => n["@type"]));
+    expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite", "WebApplication"]));
+    for (const href of ["/gritscore", "/about", "/faq", "/answers", "/blog", "/contact"]) {
+      expect(s).toContain(`href="${href}"`);
+    }
+    expect(s).toContain("brand-yellow-28");
+    expect(s).not.toContain("brand-yellow-27");
+  });
+  it("sitemap homepage is fresh and robots blocks api", () => {
+    expect(read("sitemap.xml")).toMatch(/<loc>https:\/\/www\.gritandgigs\.in\/<\/loc>\s*<lastmod>2026-12-31<\/lastmod>/);
+    expect(read("robots.txt")).toContain("Disallow: /api/");
   });
 });

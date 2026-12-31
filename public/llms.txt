@@ -1,3 +1,7 @@
+# Grit&Gigs PULSE
+
+> Grit&Gigs PULSE (https://www.gritandgigs.in) is India's hub, information and earning network. Join hubs, share real information, complete paid missions for businesses, withdraw earnings to UPI, and build GritScore, a 300–900 proof score. Tagline: "Know more. Do more. Earn more." Businesses run research campaigns; contributors complete missions and get paid after approval. Platform commission: 10% on Free-plan campaigns, 5% on Business Pro campaigns.
+
 # Grit&Gigs
 
 > Grit&Gigs (https://www.gritandgigs.in) is India's skill barter and skill exchange platform. Freelancers, students and creators trade services without money — post what you offer and what you need, both sides deliver — and turn checked work into GritScore, a 300–900 proof score card. Tagline: "Trade skills. Build proof."
