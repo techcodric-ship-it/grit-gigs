@@ -6,9 +6,9 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 
-describe("brand-yellow-69 live QA", () => {
-  it("cache-busts brand-yellow-69", () => {
-    expect(html).toContain("brand-yellow-69");
+describe("brand-yellow-70 live QA", () => {
+  it("cache-busts brand-yellow-70", () => {
+    expect(html).toContain("brand-yellow-70");
     expect(html).not.toContain("brand-yellow-60");
   });
   it("notification text strips UUIDs and converts Rs to rupee", () => {
@@ -68,7 +68,7 @@ describe("brand-yellow-69 live QA", () => {
   });
 });
 
-describe("brand-yellow-69 mobile + live bugs", () => {
+describe("brand-yellow-70 mobile + live bugs", () => {
   const ts = readFileSync("src/routes/pulse.ts", "utf8");
   it("mobile topbar/search/hero/stat/bottomnav fit 360-430", () => {
     expect(css).toContain(".topbar{height:auto!important");
@@ -88,7 +88,7 @@ describe("brand-yellow-69 mobile + live bugs", () => {
     expect(js).toContain("Request to join");
   });
   it("earn has no duplicate All, leaderboard falls back, people dedupe by name", () => {
-    expect(js).toContain("All categories");
+    expect(js).not.toContain("All categories");
     expect(js).toContain('tab==="overall"?state.leaderboard:[]');
     expect(js).toContain('"nm:"+name');
   });
