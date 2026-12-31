@@ -133,7 +133,7 @@ describe("PULSE SEO rebrand", () => {
     for (const href of ["/gritscore", "/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
-    expect(s).toContain("brand-yellow-36");
+    expect(s).toContain("brand-yellow-37");
     expect(s).not.toContain("brand-yellow-30");
   });
   it("sitemap homepage is fresh and robots blocks api", () => {

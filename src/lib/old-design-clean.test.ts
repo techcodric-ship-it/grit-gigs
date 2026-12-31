@@ -26,7 +26,7 @@ describe("old-design spots stay fixed", () => {
 
   it("admin is PULSE black/yellow theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/yellow admin (brand-yellow-36)");
+    expect(s).toContain("PULSE black/yellow admin (brand-yellow-37)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
@@ -57,7 +57,7 @@ describe("old-design spots stay fixed", () => {
       ["pulse-withdrawals","/pulse/admin/withdrawals"],["pulse-business","/pulse/admin/plans"],
       ["pulse-disputes","/pulse/admin/disputes"],["pulse-audit","/pulse/admin/audit-logs"]])
       expect(s).toContain(`'${tab}':'${ep}'`);
-    expect(s).toContain("brand-yellow-36");
+    expect(s).toContain("brand-yellow-37");
   });
 
   it("blog tables scroll on mobile and mockups are noindex", () => {

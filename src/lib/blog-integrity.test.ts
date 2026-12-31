@@ -195,3 +195,17 @@ describe("blog premium design", () => {
     expect(css).toContain("prefers-reduced-motion");
   });
 });
+describe("PULSE blog rebrand", () => {
+  it("every blog carries PULSE positioning, commission and CTA", () => {
+    const all = readdirSync(PUBLIC).filter((f) => /^blog.*\.html$/.test(f));
+    for (const f of all) {
+      const html = readFileSync(resolve(PUBLIC, f), "utf8");
+      expect(html, f).toContain("Connecting Businesses. Empowering People.");
+      expect(html, f).toContain("10%");
+      expect(html, f).toContain("5%");
+      expect(html, f).toContain("Start on Grit&amp;Gigs PULSE");
+      expect(html.toLowerCase(), f).not.toContain("zero commission");
+      expect(html.toLowerCase(), f).not.toContain("no commission");
+    }
+  });
+});
