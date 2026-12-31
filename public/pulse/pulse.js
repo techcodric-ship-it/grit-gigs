@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-66): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-67): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -112,7 +112,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-yellow-66): image/video/PDF preview inside the
+/* Evidence lightbox (brand-yellow-67): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -181,7 +181,7 @@ const state={view:"home",sort:"hot",community:null,query:"",
   bizTab:"dashboard",adminTab:"dashboard",cache:{},cacheErr:{},cacheAt:{},loading:{},
   following:[],requested:[],followerIds:[],tabs:{explore:"foryou",communities:"discover",saved:"all",ask:"recent",
   notifications:"all",mymissions:"all",leaderboard:"overall",search:"foryou",earn:"all",profile:"posts",userprofile:"posts"},
-  commQuery:"",msgQuery:"",msgReply:null,msgAttach:null,msgDraft:"",exploreQuery:"",exploreSearch:null,followBackPrompt:null,search:null,savedMissionIds:[],savedCommunitySlugs:[],
+  commQuery:"",msgQuery:"",msgReply:null,msgAttach:null,msgDraft:"",exploreQuery:"",exploreSearch:null,followBackPrompt:null,search:null,savedPostIds:[],savedMissionIds:[],savedCommunitySlugs:[],
   homeStats:null,homePicks:null,homeSuggested:null,missionStats:null,walletTx:null};
 /* Seed identity from the cached session so avatar/name never flash a
    wrong initial or a logged-out state while bootstrap/me are in flight. */
@@ -334,7 +334,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-66" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-67" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -362,7 +362,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-66" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -386,6 +386,19 @@ function load(key,path,force=false){
 }
 function invalidate(...keys){keys.forEach(k=>{delete state.cache[k];delete state.cacheErr[k];delete state.cacheAt[k];if(state.cacheErrAt)delete state.cacheErrAt[k]})}
 function invalidatePrefix(prefix){Object.keys(state.cache).concat(Object.keys(state.cacheErr)).forEach(k=>{if(k.startsWith(prefix)){delete state.cache[k];delete state.cacheErr[k]}})}
+const isPostSaved=p=>!!(p&&(p.saved_by_me??p.savedByMe??p.is_saved))||state.savedPostIds.map(String).includes(String(p?.id));
+function syncPostSavedState(id,saved){
+  state.savedPostIds=saved?[...new Set([...state.savedPostIds.map(String),String(id)])]
+    :state.savedPostIds.filter(x=>String(x)!==String(id));
+  const seen=new Set(),walk=v=>{
+    if(!v||typeof v!=="object"||seen.has(v))return;seen.add(v);
+    if(!Array.isArray(v)&&String(v.id)===String(id)&&v.title!==undefined){
+      v.saved_by_me=saved;v.savedByMe=saved;v.is_saved=saved;
+    }
+    Object.values(v).forEach(walk);
+  };
+  walk(state.posts);walk(state.explore);walk(state.cache);walk(state.savedPosts);
+}
 const isMissionSaved=m=>!!(m&&(m.saved_by_me||m.saved))||state.savedMissionIds.map(String).includes(String(m?.id));
 const isCommunitySaved=c=>!!(c&&c.saved)||state.savedCommunitySlugs.includes(c?.slug);
 function saveBtn(kind,id,saved,label){return `<button class="btn ${saved?"":"ghost"} small save-toggle ${saved?"saved":""}" data-save-${kind}="${esc(id)}" aria-pressed="${!!saved}">${icon("bookmark")} ${saved?"Saved":label}</button>`}
@@ -429,7 +442,7 @@ function postCard(p){
   const c=commOf(p);
   const cname=c?String(c.name||"").replace(/^r\//,"h/"):(p.community?"h/"+String(p.community).replace(/^[rh]\//,""):"PULSE");
   const cslug=c?c.slug:p.community;
-  const liked=!!(p.liked_by_me??p.likedByMe),saved=!!(p.saved_by_me??p.savedByMe??p.is_saved);
+  const liked=!!(p.liked_by_me??p.likedByMe),saved=isPostSaved(p);
   const vote=p.my_vote||0,author=authorName(p),aid=p.author_id||p.user_id||p.authorId;
   const open=!!state.openComments[p.id],comments=state.comments[p.id];
   const joined=cslug&&state.joined.includes(cslug);
@@ -442,7 +455,7 @@ function postCard(p){
    <div class="menu" id="menu-${p.id}" hidden>
      ${isMine(p)?`<button data-edit-post="${p.id}">${icon("edit")} Edit post</button><button data-delete-post="${p.id}">${icon("trash")} Delete post</button>`:""}
      ${aid&&!isMine(p)?`<button data-user="${aid}">${icon("user")} View author</button><button data-follow="${aid}">${icon("users")} ${followLabel({id:aid,follow_status:p.author_follow_status,follows_me:p.author_follows_me})==="Follow"?"Follow author":followLabel({id:aid,follow_status:p.author_follow_status,follows_me:p.author_follows_me})+" author"}</button>`:""}
-     <button data-save="${p.id}">${icon("bookmark")} ${saved?"Remove from saved":"Save post"}</button>
+     <button class="${saved?"saved":""}" data-save="${p.id}" aria-pressed="${saved}">${icon("bookmark")} ${saved?"Remove from saved":"Save post"}</button>
      ${!isMine(p)?`<button data-report="post:${p.id}">${icon("flag")} Report post</button>`:""}
    </div></div></div>
   <div class="post-body"><h2>${linkify(p.title)}</h2>${p.body?`<p>${linkify(p.body)}</p>`:""}${pollHtml(p)}</div>
@@ -451,7 +464,7 @@ function postCard(p){
    <button class="act ${liked?"liked":""}" data-like="${p.id}" aria-label="Like">${icon("thumb")}<span>${num(p.likes??p.like_count??0)}</span></button>
    <button class="act" data-toggle-comments="${p.id}" aria-label="Comments">${icon("comment")}<span>${num(p.comment_count??p.comments_count??0)}</span></button>
    <button class="act" data-share="${p.id}">${icon("share")}<span>Share</span></button>
-   <button class="act ${saved?"saved":""}" data-save="${p.id}">${icon("bookmark")}<span>Save</span></button>
+   <button class="act ${saved?"saved":""}" data-save="${p.id}" aria-pressed="${saved}" aria-label="${saved?"Saved. Tap to remove from saved":"Save post"}" title="${saved?"Saved":"Save"}">${icon("bookmark")}<span>${saved?"Saved":"Save"}</span></button>
    <span class="vote"><button class="up ${vote===1?"on":""}" data-vote="${p.id}:1" aria-label="Upvote">${icon("up")}</button><strong>${num(p.votes??p.vote_count??0)}</strong><button class="down ${vote===-1?"on":""}" data-vote="${p.id}:-1" aria-label="Downvote">${icon("down")}</button></span>
    <span class="spacer"></span></div>
   <button class="comments-link" data-toggle-comments="${p.id}">${open?"Hide comments":"View all "+plural(p.comment_count??p.comments_count??0,"comment")}</button>
@@ -503,7 +516,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-66" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-67" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -792,7 +805,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-66): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-67): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1361,7 +1374,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-66" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-67" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -2110,7 +2123,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-66" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2129,7 +2142,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-66" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2139,7 +2152,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-66" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2392,7 +2405,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-66" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2534,7 +2547,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-66" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-67" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2686,7 +2699,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-yellow-66): background loads/polls must
+/* Flicker/form-erase guard (brand-yellow-67): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
@@ -3068,8 +3081,10 @@ function applyBootstrap(d){
     state.following=Array.isArray(d.me.followingIds)?d.me.followingIds:state.following;
     state.requested=Array.isArray(d.me.requestedIds)?d.me.requestedIds:state.requested;
     state.followerIds=Array.isArray(d.me.followerIds)?d.me.followerIds:state.followerIds;
+    if(Array.isArray(d.me.savedPostIds))state.savedPostIds=d.me.savedPostIds.map(String);
     if(Array.isArray(d.me.savedMissionIds))state.savedMissionIds=d.me.savedMissionIds;
     if(Array.isArray(d.me.savedCommunitySlugs))state.savedCommunitySlugs=d.me.savedCommunitySlugs}
+  if(!d.me)state.savedPostIds=[];
   const unread=d.unread||d.unreadCounts||d.counts||{};
   state.unread={notifications:Number(unread.notifications??d.me?.unreadNotifications??d.unread_notifications??0),
                 messages:Number(unread.messages??d.me?.unreadMessages??d.unread_messages??0)};
@@ -3340,10 +3355,11 @@ document.addEventListener("click",async e=>{
     }
     else if(d.save){
       if(!requireAuth())return;
-      const p=findPost(d.save);
+      const wasSaved=isPostSaved(findPost(d.save)||{id:d.save});
       const r=await busy(t,()=>post(`/pulse/posts/${d.save}/save`,{}));
-      if(p)p.saved_by_me=r?.saved??!p.saved_by_me;
-      invalidatePrefix("saved:");render();toast(p&&p.saved_by_me?"Saved to your profile":"Removed from saved");
+      const saved=typeof r?.saved==="boolean"?r.saved:!wasSaved;
+      syncPostSavedState(d.save,saved);
+      invalidatePrefix("saved:");render();toast(saved?"Saved to your profile":"Removed from saved");
     }
     else if(t.hasAttribute("data-followback-dismiss")){state.followBackPrompt=null;render()}
     else if(d.followRespond){
