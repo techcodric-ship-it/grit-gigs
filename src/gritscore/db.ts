@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS gritscore_scans (
   tips JSONB,
   is_public BOOLEAN NOT NULL DEFAULT FALSE,
   show_exact_score BOOLEAN NOT NULL DEFAULT FALSE,
-  template VARCHAR(30) NOT NULL DEFAULT 'violet',
+  template VARCHAR(30) NOT NULL DEFAULT 'pulse',
   photo_url TEXT,
   ai_used BOOLEAN NOT NULL DEFAULT FALSE,
   abuse_flags JSONB NOT NULL DEFAULT '[]'::jsonb,

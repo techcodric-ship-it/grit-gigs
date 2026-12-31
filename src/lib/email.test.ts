@@ -10,7 +10,7 @@ const { layout, adminEmailHtml, withdrawalEmailHtml, WITHDRAWAL_REFLECT_NOTE, pu
 describe("email layout", () => {
   const html = layout("<p>Hello</p>");
 
-  it("PULSE black/yellow lockup, old violet gone", () => {
+  it("PULSE black/yellow lockup, old PULSE yellow gone", () => {
     expect(html).toContain("white-space:nowrap");
     expect(html).toContain("color:#111111;");
     expect(html).toContain("background-color:#FFC400");
@@ -21,7 +21,7 @@ describe("email layout", () => {
   });
 
   it("shows the logo, white card and footer links", () => {
-    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-61");
+    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-62");
     expect(html).toContain("background-color:#ffffff");
     expect(html).toContain("Connecting Businesses. Empowering People.");
     expect(html).toContain("/#earn");
@@ -42,7 +42,7 @@ describe("adminEmailHtml", () => {
     expect(html).toContain('bgcolor="#FFC400"');
   });
 
-  it("eyebrow is PULSE lockup, not uppercase, no violet", () => {
+  it("eyebrow is PULSE lockup, not uppercase, no PULSE yellow", () => {
     expect(html).toContain("A message from");
     expect(html).toContain(">PULSE</span>");
     expect(html).not.toContain("#6C3FE8");
@@ -70,9 +70,9 @@ describe("withdrawalEmailHtml", () => {
 });
 
 describe("pulseTeamInviteEmailHtml", () => {
-  it("black/yellow, logo on white pill, no violet", () => {
+  it("black/yellow, logo on white pill, no PULSE yellow", () => {
     const html = pulseTeamInviteEmailHtml({ brandName: "Acme", inviterName: "Asha", role: "ADMIN", inviteUrl: "https://www.gritandgigs.in/invite/x", expiresAt: new Date("2027-01-07") });
-    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-61");
+    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-62");
     expect(html).toContain("background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px");
     expect(html).toContain("#FFC400");
     expect(html).not.toContain("#6C3FE8");

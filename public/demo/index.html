@@ -46,7 +46,7 @@
   .dm-escrow{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;}
   .dm-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;counter-reset:s;}
   .dm-step{position:relative;padding:0 18px 0 0;}
-  .dm-step-n{width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font-size:.78rem;font-weight:800;margin-bottom:10px;}
+  .dm-step-n{width:28px;height:28px;border-radius:50%;background:var(--pulse-yellow);color:#fff;display:grid;place-items:center;font-size:.78rem;font-weight:800;margin-bottom:10px;}
   .dm-step h4{font-size:.9rem;font-weight:700;margin-bottom:5px;}
   .dm-step p{font-size:.8rem;color:var(--text-muted);line-height:1.65;}
   .dm-caveat{background:rgba(200,245,34,.1);border:1px solid rgba(200,245,34,.35);border-radius:12px;padding:16px 18px;margin-top:22px;}
@@ -55,15 +55,14 @@
   .dm-foot{margin-top:56px;padding-top:28px;border-top:1px solid var(--border);text-align:center;}
   .dm-foot p{font-size:.78rem;color:var(--text-muted);line-height:1.75;max-width:620px;margin:0 auto 16px;}
   @media(max-width:640px){.dm-wrap{padding:0 16px 60px;}.dm-hero h1{font-size:1.55rem;}.dm-sec{margin-top:44px;}}
-</style>
+.nav-logo-mark:has(img){background:#fff!important;border:1px solid #111!important;border-radius:999px!important;padding:4px 10px!important}.nav-logo-mark img{width:150px;height:38px;object-fit:contain;display:block}</style>
 </head>
 <body class="dm">
 
 <nav class="nav">
   <div class="nav-inner">
     <a href="/" class="nav-logo">
-      <div class="nav-logo-mark"><span class="logo-g-black">G</span><span class="logo-g-blue">&amp;G</span></div>
-      <span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span>
+      <div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-62" alt="Grit&Gigs PULSE" width="150" height="38"></div>
     </a>
     <div class="nav-links">
       <a href="/#how-it-works">How it works</a>
@@ -226,7 +225,7 @@ function gigCard(g) {
       ${personLine(g.by)}
       ${pills(g.includes)}
       ${kv("Starting at", rupee(g.price))}
-      ${kv("Rating", "★ " + g.rating + " (" + g.reviews + ")")}
+      ${kv("Rating", " " + g.rating + " (" + g.reviews + ")")}
       ${kv("Orders delivered", String(g.orders))}
       ${kv("Turnaround", g.turnaround)}
       <div class="dm-note">Sample listing. Ratings and order counts are illustrative only.</div>

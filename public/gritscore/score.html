@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Grit&amp;Gigs"/>
 <meta property="og:title" content="Proof Score — Grit&amp;Gigs"/>
 <meta property="og:description" content="A shareable Proof Score built from work a person can prove."/>
-<meta property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-61"/>
+<meta property="og:image" content="https://www.gritandgigs.in/pulse/og-image-v2.png?v=brand-yellow-62"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -27,7 +27,7 @@
 
 <header class="gs-topbar">
   <a class="gs-brand" href="/" aria-label="Grit&amp;Gigs home">
-    <span class="gs-brand-mark"><img src="/pulse/logo-black.png?v=brand-yellow-61" alt="" width="150" height="38"/></span>
+    <span class="gs-brand-mark"><img src="/pulse/logo-black.png?v=brand-yellow-62" alt="" width="150" height="38"/></span>
     <span class="gs-brand-text">Grit<span class="gs-brand-amp">&amp;Gigs</span></span>
   </a>
   <span class="gs-brand-sep">/</span>
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var reviews = data.reviews || { count: 0, average: 0, items: [], canReview: true };
     reviews.items = GS.latestReviews(reviews.items);
     var links = data.links || [];
-    var template = scan.template || 'violet';
+    var template = scan.template || 'pulse';
     document.body.setAttribute('data-gs-template', template);
 
     var totalItems = scan.itemCount || items.length;
@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '</div>' +
           '<div class="gs-flip-info">' +
             '<div>' +
-              '<div class="gs-flip-name' + nameSizeClass(scan.displayName) + '">' + GS.esc(scan.displayName) + (scan.isProCard ? ' <svg class="gs-pro-tick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></svg>' : '') + '</div>' +
+              '<div class="gs-flip-name' + nameSizeClass(scan.displayName) + '">' + GS.esc(scan.displayName) + (scan.isProCard ? ' <svg class="gs-pro-tick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#FFC400" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></svg>' : '') + '</div>' +
               (subline ? '<div class="gs-flip-head">' + GS.esc(subline) + '</div>' : '') +
               '<div class="gs-flip-rate">' +
                 (reviews.count
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
           '<div class="gs-flip-pad">' +
             '<div class="gs-flip-back-top">' +
               '<div>' +
-                '<h3>' + GS.esc(scan.displayName) + (scan.isProCard ? ' <svg class="gs-pro-tick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#6C3FE8" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></svg>' : '') + '</h3>' +
+                '<h3>' + GS.esc(scan.displayName) + (scan.isProCard ? ' <svg class="gs-pro-tick" viewBox="0 0 24 24" role="img" aria-label="GritScore Pro verified"><title>GritScore Pro</title><path fill="#FFC400" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></svg>' : '') + '</h3>' +
                 '<p>' + GS.esc(roles.length ? roles.join(' \u00b7 ') : (scan.verificationLabel || 'Self-reported')) + '</p>' +
               '</div>' +
               '<span class="gs-flip-tier">' + GS.esc(scan.tier || 'Starter') + '</span>' +

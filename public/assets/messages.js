@@ -240,7 +240,7 @@
     var s = String(name || '').replace(/[^A-Za-z0-9]/g, '');
     return (s.charAt(0) || 'G').toUpperCase();
   }
-  // Group avatar: photo when we have one, violet initial tile otherwise.
+  // Group avatar: photo when we have one, PULSE yellow initial tile otherwise.
   function groupAvatarHtml(name, photo, cls) {
     if (photo) return '<img class="' + cls + '" src="' + c.esc(photo) + '" alt=""/>';
     return '<div class="' + cls + ' grp-tile" aria-hidden="true">' + c.esc(initialOf(name)) + '</div>';
@@ -420,7 +420,7 @@
       var item = document.createElement('div');
       item.className = 'conv' + (activeConv && activeConv.id === cv.id ? ' on' : '') + (unread ? ' unread' : '');
       item.innerHTML = av +
-        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (!cv.isGroup && cv.otherUser ? c.badgesHtml(cv.otherUser) : '') + (cv.isGroup ? ' <span style="color:#6C3FE8;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
+        '<div class="cv"><div class="cname-row"><div class="cname">' + c.esc(name) + (!cv.isGroup && cv.otherUser ? c.badgesHtml(cv.otherUser) : '') + (cv.isGroup ? ' <span style="color:#FFC400;font-size:10px;font-weight:700;">GROUP</span>' : '') + '</div>' + chip + '</div>' +
         '<div class="clast">' + c.esc(last) + '</div></div>' +
         '<div class="cmeta">' + (lastAt ? '<div>' + c.esc(lastAt) + '</div>' : '') + (unread ? '<div class="badge">' + unread + '</div>' : '') + '</div>';
       item.addEventListener('click', function () { openConv(cv.id); });
@@ -437,7 +437,7 @@
     var incoming = convs.filter(isPendingIncoming)
       .filter(function (cv) { return !term || convName(cv).toLowerCase().indexOf(term) !== -1; });
     if (!incoming.length) {
-      el.innerHTML = '<div class="req-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>'
+      el.innerHTML = '<div class="req-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>'
         + '<b>' + (term ? 'No matching requests' : 'No message requests') + '</b>'
         + (term ? 'No request matches that search.' : 'When someone you don\'t follow yet messages you, their request will land here.') + '</div>';
       return;
@@ -451,7 +451,7 @@
         + '<i class="ondot' + (isOnlineConv(cv) ? ' live' : '') + '" data-presence-id="' + c.esc(cv.otherUser ? cv.otherUser.id : '') + '"></i></span>'
         + '<div class="req-meta"><div class="req-name">' + c.esc(name) + '</div>'
         + '<div class="req-preview">' + c.esc(lastPreview(cv)) + '</div>'
-        + '<div class="req-acts" style="margin-top:8px;"><button type="button" class="btn-violet" data-req-accept="1">Accept</button>'
+        + '<div class="req-acts" style="margin-top:8px;"><button type="button" class="btn-pulse" data-req-accept="1">Accept</button>'
         + '<button type="button" class="btn-ghost" data-req-decline="1">Decline</button></div></div>'
         + (lastAt ? '<div class="req-time">' + c.esc(lastAt) + '</div>' : '');
       row.addEventListener('click', function () { openConv(cv.id); });
@@ -648,7 +648,7 @@
     var html = '';
     if (isPendingIncoming(activeConv)) {
       html = '<div class="rb-text"><b>' + c.esc(name) + '</b> wants to message you. Accept to start chatting, or decline the request.</div>'
-        + '<div class="rb-acts"><button type="button" class="btn-violet" data-rb-accept="1">Accept</button>'
+        + '<div class="rb-acts"><button type="button" class="btn-pulse" data-rb-accept="1">Accept</button>'
         + '<button type="button" class="btn-ghost" data-rb-decline="1">Decline</button></div>';
     } else if (isPendingOutgoing(activeConv) && awaitingFirstMessage) {
       html = '<div class="rb-text">Send a message request to <b>' + c.esc(name) + '</b> — write one message and ' + c.esc(first) + ' can accept or decline it.</div>';
@@ -825,7 +825,7 @@
   }
 
   // ── delivery / read ticks (own messages) ──
-  // readAt -> violet double tick; other person online -> grey double tick
+  // readAt -> PULSE yellow double tick; other person online -> grey double tick
   // (delivered); otherwise a single grey tick (sent).
   function tickHtml(m) {
     if (!m || m.senderId !== meId) return '';
@@ -859,10 +859,10 @@
     if (a.type === 'shared_post') return 'Shared a post' + (a.title ? ': ' + a.title : '');
     if (a.type === 'shared_profile') return 'Shared a profile' + (a.name ? ': ' + a.name : '');
     var u = a.url || '', t = a.type || '';
-    if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif|heic|heif|svg)(\?|$)/i.test(u)) return '\u{1F4F7} Photo';
-    if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) return '\u{1F3A5} Video';
-    if (/^audio\//.test(t) || /\.(mp3|wav|m4a|aac|flac)(\?|$)/i.test(u)) return '\u{1F3A7} Audio';
-    return '\u{1F4CE} ' + (a.name || 'Attachment');
+    if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|avif|heic|heif|svg)(\?|$)/i.test(u)) return 'Photo';
+    if (/^video\//.test(t) || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(u)) return 'Video';
+    if (/^audio\//.test(t) || /\.(mp3|wav|m4a|aac|flac)(\?|$)/i.test(u)) return 'Audio';
+    return '' + (a.name || 'Attachment');
   }
   function replySnippetForMessage(m) {
     var atts = (m && m.attachments) || [];
@@ -902,7 +902,7 @@
   function quoteSnippet(snap) {
     var text = String((snap && snap.text) || '').replace(/\s+/g, ' ').trim();
     if (text) return text;
-    return snap && snap.hasMedia ? '\u{1F4CE} Media' : 'Message';
+    return snap && snap.hasMedia ? 'Media' : 'Message';
   }
   function renderReplyPreview() {
     var box = $('replyPreview');
@@ -969,7 +969,7 @@
     { key: 'bolt', label: 'Energy', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb020" stroke="#e8890c" stroke-width="1.2" stroke-linejoin="round" d="M13 2 4.5 13.5H11L9.8 22 19 10h-6.5L13 2Z"/></svg>' },
     { key: 'star', label: 'Star', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc531" stroke="#e8a00c" stroke-width="1.2" stroke-linejoin="round" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9Z"/></svg>' },
     { key: 'swap', label: 'Swap', svg: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0aa596" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12.5M13.5 3.8 16.7 7l-3.2 3.2"/><path d="M20 17H7.5M10.5 13.8 7.3 17l3.2 3.2"/></svg>' },
-    { key: 'crown', label: 'Legend', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="1.5" fill="#ffc531"/><circle cx="4.3" cy="8" r="1.3" fill="#ffc531"/><circle cx="19.7" cy="8" r="1.3" fill="#ffc531"/><path fill="#8B6CFF" d="M3.2 17.6h17.6L19.2 8.8l-4.7 4.1L12 5.6l-2.5 7.3L4.8 8.8Z"/><rect x="4" y="19" width="16" height="2.2" rx="1.1" fill="#6C3FE8"/></svg>' }
+    { key: 'crown', label: 'Legend', svg: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="1.5" fill="#ffc531"/><circle cx="4.3" cy="8" r="1.3" fill="#ffc531"/><circle cx="19.7" cy="8" r="1.3" fill="#ffc531"/><path fill="#FFC400" d="M3.2 17.6h17.6L19.2 8.8l-4.7 4.1L12 5.6l-2.5 7.3L4.8 8.8Z"/><rect x="4" y="19" width="16" height="2.2" rx="1.1" fill="#FFC400"/></svg>' }
   ];
   var REACTION_BY_KEY = {};
   REACTIONS.forEach(function (r) { REACTION_BY_KEY[r.key] = r; });
@@ -1117,7 +1117,7 @@
   // ── barter system messages ──
   // Barter events (accept / deliver / revision / complete / dispute) land in
   // chat as plain text from the server — some prefixed with three word
-  // joiners (classic exchanges), others as fixed emoji templates (community
+  // joiners (classic exchanges), others as fixed text templates (hub
   // orders, gig orders, squads). Parse ONLY those exact anchored templates
   // into a structured event so they render as an actor-side system card; any
   // other text (including a user typing similar words mid-sentence) stays a
@@ -1125,7 +1125,7 @@
   function parseBarterSystemMessage(raw) {
     var text = String(raw || '');
     var marked = /^\u2060\u2060\u2060/.test(text);
-    var body = text.replace(/^\u2060+/, '').trim();
+    var body = text.replace(/^\u2060+/, '').trim().replace(/^[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF\uFE0F]+\s*/, '');
     var m;
     // Classic exchange templates (word-joiner marked).
     if (marked) {
@@ -1135,18 +1135,18 @@
         return { kind: 'accepted', title: 'Both sides ready', subtitle: 'Both sides have completed their part — please deliver the project.' };
       if (/^I've accepted your deliverable! Waiting for you to accept mine\.$/.test(body))
         return { kind: 'accepted', title: 'Deliverable accepted', subtitle: 'Waiting for the other side to accept too.' };
-      m = body.match(/^🔄 Revision requested(?::\s*([\s\S]+))?$/);
+      m = body.match(/^Revision requested(?::\s*([\s\S]+))?$/);
       if (m) return { kind: 'revision', title: 'Revision requested', subtitle: (m[1] || '').trim() || 'Your partner asked for changes to the delivery.' };
     }
-    // Community order accepted: "✅ Barter offer accepted (₹500)\nChat is open…"
-    m = body.match(/^✅ (Barter offer|Gig order|Proposal) accepted(?:\s*\((₹[\d,]+)\))?\nChat is open — discuss the work here\.$/);
+    // Community order accepted: " Barter offer accepted (₹500)\nChat is open…"
+    m = body.match(/^(Barter offer|Gig order|Proposal) accepted(?:\s*\((₹[\d,]+)\))?\nChat is open — discuss the work here\.$/);
     if (m) return { kind: 'accepted', title: m[1] + ' accepted', subtitle: 'Chat is open — discuss the work here.', chip: m[2] || '' };
-    // Delivery: "📦 *Project Delivered!*\n\n<note>\n\n🔗 Deliverable: <link>\n\n_<footer>_"
-    m = body.match(/^📦 \*(Project Re-delivered!|Project Delivered!|Work Delivered!)\*( \(again\))?\n\n([\s\S]+)$/);
+    // Delivery: " *Project Delivered!*\n\n<note>\n\n Deliverable: <link>\n\n_<footer>_"
+    m = body.match(/^\*(Project Re-delivered!|Project Delivered!|Work Delivered!)\*( \(again\))?\n\n([\s\S]+)$/);
     if (m) {
       var rest = m[3];
       var link = '';
-      var lm = rest.match(/\n\n🔗 Deliverable: (https?:\/\/\S+)/);
+      var lm = rest.match(/\n\n(?:[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF\uFE0F]+\s*)?Deliverable: (https?:\/\/\S+)/);
       if (lm) { link = lm[1]; rest = rest.replace(lm[0], ''); }
       rest = rest.replace(/\n\n_[^_]*_\s*$/, '').trim();
       var again = /Re-delivered/.test(m[1]) || !!m[2];
@@ -1155,17 +1155,17 @@
         link: link };
     }
     // Revision (gig orders / squads).
-    m = body.match(/^🔄 \*Revision [Rr]equested\*(?::\n\n([\s\S]+)|\n\n([\s\S]+))?$/);
+    m = body.match(/^\*Revision [Rr]equested\*(?::\n\n([\s\S]+)|\n\n([\s\S]+))?$/);
     if (m) {
       var note = (m[1] || m[2] || '').replace(/\n\n_[^_]*_\s*$/, '').trim();
       return { kind: 'revision', title: 'Revision requested', subtitle: note || 'Please review and update the work.' };
     }
-    if (/^🚫 Exchange cancelled\.$/.test(body))
+    if (/^Exchange cancelled\.$/.test(body))
       return { kind: 'cancelled', title: 'Exchange cancelled', subtitle: 'This barter was cancelled.' };
     if (/^I've completed my part of the exchange!$/.test(body))
       return { kind: 'accepted', title: 'Part completed', subtitle: 'Waiting for the partner to confirm.' };
     // Dispute (no chat template exists yet — anchored so a future one renders).
-    m = body.match(/^(?:⚖️|🚨)\s*Dispute (?:raised|filed|opened)\b[.:-]?\s*([\s\S]*)$/i);
+    m = body.match(/^(?:[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF\uFE0F]+\s*)?Dispute (?:raised|filed|opened)\b[.:-]?\s*([\s\S]*)$/i);
     if (m) return { kind: 'dispute', title: 'Dispute raised', subtitle: (m[1] || '').trim() || 'Our team will review it shortly.' };
     return null;
   }
@@ -1239,7 +1239,7 @@
           + '<span class="att-play"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span></button></div>';
       } else {
         atts += '<div class="att att-file"><button type="button" class="file-chip" data-media="' + idx + '">'
-          + '<span class="file-ico">\u{1F4C4}</span><span class="file-meta"><b>' + c.esc(a.name || 'Attachment') + '</b>'
+          + '<span class="file-ico"></span><span class="file-meta"><b>' + c.esc(a.name || 'Attachment') + '</b>'
           + (a.size ? '<small>' + fmtSize(a.size) + '</small>' : '') + '</span><span class="file-dl">\u2193</span></button></div>';
       }
     });
@@ -1411,7 +1411,7 @@
     } else {
       var card = document.createElement('div');
       card.className = 'lb-file-card';
-      card.innerHTML = '<div class="fi">\u{1F4C4}</div><b></b><small></small><br/>';
+      card.innerHTML = '<div class="fi"></div><b></b><small></small><br/>';
       card.querySelector('b').textContent = fileNameOf(item);
       card.querySelector('small').textContent = item.size ? fmtSize(item.size) : 'No preview for this file type';
       var dl = document.createElement('button');
@@ -1814,7 +1814,7 @@
       var chip = document.createElement('span');
       chip.className = 'pend-chip';
       var isImg = /^image\//.test(a.type || '') || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(a.url || '');
-      chip.innerHTML = (isImg ? '<img src="' + c.esc(a.url) + '" alt=""/>' : '<span class="pend-ico">\u{1F4CE}</span>') +
+      chip.innerHTML = (isImg ? '<img src="' + c.esc(a.url) + '" alt=""/>' : '<span class="pend-ico"></span>') +
         '<span class="pend-name">' + c.esc(a.name || 'File') + '</span>' +
         '<button type="button" class="pend-x" title="Remove" aria-label="Remove ' + c.esc(a.name || 'file') + '">\u00D7</button>';
       chip.querySelector('.pend-x').addEventListener('click', function () {
@@ -1966,7 +1966,7 @@
     var term = ($('groupPeopleSearch').value || '').trim();
     el.innerHTML = '';
     if (!groupCreate.people.length) {
-      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
         + (term ? 'No one matches that search.' : 'Search anyone — followers/following are added directly, anyone else gets an invite.') + '</div>';
       return;
     }
@@ -2178,7 +2178,7 @@
       var el = $('gdInviteList');
       el.innerHTML = '';
       if (!people.length) {
-        el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
+        el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>' + (term ? 'No matches' : 'No one to add yet') + '</b>'
           + (term ? 'No one matches that search.' : 'Search anyone to invite them, or follow people to add them directly.') + '</div>';
         return;
       }
@@ -2751,7 +2751,7 @@
     var term = ($('newChatSearch').value || '').trim();
     el.innerHTML = '';
     if (!newChat.people.length) {
-      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#6C3FE8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>'
+      el.innerHTML = '<div class="people-empty"><span class="empty-ico"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:#FFC400;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span><b>'
         + (term ? 'No matches' : 'No one to message yet') + '</b>'
         + (term ? 'No one in your followers or following matches that search.' : 'Follow people or get followers, then message them here.') + '</div>';
       return;

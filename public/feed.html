@@ -14,7 +14,7 @@
 <div class="toast" id="toast"></div>
 
 <header class="topnav">
-  <a class="nav-logo" href="/feed" title="Grit&Gigs home"><div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-61" alt="" width="150" height="38"></div><span class="nav-logo-text"><span class="logo-text-black">Grit</span><span class="logo-text-blue">&amp;Gigs</span></span></a>
+  <a class="nav-logo" href="/feed" title="Grit&Gigs home"><div class="nav-logo-mark"><img src="/pulse/logo-black.png?v=brand-yellow-62" alt="" width="150" height="38"></div></a>
   <div class="searchwrap">
       <div class="searchbox"><input id="navSearch" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="navSearchDrop" aria-autocomplete="list" placeholder="Search gigs, projects, barter…"/></div>
       <div class="searchdrop" id="navSearchDrop" role="listbox" aria-label="Search suggestions"></div>
@@ -50,15 +50,15 @@
 #gsFeedBanner .gsb-txt{position:relative;flex:1;font-size:.92rem;line-height:1.45}
 #gsFeedBanner .gsb-txt b{color:#C4B0FA}
 #gsFeedBanner .gsb-sub{display:block;font-size:.76rem;color:#B9C1E4;margin-top:2px}
-#gsFeedBanner .gsb-btn{position:relative;flex:none;background:linear-gradient(120deg,#8B6CFF,#6C3FE8);color:#fff;font-weight:800;font-size:.86rem;text-decoration:none;border-radius:999px;padding:10px 18px;min-height:42px;display:inline-flex;align-items:center;box-shadow:0 8px 20px rgba(108,63,232,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease}
-#gsFeedBanner .gsb-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(108,63,232,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+#gsFeedBanner .gsb-btn{position:relative;flex:none;background:linear-gradient(120deg,#FFC400,#FFC400);color:#fff;font-weight:800;font-size:.86rem;text-decoration:none;border-radius:999px;padding:10px 18px;min-height:42px;display:inline-flex;align-items:center;box-shadow:0 8px 20px rgba(255,196,0,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s ease,box-shadow .15s ease}
+#gsFeedBanner .gsb-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(255,196,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
 #gsFeedBanner .gsb-x{position:relative;flex:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:50%;color:#EDE9FE;font-size:1.1rem;line-height:1;cursor:pointer;width:40px;height:40px;min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 #gsFeedBanner .gsb-x:hover{background:rgba(255,255,255,.16)}
 @media(max-width:560px){#gsFeedBanner{flex-wrap:wrap;gap:10px;padding:13px 14px}#gsFeedBanner .gsb-mini{width:66px;height:66px}#gsFeedBanner .gsb-txt{flex:1 1 calc(100% - 150px);min-width:0;font-size:.88rem}#gsFeedBanner .gsb-x{order:2}#gsFeedBanner .gsb-btn{order:3;flex:1 1 100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){#gsFeedBanner::before{animation:none}#gsFeedBanner .gsb-btn{transition:none}}
 </style>
 <div id="gsFeedBanner" hidden>
-  <div class="gsb-mini" aria-hidden="true"><svg viewBox="0 0 60 60"><defs><linearGradient id="gsb-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6C3FE8"/></linearGradient></defs><circle class="trk" cx="30" cy="30" r="24"/><circle class="arc" cx="30" cy="30" r="24"/></svg><div class="gsb-score"><b>742</b><span>/ 900</span></div></div>
+  <div class="gsb-mini" aria-hidden="true"><svg viewBox="0 0 60 60"><defs><linearGradient id="gsb-arc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#FFC400"/></linearGradient></defs><circle class="trk" cx="30" cy="30" r="24"/><circle class="arc" cx="30" cy="30" r="24"/></svg><div class="gsb-score"><b>742</b><span>/ 900</span></div></div>
   <div class="gsb-txt">Your skills deserve receipts — create your <b>free GritScore card</b> in 60 seconds.<span class="gsb-sub">Free · No card needed · Share anywhere</span></div>
   <a class="gsb-btn" href="/gritscore">Create my card</a>
   <button class="gsb-x" type="button" id="gsFeedBannerClose" aria-label="Dismiss">&times;</button>
@@ -120,7 +120,7 @@
       <div class="card-comment-form" style="border:none;padding:6px 0;">
         <img id="quickAv" class="av" src="https://api.dicebear.com/9.x/initials/svg?seed=grit&backgroundColor=f0f0f0&textColor=262626" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line);"/>
         <input id="quickPost" placeholder="I can help with… and I need…" readonly/>
-        <button id="quickBtn" style="flex:0 0 auto;white-space:nowrap;background:#6C3FE8;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;letter-spacing:-.01em;">Post a barter</button>
+        <button id="quickBtn" style="flex:0 0 auto;white-space:nowrap;background:#FFC400;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;letter-spacing:-.01em;">Post a barter</button>
       </div>
     </div>
 
@@ -282,7 +282,7 @@
 <script src="/socket.io/socket.io.js"></script> <script src="/assets/onboarding.js?v=5"></script> <script src="/assets/feed-app.js?v=80"></script>
 <script>
 (function () {
-  var c = window.community;
+  var c = window.hub;
   var API = '/api';
 
   function setNav() {
@@ -322,7 +322,7 @@
     { k: 'BARTER', lbl: 'Barter', bg: '#ecfdf5', fg: '#059669', svg: '<path d="M4 9h13"/><path d="m14 6 3 3-3 3"/><path d="M20 15H7"/><path d="m10 12-3 3 3 3"/>' },
     { k: 'WIN', lbl: 'Wins', bg: '#fffbeb', fg: '#d97706', svg: '<path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0V4Z"/><path d="M7.5 5.5H5a2.5 2.5 0 0 0 2.7 4"/><path d="M16.5 5.5H19a2.5 2.5 0 0 1-2.7 4"/><path d="M12 14v3"/><path d="M9 20h6"/><path d="M10 17h4"/>' },
     { k: 'TIPS', lbl: 'Tips', bg: '#fff7ed', fg: '#ea580c', svg: '<path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4.9 1 .9 1.6h5.2c0-.6.3-1.2.9-1.6A6 6 0 0 0 12 3Z"/>' },
-    { k: 'POST', lbl: 'Posts', bg: '#f4f0ff', fg: '#6C3FE8', svg: '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="m9 17-2 4 6-4"/>' },
+    { k: 'POST', lbl: 'Posts', bg: '#f4f0ff', fg: '#FFC400', svg: '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="m9 17-2 4 6-4"/>' },
     { k: 'REEL', lbl: 'Clips', bg: '#fff1f2', fg: '#e11d48', svg: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17"/><path d="M8.5 4v5"/><path d="M15.5 4v5"/><path d="m11 12.2 4 2.3-4 2.3v-4.6Z"/>' },
   ];
   var storiesEl = $('stories');
@@ -754,10 +754,10 @@
       wrap.setAttribute('role', 'dialog');
       wrap.style.cssText = 'position:fixed;z-index:1200;width:min(340px,calc(100vw - 24px));background:#fff;color:#181522;border:1px solid #ece8f3;border-radius:16px;padding:16px 52px 16px 16px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 48px rgba(24,21,34,.14),0 2px 8px rgba(24,21,34,.06);font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease;';
       wrap.innerHTML = '<button type="button" aria-label="Dismiss" data-x style="position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#716C7E;font-size:18px;line-height:1;cursor:pointer;font-family:inherit;">&times;</button>'
-        + '<div style="font:700 10px/1 Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6C3FE8;margin-bottom:8px;">' + opts.eyebrow + '</div>'
+        + '<div style="font:700 10px/1 Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#FFC400;margin-bottom:8px;">' + opts.eyebrow + '</div>'
         + '<div style="font:700 16px/1.35 Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#181522;margin-bottom:6px;padding-right:8px;">' + opts.title + '</div>'
         + '<div style="color:#5f596d;font:500 13px/1.55 Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.body + '</div>'
-        + (opts.cta ? '<a href="' + opts.cta.href + '" data-cta style="display:inline-flex;align-items:center;gap:6px;min-height:40px;box-sizing:border-box;margin-top:12px;padding:9px 12px;border-radius:10px;background:#6C3FE8;color:#fff;text-decoration:none;font:700 12px/1 Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.cta.label + '</a>' : '')
+        + (opts.cta ? '<a href="' + opts.cta.href + '" data-cta style="display:inline-flex;align-items:center;gap:6px;min-height:40px;box-sizing:border-box;margin-top:12px;padding:9px 12px;border-radius:10px;background:#FFC400;color:#fff;text-decoration:none;font:700 12px/1 Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">' + opts.cta.label + '</a>' : '')
         + '<span data-arrow style="position:absolute;width:12px;height:12px;background:#fff;border-left:1px solid #ece8f3;border-top:1px solid #ece8f3;transform:rotate(45deg);"></span>';
       document.body.appendChild(wrap);
       requestAnimationFrame(function () { wrap.style.opacity = '1'; wrap.style.transform = 'translateY(0)'; });
@@ -864,7 +864,7 @@
         description: '5 more proposals',
         order_id: order,
         handler: function (pay) { qVerify(plan, order, pay.razorpay_payment_id); },
-        theme: { color: '#6C3FE8' },
+        theme: { color: '#FFC400' },
       });
       rzp.on('payment.failed', function () { $('quotaErr').textContent = 'Payment failed. Try again.'; });
       rzp.open();

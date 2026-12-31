@@ -153,7 +153,7 @@ export const LIMITS = {
  *  is included on every plan. The rest are Pro-only so the upgrade has a
  *  visible, useful benefit instead of a vague "more features" promise. */
 export const CARD_TEMPLATES = [
-  { id: "violet", name: "Violet", mood: "Confident and modern", pro: false },
+  { id: "pulse", name: "PULSE", mood: "Confident and modern", pro: false },
   { id: "gold", name: "Gold", mood: "Obsidian black with 24k accents", pro: true },
   { id: "spider", name: "Web", mood: "Crimson and cobalt comic energy", pro: true },
   { id: "carbon", name: "Carbon", mood: "Carbon fibre and racing orange", pro: true },
@@ -161,7 +161,7 @@ export const CARD_TEMPLATES = [
 ] as const;
 
 export type CardTemplate = (typeof CARD_TEMPLATES)[number]["id"];
-export const DEFAULT_CARD_TEMPLATE: CardTemplate = "violet";
+export const DEFAULT_CARD_TEMPLATE: CardTemplate = "pulse";
 export const CARD_TEMPLATE_IDS = CARD_TEMPLATES.map((t) => t.id) as CardTemplate[];
 
 export function isCardTemplate(value: unknown): value is CardTemplate {
@@ -174,8 +174,9 @@ export function isCardTemplate(value: unknown): value is CardTemplate {
 const RETIRED_TEMPLATES: Record<string, CardTemplate> = {
   ink: "gold",
   paper: "arctic",
-  ocean: "violet",
-  space: "violet",
+  ocean: "pulse",
+  violet: "pulse",
+  space: "pulse",
   ember: "carbon",
   mono: "carbon",
 };

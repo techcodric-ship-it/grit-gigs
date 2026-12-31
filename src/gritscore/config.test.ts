@@ -18,7 +18,7 @@ describe("card templates", () => {
     expect(free).toHaveLength(1);
     expect(free[0].id).toBe(DEFAULT_CARD_TEMPLATE);
     expect(CARD_TEMPLATES.filter((t) => t.pro)).toHaveLength(4);
-    expect(CARD_TEMPLATE_IDS).toEqual(["violet", "gold", "spider", "carbon", "arctic"]);
+    expect(CARD_TEMPLATE_IDS).toEqual(["pulse", "gold", "spider", "carbon", "arctic"]);
   });
 
   it("keeps ids unique and URL-safe", () => {
@@ -36,8 +36,8 @@ describe("card templates", () => {
   it("moves retired designs to the closest live design", () => {
     expect(normaliseCardTemplate("ink")).toBe("gold");
     expect(normaliseCardTemplate("paper")).toBe("arctic");
-    expect(normaliseCardTemplate("ocean")).toBe("violet");
-    expect(normaliseCardTemplate("space")).toBe("violet");
+    expect(normaliseCardTemplate("ocean")).toBe("pulse");
+    expect(normaliseCardTemplate("space")).toBe("pulse");
     expect(normaliseCardTemplate("ember")).toBe("carbon");
     expect(normaliseCardTemplate("mono")).toBe("carbon");
     expect(normaliseCardTemplate("gold")).toBe("gold");

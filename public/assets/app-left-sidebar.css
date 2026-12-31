@@ -46,7 +46,7 @@ html { scrollbar-gutter: stable; }
   .app-side-link.active { font-weight: 800; }
   .app-side-icon { width: 24px; height: 24px; display: grid; place-items: center; }
   .app-side-icon svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .app-side-link.active .app-side-icon svg { stroke: #6c3fe8; }
+  .app-side-link.active .app-side-icon svg { stroke: #FFC400; }
   .app-side-icon img { width: 26px !important; height: 24px !important; display: block !important; margin: 0 !important; border-radius: 50%; object-fit: cover; }
   .app-side-label { min-width: 0; display: block; line-height: 24px; }
   /* Kept in the shared sidebar stylesheet so the flag stays visible on every
@@ -57,7 +57,7 @@ html { scrollbar-gutter: stable; }
     margin-left: 7px;
     padding: 0 6px;
     border-radius: 99px;
-    background: #6C3FE8;
+    background: #FFC400;
     color: #fff;
     font-family: 'Inter', sans-serif;
     font-size: 9px;
@@ -67,50 +67,50 @@ html { scrollbar-gutter: stable; }
     pointer-events: none;
   }
 
-  /* Premium white + violet nav (shared look with feed sidebar) */
-  .app-left-sidebar { background: linear-gradient(180deg,#fff, #fbfaff); border-right-color:#efeff5; gap:6px; padding:24px 16px; scrollbar-width:thin; }
+  /* Premium white + PULSE yellow nav (shared look with feed sidebar) */
+  .app-left-sidebar { background: linear-gradient(180deg,#fff, #FAFAF7); border-right-color:#efeff5; gap:6px; padding:24px 16px; scrollbar-width:thin; }
   .app-side-link { position:relative; grid-template-columns:26px minmax(0,1fr) auto; height:52px; border-radius:14px; font-size:15.5px; font-weight:550; letter-spacing:-.01em; color:#33313d; transition:background .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease; }
   .app-side-link:hover { background:#f5f1ff; color:#17151d; transform:translateX(3px); }
-  .app-side-link:focus-visible { outline:2px solid #6C3FE8; outline-offset:2px; }
-  .app-side-link.active { background:linear-gradient(120deg,#f0eaff,#e7ddff); color:#4c1d95; font-weight:800; box-shadow:inset 0 0 0 1px rgba(108,63,232,.18), 0 6px 16px rgba(108,63,232,.10); }
-  .app-side-link.active::before { content:""; position:absolute; left:-16px; top:12px; bottom:12px; width:4px; border-radius:99px; background:linear-gradient(180deg,#8b6cff,#6C3FE8); }
+  .app-side-link:focus-visible { outline:2px solid #FFC400; outline-offset:2px; }
+  .app-side-link.active { background:linear-gradient(120deg,#FFF6DB,#e7ddff); color:#111111; font-weight:800; box-shadow:inset 0 0 0 1px rgba(255,196,0,.18), 0 6px 16px rgba(255,196,0,.10); }
+  .app-side-link.active::before { content:""; position:absolute; left:-16px; top:12px; bottom:12px; width:4px; border-radius:99px; background:linear-gradient(180deg,#FFC400,#FFC400); }
   .app-side-icon { transition:transform .16s ease; }
   .app-side-link:hover .app-side-icon { transform:scale(1.08); }
-  .app-side-link.active .app-side-icon svg { stroke:#6C3FE8; fill:rgba(108,63,232,.16); stroke-width:2.1; }
-  .app-side-badge { position:absolute; left:30px; top:4px; z-index:2; isolation:isolate; display:grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:99px; background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.85) 0 12%,rgba(255,255,255,0) 38%),linear-gradient(135deg,#4338CA 0%,#6C3FE8 48%,#0EA5A4 115%); color:#fff; font-size:10.5px; font-weight:900; letter-spacing:-.02em; line-height:19px; text-align:center; box-shadow:0 0 0 2px #fff,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(88,28,135,.28),0 7px 16px rgba(108,63,232,.42); font-variant-numeric:tabular-nums; animation:ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
-  .app-side-badge::after { content:""; position:absolute; inset:-4px; z-index:-1; border-radius:inherit; border:2px solid rgba(108,63,232,.42); animation:ggBadgePulse 1.8s ease-out infinite; pointer-events:none; }
-  .app-side-profile .app-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
-  .app-left-sidebar a[href="/gritscore"] .app-side-label::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(108,63,232,.30); }
+  .app-side-link.active .app-side-icon svg { stroke:#FFC400; fill:rgba(255,196,0,.16); stroke-width:2.1; }
+  .app-side-badge { position:absolute; left:30px; top:4px; z-index:2; isolation:isolate; display:grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:99px; background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.85) 0 12%,rgba(255,255,255,0) 38%),linear-gradient(135deg,#4338CA 0%,#FFC400 48%,#0EA5A4 115%); color:#fff; font-size:10.5px; font-weight:900; letter-spacing:-.02em; line-height:19px; text-align:center; box-shadow:0 0 0 2px #fff,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(88,28,135,.28),0 7px 16px rgba(255,196,0,.42); font-variant-numeric:tabular-nums; animation:ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
+  .app-side-badge::after { content:""; position:absolute; inset:-4px; z-index:-1; border-radius:inherit; border:2px solid rgba(255,196,0,.42); animation:ggBadgePulse 1.8s ease-out infinite; pointer-events:none; }
+  .app-side-profile .app-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,196,0,.45); }
+  .app-left-sidebar a[href="/gritscore"] .app-side-label::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#FFC400,#FFC400); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(255,196,0,.30); }
   @media (prefers-reduced-motion: reduce) { .app-side-link,.app-side-icon{transition:none} .app-side-link:hover{transform:none} .app-side-badge,.app-side-badge::after{animation:none} }
 
-  /* Premium white + violet nav (shared look with feed sidebar) */
-  .app-left-sidebar { background: linear-gradient(180deg,#fff, #fbfaff); border-right-color:#efeff5; gap:6px; padding:24px 16px; scrollbar-width:thin; }
+  /* Premium white + PULSE yellow nav (shared look with feed sidebar) */
+  .app-left-sidebar { background: linear-gradient(180deg,#fff, #FAFAF7); border-right-color:#efeff5; gap:6px; padding:24px 16px; scrollbar-width:thin; }
   .app-side-link { position:relative; grid-template-columns:26px minmax(0,1fr) auto; height:52px; border-radius:14px; font-size:15.5px; font-weight:550; letter-spacing:-.01em; color:#33313d; transition:background .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease; }
   .app-side-link:hover { background:#f5f1ff; color:#17151d; transform:translateX(3px); }
-  .app-side-link:focus-visible { outline:2px solid #6C3FE8; outline-offset:2px; }
-  .app-side-link.active { background:linear-gradient(120deg,#f0eaff,#e7ddff); color:#4c1d95; font-weight:800; box-shadow:inset 0 0 0 1px rgba(108,63,232,.18), 0 6px 16px rgba(108,63,232,.10); }
-  .app-side-link.active::before { content:""; position:absolute; left:-16px; top:12px; bottom:12px; width:4px; border-radius:99px; background:linear-gradient(180deg,#8b6cff,#6C3FE8); }
+  .app-side-link:focus-visible { outline:2px solid #FFC400; outline-offset:2px; }
+  .app-side-link.active { background:linear-gradient(120deg,#FFF6DB,#e7ddff); color:#111111; font-weight:800; box-shadow:inset 0 0 0 1px rgba(255,196,0,.18), 0 6px 16px rgba(255,196,0,.10); }
+  .app-side-link.active::before { content:""; position:absolute; left:-16px; top:12px; bottom:12px; width:4px; border-radius:99px; background:linear-gradient(180deg,#FFC400,#FFC400); }
   .app-side-icon { transition:transform .16s ease; }
   .app-side-link:hover .app-side-icon { transform:scale(1.08); }
-  .app-side-link.active .app-side-icon svg { stroke:#6C3FE8; fill:rgba(108,63,232,.16); stroke-width:2.1; }
-  .app-side-badge { position:absolute; left:30px; top:4px; z-index:2; isolation:isolate; display:grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:99px; background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.85) 0 12%,rgba(255,255,255,0) 38%),linear-gradient(135deg,#4338CA 0%,#6C3FE8 48%,#0EA5A4 115%); color:#fff; font-size:10.5px; font-weight:900; letter-spacing:-.02em; line-height:19px; text-align:center; box-shadow:0 0 0 2px #fff,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(88,28,135,.28),0 7px 16px rgba(108,63,232,.42); font-variant-numeric:tabular-nums; animation:ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
-  .app-side-badge::after { content:""; position:absolute; inset:-4px; z-index:-1; border-radius:inherit; border:2px solid rgba(108,63,232,.42); animation:ggBadgePulse 1.8s ease-out infinite; pointer-events:none; }
-  .app-side-profile .app-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
-  .app-left-sidebar a[href="/gritscore"] .app-side-label::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(108,63,232,.30); }
+  .app-side-link.active .app-side-icon svg { stroke:#FFC400; fill:rgba(255,196,0,.16); stroke-width:2.1; }
+  .app-side-badge { position:absolute; left:30px; top:4px; z-index:2; isolation:isolate; display:grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:99px; background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.85) 0 12%,rgba(255,255,255,0) 38%),linear-gradient(135deg,#4338CA 0%,#FFC400 48%,#0EA5A4 115%); color:#fff; font-size:10.5px; font-weight:900; letter-spacing:-.02em; line-height:19px; text-align:center; box-shadow:0 0 0 2px #fff,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(88,28,135,.28),0 7px 16px rgba(255,196,0,.42); font-variant-numeric:tabular-nums; animation:ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
+  .app-side-badge::after { content:""; position:absolute; inset:-4px; z-index:-1; border-radius:inherit; border:2px solid rgba(255,196,0,.42); animation:ggBadgePulse 1.8s ease-out infinite; pointer-events:none; }
+  .app-side-profile .app-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,196,0,.45); }
+  .app-left-sidebar a[href="/gritscore"] .app-side-label::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#FFC400,#FFC400); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(255,196,0,.30); }
   @media (prefers-reduced-motion: reduce) { .app-side-link,.app-side-icon{transition:none} .app-side-link:hover{transform:none} .app-side-badge,.app-side-badge::after{animation:none} }
 
 
   /* This week top skill card (fills sidebar space below Profile) */
-  .app-side-topskill { margin-top:14px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; box-sizing:border-box; width:100%; padding:16px; border-radius:16px; text-decoration:none; color:#17151d; background:#fff; border:1px solid #e4dcfb; box-shadow:0 8px 24px rgba(108,63,232,.10); font-family:Inter,system-ui,sans-serif; transition:border-color .16s ease,box-shadow .16s ease; }
-  .app-side-topskill:hover { border-color:#c9bcf5; box-shadow:0 10px 28px rgba(108,63,232,.14); }
-  .app-side-topskill:focus-visible { outline:2px solid #6C3FE8; outline-offset:2px; }
+  .app-side-topskill { margin-top:14px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; box-sizing:border-box; width:100%; padding:16px; border-radius:16px; text-decoration:none; color:#17151d; background:#fff; border:1px solid #e4dcfb; box-shadow:0 8px 24px rgba(255,196,0,.10); font-family:Inter,system-ui,sans-serif; transition:border-color .16s ease,box-shadow .16s ease; }
+  .app-side-topskill:hover { border-color:#c9bcf5; box-shadow:0 10px 28px rgba(255,196,0,.14); }
+  .app-side-topskill:focus-visible { outline:2px solid #FFC400; outline-offset:2px; }
   .app-side-topskill-head { display:flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
-  .app-side-topskill-icon { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border-radius:50%; color:#6C3FE8; background:#f0eaff; }
+  .app-side-topskill-icon { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border-radius:50%; color:#FFC400; background:#FFF6DB; }
   .app-side-topskill-icon svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-  .app-side-topskill-eyebrow { font-family:Inter,system-ui,sans-serif; font-size:12.5px; font-weight:700; letter-spacing:0; line-height:1.3; color:#6C3FE8; white-space:nowrap; }
+  .app-side-topskill-eyebrow { font-family:Inter,system-ui,sans-serif; font-size:12.5px; font-weight:700; letter-spacing:0; line-height:1.3; color:#FFC400; white-space:nowrap; }
   .app-side-topskill-name { font-family:Inter,system-ui,sans-serif; font-size:18px; font-weight:800; line-height:1.25; letter-spacing:0; color:#17151d; max-width:100%; overflow-wrap:break-word; }
   .app-side-topskill-trend { font-family:Inter,system-ui,sans-serif; font-size:13px; font-weight:500; line-height:1.4; color:#6b6880; }
-  .app-side-topskill-cta { margin-top:7px; display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; font-family:Inter,system-ui,sans-serif; font-size:13px; font-weight:700; line-height:1.2; color:#fff; background:#6C3FE8; }
+  .app-side-topskill-cta { margin-top:7px; display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; font-family:Inter,system-ui,sans-serif; font-size:13px; font-weight:700; line-height:1.2; color:#fff; background:#FFC400; }
   .app-side-topskill:hover .app-side-topskill-cta { background:#5b32c8; }
   @media (prefers-reduced-motion: reduce) { .app-side-topskill{transition:none} }
 
@@ -138,7 +138,7 @@ html { scrollbar-gutter: stable; }
   .app-left-sidebar { display: none; }
 }
 
-/* ===== Button contrast final audit (brand-yellow-61) =====
+/* ===== Button contrast final audit (brand-yellow-62) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now yellow background + black text with
    !important so no earlier/later sheet, inline class combo, visited

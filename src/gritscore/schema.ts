@@ -38,7 +38,7 @@ export const gritscoreScansTable = pgTable("gritscore_scans", {
   tips: jsonb("tips").$type<string[] | null>(),
   isPublic: boolean("is_public").notNull().default(false),
   showExactScore: boolean("show_exact_score").notNull().default(false),
-  template: varchar("template", { length: 30 }).notNull().default("violet"),
+  template: varchar("template", { length: 30 }).notNull().default("pulse"),
   /** Owner-uploaded profile photo. Shown on the card; never used in scoring. */
   photoUrl: text("photo_url"),
   /** Owner-submitted portfolio/profile URLs shown in the card's Links section.

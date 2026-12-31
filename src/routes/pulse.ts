@@ -894,6 +894,16 @@ async function gritScoreFor(userId: string, db: Db = pool as unknown as Db) {
 const availableMissionSql = (alias: string, userParam: string) =>
   `${alias}.slots_filled<${alias}.slots AND ${alias}.business_user_id IS DISTINCT FROM ${userParam}::uuid AND NOT EXISTS(SELECT 1 FROM pulse_submissions avs WHERE avs.mission_id=${alias}.id AND avs.user_id=${userParam}::uuid AND avs.status<>'REJECTED')`;
 const POST_SELECT = `SELECT p.id,p.community_slug AS community,p.kind,p.title,p.body,p.flair,p.media,p.poll,p.like_count AS likes,p.vote_score AS votes,p.created_at,p.updated_at,p.user_id AS author_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author,u.profile_photo AS author_avatar,(SELECT COUNT(*)::int FROM pulse_comments c WHERE c.post_id=p.id) AS comment_count,EXISTS(SELECT 1 FROM pulse_post_likes l WHERE l.post_id=p.id AND l.user_id=$1) AS liked_by_me,EXISTS(SELECT 1 FROM pulse_saves sv WHERE sv.post_id=p.id AND sv.user_id=$1) AS saved_by_me,COALESCE((SELECT v.value FROM pulse_post_votes v WHERE v.post_id=p.id AND v.user_id=$1),0) AS my_vote,(SELECT pv.option_index FROM pulse_poll_votes pv WHERE pv.post_id=p.id AND pv.user_id=$1) AS my_poll_vote FROM pulse_posts p JOIN users u ON u.id=p.user_id`;
+async function walletSummary(userId:string){
+ const r=await pool.query(`SELECT COALESCE(w.balance,0) balance,COALESCE(w.bonus_balance,0) bonus_balance,
+  GREATEST(COALESCE(w.total_earned,0),COALESCE((SELECT SUM(amount_inr) FROM pulse_ledger WHERE user_id=$1 AND kind='MISSION_REWARD'),0)) total_earned,
+  COALESCE((SELECT SUM(amount) FROM withdrawal_requests WHERE user_id=$1 AND status='COMPLETED'),0) total_withdrawn,
+  COALESCE((SELECT SUM(amount) FROM withdrawal_requests WHERE user_id=$1 AND status IN ('PENDING','PROCESSING')),0) pending_withdrawn,
+  (SELECT COUNT(*)::int FROM withdrawal_requests WHERE user_id=$1 AND status='COMPLETED') payouts_completed,
+  (SELECT COUNT(*)::int FROM withdrawal_requests WHERE user_id=$1 AND status IN ('PENDING','PROCESSING')) payouts_pending
+  FROM (SELECT $1::uuid user_id) x LEFT JOIN freelance_wallets w ON w.user_id=x.user_id`,[userId]);
+ const x=r.rows[0]||{};return{balance:Number(x.balance||0),bonusBalance:Number(x.bonus_balance||0),totalEarned:Number(x.total_earned||0),totalWithdrawn:Number(x.total_withdrawn||0),pendingWithdrawn:Number(x.pending_withdrawn||0),payoutsCompleted:Number(x.payouts_completed||0),payoutsPending:Number(x.payouts_pending||0)}}
+const dedupePeopleRows=(rows:any[])=>{const seen=new Set<string>();return rows.filter(x=>{const k=String(x.name||'').trim().toLowerCase().replace(/\s+/g,' ');if(!k||seen.has(k))return false;seen.add(k);return true})};
 async function exploreData(userId: string | null, q = "") {
   const like = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
   const [trending, communities, missions, stories, peopleRows] = await Promise.all([
@@ -921,7 +931,7 @@ async function exploreData(userId: string | null, q = "") {
       AND ($2::text IS NULL OR u.first_name ILIKE $2 OR u.last_name ILIKE $2 OR u.city ILIKE $2 OR array_to_string(u.skills_offered,' ') ILIKE $2 OR replace(u.id::text,'-','') ILIKE replace(replace(replace($2,'G&G-',''),'GG-',''),'%','') || '%')
       GROUP BY u.id ORDER BY approved DESC,posts DESC,followers DESC LIMIT 20`, [userId, like]),
   ]);
-  const people = peopleRows.rows.map((x: any) => ({ ...x, gritScore: computeGritScore(x).score }));
+  const people = dedupePeopleRows(peopleRows.rows.map((x: any) => ({ ...x, gritScore: computeGritScore(x).score })));
   return { trendingPosts: trending.rows, posts: trending.rows, people, communities: communities.rows, missions: missions.rows, stories: stories.rows };
 }
 
@@ -930,7 +940,7 @@ router.get("/pulse/bootstrap", optionalAuth, async (req: Request, res: Response)
   const limit = parseLimit(req.query.limit, 50);
   const cursor = decodeCursor(req.query.cursor);
   const [communities, posts, missions, explore, openCount] = await Promise.all([
-    pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,c.creator_id,COUNT(m.id)::int AS members FROM pulse_communities c LEFT JOIN pulse_community_members m ON m.community_slug=c.slug GROUP BY c.id ORDER BY c.title`),
+    pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,c.creator_id,c.avatar_url,COUNT(DISTINCT m.id)::int AS members,(SELECT COUNT(*)::int FROM pulse_posts p WHERE p.community_slug=c.slug AND p.status='ACTIVE') AS posts,EXISTS(SELECT 1 FROM pulse_community_members mm WHERE mm.community_slug=c.slug AND mm.user_id=$1) AS joined,EXISTS(SELECT 1 FROM pulse_community_join_requests jr WHERE jr.community_slug=c.slug AND jr.user_id=$1 AND jr.status='PENDING') AS requested FROM pulse_communities c LEFT JOIN pulse_community_members m ON m.community_slug=c.slug GROUP BY c.id ORDER BY c.title`,[req.user?.id??null]),
     pool.query(`${POST_SELECT} WHERE p.status='ACTIVE' AND ($2::timestamptz IS NULL OR (p.created_at,p.id)<($2,$3)) ORDER BY p.created_at DESC,p.id DESC LIMIT $4`, [req.user?.id ?? null, cursor?.c ?? null, cursor?.i ?? null, limit + 1]),
     pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,slots,slots_filled,location,category,status,deadline,min_grit_score,campaign_type,type_config,cover_url,created_at FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND ${availableMissionSql('pulse_missions','$1')} ORDER BY created_at DESC LIMIT 50`, [req.user?.id ?? null]),
     exploreData(req.user?.id ?? null),
@@ -942,7 +952,7 @@ router.get("/pulse/bootstrap", optionalAuth, async (req: Request, res: Response)
   let me: unknown = null;
   if (req.user) {
     const [w, joined, gs, unread, saved, following, followerRows, savedMissions, savedCommunities, hubRequests] = await Promise.all([
-      pool.query(`SELECT balance,total_earned FROM freelance_wallets WHERE user_id=$1`, [req.user.id]),
+      walletSummary(req.user.id),
       pool.query(`SELECT community_slug FROM pulse_community_members WHERE user_id=$1`, [req.user.id]),
       gritScoreFor(req.user.id),
       pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL) AS messages,(SELECT COUNT(*)::int FROM notifications WHERE user_id=$1 AND is_read=false) AS notifications`, [req.user.id]),
@@ -953,7 +963,7 @@ router.get("/pulse/bootstrap", optionalAuth, async (req: Request, res: Response)
       pool.query(`SELECT community_slug FROM pulse_saved_communities WHERE user_id=$1`, [req.user.id]),
       pool.query(`SELECT community_slug FROM pulse_community_join_requests WHERE user_id=$1 AND status='PENDING'`, [req.user.id]),
     ]);
-    me = { id: req.user.id, name: `${req.user.firstName} ${req.user.lastName}`.trim(), role: req.user.role, city: normalizeCity(req.user.city), avatar: req.user.profilePhoto, balance: w.rows[0]?.balance ?? 0, totalEarned: w.rows[0]?.total_earned ?? 0, gritScore: gs.score, joined: joined.rows.map((r: any) => r.community_slug),
+    me = { id: req.user.id, name: `${req.user.firstName} ${req.user.lastName}`.trim(), role: req.user.role, city: normalizeCity(req.user.city), avatar: req.user.profilePhoto, balance: w.balance,totalEarned:w.totalEarned,wallet:w, gritScore: gs.score, joined: joined.rows.map((r: any) => r.community_slug),
       unreadMessages: unread.rows[0].messages, unreadNotifications: unread.rows[0].notifications,
       savedPostIds: saved.rows.map((r: any) => r.post_id), followingIds: following.rows.filter((r: any) => r.status === 'ACCEPTED').map((r: any) => r.followee_id),
       requestedIds: following.rows.filter((r: any) => r.status === 'PENDING').map((r: any) => r.followee_id), followerIds: followerRows.rows.map((r: any) => r.follower_id),
@@ -1421,7 +1431,7 @@ router.get("/pulse/me", authenticate, async (req: Request, res: Response) => {
       (SELECT COUNT(*)::int FROM pulse_follows WHERE follower_id=users.id AND status='ACCEPTED') AS following_count,
       (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=users.id AND status='ACTIVE') AS posts_count
       FROM users WHERE id=$1`,[req.user!.id]),
-    pool.query(`SELECT balance,total_earned,total_withdrawn FROM freelance_wallets WHERE user_id=$1`,[req.user!.id]),
+    walletSummary(req.user!.id),
     lite ? empty : pool.query(`SELECT prefs FROM pulse_settings WHERE user_id=$1`,[req.user!.id]),
     gritScoreFor(req.user!.id),
     lite ? empty : pool.query(`SELECT id,amount,upi_id,status,created_at FROM withdrawal_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20`,[req.user!.id]),
@@ -1429,7 +1439,7 @@ router.get("/pulse/me", authenticate, async (req: Request, res: Response) => {
     pool.query(`SELECT (SELECT COUNT(*)::int FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL) AS messages,(SELECT COUNT(*)::int FROM notifications WHERE user_id=$1 AND is_read=false) AS notifications`,[req.user!.id]),
     lite ? empty : pool.query(`SELECT id,kind,amount_inr,method,reference,note,campaign_id,mission_id,created_at FROM pulse_ledger WHERE user_id=$1 ORDER BY created_at DESC LIMIT 50`,[req.user!.id]),
   ]);
-  ok(res,{unreadMessages:unread.rows[0].messages,unreadNotifications:unread.rows[0].notifications,ledger:ledgerRows.rows,user:u.rows[0],wallet:{balance:Number(w.rows[0]?.balance??0),totalEarned:Number(w.rows[0]?.total_earned??0),totalWithdrawn:Number(w.rows[0]?.total_withdrawn??0),pendingReview:pending.rows[0].amt,withdrawals:wd.rows},settings:mergePulseSettings(set.rows[0]?.prefs),gritScore:gs});
+  ok(res,{unreadMessages:unread.rows[0].messages,unreadNotifications:unread.rows[0].notifications,ledger:ledgerRows.rows,user:u.rows[0],wallet:{...w,pendingReview:pending.rows[0].amt,withdrawals:wd.rows},settings:mergePulseSettings(set.rows[0]?.prefs),gritScore:gs});
 });
 router.put("/pulse/me/profile", authenticate, async (req: Request, res: Response) => {
   const b=req.body??{};
@@ -1494,8 +1504,8 @@ router.get("/pulse/leaderboard", optionalAuth, async (req: Request, res: Respons
     AND ($2::uuid IS NULL OR u.id=$2 OR EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$2 AND f.followee_id=u.id AND f.status='ACCEPTED'))
     GROUP BY u.id,u.first_name,u.last_name,u.city,u.profile_photo`,
     [scope==="city"?city:null, scope==="friends"?req.user!.id:null, req.user?.id ?? null]);
-  const rows=r.rows.map((x:any)=>({...x,gritScore:computeGritScore(x).score,is_me:req.user?x.id===req.user.id:false}))
-    .sort((a:any,b:any)=>b.gritScore-a.gritScore||b.approved-a.approved||b.posts-a.posts)
+  const rows=dedupePeopleRows(r.rows.map((x:any)=>({...x,gritScore:computeGritScore(x).score,is_me:req.user?x.id===req.user.id:false}))
+    .sort((a:any,b:any)=>b.gritScore-a.gritScore||b.approved-a.approved||b.posts-a.posts))
     .map((x:any,i:number)=>({...x,rank:i+1}));
   const page=rows.slice(0,parseLimit(req.query.limit,50));
   if(scope==="city")return ok(res,{items:page,city,cityMissing:false});
@@ -3078,7 +3088,7 @@ router.get("/pulse/campaigns/:id/analytics", authenticate, async (req: Request, 
   if (!plan.isPro && req.user!.role !== "ADMIN")
     return ok(res, { ...basic, advancedLocked: true,
       advancedMessage: "Advanced analytics and detailed research reports are Business Pro features. Upgrade in Business > Billing." });
-  ok(res, { ...basic, advancedLocked: false, escrowRemaining: Number(c.escrow_inr ?? 0), refunded: Number(c.refunded_inr ?? 0),
+  ok(res, { ...basic, advancedLocked: false, escrowRemaining: Math.max(Number(c.escrow_inr ?? 0), c.payment_status==='PAID'?Number(c.budget_inr||0)-approved*Number(c.reward_inr||0)-Number(c.refunded_inr||0):0), refunded: Number(c.refunded_inr ?? 0),
     spent: approved * Number(c.reward_inr),
     approvalRate: (approved + (byStatus.REJECTED ?? 0)) > 0 ? Math.round((approved / (approved + (byStatus.REJECTED ?? 0))) * 100) : null });
 });
@@ -3173,13 +3183,14 @@ async function walletTransactions(userId: string, limit: number, offset: number,
       status: "PENDING", amount: Number(r.reward_inr), method: "escrow", reference: r.id,
       missionId: r.mission_id, campaignId: null, created_at: r.updated_at })),
   ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+   .filter((r,i,all)=>r.kind!=='WITHDRAWAL'||all.findIndex(x=>x.kind==='WITHDRAWAL'&&((r.reference&&x.reference===r.reference)||(Math.abs(Number(x.amount))===Math.abs(Number(r.amount))&&String(x.created_at).slice(0,10)===String(r.created_at).slice(0,10))))===i)
    .filter((r) => !statusFilter || r.status === statusFilter);
   return { transactions: rows.slice(offset, offset + limit), total: rows.length };
 }
 router.get("/pulse/wallet", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   const [w, pending, payouts, withdrawals, settingsRow, kyc] = await Promise.all([
-    pool.query(`SELECT balance,bonus_balance,total_earned,total_withdrawn FROM freelance_wallets WHERE user_id=$1`, [req.user!.id]),
+    walletSummary(req.user!.id),
     pool.query(`SELECT COALESCE(SUM(m.reward_inr),0)::int AS amount,COUNT(*)::int AS count FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.user_id=$1 AND s.status='IN_REVIEW'`, [req.user!.id]),
     pool.query(`SELECT COUNT(*) FILTER (WHERE status='COMPLETED')::int AS completed,COUNT(*) FILTER (WHERE status IN ('PENDING','PROCESSING'))::int AS pending FROM withdrawal_requests WHERE user_id=$1`, [req.user!.id]),
     pool.query(`SELECT id,amount,upi_id,status,created_at,processed_at FROM withdrawal_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20`, [req.user!.id]),
@@ -3187,11 +3198,10 @@ router.get("/pulse/wallet", authenticate, async (req: Request, res: Response) =>
     pool.query(`SELECT kyc_verified FROM users WHERE id=$1`, [req.user!.id]),
   ]);
   const { transactions } = await walletTransactions(req.user!.id, parseLimit(req.query.limit, 50), 0, null);
-  const balance = Number(w.rows[0]?.balance ?? 0), bonus = Number(w.rows[0]?.bonus_balance ?? 0);
+  const balance=w.balance,bonus=w.bonusBalance;
   ok(res, { balance, withdrawableBalance: Math.max(0, balance - bonus), bonusBalance: bonus,
     pendingApproval: pending.rows[0].amount, pendingCount: pending.rows[0].count,
-    totalEarned: Math.max(Number(w.rows[0]?.total_earned ?? 0), transactions.filter((x:any)=>x.kind==='MISSION_REWARD').reduce((a:number,x:any)=>a+Number(x.amount||0),0)), totalWithdrawn: Number(w.rows[0]?.total_withdrawn ?? 0),
-    payoutsCompleted: payouts.rows[0].completed, payoutsPending: payouts.rows[0].pending,
+    totalEarned:w.totalEarned,totalWithdrawn:w.totalWithdrawn,pendingWithdrawn:w.pendingWithdrawn,payoutsCompleted:w.payoutsCompleted,payoutsPending:w.payoutsPending,
     minWithdrawal: 1, kycVerified: !!kyc.rows[0]?.kyc_verified,
     defaultUpiId: mergePulseSettings(settingsRow.rows[0]?.prefs).payments.upiId,
     withdrawals: withdrawals.rows, transactions });

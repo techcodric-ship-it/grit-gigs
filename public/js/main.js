@@ -13,7 +13,7 @@ const gU = () => { try { return JSON.parse(localStorage.getItem('se_user') || 'n
 const sU = u  => localStorage.setItem('se_user', JSON.stringify(u));
 function kycBadge(v) { return v ? '<span title="KYC verified" style="display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#047857;border:1px solid #6ee7b7;font-size:.62rem;font-weight:800;padding:2px 7px 2px 5px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;box-shadow:0 1px 4px rgba(16,185,129,.18);"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9.2 12.2 2 2 3.8-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>' : ''; }
 function banBadge(u) { return (u && u.isActive === false) ? '<span style="display:inline-flex;align-items:center;gap:2px;background:#fee2e2;color:#b91c1c;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">Banned</span>' : ''; }
-if (typeof planBadge !== 'function') { window.planBadge = function(v) { if (!v) return ''; var g={STARTER:'#059669',PRO:'#6C3FE8',SQUAD:'#D97706'}; return '<span style="display:inline-flex;align-items:center;gap:2px;background:' + (g[v]||'#6C3FE8') + ';color:#fff;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">' + v + '</span>'; }; }
+if (typeof planBadge !== 'function') { window.planBadge = function(v) { if (!v) return ''; var g={STARTER:'#059669',PRO:'#FFC400',SQUAD:'#D97706'}; return '<span style="display:inline-flex;align-items:center;gap:2px;background:' + (g[v]||'#FFC400') + ';color:#fff;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle;margin-left:4px;white-space:nowrap;">' + v + '</span>'; }; }
 
 let _rp = null;
 // Only a definitive 400/401 from /auth/refresh ends the session. Network
@@ -82,7 +82,7 @@ function showToast(msg, type = 'info') {
   if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
   const err = type === 'error';
   t.style.cssText = `position:fixed;bottom:24px;left:50%;z-index:9999;display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:16px;font-size:14px;font-weight:600;font-family:Inter,system-ui,sans-serif;max-width:min(92vw,430px);line-height:1.35;background:rgba(255,255,255,.97);color:#17151d;border:1px solid #e6defc;box-shadow:0 18px 44px rgba(53,28,120,.22);transform:translate(-50%,18px) scale(.97);opacity:0;transition:all .3s cubic-bezier(.2,.9,.25,1.15);pointer-events:none;`;
-  t.innerHTML = '<span style="flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,' + (err ? '#fb7185,#e11d48' : '#7c4dff,#6C3FE8') + ')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (err ? '<path d="M12 6v8"/><path d="M12 17.5h.01"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>') + '</svg></span><span></span>';
+  t.innerHTML = '<span style="flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,' + (err ? '#fb7185,#e11d48' : '#FFC400,#FFC400') + ')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + (err ? '<path d="M12 6v8"/><path d="M12 17.5h.01"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>') + '</svg></span><span></span>';
   t.lastChild.textContent = msg;
   requestAnimationFrame(() => { t.style.transform = 'translate(-50%,0) scale(1)'; t.style.opacity = '1'; });
   clearTimeout(t._hide);
@@ -181,10 +181,10 @@ var badgeEl = document.getElementById('mainNavPlanBadge');
         if (badgeEl && pr.success && pr.data.plan) {
           var b = pr.data.plan.badge || (pr.data.plan.id ? pr.data.plan.id.toUpperCase() : '');
           try { localStorage.setItem('se_plan_cache', JSON.stringify({ badge: b || null })); } catch(e){}
-          var _g={STARTER:'#059669',PRO:'#6C3FE8',SQUAD:'#D97706'};
+          var _g={STARTER:'#059669',PRO:'#FFC400',SQUAD:'#D97706'};
           badgeEl.innerHTML = b
-            ? '<span style="display:inline-flex;align-items:center;gap:4px;background:' + (_g[b]||'#6C3FE8') + ';color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:middle;">' + b + '</span>'
-            : '<span style="font-size:.65rem;color:var(--violet);font-weight:600;margin-right:6px;vertical-align:middle;">Starter</span>';
+            ? '<span style="display:inline-flex;align-items:center;gap:4px;background:' + (_g[b]||'#FFC400') + ';color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:middle;">' + b + '</span>'
+            : '<span style="font-size:.65rem;color:var(--pulse-yellow);font-weight:600;margin-right:6px;vertical-align:middle;">Starter</span>';
         }
     }).catch(function(){});
   }
@@ -222,9 +222,9 @@ window.doLogout = function() {
           try {
             var pr2 = JSON.parse(localStorage.getItem('se_plan_cache') || 'null');
             if (pr2 && pr2.badge) {
-              planBadgeHtml = (function(){var g={STARTER:'#059669',PRO:'#6C3FE8',SQUAD:'#D97706'};return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+(g[pr2.badge]||'#6C3FE8')+';color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:middle;">'+pr2.badge+'</span>';})();
+              planBadgeHtml = (function(){var g={STARTER:'#059669',PRO:'#FFC400',SQUAD:'#D97706'};return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+(g[pr2.badge]||'#FFC400')+';color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px;vertical-align:middle;">'+pr2.badge+'</span>';})();
             } else if (pr2) {
-              planBadgeHtml = '<span style="font-size:.65rem;color:var(--violet);font-weight:600;margin-right:6px;vertical-align:middle;">Starter</span>';
+              planBadgeHtml = '<span style="font-size:.65rem;color:var(--pulse-yellow);font-weight:600;margin-right:6px;vertical-align:middle;">Starter</span>';
             }
           } catch(e) {}
           el.innerHTML = planBadgeHtml +
@@ -389,7 +389,7 @@ async function loadLiveBarterCards() {
   if (!grid) return;
   const data = await api('/barter/requests?limit=5&sort=newest');
   const ctaCard = `
-    <div class="barter-card" style="background:var(--violet);border-color:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:200px;">
+    <div class="barter-card" style="background:var(--pulse-yellow);border-color:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:200px;">
       <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:white;margin-bottom:8px;">Have a skill to offer?</div>
       <div style="font-size:0.88rem;color:rgba(255,255,255,0.75);margin-bottom:20px;line-height:1.5;">Post your exchange and get matched in minutes.</div>
       <button class="btn btn-white" onclick="if(window.gT && window.gT()){openModal('barterModal')}else{openModal('signupModal')}">Post exchange</button>
@@ -450,7 +450,7 @@ async function loadLiveServices() {
   try {
     const data = await api('/services?limit=4');
     if (!data.success || !data.data.services?.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">No services yet. <a href=\"/feed\" style=\"color:var(--violet);font-weight:600;\">Be the first to post one!</a></div>';
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">No services yet. <a href=\"/feed\" style=\"color:var(--pulse-yellow);font-weight:600;\">Be the first to post one!</a></div>';
       return;
     }
 
@@ -461,7 +461,7 @@ async function loadLiveServices() {
   const img = s.images?.[0] || getDefaultImg(s.category);
   const price = s.packages?.[0]?.priceInr || 0;
     const levelBadge = s.orderCount > 200 ? 'Top Rated' : s.orderCount > 50 ? 'Level 2' : s.orderCount > 10 ? 'Level 1' : 'New';
-    const levelClass = levelBadge === 'Top Rated' ? 'badge-violet' : levelBadge === 'Level 2' ? 'badge-gold' : 'badge-surface';
+    const levelClass = levelBadge === 'Top Rated' ? 'badge-pulse' : levelBadge === 'Level 2' ? 'badge-gold' : 'badge-surface';
     const sellerAv = pp ? `<img src="${pp}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>` : `<div class="avatar-placeholder avatar-v" style="width:24px;height:24px;font-size:10px;">${initials}</div>`;
     return `
       <div class="service-card" onclick="openServiceModal('${s.id}','${s.title.replace(/'/g,"\\'")}',${price},'${ppEnc}','${s.seller?.firstName||'?'} ${s.seller?.lastName||''}')">
@@ -486,7 +486,7 @@ async function loadLiveServices() {
       </div>`;
   }).join('');
   } catch (err) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">Couldn\'t load services right now. <a href="/explore?kind=BARTER" style="color:var(--violet);font-weight:600;">Browse barter posts →</a></div>';
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">Couldn\'t load services right now. <a href="/explore?kind=BARTER" style="color:var(--pulse-yellow);font-weight:600;">Browse barter posts →</a></div>';
   }
 }
 
@@ -520,7 +520,7 @@ window.openServiceModal = async function(serviceId, title, price, profilePhoto, 
     <div style="background:var(--surface);border-radius:12px;padding:16px;border:1px solid var(--border);cursor:pointer;" onclick="selectPackage('${p.id}', ${p.priceInr}, this)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-weight:600;font-size:0.9rem;text-transform:capitalize;">${p.packageType}</span>
-        <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--violet);">₹${p.priceInr.toLocaleString('en-IN')}</span>
+        <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--pulse-yellow);">₹${p.priceInr.toLocaleString('en-IN')}</span>
       </div>
       <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">${p.description}</div>
       <div style="display:flex;gap:12px;font-size:0.75rem;color:var(--text-muted);">
@@ -536,7 +536,7 @@ window.openServiceModal = async function(serviceId, title, price, profilePhoto, 
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">
         ${rAv}
         <span style="font-weight:600;font-size:0.84rem;cursor:pointer;" onclick="event.stopPropagation();closeModal('serviceModal');openUserProfile('${r.reviewerId}')" title="View profile">${r.reviewer?.firstName||'?'} ${r.reviewer?.lastName||''}</span>
-        <span style="color:#F59E0B;margin-left:auto;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+        <span style="color:#F59E0B;margin-left:auto;">${''.repeat(r.rating)}${''.repeat(5-r.rating)}</span>
       </div>
       <p style="font-size:0.82rem;color:var(--text-secondary);">${r.reviewText||''}</p>
     </div>`;
@@ -558,7 +558,7 @@ window.openServiceModal = async function(serviceId, title, price, profilePhoto, 
     <input type="hidden" id="selectedPkgId" value="${s.packages?.[0]?.id||''}"/>
     <input type="hidden" id="selectedPkgPrice" value="${s.packages?.[0]?.priceInr||0}"/>
     <input type="hidden" id="currentServiceId" value="${s.id}"/>
-    <div style="margin-bottom:18px;"><div style="font-weight:600;margin-bottom:10px;font-size:0.9rem;">Your requirements</div><textarea id="orderRequirements" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #E6DEF7;background:#FCFAFF;font-family:'Inter',system-ui,sans-serif;font-size:0.86rem;outline:none;resize:vertical;" rows="3" placeholder="Describe what you need specifically..."></textarea></div>
+    <div style="margin-bottom:18px;"><div style="font-weight:600;margin-bottom:10px;font-size:0.9rem;">Your requirements</div><textarea id="orderRequirements" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #E7DFC8;background:#FCFAFF;font-family:'Inter',system-ui,sans-serif;font-size:0.86rem;outline:none;resize:vertical;" rows="3" placeholder="Describe what you need specifically..."></textarea></div>
     <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;" onclick="placeOrder()">
       Continue — ₹<span id="modalPrice">${(s.packages?.[0]?.priceInr||0).toLocaleString('en-IN')}</span>
     </button>
@@ -572,7 +572,7 @@ window.openServiceModal = async function(serviceId, title, price, profilePhoto, 
 
 window.selectPackage = function(pkgId, price, el) {
   $$('#pkgList > div').forEach(d => d.style.borderColor = 'var(--border)');
-  el.style.borderColor = 'var(--violet)';
+  el.style.borderColor = 'var(--pulse-yellow)';
   document.getElementById('selectedPkgId').value = pkgId;
   document.getElementById('selectedPkgPrice').value = price;
   document.getElementById('modalPrice').textContent = price.toLocaleString('en-IN');
@@ -763,7 +763,7 @@ if (path.includes('barter')) {
               ov.className = 'modal-overlay open';
               ov.id = 'aiMatchModal';
               ov.style.cursor = 'pointer';
-              ov.innerHTML = '<div class="modal" style="max-width:600px;max-height:85vh;overflow-y:auto;padding:24px 28px;cursor:default;" onclick="event.stopPropagation()"><button class="modal-close" onclick="document.getElementById(\'aiMatchModal\')?.remove();document.body.style.overflow=\'\'">&times;</button><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6C3FE8,#A78BFA);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;">AI</div><div><div style="font-size:1rem;font-weight:700;">AI Match Suggestions</div><div style="font-size:.78rem;color:var(--muted);">Based on your post — ranked by fit</div></div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;" id="aiMatchList"></div></div>';
+              ov.innerHTML = '<div class="modal" style="max-width:600px;max-height:85vh;overflow-y:auto;padding:24px 28px;cursor:default;" onclick="event.stopPropagation()"><button class="modal-close" onclick="document.getElementById(\'aiMatchModal\')?.remove();document.body.style.overflow=\'\'">&times;</button><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#FFC400,#A78BFA);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;">AI</div><div><div style="font-size:1rem;font-weight:700;">AI Match Suggestions</div><div style="font-size:.78rem;color:var(--muted);">Based on your post — ranked by fit</div></div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;" id="aiMatchList"></div></div>';
               ov.addEventListener('click', function() { ov.remove(); document.body.style.overflow = ''; });
               document.body.appendChild(ov);
               document.body.style.overflow = 'hidden';
@@ -771,11 +771,11 @@ if (path.includes('barter')) {
               if (list) {
                 suggestions.forEach(function(r) {
                   const ini = ((r.user?.firstName||'?')[0] + (r.user?.lastName||'')[0] || '?').toUpperCase();
-                  list.innerHTML += '<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--bd);cursor:pointer;transition:all .15s;" onmouseenter="this.style.borderColor=\'var(--violet)\';this.style.background=\'var(--vl)\'" onmouseleave="this.style.borderColor=\'var(--bd)\';this.style.background=\'transparent\'" onclick="document.getElementById(\'aiMatchModal\')?.remove();document.body.style.overflow=\'\';openBDet(\'' + r.id + '\')">' +
+                  list.innerHTML += '<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--bd);cursor:pointer;transition:all .15s;" onmouseenter="this.style.borderColor=\'var(--pulse-yellow)\';this.style.background=\'var(--vl)\'" onmouseleave="this.style.borderColor=\'var(--bd)\';this.style.background=\'transparent\'" onclick="document.getElementById(\'aiMatchModal\')?.remove();document.body.style.overflow=\'\';openBDet(\'' + r.id + '\')">' +
                     (r.imageUrl ? '<div style="width:50px;height:50px;border-radius:10px;overflow:hidden;flex-shrink:0;"><img src="' + r.imageUrl + '" style="width:100%;height:100%;object-fit:cover;"/></div>' : '') +
-                    (r.user?.profilePhoto ? '<img src="' + r.user.profilePhoto + '" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>' : '<div style="width:36px;height:36px;border-radius:50%;background:#ede9fe;color:#6C3FE8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">' + ini + '</div>') +
+                    (r.user?.profilePhoto ? '<img src="' + r.user.profilePhoto + '" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;"/>' : '<div style="width:36px;height:36px;border-radius:50%;background:#ede9fe;color:#FFC400;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;">' + ini + '</div>') +
                     '<div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:.82rem;">' + (r.skillOffered || '') + '</div><div style="font-size:.68rem;color:var(--muted);">Offered by ' + (r.user?.firstName || '?') + ' · Needs: ' + (r.skillNeeded || '?') + '</div></div>' +
-                    '<span style="font-size:.55rem;font-weight:700;padding:3px 8px;border-radius:100px;background:#ede9fe;color:#6C3FE8;white-space:nowrap;">' + (r.score ? Math.round(r.score * 10) / 10 : '') + ' match</span>' +
+                    '<span style="font-size:.55rem;font-weight:700;padding:3px 8px;border-radius:100px;background:#ede9fe;color:#FFC400;white-space:nowrap;">' + (r.score ? Math.round(r.score * 10) / 10 : '') + ' match</span>' +
                   '</div>';
                 });
               }
@@ -879,8 +879,8 @@ function showPhonePrompt(data) {
       '<input id="phonePromptInput" type="tel" inputmode="numeric" placeholder="+91 98765 43210" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:0.95rem;background:#FCFAFF;color:var(--text);outline:none;box-sizing:border-box;" />' +
       '<div id="phonePromptError" style="color:#E11D48;font-size:0.82rem;margin:6px 0 0;display:none;"></div>' +
       '<div style="display:flex;gap:10px;margin-top:18px;">' +
-        '<button onclick="document.getElementById(\'phonePromptOverlay\')?.remove();document.body.style.overflow=\'\';localStorage.removeItem(\'se_token\');localStorage.removeItem(\'se_refresh\');localStorage.removeItem(\'se_user\');window.location.href=\'index.html\';" style="flex:1;padding:11px 0;border-radius:12px;border:1.5px solid #E6DEF7;background:#fff;color:#3D3658;font-size:0.88rem;font-weight:600;cursor:pointer;">Cancel</button>' +
-        '<button id="phonePromptSubmit" style="flex:1;padding:11px 0;border-radius:12px;border:none;background:linear-gradient(135deg,#7C4DFF,#6C3FE8 55%,#5327C9);color:#fff;box-shadow:0 10px 24px rgba(108,63,232,.34);font-size:0.88rem;font-weight:600;cursor:pointer;">Continue</button>' +
+        '<button onclick="document.getElementById(\'phonePromptOverlay\')?.remove();document.body.style.overflow=\'\';localStorage.removeItem(\'se_token\');localStorage.removeItem(\'se_refresh\');localStorage.removeItem(\'se_user\');window.location.href=\'index.html\';" style="flex:1;padding:11px 0;border-radius:12px;border:1.5px solid #E7DFC8;background:#fff;color:#3D3658;font-size:0.88rem;font-weight:600;cursor:pointer;">Cancel</button>' +
+        '<button id="phonePromptSubmit" style="flex:1;padding:11px 0;border-radius:12px;border:none;background:linear-gradient(135deg,#FFC400,#FFC400 55%,#111111);color:#fff;box-shadow:0 10px 24px rgba(255,196,0,.34);font-size:0.88rem;font-weight:600;cursor:pointer;">Continue</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(ov);
@@ -1004,8 +1004,8 @@ function onboardingPrev() {
 
 function selectObRole(btn) {
   $$(' .ob-role-btn').forEach(function(b) { b.style.borderColor = 'var(--border)'; b.style.background = 'var(--bg)'; });
-  btn.style.borderColor = 'var(--violet)';
-  btn.style.background = 'rgba(108,63,232,0.06)';
+  btn.style.borderColor = 'var(--pulse-yellow)';
+  btn.style.background = 'rgba(255,196,0,0.06)';
   _obRole = btn.getAttribute('data-role');
 }
 
@@ -1104,25 +1104,25 @@ window.openUserProfile = async function(userId) {
   var languages = Array.isArray(u.languages) ? u.languages : [];
   var portfolioLinks = Array.isArray(u.portfolioLinks) ? u.portfolioLinks : [];
   var socialLinks = (typeof u.socialLinks === 'object' && u.socialLinks) ? u.socialLinks : {};
-  function chip(t, c) { return '<span style="display:inline-block;background:' + (c || 'var(--surface-3)') + ';color:' + (c === 'var(--violet)' ? '#fff' : 'var(--ink)') + ';border-radius:99px;padding:4px 11px;font-size:.72rem;font-weight:600;">' + escU(t) + '</span>'; }
+  function chip(t, c) { return '<span style="display:inline-block;background:' + (c || 'var(--surface-3)') + ';color:' + (c === 'var(--pulse-yellow)' ? '#fff' : 'var(--ink)') + ';border-radius:99px;padding:4px 11px;font-size:.72rem;font-weight:600;">' + escU(t) + '</span>'; }
   var skillsHtml = skillsOffered.length ? skillsOffered.map(function(s) { return chip(s); }).join('') : '<span style="font-size:.74rem;color:var(--text-muted);font-style:italic;">None listed</span>';
-  var skillsNeededHtml = skillsNeeded.length ? skillsNeeded.map(function(s) { return chip(s, 'var(--violet-light)'); }).join('') : '<span style="font-size:.74rem;color:var(--text-muted);font-style:italic;">None listed</span>';
+  var skillsNeededHtml = skillsNeeded.length ? skillsNeeded.map(function(s) { return chip(s, 'var(--pulse-soft)'); }).join('') : '<span style="font-size:.74rem;color:var(--text-muted);font-style:italic;">None listed</span>';
   var langHtml = languages.length ? languages.map(function(l) { return chip(l); }).join('') : '<span style="font-size:.74rem;color:var(--text-muted);font-style:italic;">Not specified</span>';
   var portfolioHtml = portfolioLinks.length ? portfolioLinks.map(function(p) {
     var label = (typeof p === 'object') ? (p.label || p.url || String(p)) : String(p);
     var url = (typeof p === 'object') ? (p.url || p.label || String(p)) : String(p);
-    return '<div style="padding:3px 0;"><a href="' + safeHttpU(url) + '" target="_blank" rel="noopener" style="color:var(--violet);font-size:.78rem;word-break:break-all;text-decoration:none;font-weight:600;">' + escU(label) + '</a></div>';
+    return '<div style="padding:3px 0;"><a href="' + safeHttpU(url) + '" target="_blank" rel="noopener" style="color:var(--pulse-yellow);font-size:.78rem;word-break:break-all;text-decoration:none;font-weight:600;">' + escU(label) + '</a></div>';
   }).join('') : '<span style="font-size:.74rem;color:var(--text-muted);font-style:italic;">No portfolio links added</span>';
   var socialHtml = Object.keys(socialLinks).filter(function(k) { return socialLinks[k]; }).map(function(k) {
-    return '<div style="padding:3px 0;"><a href="' + safeHttpU(socialLinks[k]) + '" target="_blank" rel="noopener" style="color:var(--violet);font-size:.78rem;word-break:break-all;text-decoration:none;font-weight:600;">' + escU(k.charAt(0).toUpperCase() + k.slice(1)) + '</a></div>';
+    return '<div style="padding:3px 0;"><a href="' + safeHttpU(socialLinks[k]) + '" target="_blank" rel="noopener" style="color:var(--pulse-yellow);font-size:.78rem;word-break:break-all;text-decoration:none;font-weight:600;">' + escU(k.charAt(0).toUpperCase() + k.slice(1)) + '</a></div>';
   }).join('');
-  var starDisplay = '<span style="color:#F59E0B;letter-spacing:2px;font-size:.82rem;">' + '★'.repeat(Math.floor(ratingAvg)) + (ratingAvg % 1 >= 0.5 ? '½' : '') + '</span>';
+  var starDisplay = '<span style="color:#F59E0B;letter-spacing:2px;font-size:.82rem;">' + ''.repeat(Math.floor(ratingAvg)) + (ratingAvg % 1 >= 0.5 ? '½' : '') + '</span>';
   var typeLabels = { service: 'Gig order', client: 'Client review', barter: 'Barter exchange', project: 'Project review' };
   var reviewsHtml = reviews.length ? reviews.map(function(r) {
     return '<div style="padding:9px 0;border-bottom:1px solid var(--border);">' +
       '<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">' +
       (r.fromUser && r.fromUser.profilePhoto ? '<img src="' + escU(r.fromUser.profilePhoto) + '" style="width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\'"/>' : '<div style="width:20px;height:20px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:var(--text-muted);flex-shrink:0;">' + escU(((r.fromUser && (r.fromUser.firstName || '')) || (r.reviewerName || 'C'))[0] || 'C') + '</div>') +
-      '<span style="color:#F59E0B;font-size:.74rem;">' + '★'.repeat(Math.floor(r.rating || 0)) + '</span>' +
+      '<span style="color:#F59E0B;font-size:.74rem;">' + ''.repeat(Math.floor(r.rating || 0)) + '</span>' +
       '<span style="font-size:.68rem;font-weight:600;color:var(--ink);">' + escU((r.fromUser && r.fromUser.firstName) || r.reviewerName || 'Anonymous') + '</span>' +
       '<span style="font-size:.6rem;padding:1px 6px;border-radius:99px;background:var(--surface-3);color:var(--text-muted);border:1px solid var(--border);">' + escU(typeLabels[r.type] || r.type || 'Review') + '</span>' +
       (r.createdAt ? '<span style="font-size:.6rem;color:var(--text-muted);margin-left:auto;">' + new Date(r.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</span>' : '') +
@@ -1136,7 +1136,7 @@ window.openUserProfile = async function(userId) {
   var avHtml = u.profilePhoto
     ? '<img src="' + escU(u.profilePhoto) + '" style="width:58px;height:58px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid #fff;box-shadow:0 4px 14px rgba(10,10,15,.18);" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"/>'
     : '';
-  var iniHtml = '<div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#6C3FE8,#9A5FF0);color:#fff;display:' + (u.profilePhoto ? 'none' : 'flex') + ';align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0;">' + ini + '</div>';
+  var iniHtml = '<div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#FFC400,#9A5FF0);color:#fff;display:' + (u.profilePhoto ? 'none' : 'flex') + ';align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0;">' + ini + '</div>';
   var div = document.createElement('div');
   div.className = 'upf-mo';
   div.innerHTML = '<div class="upf-md">' +
@@ -1148,10 +1148,10 @@ window.openUserProfile = async function(userId) {
         (u.tagline ? '<div style="font-size:.8rem;color:var(--text-secondary);margin-top:3px;">' + escU(u.tagline) + '</div>' : '') +
         ((u.city || u.country) ? '<div style="font-size:.74rem;color:var(--text-muted);margin-top:4px;">' + escU([u.city, u.country].filter(Boolean).join(', ')) + '</div>' : '') +
         '<div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap;align-items:center;">' +
-          '<span style="font-size:.74rem;font-weight:700;color:var(--violet);">★ ' + escU(u.reputationScore || 0) + ' Rep</span>' +
+          '<span style="font-size:.74rem;font-weight:700;color:var(--pulse-yellow);"> ' + escU(u.reputationScore || 0) + ' Rep</span>' +
           (u.planBadge ? planBadge(u.planBadge) : '') +
           (u.hourlyRate ? '<span style="font-size:.74rem;font-weight:600;color:var(--ink);">₹' + Number(u.hourlyRate).toLocaleString('en-IN') + '/hr</span>' : '') +
-          (u.emailVerified ? '<span style="font-size:.68rem;color:var(--success);font-weight:600;">✓ Email Verified</span>' : '') +
+          (u.emailVerified ? '<span style="font-size:.68rem;color:var(--success);font-weight:600;"> Email Verified</span>' : '') +
           kycBadge(u.kycVerified) +
           (memberSince ? '<span style="font-size:.68rem;color:var(--text-muted);">Member since ' + memberSince + '</span>' : '') +
         '</div>' +

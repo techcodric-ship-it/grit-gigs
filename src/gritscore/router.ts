@@ -1229,7 +1229,7 @@ router.post(
             tips: pro ? buildTips(result, scoreItems) : null,
             isPublic: Boolean(body.isPublic),
             showExactScore: Boolean(body.isPublic),
-            template: "violet",
+            template: "pulse",
             aiUsed: extractionOutcome.usedAi,
             abuseFlags: abuse.flags,
           })

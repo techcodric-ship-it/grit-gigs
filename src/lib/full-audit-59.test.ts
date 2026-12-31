@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 const read = (f: string) => fs.readFileSync(f, "utf8");
-describe("full audit brand-yellow-61", () => {
+describe("full audit brand-yellow-62", () => {
   const pulse = read("src/routes/pulse.ts");
   const js = read("public/pulse/pulse.js");
   const css = read("public/pulse/pulse.css");

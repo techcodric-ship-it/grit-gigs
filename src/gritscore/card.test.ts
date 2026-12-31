@@ -6,7 +6,7 @@ const data: CardData = {
   displayName: "Emma C.", headline: "Logo Designer · Chennai", score: 742, tier: "Trusted" as CardData["tier"],
   verification: "Third-party confirmed", skills: ["Logo Design", "Branding"], proofItems: [],
   watermark: false, showScore: true, itemCount: 3, proofCount: 2, checkedItems: 2,
-  confirmedReferees: 1, reviewAverage: 4.8, reviewCount: 3, template: "violet",
+  confirmedReferees: 1, reviewAverage: 4.8, reviewCount: 3, template: "pulse",
   summary: "I turn rough ideas into clear screens.", roles: ["Logo Designer"],
   items: [{ title: "Logo for a local shop", badge: "Checked", badgeKind: "ok", proofLabel: "case study" }],
   reviews: [{ name: "Example collaborator", stars: 5, comment: "Clear work.", when: "2 weeks ago" }],
@@ -21,7 +21,7 @@ describe("gritscore card images", () => {
     expect(svg).toContain("Emma C.");
     expect(svg).toContain("742");
     expect(svg).toContain("3 items");
-    expect(svg).toContain("#6C3FE8"); // Pro tick
+    expect(svg).toContain("#FFC400"); // Pro tick
   });
   it("back carries proof story, bars, reviews and skills", () => {
     const svg = cardBackSvg(data);
@@ -44,6 +44,6 @@ describe("gritscore card images", () => {
   it("free card has watermark and no Pro tick", () => {
     const svg = cardFrontSvg({ ...data, watermark: true });
     expect(svg).toContain("free card");
-    expect(svg).not.toContain("#6C3FE8");
+    expect(svg).not.toMatch(/M12 1\.7 14\.5 4/);
   });
 });

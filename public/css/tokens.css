@@ -1,6 +1,6 @@
 /* ==========================================================================
    Grit&Gigs — refreshed product tokens
-   White + Violet premium: white surfaces, violet-tinted neutrals, #6C3FE8 as
+   White + PULSE yellow premium: white surfaces, PULSE yellow-tinted neutrals, #FFC400 as
    the sharp accent where it signals action, trust or importance.
    ========================================================================== */
 
@@ -15,9 +15,9 @@
   --gg-ink-3: #6B6780;
   --gg-line: #E7E1F0;
   --gg-line-strong: #D6CDE7;
-  --gg-accent: #6C3FE8;
-  --gg-accent-deep: #5327C9;
-  --gg-accent-soft: #F3EEFF;
+  --gg-accent: #FFC400;
+  --gg-accent-deep: #111111;
+  --gg-accent-soft: #FFF6DB;
   --gg-on-accent: #FFFFFF;
   --gg-success: #1F8F64;
   --gg-success-soft: #E9F8F0;
@@ -84,7 +84,7 @@
   }
 }
 
-/* ===== Button contrast final audit (brand-yellow-61) =====
+/* ===== Button contrast final audit (brand-yellow-62) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now yellow background + black text with
    !important so no earlier/later sheet, inline class combo, visited

@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, nofollow"/>
 <title>Grit&Gigs — New Clean Design Preview</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 :root{
   --ink:#0A0A0F;--ink-soft:#1C1C2E;--surface:#fff;--surface-2:#F7F7F9;--surface-3:#F2F2F5;
-  --violet:#6C3FE8;--violet-deep:#5430C9;--violet-light:#F0ECFD;--gold:#E8A020;--gold-light:#FDF3E0;
+  --pulse-yellow:#FFC400;--pulse-black:#111111;--pulse-soft:#FFF6DB;--gold:#E8A020;--gold-light:#FDF3E0;
   --ok:#1A7A5E;--ok-light:#E6F3EE;--text-muted:#7A7A85;--text-secondary:#40404A;--text-body:#2E2E38;
   --border:rgba(0,0,0,0.07);--border-strong:rgba(0,0,0,0.12);
   --shadow-xs:0 1px 2px rgba(0,0,0,.03);--shadow-sm:0 2px 8px rgba(0,0,0,.04);--shadow-md:0 8px 24px rgba(0,0,0,.06);--shadow-lg:0 20px 48px rgba(0,0,0,.08);
   --r:10px;--rm:14px;--rl:18px;--rxl:26px;--pill:100px;
-  --font-display:'Inter',sans-serif;--font-body:'DM Sans',sans-serif;
+  --font-display:'Inter',sans-serif;--font-body:Inter,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -28,25 +28,25 @@ a{text-decoration:none;color:inherit}
 .nav-inner{max-width:1100px;margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
 .logo{display:flex;align-items:center;gap:10px}
 .logo-mark{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;gap:1px;font-family:var(--font-display);font-weight:800;font-size:18px;letter-spacing:-.04em;box-shadow:var(--shadow-xs)}
-.logo-g-b{color:#0A0A0F}.logo-g-p{color:var(--violet)}
+.logo-g-b{color:#0A0A0F}.logo-g-p{color:var(--pulse-yellow)}
 .logo-text{font-family:var(--font-display);font-weight:800;font-size:1.1rem;letter-spacing:-.04em}
-.logo-text .p{color:var(--violet)}
+.logo-text .p{color:var(--pulse-yellow)}
 .nav-links{display:flex;gap:30px}.nav-links a{font-size:.9rem;font-weight:500;color:var(--text-secondary);position:relative;transition:color .2s}
-.nav-links a::after{content:'';position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--violet);border-radius:2px;transition:width .25s}
-.nav-links a:hover{color:var(--violet)}.nav-links a:hover::after{width:100%}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--pulse-yellow);border-radius:2px;transition:width .25s}
+.nav-links a:hover{color:var(--pulse-yellow)}.nav-links a:hover::after{width:100%}
 .nav-actions{display:flex;gap:10px}
 
 /* BUTTONS */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:var(--rm);font-family:var(--font-body);font-weight:600;font-size:.92rem;cursor:pointer;border:none;transition:all .2s;white-space:nowrap;line-height:1.2}
-.btn-primary{background:var(--violet);color:#fff;box-shadow:0 2px 8px rgba(108,63,232,.2)}
-.btn-primary:hover{background:var(--violet-deep);transform:translateY(-1px);box-shadow:0 6px 18px rgba(108,63,232,.28)}
+.btn-primary{background:var(--pulse-yellow);color:#fff;box-shadow:0 2px 8px rgba(255,196,0,.2)}
+.btn-primary:hover{background:var(--pulse-black);transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,196,0,.28)}
 .btn-secondary{background:#fff;color:var(--ink);border:1px solid var(--border-strong)}
-.btn-secondary:hover{border-color:var(--violet);color:var(--violet);transform:translateY(-1px);background:#FCFBFE}
+.btn-secondary:hover{border-color:var(--pulse-yellow);color:var(--pulse-yellow);transform:translateY(-1px);background:#FCFBFE}
 .btn-lg{padding:15px 30px;font-size:1rem}
 
 /* BADGE */
 .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--pill);font-size:.8rem;font-weight:600}
-.badge-violet{background:var(--violet-light);color:var(--violet)}
+.badge-pulse{background:var(--pulse-soft);color:var(--pulse-yellow)}
 .badge-gold{background:var(--gold-light);color:#9B5E00}
 .badge-coming{background:var(--gold-light);color:#9B5E00;border:1px dashed var(--gold)}
 
@@ -54,11 +54,11 @@ a{text-decoration:none;color:inherit}
 .hero{position:relative;overflow:hidden;padding:120px 24px 90px;background:var(--surface)}
 .hero-grid{position:absolute;inset:0;opacity:.018;background-image:linear-gradient(var(--ink) 1px,transparent 1px),linear-gradient(90deg,var(--ink) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000 30%,transparent 75%)}
 .hero-glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
-.hero-glow.g1{width:460px;height:460px;background:rgba(108,63,232,.12);top:-120px;right:-80px}
+.hero-glow.g1{width:460px;height:460px;background:rgba(255,196,0,.12);top:-120px;right:-80px}
 .hero-glow.g2{width:380px;height:380px;background:rgba(232,160,32,.08);bottom:-100px;left:-60px}
 .hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 .hero-eyebrow{margin-bottom:20px}
-.hero h1{font-size:clamp(2.3rem,5vw,3.6rem);font-weight:700;margin-bottom:18px}.hero h1 .accent{color:var(--violet)}
+.hero h1{font-size:clamp(2.3rem,5vw,3.6rem);font-weight:700;margin-bottom:18px}.hero h1 .accent{color:var(--pulse-yellow)}
 .hero-sub{font-size:1.18rem;margin-bottom:32px;max-width:500px;line-height:1.8;color:var(--text-body)}
 .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px}
 .hero-stats{display:flex;gap:44px;flex-wrap:wrap}
@@ -73,7 +73,7 @@ a{text-decoration:none;color:inherit}
 .card-body{padding:18px 22px}
 .card-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .card-user{display:flex;align-items:center;gap:10px}
-.av{width:36px;height:36px;border-radius:50%;background:var(--violet-light);color:var(--violet);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:13px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--pulse-soft);color:var(--pulse-yellow);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:13px}
 .un{font-size:.85rem;font-weight:700}.um{font-size:.75rem;color:var(--text-muted)}
 .stars{color:#F59E0B;font-size:.8rem}
 .float-card{position:absolute;background:#fff;border-radius:var(--rl);padding:14px 18px;box-shadow:var(--shadow-md);border:1px solid var(--border);animation:float 4s ease-in-out infinite}
@@ -89,18 +89,18 @@ a{text-decoration:none;color:inherit}
 /* CARDS GRID */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .card{background:#fff;border-radius:var(--rl);border:1px solid var(--border);padding:24px;transition:all .25s}
-.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:rgba(108,63,232,.18)}
-.card-ic{width:44px;height:44px;border-radius:12px;background:var(--violet-light);color:var(--violet);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:rgba(255,196,0,.18)}
+.card-ic{width:44px;height:44px;border-radius:12px;background:var(--pulse-soft);color:var(--pulse-yellow);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
 .card h3{font-size:1.1rem;margin-bottom:8px}.card p{font-size:.9rem;color:var(--text-secondary);line-height:1.65}
 .card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .tag{font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:var(--pill);background:var(--surface-2);color:var(--text-secondary)}
 
 /* CTA */
-.cta{max-width:1100px;margin:80px auto 60px;padding:88px 40px;text-align:center;background:linear-gradient(135deg,#0A0A0F 0%,#1A1030 60%,#2A1E52 100%);border-radius:var(--rxl);position:relative;overflow:hidden;border:1px solid rgba(108,63,232,.15)}
-.cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at 50% 0,rgba(108,63,232,.28) 0,transparent 70%)}
+.cta{max-width:1100px;margin:80px auto 60px;padding:88px 40px;text-align:center;background:linear-gradient(135deg,#0A0A0F 0%,#1A1030 60%,#2A1E52 100%);border-radius:var(--rxl);position:relative;overflow:hidden;border:1px solid rgba(255,196,0,.15)}
+.cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at 50% 0,rgba(255,196,0,.28) 0,transparent 70%)}
 .cta h2{color:#fff;margin-bottom:14px}.cta p{color:rgba(255,255,255,.72);font-size:1.1rem;margin-bottom:28px}
-.cta .btn-white{background:#fff;color:var(--violet);font-weight:700;box-shadow:var(--shadow-sm)}
-.cta .btn-white:hover{background:var(--violet-light);transform:translateY(-1px)}
+.cta .btn-white{background:#fff;color:var(--pulse-yellow);font-weight:700;box-shadow:var(--shadow-sm)}
+.cta .btn-white:hover{background:var(--pulse-soft);transform:translateY(-1px)}
 
 /* FOOTER */
 .footer{background:#0A0A0F;color:rgba(255,255,255,.6);padding:56px 24px 32px}
@@ -143,7 +143,7 @@ a{text-decoration:none;color:inherit}
   <div class="hero-glow g1"></div><div class="hero-glow g2"></div>
   <div class="hero-inner">
     <div>
-      <div class="hero-eyebrow"><span class="badge badge-violet">India's first all-in-one skills platform</span></div>
+      <div class="hero-eyebrow"><span class="badge badge-pulse">India's first all-in-one skills platform</span></div>
       <h1>Exchange skills.<br/><span class="accent">Earn freely.</span><br/>Build wealth.</h1>
       <p class="hero-sub">Trade your skills without money, work as a freelancer to earn real income, or invest in local businesses — all from one clean platform built for India.</p>
       <div class="hero-actions">
@@ -166,7 +166,7 @@ a{text-decoration:none;color:inherit}
               <div class="av">PK</div>
               <div><div class="un">Priya K.</div><div class="um">UI Designer — Chennai</div></div>
             </div>
-            <div><div class="stars">★★★★★</div><div style="font-size:.72rem;color:var(--text-muted)">4.9 (142)</div></div>
+            <div><div class="stars"></div><div style="font-size:.72rem;color:var(--text-muted)">4.9 (142)</div></div>
           </div>
           <p style="font-size:.85rem;color:var(--text-secondary);line-height:1.55">"Exchanged my design skills for web development help — saved ₹30,000 and made a great connection."</p>
         </div>
@@ -189,7 +189,7 @@ a{text-decoration:none;color:inherit}
 
 <!-- FEATURES -->
 <div class="sec-header" id="systems" style="margin-top:20px">
-  <span class="badge badge-violet">How it works</span>
+  <span class="badge badge-pulse">How it works</span>
   <h2>One platform, all the ways to earn</h2>
   <p>A clean, calm experience — exactly like the messaging apps you already use every day.</p>
 </div>
@@ -197,7 +197,7 @@ a{text-decoration:none;color:inherit}
   <div class="grid">
     <div class="card">
       <div class="card-ic">⇄</div>
-      <span class="badge badge-violet" style="margin-bottom:12px">Free &amp; zero money</span>
+      <span class="badge badge-pulse" style="margin-bottom:12px">Free &amp; zero money</span>
       <h3>Skill Exchange</h3>
       <p>Post what you need and what you offer. We match you with the right person — no credits, no cash, no barriers.</p>
       <div class="tags"><span class="tag">Design</span><span class="tag">Code</span><span class="tag">Writing</span></div>

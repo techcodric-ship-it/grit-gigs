@@ -2,8 +2,8 @@
    Desktop: card comes out to the side and flips. Mobile: card reveals below.
    Scoped to #pricing. */
 #pricing.pricing-outside {
-  --gg-violet: #6C3FE8;
-  --gg-violet-deep: #5430C9;
+  --pulse-yellow: #FFC400;
+  --pulse-black: #111111;
   --gg-ease: cubic-bezier(.22, 1, .36, 1);
   --gg-ease-out: cubic-bezier(.16, 1, .3, 1);
   display: flex !important;
@@ -29,20 +29,20 @@
 #pricing.pricing-outside:focus-within .pricing-box,
 #pricing.pricing-outside.open .pricing-box {
   transform: translateY(-4px);
-  border-color: rgba(108,63,232,.28);
-  box-shadow: 0 26px 56px -28px rgba(108,63,232,.32);
+  border-color: rgba(255,196,0,.28);
+  box-shadow: 0 26px 56px -28px rgba(255,196,0,.32);
 }
 #pricing .pricing-box h3 { font: 800 21px 'Inter', sans-serif; letter-spacing: -.02em; margin: 0; }
 #pricing .pricing-demo-hint {
   display: inline-flex; align-items: center; gap: 7px;
   margin-top: 14px; font-size: 11px; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--gg-violet-deep);
+  letter-spacing: .06em; text-transform: uppercase; color: var(--pulse-black);
 }
 #pricing .pricing-demo-hint i {
-  width: 6px; height: 6px; border-radius: 50%; background: var(--gg-violet);
-  box-shadow: 0 0 0 5px rgba(108,63,232,.12); animation: gg-pulse 1.8s infinite;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--pulse-yellow);
+  box-shadow: 0 0 0 5px rgba(255,196,0,.12); animation: gg-pulse 1.8s infinite;
 }
-@keyframes gg-pulse { 50% { box-shadow: 0 0 0 9px rgba(108,63,232,0); } }
+@keyframes gg-pulse { 50% { box-shadow: 0 0 0 9px rgba(255,196,0,0); } }
 
 /* Stage outside the box */
 #pricing .pricing-stage {
@@ -52,7 +52,7 @@
 }
 #pricing .pcard-glow {
   position: absolute; width: 320px; height: 420px; border-radius: 40px;
-  background: radial-gradient(ellipse at center, rgba(108,63,232,.22), rgba(108,63,232,.04) 55%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(255,196,0,.22), rgba(255,196,0,.04) 55%, transparent 72%);
   filter: blur(8px); opacity: 0; transform: scale(.8) translateX(-40px);
   transition: opacity .8s ease, transform 1s var(--gg-ease-out); pointer-events: none;
 }
@@ -69,7 +69,7 @@
   will-change: transform, opacity;
   cursor: pointer; user-select: none; -webkit-user-select: none;
 }
-#pricing .pcard-float:focus-visible { outline: 3px solid rgba(108,63,232,.45); outline-offset: 6px; border-radius: 22px; }
+#pricing .pcard-float:focus-visible { outline: 3px solid rgba(255,196,0,.45); outline-offset: 6px; border-radius: 22px; }
 #pricing.pricing-outside:hover .pcard-float,
 #pricing.pricing-outside:focus-within .pcard-float,
 #pricing.pricing-outside.open .pcard-float {
@@ -79,8 +79,8 @@
 #pricing .pcard-label {
   position: absolute; top: -34px; left: 50%; transform: translateX(-50%) translateY(8px);
   white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--gg-violet-deep); background: #fff; border: 1px solid #E3D9FB;
-  border-radius: 999px; padding: 6px 12px; box-shadow: 0 6px 16px rgba(108,63,232,.1);
+  color: var(--pulse-black); background: #fff; border: 1px solid #E3D9FB;
+  border-radius: 999px; padding: 6px 12px; box-shadow: 0 6px 16px rgba(255,196,0,.1);
   opacity: 0; transition: opacity .45s ease .25s, transform .55s var(--gg-ease) .25s; z-index: 5;
 }
 #pricing.pricing-outside:hover .pcard-label,
@@ -94,12 +94,12 @@
 #pricing .pcard-face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 #pricing .pcard-front { background: #1D1438; color: #fff; transform: rotateY(0deg) translateZ(1px); z-index: 2; opacity: 1; transition: opacity 0s linear .45s; }
 #pricing .pcard-front::after { content:""; position:absolute; inset:0; z-index:1; background: linear-gradient(180deg, rgba(29,20,56,.42) 0%, rgba(29,20,56,.06) 30%, rgba(29,20,56,.68) 70%, #1D1438 100%); }
-#pricing .pcard-back { transform: rotateY(180deg) translateZ(1px); background: #F7F5FF; color: #1D1830; z-index: 1; opacity: 0; transition: opacity 0s linear .45s; }
+#pricing .pcard-back { transform: rotateY(180deg) translateZ(1px); background: #FFF6DB; color: #1D1830; z-index: 1; opacity: 0; transition: opacity 0s linear .45s; }
 /* Robust swap: don't rely on backface-visibility alone (mobile webviews can mirror the front). */
 #pricing.pricing-outside.show-back .pcard-front { opacity: 0; transition-delay: .15s; pointer-events: none; }
 #pricing.pricing-outside.show-back .pcard-back  { opacity: 1; transition-delay: .15s; pointer-events: auto; }
 #pricing .pcard-brand { position:absolute; top:12px; left:14px; z-index:3; font:800 10px 'Inter',sans-serif; letter-spacing:.02em; display:flex; align-items:center; gap:5px; }
-#pricing .pcard-brand i { width:7px; height:7px; border-radius:2px; background:#8B6CFF; display:block; }
+#pricing .pcard-brand i { width:7px; height:7px; border-radius:2px; background:#FFC400; display:block; }
 #pricing .pcard-photo { position:absolute; inset:0; z-index:1; }
 #pricing .pcard-photo img { width:100%; height:100%; object-fit:cover; object-position:center 22%; display:block; }
 #pricing .pcard-photo-label { position:absolute; top:13px; right:14px; z-index:3; font-size:7px; color:rgba(255,255,255,.72); letter-spacing:.06em; text-transform:uppercase; }
@@ -133,7 +133,7 @@
 #pricing .pcard-stars { color:#E2BC6B; letter-spacing:-1px; }
 #pricing .pcard-scale { font-size:7px; color:#C4B5FD; margin-top:2px; }
 #pricing .pcard-trust { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
-#pricing .pcard-trust span { font-size:8px; padding:3px 6px; border-radius:999px; background:rgba(255,255,255,.12); color:#F3EEFF; }
+#pricing .pcard-trust span { font-size:8px; padding:3px 6px; border-radius:999px; background:rgba(255,255,255,.12); color:#FFF6DB; }
 #pricing .pcard-trust span.ok { color:#9AE6B4; }
 #pricing .pcard-hint { font-size:8px; color:#C4B5FD; margin-top:8px; }
 
@@ -147,33 +147,33 @@
 #pricing .pcard-tier { font-size:7px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; background:#EDE7FB; color:#5B34C7; padding:3px 6px; border-radius:999px; white-space:nowrap; }
 #pricing .pcard-about { font-size:7.5px; line-height:1.45; color:#4A4660; margin:0; }
 #pricing .pcard-stats { display:flex; gap:6px; }
-#pricing .pcard-stats div { flex:1; background:#fff; border:1px solid #E6DEF7; border-radius:7px; padding:5px; text-align:center; }
+#pricing .pcard-stats div { flex:1; background:#fff; border:1px solid #E7DFC8; border-radius:7px; padding:5px; text-align:center; }
 #pricing .pcard-stats b { font:800 12px 'Inter',sans-serif; display:block; }
 #pricing .pcard-stats span { font-size:7px; color:#6B6780; text-transform:uppercase; letter-spacing:.05em; }
-#pricing .pcard-sec { font-size:8px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color:#6C3FE8; display:flex; justify-content:space-between; gap:6px; margin-top:1px; }
+#pricing .pcard-sec { font-size:8px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color:#FFC400; display:flex; justify-content:space-between; gap:6px; margin-top:1px; }
 #pricing .pcard-sec span { font-size:7px; letter-spacing:0; color:#8A84A3; font-weight:600; text-transform:none; }
 #pricing .pcard-bar { font-size:7px; color:#6B6780; }
 #pricing .pcard-bar em { float:right; font-style:normal; font-weight:700; color:#1D1830; }
-#pricing .pcard-bar .track { height:4px; border-radius:4px; background:#E6DEF7; margin-top:2px; overflow:hidden; }
+#pricing .pcard-bar .track { height:4px; border-radius:4px; background:#E7DFC8; margin-top:2px; overflow:hidden; }
 #pricing .pcard-bar .track i { display:block; height:100%; border-radius:4px; width:0; transition:width 1.1s var(--gg-ease) .5s; }
 #pricing.pricing-outside:hover .pcard-bar .track i,
 #pricing.pricing-outside:focus-within .pcard-bar .track i,
 #pricing.pricing-outside.open .pcard-bar .track i { width: var(--v,70%); }
-#pricing .pcard-item { background:#fff; border:1px solid #E6DEF7; border-radius:7px; padding:6px 7px; display:flex; justify-content:space-between; gap:6px; align-items:center; }
+#pricing .pcard-item { background:#fff; border:1px solid #E7DFC8; border-radius:7px; padding:6px 7px; display:flex; justify-content:space-between; gap:6px; align-items:center; }
 #pricing .pcard-item strong { font-size:8px; display:block; }
 #pricing .pcard-item span { font-size:7px; color:#6B6780; display:block; }
 #pricing .pcard-badge { font-size:6.5px; font-weight:800; white-space:nowrap; padding:3px 5px; border-radius:999px; background:#E6F4EC; color:#1B8458; }
 #pricing .pcard-badge.link { background:#EDE7FB; color:#5B34C7; }
 #pricing .pcard-links { display:flex; flex-wrap:wrap; gap:4px; }
-#pricing .pcard-links span { font-size:7px; padding:3px 6px; border:1px solid #E6DEF7; border-radius:999px; background:#fff; color:#4A4660; }
-#pricing .pcard-rev { background:#fff; border:1px solid #E6DEF7; border-radius:7px; padding:6px 7px; }
+#pricing .pcard-links span { font-size:7px; padding:3px 6px; border:1px solid #E7DFC8; border-radius:999px; background:#fff; color:#4A4660; }
+#pricing .pcard-rev { background:#fff; border:1px solid #E7DFC8; border-radius:7px; padding:6px 7px; }
 #pricing .pcard-rev-top { display:flex; align-items:center; justify-content:space-between; gap:4px; }
 #pricing .pcard-rev-top b { font-size:8px; }
 #pricing .pcard-rev p { font-size:7px; line-height:1.4; color:#4A4660; margin:3px 0 2px; }
 #pricing .pcard-rev small { font-size:6.5px; color:#8A84A3; }
 #pricing .pcard-skills { display:flex; flex-wrap:wrap; gap:4px; }
-#pricing .pcard-skills span { font-size:7px; padding:3px 6px; border-radius:999px; background:#EDE7FB; color:#5430C9; }
-#pricing .pcard-tag { font-size:7px; line-height:1.4; color:#6B6780; border-top:1px solid #E6DEF7; padding-top:6px; }
+#pricing .pcard-skills span { font-size:7px; padding:3px 6px; border-radius:999px; background:#EDE7FB; color:#111111; }
+#pricing .pcard-tag { font-size:7px; line-height:1.4; color:#6B6780; border-top:1px solid #E7DFC8; padding-top:6px; }
 #pricing .pcard-foot { display:flex; justify-content:space-between; font-size:6.5px; color:#9A92B8; }
 
 @media (max-width: 700px) {
@@ -196,7 +196,7 @@
   #pricing.pricing-outside *, #pricing.pricing-outside *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
 }
 
-/* ===== Button contrast final audit (brand-yellow-61) =====
+/* ===== Button contrast final audit (brand-yellow-62) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now yellow background + black text with
    !important so no earlier/later sheet, inline class combo, visited

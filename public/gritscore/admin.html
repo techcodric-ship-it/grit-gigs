@@ -14,7 +14,7 @@
 
 <header class="gs-topbar">
   <a class="gs-brand" href="/" aria-label="Grit&amp;Gigs home">
-    <span class="gs-brand-mark"><img src="/pulse/logo-black.png?v=brand-yellow-61" alt="" width="150" height="38"/></span>
+    <span class="gs-brand-mark"><img src="/pulse/logo-black.png?v=brand-yellow-62" alt="" width="150" height="38"/></span>
     <span class="gs-brand-text">Grit<span class="gs-brand-amp">&amp;Gigs</span></span>
   </a>
   <span class="gs-brand-sep">/</span>
@@ -266,7 +266,7 @@ document.addEventListener('DOMContentLoaded', function () {
           (scan.isPublic ? '<a class="gs-btn subtle sm" href="/score/' + GS.esc(scan.slug) + '" target="_blank" rel="noopener">Public page</a>' : '') +
         '</div>' +
       '</div>' +
-      '<div class="gs-muted gs-small" style="margin-bottom:14px;">ID ' + GS.esc(scan.id) + ' · slug <code>' + GS.esc(scan.slug) + '</code> · design <strong>' + GS.esc(scan.template || 'violet') + '</strong> · created ' + new Date(scan.createdAt).toLocaleString('en-IN') + '</div>' +
+      '<div class="gs-muted gs-small" style="margin-bottom:14px;">ID ' + GS.esc(scan.id) + ' · slug <code>' + GS.esc(scan.slug) + '</code> · design <strong>' + GS.esc(scan.template || 'pulse') + '</strong> · created ' + new Date(scan.createdAt).toLocaleString('en-IN') + '</div>' +
       '<div class="gs-grid gs-3" style="margin-bottom:16px;">' +
         '<div><div class="gs-label">Stored score</div><div style="font-family:var(--gs-font-display);font-size:1.8rem;font-weight:800;">' + (scan.score == null ? '—' : scan.score) + '</div></div>' +
         '<div><div class="gs-label">Computed now</div><div style="font-family:var(--gs-font-display);font-size:1.8rem;font-weight:800;">' + (computed.score == null ? '—' : computed.score) + '</div></div>' +

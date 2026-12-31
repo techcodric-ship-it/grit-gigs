@@ -38,7 +38,7 @@
   .feed-side-link:hover { background: #F5F1FF; }
   .feed-side-link.active { font-weight: 800; }
   .feed-side-link svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .feed-side-link.active svg { fill: #fff; stroke: #6c3fe8; }
+  .feed-side-link.active svg { fill: #fff; stroke: #FFC400; }
   .feed-side-avatar { width: 24px !important; height: 24px !important; display: block !important; margin: 0 !important; border-radius: 50%; object-fit: cover; }
   .feed-side-link > span:not(.cnt) { min-width: 0; align-self: center; }
   .feed-side-link .cnt { position: absolute; left: 31px; top: 7px; width: 17px; height: 17px; }
@@ -50,7 +50,7 @@
     margin-left: 7px;
     padding: 0 6px;
     border-radius: 99px;
-    background: #6C3FE8;
+    background: #FFC400;
     color: #fff;
     font-family: 'Inter', sans-serif;
     font-size: 9px;
@@ -59,23 +59,23 @@
     vertical-align: middle;
     pointer-events: none;
   }
-  /* Premium white + violet nav (shared look with feed sidebar) */
-  .feed-left-sidebar { background: linear-gradient(180deg,#fff, #fbfaff); border-right-color:#efeff5; gap:6px; padding:24px 16px; scrollbar-width:thin; }
+  /* Premium white + PULSE yellow nav (shared look with feed sidebar) */
+  .feed-left-sidebar { background: linear-gradient(180deg,#fff, #FAFAF7); border-right-color:#efeff5; gap:6px; padding:24px 16px; scrollbar-width:thin; }
   .feed-side-link { position:relative; grid-template-columns:26px minmax(0,1fr) auto; height:52px; border-radius:14px; font-size:15.5px; font-weight:550; letter-spacing:-.01em; color:#33313d; transition:background .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease; }
   .feed-side-link:hover { background:#f5f1ff; color:#17151d; transform:translateX(3px); }
-  .feed-side-link:focus-visible { outline:2px solid #6C3FE8; outline-offset:2px; }
-  .feed-side-link.active { background:linear-gradient(120deg,#f0eaff,#e7ddff); color:#4c1d95; font-weight:800; box-shadow:inset 0 0 0 1px rgba(108,63,232,.18), 0 6px 16px rgba(108,63,232,.10); }
-  .feed-side-link.active::before { content:""; position:absolute; left:-16px; top:12px; bottom:12px; width:4px; border-radius:99px; background:linear-gradient(180deg,#8b6cff,#6C3FE8); }
+  .feed-side-link:focus-visible { outline:2px solid #FFC400; outline-offset:2px; }
+  .feed-side-link.active { background:linear-gradient(120deg,#FFF6DB,#e7ddff); color:#111111; font-weight:800; box-shadow:inset 0 0 0 1px rgba(255,196,0,.18), 0 6px 16px rgba(255,196,0,.10); }
+  .feed-side-link.active::before { content:""; position:absolute; left:-16px; top:12px; bottom:12px; width:4px; border-radius:99px; background:linear-gradient(180deg,#FFC400,#FFC400); }
   .feed-side-link svg{transition:transform .16s ease}
   .feed-side-link:hover svg { transform:scale(1.08); }
-  .feed-side-link.active svg { stroke:#6C3FE8; fill:rgba(108,63,232,.16); stroke-width:2.1; }
-  .feed-side-badge { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); color:#fff; font-size:11px; font-weight:800; line-height:20px; text-align:center; box-shadow:0 4px 10px rgba(108,63,232,.35); font-variant-numeric:tabular-nums; }
-  .feed-side-profile .feed-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
-  .feed-left-sidebar a[href="/gritscore"] span:last-child::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#8b6cff,#6C3FE8); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(108,63,232,.30); }
+  .feed-side-link.active svg { stroke:#FFC400; fill:rgba(255,196,0,.16); stroke-width:2.1; }
+  .feed-side-badge { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:99px; background:linear-gradient(120deg,#FFC400,#FFC400); color:#fff; font-size:11px; font-weight:800; line-height:20px; text-align:center; box-shadow:0 4px 10px rgba(255,196,0,.35); font-variant-numeric:tabular-nums; }
+  .feed-side-profile .feed-side-icon img { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,196,0,.45); }
+  .feed-left-sidebar a[href="/gritscore"] span:last-child::after { margin-left:8px; padding:1px 7px; background:linear-gradient(120deg,#FFC400,#FFC400); font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:16px; box-shadow:0 4px 10px rgba(255,196,0,.30); }
   @media (prefers-reduced-motion: reduce) { .feed-side-link,.feed-side-icon{transition:none} .feed-side-link:hover{transform:none} .feed-side-link .cnt,.feed-side-link .cnt::after{animation:none} }
 
-  .feed-side-link .cnt { left:30px; right:auto; top:4px; transform:none; z-index:2; width:auto; min-width:19px; height:19px; padding:0 5px; border:0; border-radius:99px; background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.85) 0 12%,rgba(255,255,255,0) 38%),linear-gradient(135deg,#4338CA 0%,#6C3FE8 48%,#0EA5A4 115%); color:#fff; font-size:10.5px; font-weight:900; letter-spacing:-.02em; line-height:19px; box-shadow:0 0 0 2px #fff,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(88,28,135,.28),0 7px 16px rgba(108,63,232,.42); animation:ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
-  .feed-side-avatar { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(108,63,232,.45); }
+  .feed-side-link .cnt { left:30px; right:auto; top:4px; transform:none; z-index:2; width:auto; min-width:19px; height:19px; padding:0 5px; border:0; border-radius:99px; background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.85) 0 12%,rgba(255,255,255,0) 38%),linear-gradient(135deg,#4338CA 0%,#FFC400 48%,#0EA5A4 115%); color:#fff; font-size:10.5px; font-weight:900; letter-spacing:-.02em; line-height:19px; box-shadow:0 0 0 2px #fff,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(88,28,135,.28),0 7px 16px rgba(255,196,0,.42); animation:ggBadgePop .32s cubic-bezier(.2,1.4,.4,1); }
+  .feed-side-avatar { width:28px !important; height:28px !important; box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(255,196,0,.45); }
 
   body.feed-sidebar-page .wrap {
     width: calc(100% - 280px) !important;
@@ -93,7 +93,7 @@
   body.feed-sidebar-page .topnav .icons { display: flex; }
 }
 
-/* ===== Button contrast final audit (brand-yellow-61) =====
+/* ===== Button contrast final audit (brand-yellow-62) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now yellow background + black text with
    !important so no earlier/later sheet, inline class combo, visited

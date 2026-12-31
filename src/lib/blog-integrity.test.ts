@@ -167,7 +167,7 @@ describe("GritScore proof-shortage post", () => {
     expect(post).toContain("GritScore Pro — ₹99 once, 30 days, no auto-renewal.");
     expect(post).toContain("Payment-gated through Razorpay.");
     expect(post).toContain("Up to 20 live scorecards instead of 1");
-    expect(post).toContain("All five designs: Violet, Gold, Web, Carbon and Arctic");
+    expect(post).toContain("All five designs: PULSE yellow, Gold, Web, Carbon and Arctic");
     expect(post).toContain("Watermark-free cards and PDF export for proposals");
     expect(post).toContain("8 referee invites instead of 2");
     expect(post).not.toContain("300 + 600");
@@ -190,7 +190,7 @@ describe("blog premium design", () => {
     }
     const css = readFileSync(resolve(PUBLIC, "css/blog.css"), "utf8");
     expect(css).toContain("Inter");
-    expect(css).toContain("#6C3FE8");
+    expect(css).toContain("#FFC400");
     expect(css).toContain(".blog-card");
     expect(css).toContain("prefers-reduced-motion");
   });

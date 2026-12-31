@@ -86,7 +86,7 @@ const BASE: Tokens = {
   chipInk: "#2A3350", starEmpty: "#CBD1DF", starFrontEmpty: "rgba(255,255,255,0.28)",
 };
 const TEMPLATES: Record<string, Partial<Tokens>> = {
-  violet: { accent: "#8B6CFF", paper: "#F7F5FF" },
+  pulse: { accent: "#FFC400", paper: "#FFF6DB" },
   gold: {
     accent: "#E2BC6B", frontBg: "#0A0A0B", frontInk: "#F6EBD0", frontMuted: "#B7A87F", frontFaint: "#8C7F5E",
     photoA: "#6B5326", photoB: "#1A1508", photoC: "#1A1508", brandBg: "rgba(10,10,11,0.55)", brandInk: "#F6EBD0",
@@ -121,7 +121,7 @@ const TEMPLATES: Record<string, Partial<Tokens>> = {
   },
 };
 function tokens(data: CardData): Tokens {
-  return { ...BASE, ...(TEMPLATES[String(data.template || "violet")] || TEMPLATES.violet) };
+  return { ...BASE, ...(TEMPLATES[String(data.template || "pulse")] || TEMPLATES.pulse) };
 }
 
 function esc(value: string): string {
@@ -178,7 +178,7 @@ function proTick(x: number, y: number, size: number): string {
   // Crisp seal: white halo separates it from dark/photo backgrounds, thick
   // white check stays legible at download size (was a tiny purple blob).
   const s = size / 24;
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><path fill="#6C3FE8" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></g>`;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><path fill="#FFC400" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.3 3.1 1.3 3.1-3 1.5-1 3.2-3.3-.5L12 22.3 9.5 20l-3.3.5-1-3.2-3-1.5L3.5 12 2.2 8.9l3-1.5 1-3.2 3.3.5Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.4 12.3 2.4 2.4 4.8-5"/></g>`;
 }
 function stars(x: number, y: number, size: number, value: number, empty: string): string {
   // Five glyphs, filled portion clipped like the real .gs-flip-stars.
