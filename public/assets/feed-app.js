@@ -1,6 +1,11 @@
 /* Grit&Gigs — shared Instagram-style app */
 (function () {
   var API = '/api';
+/* Number inputs (brand-lime-85): mouse wheel over a focused amount field
+   must scroll the page, never silently change the typed amount. Blurring
+   on wheel keeps the value exactly as entered; typing and the spinner
+   arrows still work when the user deliberately uses them. */
+document.addEventListener("wheel",e=>{const t=e.target;if(t instanceof HTMLInputElement&&t.type==="number"&&document.activeElement===t)t.blur();},{passive:true,capture:true});
   function read() { return localStorage.getItem('se_token') || ''; }
   function getToken() { return read(); }
   function getUser() {
@@ -643,7 +648,7 @@
 
   // ── avatar / handles ──
   function avatarFor(u) {
-    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-lime-84';
+    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-lime-85';
     if (u && u.profilePhoto) return u.profilePhoto;
     var seed = (u && (u.email || u.firstName)) || 'grit';
     return 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(seed) + '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true';

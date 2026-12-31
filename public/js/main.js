@@ -4,6 +4,11 @@
 //  SwiftExchange — main.js  (fully wired to backend)
 // ═══════════════════════════════════════════════════════
 const API = '/api';
+/* Number inputs (brand-lime-85): mouse wheel over a focused amount field
+   must scroll the page, never silently change the typed amount. Blurring
+   on wheel keeps the value exactly as entered; typing and the spinner
+   arrows still work when the user deliberately uses them. */
+document.addEventListener("wheel",e=>{const t=e.target;if(t instanceof HTMLInputElement&&t.type==="number"&&document.activeElement===t)t.blur();},{passive:true,capture:true});
 
 /* ── helpers ── */
 const $  = (sel, ctx = document) => ctx.querySelector(sel);

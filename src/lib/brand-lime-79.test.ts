@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-84: premium campaign cards"));
+const layer = css.slice(css.indexOf("brand-lime-85: premium campaign cards"));
 
-describe("brand-lime-84 premium campaign cards", () => {
-  it("cache-busts brand-lime-84", () => {
-    expect(html).toContain("brand-lime-84");
+describe("brand-lime-85 premium campaign cards", () => {
+  it("cache-busts brand-lime-85", () => {
+    expect(html).toContain("brand-lime-85");
     expect(html).not.toContain("brand-lime-78");
   });
 
