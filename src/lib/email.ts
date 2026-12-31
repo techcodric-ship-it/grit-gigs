@@ -55,11 +55,10 @@ interface EmailOptions {
   rawHtml?: boolean;
 }
 
-// Exact brand lockup: "Grit" black, "&Gigs" violet #6C3FE8, one word, one
-// line (nowrap), same baseline as the logo. Never split or recolour.
-// Inter 800 like the website logo; clients that block web fonts fall back to
-// a bold system sans.
-const BRAND_LOCKUP = `<span style="white-space:nowrap;text-transform:none;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:800;letter-spacing:-0.04em;color:#17151d;">Grit<span style="color:#6C3FE8;">&amp;Gigs</span></span>`;
+// PULSE brand lockup: black Grit&Gigs wordmark + yellow PULSE pill, one
+// line (nowrap). Inter 800; clients that block web fonts fall back to a
+// bold system sans. Old violet brand is gone everywhere in email.
+const BRAND_LOCKUP = `<span style="white-space:nowrap;text-transform:none;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-weight:800;letter-spacing:-0.04em;color:#111111;">Grit&amp;Gigs <span style="background-color:#FFC400;color:#111111;border-radius:999px;padding:2px 10px;font-size:0.55em;letter-spacing:0.12em;vertical-align:2px;">PULSE</span></span>`;
 
 export function layout(content: string): string {
   // Email-safe: table layout + inline styles (many clients strip <style>).
@@ -72,23 +71,23 @@ export function layout(content: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="color-scheme" content="light"/>
   <meta name="supported-color-schemes" content="light"/>
-  <title>Grit&amp;Gigs</title>
+  <title>Grit&amp;Gigs PULSE</title>
   <!-- Inter for the brand lockup; unsupported clients ignore this and use the
        bold system-sans fallback in the lockup's font stack. -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&amp;display=swap" rel="stylesheet"/>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@700;800&display=swap');
-    body { margin:0 !important; padding:0 !important; background:#fbfaff; }
+    body { margin:0 !important; padding:0 !important; background:#FAFAF7; }
     img { border:0; height:auto; line-height:100%; outline:none; text-decoration:none; }
     table { border-collapse:collapse !important; }
-    .btn { display:inline-block; background-color:#6C3FE8; background-image:linear-gradient(135deg,#7b4dff,#6C3FE8); color:#ffffff !important; font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-weight:700; font-size:15px; line-height:1; padding:14px 30px; border-radius:999px; text-decoration:none; }
-    .btn:hover { background-color:#5b32c9; }
-    h1 { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:24px; line-height:1.25; font-weight:800; letter-spacing:-0.02em; color:#17151d; margin:0 0 14px; }
-    p { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:15px; color:#4b4657; line-height:1.7; margin:0 0 16px; }
-    .otp { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:36px; font-weight:800; text-align:center; letter-spacing:10px; background:#f0eaff; color:#17151d; padding:22px 12px 22px 22px; border:1px solid #ddd0ff; border-radius:16px; margin:22px 0; }
-    .meta { font-size:12.5px; color:#8a8499; }
-    .meta p { font-size:12.5px; color:#8a8499; }
-    .brand { color:#6C3FE8; font-weight:700; }
+    .btn { display:inline-block; background-color:#FFC400; color:#111111 !important; border:1.5px solid #111111; font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-weight:700; font-size:15px; line-height:1; padding:14px 30px; border-radius:999px; text-decoration:none; }
+    .btn:hover { background-color:#FFD84D; }
+    h1 { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:24px; line-height:1.25; font-weight:800; letter-spacing:-0.02em; color:#111111; margin:0 0 14px; }
+    p { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:15px; color:#2B2B2B; line-height:1.7; margin:0 0 16px; }
+    .otp { font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif; font-size:36px; font-weight:800; text-align:center; letter-spacing:10px; background:#FFF6DB; color:#111111; padding:22px 12px 22px 22px; border:1.5px solid #FFC400; border-radius:16px; margin:22px 0; }
+    .meta { font-size:12.5px; color:#64748B; }
+    .meta p { font-size:12.5px; color:#64748B; }
+    .brand { color:#7C5700; font-weight:700; }
     @media only screen and (max-width:620px) {
       .email-wrap { width:100% !important; }
       .email-pad { padding-left:16px !important; padding-right:16px !important; }
@@ -97,27 +96,27 @@ export function layout(content: string): string {
     }
   </style>
 </head>
-<body style="margin:0;padding:0;background-color:#fbfaff;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fbfaff;">
+<body style="margin:0;padding:0;background-color:#FAFAF7;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAFAF7;">
     <tr>
       <td align="center" style="padding:28px 12px 34px;">
         <table role="presentation" class="email-wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;">
           <tr>
             <td class="email-pad" style="padding:0 8px 20px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px;box-shadow:0 10px 26px rgba(17,17,17,0.08);">
                 <tr>
-                  <td style="padding-right:10px;vertical-align:middle;">
-                    <img src="${APP_URL}/favicon-192.png?v=brand-yellow-48" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
+                  <td style="padding:10px 22px;vertical-align:middle;">
+                    <img src="${APP_URL}/pulse/logo-black.png?v=brand-yellow-49" width="190" alt="Grit&amp;Gigs PULSE" style="display:block;width:190px;max-width:70vw;height:auto;border:0;margin:0 auto;"/>
+                    <div style="margin-top:4px;text-align:center;font-size:15px;line-height:1;">${BRAND_LOCKUP}</div>
                   </td>
-                  <td style="vertical-align:middle;font-size:23px;line-height:1;">${BRAND_LOCKUP}</td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td style="background-color:#ffffff;border:1px solid #ece6ff;border-radius:24px;box-shadow:0 18px 45px rgba(108,63,232,0.10);overflow:hidden;">
+            <td style="background-color:#ffffff;border:1px solid #F3E2A7;border-radius:24px;box-shadow:0 22px 50px rgba(17,17,17,0.10);overflow:hidden;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr><td style="height:6px;line-height:6px;font-size:6px;background-color:#6C3FE8;background-image:linear-gradient(90deg,#6C3FE8,#9b7bff,#6C3FE8);">&nbsp;</td></tr>
+                <tr><td style="height:6px;line-height:6px;font-size:6px;background-color:#111111;background-image:linear-gradient(90deg,#111111,#FFC400,#111111);">&nbsp;</td></tr>
                 <tr>
                   <td class="email-card-pad" style="padding:38px 40px 34px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
                     ${content}
@@ -128,15 +127,15 @@ export function layout(content: string): string {
           </tr>
           <tr>
             <td align="center" style="padding:24px 16px 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;">
-              <p style="margin:0 0 6px;font-size:15px;line-height:1.4;">${BRAND_LOCKUP}<span style="color:#8a8499;"> &mdash; Trade skills. Build proof.</span></p>
+              <p style="margin:0 0 6px;font-size:15px;line-height:1.4;">${BRAND_LOCKUP}<span style="color:#64748B;"> &mdash; Connecting Businesses. Empowering People.</span></p>
               <p style="margin:0 0 6px;font-size:12.5px;line-height:1.6;">
-                <a href="${APP_URL}/feed" style="color:#6C3FE8;text-decoration:none;font-weight:600;">Feed</a>
-                <span style="color:#cfc8e6;">&nbsp;&middot;&nbsp;</span>
-                <a href="${APP_URL}/explore" style="color:#6C3FE8;text-decoration:none;font-weight:600;">Explore</a>
-                <span style="color:#cfc8e6;">&nbsp;&middot;&nbsp;</span>
-                <a href="${APP_URL}/gritscore" style="color:#6C3FE8;text-decoration:none;font-weight:600;">GritScore</a>
+                <a href="${APP_URL}/" style="color:#111111;text-decoration:none;font-weight:700;">Open PULSE</a>
+                <span style="color:#E5C766;">&nbsp;&middot;&nbsp;</span>
+                <a href="${APP_URL}/#earn" style="color:#111111;text-decoration:none;font-weight:700;">Earn</a>
+                <span style="color:#E5C766;">&nbsp;&middot;&nbsp;</span>
+                <a href="${APP_URL}/#business" style="color:#111111;text-decoration:none;font-weight:700;">Business</a>
               </p>
-              <p style="margin:0;font-size:12px;line-height:1.6;color:#a39db3;">You&rsquo;re receiving this because you have a Grit&amp;Gigs account.<br/>If you didn&rsquo;t request this email, you can safely ignore it.</p>
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#94A3B8;">You&rsquo;re receiving this because you have a Grit&amp;Gigs PULSE account.<br/>If you didn&rsquo;t request this email, you can safely ignore it.</p>
             </td>
           </tr>
         </table>
@@ -148,7 +147,7 @@ export function layout(content: string): string {
 }
 
 /** Body for admin-composed mail (single user + email-all): subject as the
- *  heading, the typed message as paragraphs, one violet CTA. Everything the
+ *  heading, the typed message as paragraphs, one yellow CTA. Everything the
  *  admin typed is escaped — it is text, never HTML. */
 export function adminEmailHtml(subject: string, message: string): string {
   const paragraphs = message
@@ -156,18 +155,18 @@ export function adminEmailHtml(subject: string, message: string): string {
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean)
-    .map((block) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#4b4657;">${htmlEscape(block).replace(/\n/g, "<br/>")}</p>`)
+    .map((block) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#2B2B2B;">${htmlEscape(block).replace(/\n/g, "<br/>")}</p>`)
     .join("");
-  // Eyebrow: only "A message from" is uppercase/tracked violet. The
+  // Eyebrow: only "A message from" is uppercase/tracked dark gold. The
   // Grit&Gigs part is the exact Inter header lockup (Grit #17151d,
-  // &Gigs #6C3FE8, mixed case, -0.04em) — never uppercased or recoloured.
-  return `<p style="margin:0 0 10px;font-size:11px;font-weight:800;color:#6C3FE8;"><span style="letter-spacing:0.14em;text-transform:uppercase;">A message from</span> <span style="font-size:15px;text-transform:none;letter-spacing:-0.04em;">${BRAND_LOCKUP}</span></p>
-    <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#17151d;">${htmlEscape(subject.trim())}</h1>
+  // yellow PULSE pill, mixed case, -0.04em) — never uppercased or recoloured.
+  return `<p style="margin:0 0 10px;font-size:11px;font-weight:800;color:#7C5700;"><span style="letter-spacing:0.14em;text-transform:uppercase;">A message from</span> <span style="font-size:15px;text-transform:none;letter-spacing:-0.04em;">${BRAND_LOCKUP}</span></p>
+    <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:#111111;">${htmlEscape(subject.trim())}</h1>
     ${paragraphs}
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px auto 6px;">
       <tr>
-        <td align="center" bgcolor="#6C3FE8" style="border-radius:999px;background-color:#6C3FE8;background-image:linear-gradient(135deg,#7b4dff,#6C3FE8);">
-          <a href="${APP_URL}/feed" class="btn" style="display:inline-block;padding:14px 30px;font-size:15px;font-weight:700;line-height:1;color:#ffffff;text-decoration:none;border-radius:999px;">Open Grit&amp;Gigs &rarr;</a>
+        <td align="center" bgcolor="#FFC400" style="border-radius:999px;background-color:#FFC400;border:1.5px solid #111111;">
+          <a href="${APP_URL}/" class="btn" style="display:inline-block;padding:14px 30px;font-size:15px;font-weight:700;line-height:1;color:#111111;text-decoration:none;border-radius:999px;">Open Grit&amp;Gigs PULSE &rarr;</a>
         </td>
       </tr>
     </table>`;
@@ -232,7 +231,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-48`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo-black.png?v=brand-yellow-49`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -248,7 +247,9 @@ export function pulseTeamInviteEmailHtml(opts: {
     <tr><td align="center" style="padding:34px 14px 42px;">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;">
         <tr><td align="center" style="padding:0 8px 22px;">
-          <img src="${logoUrl}" width="230" alt="Grit&amp;Gigs PULSE" style="display:block;width:230px;max-width:72%;height:auto;border:0;margin:0 auto;"/>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px;box-shadow:0 10px 26px rgba(17,17,17,0.08);"><tr><td style="padding:12px 26px;">
+          <img src="${logoUrl}" width="230" alt="Grit&amp;Gigs PULSE" style="display:block;width:230px;max-width:72vw;height:auto;border:0;margin:0 auto;"/>
+          </td></tr></table>
           <div style="margin-top:8px;font-family:'Inter',${font};font-size:19px;font-weight:800;letter-spacing:-0.03em;color:#111111;">Grit&amp;Gigs <span style="background-color:#FFC400;border-radius:999px;padding:2px 10px;font-size:12px;letter-spacing:0.12em;vertical-align:2px;">PULSE</span></div>
         </td></tr>
         <tr><td style="background-color:#111111;border-radius:28px 28px 0 0;padding:38px 42px 30px;">
@@ -304,17 +305,17 @@ export async function sendPulseTeamInviteEmail(to: string, opts: {
 export async function sendWelcomeEmail(to: string, firstName: string): Promise<boolean> {
   return sendResend({
     to,
-    subject: "Welcome to Grit&Gigs, " + firstName + "!",
-    html: `<h1>Welcome aboard! 🎉</h1>
+    subject: "Welcome to Grit&Gigs PULSE, " + firstName + "!",
+    html: `<h1>Welcome to PULSE</h1>
       <p>Hey ${htmlEscape(firstName)},</p>
-      <p>You've joined <strong>Grit&amp;Gigs</strong> — where skills meet opportunity. Whether you're here to trade skills, share your grind, or find talent, you're in the right place.</p>
-      <p style="margin-bottom:24px;">Here's what to do next:</p>
+      <p>You have joined <strong>Grit&amp;Gigs PULSE</strong> — Connecting Businesses. Empowering People. Join hubs, complete paid missions, withdraw earnings to UPI after KYC and build your GritScore proof.</p>
+      <p style="margin-bottom:24px;">Here is what to do next:</p>
       <table style="width:100%;margin-bottom:24px;">
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">1️⃣ Set up your profile</td></tr>
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">2️⃣ Explore barters &amp; posts</td></tr>
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">3️⃣ Post your first barter offer</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;background-color:#FFF6DB;border:1px solid #FFC400;border-radius:12px;">1. Set up your profile</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;">2. Join a hub and follow people</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;background-color:#FFF6DB;border:1px solid #FFC400;border-radius:12px;">3. Complete your first paid mission</td></tr>
       </table>
-      <p style="text-align:center;margin-bottom:0;"><a href="${APP_URL}/dashboard" class="btn">Go to Dashboard →</a></p>`,
+      <p style="text-align:center;margin-bottom:0;"><a href="${APP_URL}/" class="btn">Open PULSE &rarr;</a></p>`,
   });
 }
 
@@ -322,7 +323,7 @@ export async function sendPasswordResetEmail(to: string, token: string): Promise
   const resetUrl = `${APP_URL}/reset-password?token=${token}`;
   return sendResend({
     to,
-    subject: "Reset your Grit&Gigs password",
+    subject: "Reset your Grit&Gigs PULSE password",
     html: `<h1>Password reset requested</h1>
       <p>Someone requested to reset the password for your Grit&amp;Gigs account. Click the button below to set a new one. This link expires in <strong>1 hour</strong>.</p>
       <p style="text-align:center;margin:24px 0;"><a href="${resetUrl}" class="btn">Reset Password →</a></p>
@@ -335,7 +336,7 @@ export async function sendEmailVerificationEmail(to: string, token: string): Pro
   const verifyUrl = `${APP_URL}/verify-email?token=${token}`;
   return sendResend({
     to,
-    subject: "Verify your Grit&Gigs email",
+    subject: "Verify your Grit&Gigs PULSE email",
     html: `<h1>Verify your email address</h1>
       <p>Thanks for signing up! Please confirm this is your email address by clicking the button below.</p>
       <p style="text-align:center;margin:24px 0;"><a href="${verifyUrl}" class="btn">Verify Email →</a></p>
@@ -346,7 +347,7 @@ export async function sendEmailVerificationEmail(to: string, token: string): Pro
 export async function sendOtpEmail(to: string, otp: string): Promise<boolean> {
   return sendResend({
     to,
-    subject: "Your Grit&Gigs verification code",
+    subject: "Your Grit&Gigs PULSE verification code",
     html: `<h1>Verification code</h1>
       <p>Use the code below to verify your email address. It expires in <strong>10 minutes</strong>.</p>
       <div class="otp">${otp}</div>
@@ -398,17 +399,17 @@ export async function sendNotificationEmail(to: string, title: string, message: 
 export async function sendCompleteProfileEmail(to: string, firstName: string): Promise<boolean> {
   return sendResend({
     to,
-    subject: `Complete your profile, ${firstName}!`,
-    html: `<h1>Thanks for joining Grit&amp;Gigs! 🙌</h1>
+    subject: `Complete your PULSE profile, ${firstName}!`,
+    html: `<h1>Thanks for joining PULSE</h1>
       <p>Hey ${htmlEscape(firstName)},</p>
-      <p>Welcome to India's freelancing platform. We're excited to have you on board!</p>
-      <p>A complete profile gets <strong>10x more barter matches.</strong> Here's what to do next:</p>
+      <p>Welcome to <strong>Grit&amp;Gigs PULSE</strong> — Connecting Businesses. Empowering People.</p>
+      <p>A complete profile helps businesses trust you for paid missions. Here is what to do next:</p>
       <table style="width:100%;margin-bottom:24px;">
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">✅ Add your photo &amp; tagline</td></tr>
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">✅ List your skills and what you're looking for</td></tr>
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">✅ Post your first barter offer</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;background-color:#FFF6DB;border:1px solid #FFC400;border-radius:12px;">Add your photo and headline</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;">Add your city and skills</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;background-color:#FFF6DB;border:1px solid #FFC400;border-radius:12px;">Submit KYC so you can withdraw earnings</td></tr>
       </table>
-      <p style="text-align:center;margin-bottom:0;"><a href="${APP_URL}/dashboard" class="btn">Complete Your Profile →</a></p>
+      <p style="text-align:center;margin-bottom:0;"><a href="${APP_URL}/#profile" class="btn">Complete Your Profile &rarr;</a></p>
       <p style="margin-top:24px;">Need help? Reply to this email — we personally read every message.</p>`,
   });
 }
@@ -426,25 +427,24 @@ export async function sendWaitlistConfirmationEmail(to: string, firstName: strin
   const name = firstName || "Hustler";
   return sendResend({
     to,
-    subject: "You're on the Grit&Gigs waitlist 🚀",
-    html: `<h1>You're in. Spot #${position}.</h1>
+    subject: "You're on the Grit&Gigs PULSE waitlist",
+    html: `<h1>You are in. Spot #${position}.</h1>
       <p>Hey ${htmlEscape(name)},</p>
-      <p>Thanks for joining the <strong>Grit&amp;Gigs</strong> waitlist — you're <strong>#${position}</strong> in line.</p>
-      <p>We're rebuilding the platform into a hub network where you can:</p>
+      <p>Thanks for joining the <strong>Grit&amp;Gigs PULSE</strong> waitlist — you are <strong>#${position}</strong> in line.</p>
+      <p>PULSE connects businesses with real answers and empowers people to earn:</p>
       <table style="width:100%;margin-bottom:24px;">
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">📸 Share your daily grind in a living feed</td></tr>
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">😂 Trade skills &amp; barter with real people</td></tr>
-        <tr><td style="padding:6px 0;font-size:0.9rem;color:#555;">💰 Earn and turn your UPI footprint into verified income proof</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;background-color:#FFF6DB;border:1px solid #FFC400;border-radius:12px;">Join hubs and share real information</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;">Complete paid missions for businesses</td></tr>
+        <tr><td style="padding:8px 12px;font-size:15px;color:#111111;background-color:#FFF6DB;border:1px solid #FFC400;border-radius:12px;">Withdraw earnings to UPI and build GritScore proof</td></tr>
       </table>
-      <p>When the new feed goes live, you'll be among the first to get in and set up your profile before everyone else.</p>
-      <p style="text-align:center;margin-bottom:0;"><a href="${APP_URL}" class="btn">Grit&Gigs — Rebuilding</a></p>
+      <p style="text-align:center;margin-bottom:0;"><a href="${APP_URL}/" class="btn">Open Grit&amp;Gigs PULSE</a></p>
       <p style="margin-top:24px;">Questions? Reply to this email — a human reads it.</p>`,
   });
 }
 
 function getListingEmailContent(posterName: string, title: string, linkUrl: string) {
-  const subject = "New skill exchange posted on Grit&Gigs!";
-  const message = `${htmlEscape(posterName)} just posted a new skill exchange: "${htmlEscape(title)}". Find your next trade today!`;
+  const subject = "New on Grit&Gigs PULSE!";
+  const message = `${htmlEscape(posterName)} just posted on PULSE: "${htmlEscape(title)}". Open PULSE to see it.`;
   return {
     subject,
     html: `<h1>${subject}</h1>
@@ -523,7 +523,7 @@ export async function sendToolReportEmail(to: string, firstName: string | undefi
     .join("");
   return sendResend({
     to,
-    subject: `${heading} is ready — Grit&Gigs`,
+    subject: `${heading} is ready — Grit&Gigs PULSE`,
     html: `<h1>${heading}</h1>
       <p>Hi${firstName ? " " + htmlEscape(firstName) : ""},</p>
       <p>Here's what you asked for. This is based on current market rates for freelancers across India — your actual price depends on your portfolio, reviews, and how quickly you deliver.</p>
@@ -531,10 +531,10 @@ export async function sendToolReportEmail(to: string, firstName: string | undefi
         ${rows}
       </table>
       ${role === "freelancer"
-        ? `<p>🚀 <strong>Make it easy for clients to find you.</strong> Complete your profile on Grit&amp;Gigs — the free platform where Indian talent trades skills and gets hired.</p>`
-        : `<p>👀 <strong>Ready to hire?</strong> Post a barter offer on Grit&amp;Gigs and let skilled people come to you.</p>`}
+        ? `<p><strong>Make it easy for businesses to trust you.</strong> Complete your profile on Grit&amp;Gigs PULSE and build GritScore proof from approved missions.</p>`
+        : `<p><strong>Ready to get real answers?</strong> Launch a campaign on Grit&amp;Gigs PULSE — clear 10% Free / 5% Business Pro commission on approved payouts.</p>`}
       <p style="text-align:center;margin:24px 0;"><a href="${ctaUrl}" class="btn">${ctaText}</a></p>
-      <div class="meta"><p>You're receiving this because you used the Grit&Gigs Rate Calculator. <a href="${APP_URL}/rate-calculator?unsubscribe=${encodeURIComponent(to)}">Unsubscribe</a> anytime.</p></div>`,
+      <div class="meta"><p>You're receiving this because you used the Grit&Gigs PULSE Rate Calculator. <a href="${APP_URL}/rate-calculator?unsubscribe=${encodeURIComponent(to)}">Unsubscribe</a> anytime.</p></div>`,
   });
 }
 
@@ -543,6 +543,6 @@ export async function sendToolFollowupEmail(to: string, firstName: string | unde
     to,
     subject,
     html: `${htmlBody}
-      <div class="meta" style="margin-top:20px;"><p>You're receiving this because you used the Grit&Gigs Rate Calculator. <a href="${APP_URL}/rate-calculator?unsubscribe=${encodeURIComponent(to)}">Unsubscribe</a> anytime.</p></div>`,
+      <div class="meta" style="margin-top:20px;"><p>You're receiving this because you used the Grit&Gigs PULSE Rate Calculator. <a href="${APP_URL}/rate-calculator?unsubscribe=${encodeURIComponent(to)}">Unsubscribe</a> anytime.</p></div>`,
   });
 }

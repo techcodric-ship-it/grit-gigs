@@ -5,26 +5,26 @@ import { describe, it, expect } from "vitest";
 // be set before the dynamic import below.
 process.env.DATABASE_URL ||= "postgres://user:pass@localhost:5432/dummy";
 
-const { layout, adminEmailHtml, withdrawalEmailHtml, WITHDRAWAL_REFLECT_NOTE } = await import("./email");
+const { layout, adminEmailHtml, withdrawalEmailHtml, WITHDRAWAL_REFLECT_NOTE, pulseTeamInviteEmailHtml } = await import("./email");
 
 describe("email layout", () => {
   const html = layout("<p>Hello</p>");
 
-  it("keeps the exact brand lockup: Grit black, &Gigs violet, one line", () => {
+  it("PULSE black/yellow lockup, old violet gone", () => {
     expect(html).toContain("white-space:nowrap");
-    expect(html).toContain('color:#17151d;">Grit<span style="color:#6C3FE8;">&amp;Gigs</span>');
-    expect(html).not.toContain("#6C3DE0");
-    // Inter (website logo font) with a bold system-sans fallback for clients
-    // that block web fonts.
+    expect(html).toContain("color:#111111;");
+    expect(html).toContain("background-color:#FFC400");
+    expect(html).toContain(">PULSE</span>");
+    expect(html).not.toContain("#6C3FE8");
+    expect(html).not.toContain("violet");
     expect(html).toContain("font-family:Inter,");
-    expect(html).toContain("fonts.googleapis.com/css2?family=Inter:wght@700;800");
   });
 
   it("shows the logo, white card and footer links", () => {
-    expect(html).toContain("/favicon-192.png");
+    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-49");
     expect(html).toContain("background-color:#ffffff");
-    expect(html).toContain("Trade skills. Build proof.");
-    expect(html).toContain("/gritscore");
+    expect(html).toContain("Connecting Businesses. Empowering People.");
+    expect(html).toContain("/#earn");
     expect(html).toContain("<p>Hello</p>");
   });
 });
@@ -39,20 +39,13 @@ describe("adminEmailHtml", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("Hey!<br/>We shipped something.");
     expect(html).toContain("Open Grit&amp;Gigs");
-    expect(html).toContain('bgcolor="#6C3FE8"');
+    expect(html).toContain('bgcolor="#FFC400"');
   });
 
-  it("eyebrow Grit&Gigs is the Inter header lockup, not uppercase", () => {
-    // Only the prefix is uppercase/tracked; the lockup keeps exact colours,
-    // Inter, mixed case and header letter-spacing.
-    expect(html).toContain(
-      '<span style="letter-spacing:0.14em;text-transform:uppercase;">A message from</span> ' +
-        '<span style="font-size:15px;text-transform:none;letter-spacing:-0.04em;">' +
-        '<span style="white-space:nowrap;text-transform:none;' +
-        "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;" +
-        'font-weight:800;letter-spacing:-0.04em;color:#17151d;">Grit' +
-        '<span style="color:#6C3FE8;">&amp;Gigs</span></span></span>',
-    );
+  it("eyebrow is PULSE lockup, not uppercase, no violet", () => {
+    expect(html).toContain("A message from");
+    expect(html).toContain(">PULSE</span>");
+    expect(html).not.toContain("#6C3FE8");
     expect(html).not.toContain("GRIT&amp;GIGS");
   });
 
@@ -73,5 +66,15 @@ describe("withdrawalEmailHtml", () => {
     expect(app).toContain("Withdrawal approved");
     expect(app).toContain("95");
     expect(app).toContain(WITHDRAWAL_REFLECT_NOTE);
+  });
+});
+
+describe("pulseTeamInviteEmailHtml", () => {
+  it("black/yellow, logo on white pill, no violet", () => {
+    const html = pulseTeamInviteEmailHtml({ brandName: "Acme", inviterName: "Asha", role: "ADMIN", inviteUrl: "https://www.gritandgigs.in/invite/x", expiresAt: new Date("2027-01-07") });
+    expect(html).toContain("/pulse/logo-black.png?v=brand-yellow-49");
+    expect(html).toContain("background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px");
+    expect(html).toContain("#FFC400");
+    expect(html).not.toContain("#6C3FE8");
   });
 });

@@ -30,10 +30,11 @@ export function isDebitType(type: string): boolean {
   return DEBIT_TYPES.has(type);
 }
 
-const VIOLET = "#6C3FE8";
-const INK = "#11182B";
+const YELLOW = "#FFC400";
+const DARK_GOLD = "#7C5700";
+const INK = "#111111";
 const MUTED = "#5B6479";
-const LINE = "#E7E4F5";
+const LINE = "#F3E2A7";
 
 function fmt(n: number): string {
   return Math.abs(n).toLocaleString("en-IN", {
@@ -50,7 +51,7 @@ function fmtDate(d: Date | string): string {
 }
 
 /** Wallet transaction statement PDF with the exact Grit&Gigs logo mark
- *  (public/favicon-192.png, unmodified) + brand lockup colours. */
+ *  (public/pulse/logo-mark.png) + PULSE black/yellow. */
 export function generateWalletStatementPdf(data: StatementData): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {
@@ -64,8 +65,8 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
       const right = doc.page.width - 48;
       const width = right - left;
 
-      // Header: exact logo mark + lockup (Grit black, &Gigs violet)
-      const logoPath = path.join(PROJECT_ROOT, "public", "favicon-192.png");
+      // Header: PULSE logo mark + black lockup on white
+      const logoPath = path.join(PROJECT_ROOT, "public", "pulse", "logo-mark.png");
       let textX = left;
       if (fs.existsSync(logoPath)) {
         doc.image(logoPath, left, 44, { width: 36, height: 36 });
@@ -75,7 +76,7 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
       doc.font("Helvetica-Bold").fontSize(22);
       const gritW = doc.widthOfString("Grit");
       doc.fillColor(INK).text("Grit", textX, 50, { lineBreak: false });
-      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 50, { lineBreak: false });
+      doc.fillColor(INK).text("&Gigs PULSE", textX + gritW, 50, { lineBreak: false });
       doc.font("Helvetica").fontSize(9).fillColor(MUTED)
         .text("gritandgigs.in", textX, 72);
       doc.font("Helvetica-Bold").fontSize(15).fillColor(INK)
@@ -90,7 +91,7 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
           left, 72, { width, align: "right" },
         );
 
-      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(VIOLET).lineWidth(2).stroke();
+      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(YELLOW).lineWidth(2).stroke();
 
       // Account
       doc.font("Helvetica-Bold").fontSize(11).fillColor(INK).text(data.name || "Account holder", left, 112);
@@ -106,8 +107,8 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
       ];
       let y = 152;
       const header = () => {
-        doc.rect(left, y, width, 22).fillColor(VIOLET).fill();
-        doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#FFFFFF");
+        doc.rect(left, y, width, 22).fillColor(YELLOW).fill();
+        doc.font("Helvetica-Bold").fontSize(8.5).fillColor(INK);
         for (const c of cols) doc.text(c.label, c.x + 4, y + 7, { width: c.w - 8, align: c.align || "left" });
         y += 22;
       };
@@ -163,7 +164,7 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
       doc.moveTo(tx, y).lineTo(right, y).strokeColor(LINE).stroke();
       y += 8;
       doc.font("Helvetica-Bold").fontSize(11).fillColor(INK).text("Net", tx, y);
-      doc.fillColor(VIOLET).text((credits - debits < 0 ? "- " : "+ ") + fmt(credits - debits), tx, y, {
+      doc.fillColor(DARK_GOLD).text((credits - debits < 0 ? "- " : "+ ") + fmt(credits - debits), tx, y, {
         width: 230, align: "right",
       });
 
@@ -192,16 +193,16 @@ export function generateTransactionReceiptPdf(data: ReceiptData): Promise<Buffer
       doc.on("end", () => resolve(Buffer.concat(chunks)));
       doc.on("error", reject);
       const left = 48, right = doc.page.width - 48, width = right - left;
-      const logoPath = path.join(PROJECT_ROOT, "public", "favicon-192.png");
+      const logoPath = path.join(PROJECT_ROOT, "public", "pulse", "logo-mark.png");
       let textX = left;
       if (fs.existsSync(logoPath)) { doc.image(logoPath, left, 44, { width: 36, height: 36 }); textX = left + 44; }
       doc.font("Helvetica-Bold").fontSize(22);
       const gritW = doc.widthOfString("Grit");
       doc.fillColor(INK).text("Grit", textX, 50, { lineBreak: false });
-      doc.fillColor(VIOLET).text("&Gigs", textX + gritW, 50, { lineBreak: false });
+      doc.fillColor(INK).text("&Gigs PULSE", textX + gritW, 50, { lineBreak: false });
       doc.font("Helvetica").fontSize(9).fillColor(MUTED).text("gritandgigs.in", textX, 72);
       doc.font("Helvetica-Bold").fontSize(15).fillColor(INK).text("Payment Receipt", left, 50, { width, align: "right" });
-      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(VIOLET).lineWidth(2).stroke();
+      doc.moveTo(left, 98).lineTo(right, 98).strokeColor(YELLOW).lineWidth(2).stroke();
       const t = data.transaction, debit = isDebitType(t.type);
       const dt = new Date(t.createdAt);
       const rows: Array<[string, string]> = [

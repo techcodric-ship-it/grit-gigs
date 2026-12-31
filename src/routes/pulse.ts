@@ -14,6 +14,7 @@ import { computeGritScore, verifyRazorpaySignature, notificationCategory, NOTIFI
 import { barterBonusFor } from "../gritscore/score";
 import { sendPulseTeamInviteEmail, sendWithdrawalEmail, WITHDRAWAL_REFLECT_NOTE } from "../lib/email";
 import { calcWithdrawFee, parseWithdrawAmount, isValidUpiId, normalizeIdempotencyKey } from "../lib/withdrawals";
+import { ggId, ggIdSearchTerm } from "../lib/gg-id";
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
   myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor };
 
@@ -838,7 +839,7 @@ async function exploreData(userId: string | null, q = "") {
       UNION ALL SELECT s.id::text,'APPROVED','Mission completed: '||m.title,TRIM(CONCAT(u.first_name,' ',u.last_name)),s.updated_at,'/#missions' FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE s.status='APPROVED'
     ) a ORDER BY created_at DESC LIMIT 20`),
     // Explore > People tab: real contributors ranked by verified activity.
-    pool.query(`SELECT u.id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.city,u.profile_photo AS avatar,u.bio,u.skills_offered,
+    pool.query(`SELECT u.id,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.city,u.profile_photo AS avatar,u.bio,u.skills_offered,
       (SELECT COUNT(*)::int FROM pulse_follows f WHERE f.followee_id=u.id AND f.status='ACCEPTED') AS followers,
       EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$1 AND f.followee_id=u.id AND f.status='ACCEPTED') AS is_following,
       (SELECT f.status FROM pulse_follows f WHERE f.follower_id=$1 AND f.followee_id=u.id) AS follow_status,
@@ -850,7 +851,7 @@ async function exploreData(userId: string | null, q = "") {
       (SELECT COALESCE(SUM(vote_score),0)::int FROM pulse_posts p WHERE p.user_id=u.id) AS votes
       FROM users u LEFT JOIN pulse_submissions s ON s.user_id=u.id
       WHERE u.is_active=true AND ($1::uuid IS NULL OR u.id<>$1)
-      AND ($2::text IS NULL OR u.first_name ILIKE $2 OR u.last_name ILIKE $2 OR u.city ILIKE $2 OR array_to_string(u.skills_offered,' ') ILIKE $2)
+      AND ($2::text IS NULL OR u.first_name ILIKE $2 OR u.last_name ILIKE $2 OR u.city ILIKE $2 OR array_to_string(u.skills_offered,' ') ILIKE $2 OR replace(u.id::text,'-','') ILIKE replace(replace(replace($2,'G&G-',''),'GG-',''),'%','') || '%')
       GROUP BY u.id ORDER BY approved DESC,posts DESC,followers DESC LIMIT 20`, [userId, like]),
   ]);
   const people = peopleRows.rows.map((x: any) => ({ ...x, gritScore: computeGritScore(x).score }));
@@ -1302,7 +1303,7 @@ router.get("/pulse/search", optionalAuth, async (req: Request, res: Response) =>
     want("posts") ? pool.query(`SELECT id,title,body,community_slug AS community,kind,like_count AS likes,created_at FROM pulse_posts WHERE status='ACTIVE' AND (title ILIKE $1 OR body ILIKE $1) ORDER BY created_at DESC LIMIT $2`, [like, limit]) : Promise.resolve({ rows: [] }),
     want("communities") ? pool.query(`SELECT c.id,c.slug,c.name,c.title,c.description,c.category,c.city,COUNT(DISTINCT m.id)::int AS members,EXISTS(SELECT 1 FROM pulse_community_members mm WHERE mm.community_slug=c.slug AND mm.user_id=$3) AS joined,EXISTS(SELECT 1 FROM pulse_community_join_requests jr WHERE jr.community_slug=c.slug AND jr.user_id=$3 AND jr.status='PENDING') AS requested FROM pulse_communities c LEFT JOIN pulse_community_members m ON m.community_slug=c.slug WHERE c.name ILIKE $1 OR c.title ILIKE $1 OR c.description ILIKE $1 OR c.category ILIKE $1 OR c.city ILIKE $1 GROUP BY c.id ORDER BY members DESC LIMIT $2`, [like, limit, req.user?.id ?? null]) : Promise.resolve({ rows: [] }),
     want("missions") ? pool.query(`SELECT id,title,description,business_name AS business,reward_inr AS reward,location,category,slots,slots_filled,deadline FROM pulse_missions WHERE status='OPEN' AND (deadline IS NULL OR deadline>now()) AND (title ILIKE $1 OR description ILIKE $1 OR business_name ILIKE $1 OR category ILIKE $1 OR location ILIKE $1) ORDER BY reward_inr DESC LIMIT $2`, [like, limit]) : Promise.resolve({ rows: [] }),
-    want("people") ? pool.query(`SELECT id,TRIM(CONCAT(first_name,' ',last_name)) AS name,city,profile_photo AS avatar,skills_offered FROM users WHERE is_active=true AND (first_name ILIKE $1 OR last_name ILIKE $1 OR city ILIKE $1 OR array_to_string(skills_offered,' ') ILIKE $1) LIMIT $2`, [like, limit]) : Promise.resolve({ rows: [] }),
+    want("people") ? pool.query(`SELECT id,('G&G-' || upper(substr(replace(id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(first_name,' ',last_name)) AS name,city,profile_photo AS avatar,skills_offered FROM users WHERE is_active=true AND (first_name ILIKE $1 OR last_name ILIKE $1 OR city ILIKE $1 OR array_to_string(skills_offered,' ') ILIKE $1 OR replace(id::text,'-','') ILIKE $3) LIMIT $2`, [like, limit, ggIdSearchTerm(q).replace(/[%_]/g,'') + '%']) : Promise.resolve({ rows: [] }),
   ]);
   ok(res, { posts: posts.rows, communities: communities.rows, missions: missions.rows, users: users.rows, people: users.rows });
 });
@@ -1316,7 +1317,7 @@ router.get("/pulse/me", authenticate, async (req: Request, res: Response) => {
   const lite = req.query.lite === "1" || req.query.lite === "true";
   const empty = Promise.resolve({ rows: [] as any[] });
   const [u,w,set,gs,wd,pending,unread,ledgerRows] = await Promise.all([
-    pool.query(`SELECT id,email,first_name,last_name,profile_photo,bio,city,skills_offered,skills_needed,role,created_at,
+    pool.query(`SELECT id,('G&G-' || upper(substr(replace(id::text,'-',''),1,8))) AS gg_id,email,first_name,last_name,profile_photo,bio,city,skills_offered,skills_needed,role,created_at,
       (SELECT COUNT(*)::int FROM pulse_follows WHERE followee_id=users.id AND status='ACCEPTED') AS followers_count,
       (SELECT COUNT(*)::int FROM pulse_follows WHERE follower_id=users.id AND status='ACCEPTED') AS following_count,
       (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=users.id AND status='ACTIVE') AS posts_count
@@ -1378,7 +1379,7 @@ router.get("/pulse/leaderboard", optionalAuth, async (req: Request, res: Respons
   // "This month": activity since the 1st; likes/votes count current totals on
   // posts created this month. Overall: all-time. Score = pulse-core formula.
   const since=period==="month"?"date_trunc('month',now())":"'-infinity'::timestamptz";
-  const r=await pool.query(`SELECT u.id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.city,u.profile_photo AS avatar,
+  const r=await pool.query(`SELECT u.id,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.city,u.profile_photo AS avatar,
     COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>=${since})::int AS approved,
     COUNT(s.id) FILTER (WHERE s.status='REJECTED' AND s.updated_at>=${since})::int AS rejected,
     (SELECT COUNT(*)::int FROM pulse_comments c WHERE c.user_id=u.id AND c.created_at>=${since}) AS comments,
@@ -2001,7 +2002,7 @@ async function followList(req: Request, res: Response, kind: "followers" | "foll
   if (!isUuid(target)) return res.status(404).json({ success: false, message: "User not found" });
   const join = kind === "followers" ? "f.follower_id=u.id AND f.followee_id=$2 AND f.status='ACCEPTED'" : "f.followee_id=u.id AND f.follower_id=$2 AND f.status='ACCEPTED'";
   const r = await pool.query(
-    `SELECT u.id, TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')) AS name,
+    `SELECT u.id, ('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS gg_id, TRIM(COALESCE(u.first_name,'') || ' ' || COALESCE(u.last_name,'')) AS name,
        u.profile_photo AS avatar, u.city, u.bio,
        (SELECT COUNT(*)::int FROM pulse_follows ff WHERE ff.followee_id=u.id AND ff.status='ACCEPTED') AS followers_count,
        EXISTS(SELECT 1 FROM pulse_follows ff WHERE ff.follower_id=$1 AND ff.followee_id=u.id AND ff.status='ACCEPTED') AS is_following,
@@ -2079,7 +2080,7 @@ router.get("/pulse/me/follow-requests", authenticate, async (req: Request, res: 
 router.get("/pulse/users/:id/profile", optionalAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "User not found" });
-  const u = await pool.query(`SELECT id,first_name,last_name,profile_photo AS avatar,bio,city,skills_offered,skills_needed,role,created_at,is_active FROM users WHERE id=$1`, [req.params.id]);
+  const u = await pool.query(`SELECT id,('G&G-' || upper(substr(replace(id::text,'-',''),1,8))) AS gg_id,first_name,last_name,profile_photo AS avatar,bio,city,skills_offered,skills_needed,role,created_at,is_active FROM users WHERE id=$1`, [req.params.id]);
   if (!u.rows[0] || (!u.rows[0].is_active && req.user?.role !== "ADMIN")) return res.status(404).json({ success: false, message: "User not found" });
   const isSelf = req.user?.id === req.params.id;
   const prefRow = await pool.query(`SELECT prefs FROM pulse_settings WHERE user_id=$1`, [req.params.id]).catch(() => ({ rows: [] as any[] }));
@@ -2929,10 +2930,10 @@ router.get("/pulse/admin/users", pulseAdminAuth, async (req: Request, res: Respo
   if (!(await guard(res))) return;
   const q = String(req.query.q ?? "").trim();
   const like = q ? `%${q.replace(/[\\%_]/g, "\\$&")}%` : null;
-  const r = await pool.query(`SELECT id,email,first_name,last_name,profile_photo AS avatar,city,role,is_active,kyc_verified,created_at,
+  const r = await pool.query(`SELECT id,('G&G-' || upper(substr(replace(id::text,'-',''),1,8))) AS gg_id,email,first_name,last_name,profile_photo AS avatar,city,role,is_active,kyc_verified,created_at,
     (SELECT COUNT(*)::int FROM pulse_posts p WHERE p.user_id=users.id AND p.status='ACTIVE') AS posts,
     (SELECT COUNT(*)::int FROM pulse_submissions s WHERE s.user_id=users.id AND s.status='APPROVED') AS missions_completed
-    FROM users WHERE ($1::text IS NULL OR email ILIKE $1 OR first_name ILIKE $1 OR last_name ILIKE $1)
+    FROM users WHERE ($1::text IS NULL OR email ILIKE $1 OR first_name ILIKE $1 OR last_name ILIKE $1 OR replace(id::text,'-','') ILIKE replace(replace(replace($1,'G&G-',''),'GG-',''),'%','') || '%')
     ORDER BY created_at DESC LIMIT $2`, [like, parseLimit(req.query.limit, 100)]);
   ok(res, r.rows);
 });
@@ -3220,5 +3221,47 @@ router.post("/pulse/admin/withdrawals/:id/reject", pulseAdminAuth, async (req: R
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 
+
+/** Admin wallet credit/debit adjustment (test credits, corrections).
+ *  Whole rupees, reason compulsory, debit can never go negative.
+ *  Every adjustment writes a pulse_ledger row + audit log + notification. */
+export function parseAdminWalletAdjustment(body: any): { amount: number; reason: string } | string {
+  const amount = Number(body?.amount);
+  if (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > 100000)
+    return "Amount must be a whole number of rupees between -100000 and 100000 (not zero)";
+  const reason = String(body?.reason ?? "").trim();
+  if (reason.length < 3 || reason.length > 200) return "A short reason (3-200 characters) is required";
+  return { amount, reason };
+}
+router.post("/pulse/admin/users/:id/wallet-adjust", pulseAdminAuth, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "User not found" });
+  const parsed = parseAdminWalletAdjustment(req.body ?? {});
+  if (typeof parsed === "string") return res.status(400).json({ success: false, message: parsed });
+  const { amount, reason } = parsed;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const u = await client.query(`SELECT id,email FROM users WHERE id=$1 FOR UPDATE`, [req.params.id]);
+    if (!u.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "User not found" }); }
+    await client.query(`INSERT INTO freelance_wallets (user_id,balance) VALUES ($1,0) ON CONFLICT (user_id) DO NOTHING`, [req.params.id]);
+    const upd = await client.query(
+      `UPDATE freelance_wallets SET balance=balance+$2,updated_at=now() WHERE user_id=$1 AND balance+$2>=0 RETURNING balance`,
+      [req.params.id, amount]);
+    if (!upd.rows[0]) { await client.query("ROLLBACK"); return res.status(400).json({ success: false, message: "Insufficient wallet balance for this debit" }); }
+    const balance = Number(upd.rows[0].balance);
+    await ledger(client as unknown as Db, { userId: String(req.params.id),
+      kind: amount > 0 ? "ADMIN_CREDIT" : "ADMIN_DEBIT", amount, method: "admin",
+      note: `Admin ${amount > 0 ? "credit" : "debit"} Rs ${Math.abs(amount)}: ${reason}`,
+      metadata: { adminUserId: req.user!.id, reason, balanceAfter: balance, ggId: ggId(String(req.params.id)) } });
+    await client.query("COMMIT");
+    await audit(pool as unknown as Db, req.user!.id, amount > 0 ? "ADMIN_WALLET_CREDIT" : "ADMIN_WALLET_DEBIT",
+      "USER", String(req.params.id), { amount, reason, balanceAfter: balance });
+    await notify(String(req.params.id), "WALLET_ADJUSTMENT",
+      amount > 0 ? "Wallet credited" : "Wallet debited",
+      `Rs ${Math.abs(amount)} ${amount > 0 ? "added to" : "removed from"} your wallet. Reason: ${reason}. New balance Rs ${balance}.`, "/#wallet");
+    ok(res, { userId: req.params.id, ggId: ggId(String(req.params.id)), amount, balance, reason });
+  } catch (e) { await client.query("ROLLBACK").catch(() => {}); throw e; } finally { client.release(); }
+});
 
 export default router;

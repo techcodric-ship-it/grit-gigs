@@ -201,7 +201,7 @@ main .price { max-width: 440px; border-radius: 8px !important; }
   main .strip-track { justify-content: flex-start !important; }
 }
 
-/* ===== Button contrast final audit (brand-yellow-48) =====
+/* ===== Button contrast final audit (brand-yellow-49) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now yellow background + black text with
    !important so no earlier/later sheet, inline class combo, visited
