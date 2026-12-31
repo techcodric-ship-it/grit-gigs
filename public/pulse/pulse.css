@@ -2555,7 +2555,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-yellow-44) =====
+/* ===== Inter everywhere, long-name wrap (brand-yellow-45) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2569,7 +2569,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-yellow-44) =====
+/* ===== Join card spacing + premium avatar fallback (brand-yellow-45) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2595,7 +2595,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#FFC400}
 
 
-/* ===== Google label definitive fit (brand-yellow-44) =====
+/* ===== Google label definitive fit (brand-yellow-45) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2616,7 +2616,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
     padding:0 8px;gap:6px;font-size:12.5px}
 }
 
-/* ===== Visible input borders (brand-yellow-44) =====
+/* ===== Visible input borders (brand-yellow-45) =====
    Auth Email/Password + every field: dark-gold border on warm bg,
    black border + yellow ring on focus, readable placeholder. */
 .field input,.field textarea,.field select,
@@ -2645,7 +2645,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .field input:disabled,.field textarea:disabled,.field select:disabled{
   border-color:#9A8A5A;background:#F3EFE2;color:#3F3F3F}
 
-/* ===== Commission + Admin + badge audit (brand-yellow-44) ===== */
+/* ===== Commission + Admin + badge audit (brand-yellow-45) ===== */
 .wallet-fee-note{background:#FFF6DB;border:1.5px solid #FFC400;border-radius:14px;
   padding:12px 14px;color:#111111;font-weight:600;line-height:1.55;margin:14px 0}
 .tx-note{color:#3F3F3F;font-weight:600}
@@ -2680,7 +2680,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   font:700 14px Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:640px){.admin-panel{padding:16px}.admin-upi code{word-break:break-all}}
 
-/* ===== Wallet Add money (brand-yellow-44) ===== */
+/* ===== Wallet Add money (brand-yellow-45) ===== */
 .wallet-add-btn{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:800}
 .wallet-add-btn:hover{background:#111111;color:#FFC400}
 .modal-topup{width:min(460px,100%)}
@@ -2699,7 +2699,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .topup-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:480px){.topup-presets{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== Custom calendar date picker (brand-yellow-44) ===== */
+/* ===== Custom calendar date picker (brand-yellow-45) ===== */
 .dpick{position:relative}
 .dpick-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:0 8px 0 16px;border:1.5px solid #B98A00;border-radius:14px;background:#FFFCF2;
@@ -2740,7 +2740,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   .dpick-day{min-height:44px}}
 
 
-/* ===== Fixed textarea boxes + counter (brand-yellow-44) =====
+/* ===== Fixed textarea boxes + counter (brand-yellow-45) =====
    No drag-resize handle anywhere in PULSE: composer, modal, share,
    campaign and message boxes keep a proper fixed height and scroll
    internally. The campaign counter sits inside bottom-right with
@@ -2776,7 +2776,7 @@ textarea{resize:none!important;box-sizing:border-box}
   .camp-objective textarea{height:142px;min-height:142px;max-height:142px;padding-bottom:42px}
 }
 
-/* ===== Primary buttons yellow, black-button contrast audit (brand-yellow-44) =====
+/* ===== Primary buttons yellow, black-button contrast audit (brand-yellow-45) =====
    Root cause: .btn.dark kept a black background while the later brand
    rule set .btn text to black, so its letter was black-on-black and
    invisible. Primary buttons are now yellow with black text everywhere,
@@ -2816,14 +2816,14 @@ textarea{resize:none!important;box-sizing:border-box}
 .cat-chips button.active,.feed-tabs button.active,.sortbar button.active,
 .tabs button.active,.save-toggle.saved,.type-pill input:checked+span{
   background:#FFC400;color:#111111;border-color:#111111;line-height:1.25}
-/* ===== New black/yellow favicon + apple touch icon (brand-yellow-44) ===== */
+/* ===== New black/yellow favicon + apple touch icon (brand-yellow-45) ===== */
 
 .seo-links{display:flex;flex-wrap:wrap;gap:6px 12px;padding:14px 18px;font-size:12px}.seo-links a{color:#3f3f3f;text-decoration:none;font-weight:600}.seo-links a:hover{color:#111;text-decoration:underline}
 
-/* Withdraw minimum note (brand-yellow-44) */
+/* Withdraw minimum note (brand-yellow-45) */
 .wallet-min-note{background:#FFF6DB;border:1.5px solid #FFC400;color:#111111;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.45;margin:0 0 14px}
 
-/* ===== Notification type icons premium (brand-yellow-44) ===== */
+/* ===== Notification type icons premium (brand-yellow-45) ===== */
 .ntf-ico{border-radius:15px}
 .ntf-ico svg{width:23px;height:23px;margin:auto;display:block;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .ntf-follow{background:linear-gradient(145deg,#111,#3A2E00);color:#FFC400;border-color:#FFC400}.ntf-follow svg{stroke:#FFC400}
@@ -2842,14 +2842,14 @@ textarea{resize:none!important;box-sizing:border-box}
 .ntf-account{background:linear-gradient(145deg,#111,#111111);color:#FFC400;border-color:#FFC400}.ntf-account svg{stroke:#FFC400}
 .ntf-system{background:#111;color:#FFC400;border-color:#FFC400}.ntf-system svg{stroke:#FFC400}
 
-/* ===== Live unread badges (brand-yellow-44) ===== */
+/* ===== Live unread badges (brand-yellow-45) ===== */
 .badge,.sidebar .nav-badge,.topactions .badge{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:850}
 .sidebar .navitem.active .nav-badge{background:#111111;color:#FFC400;border-color:#111111}
 .bottom-ico{position:relative;display:grid;place-items:center;line-height:0}
 .bottom-ico .badge{position:absolute;top:-7px;right:-13px;min-width:18px;height:18px;padding:0 5px;font-size:10px}
 .bottomnav button{position:relative}
 
-/* ===== Preferences icon alignment + KYC (brand-yellow-44) ===== */
+/* ===== Preferences icon alignment + KYC (brand-yellow-45) ===== */
 .pref-group-head,.pref-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;column-gap:13px}
 .pref-group-head{grid-template-columns:46px minmax(0,1fr)}
 .pref-group-ico,.pref-ico{width:46px!important;height:46px!important;flex:0 0 46px!important;display:grid!important;place-items:center!important;padding:0!important;line-height:0!important;box-sizing:border-box}
@@ -2863,7 +2863,7 @@ textarea{resize:none!important;box-sizing:border-box}
 @media(max-width:520px){.pref-group-head,.pref-row{grid-template-columns:42px minmax(0,1fr) auto;column-gap:11px}.pref-group-head{grid-template-columns:42px minmax(0,1fr)}.pref-group-ico,.pref-ico{width:42px!important;height:42px!important;flex-basis:42px!important}.pref-group-ico svg,.pref-ico svg{width:20px!important;height:20px!important}.kyc-head{align-items:flex-start;flex-wrap:wrap}}
 
 /* ===== Premium design pass: admin-adjacent cards, KYC, preferences,
-   custom file dropzone (brand-yellow-44) ===== */
+   custom file dropzone (brand-yellow-45) ===== */
 .card{border-radius:22px}
 #set-account,#set-privacy,#set-notifications,.kyc-card{padding:24px;border:1.5px solid rgba(17,17,17,.14);
  background:linear-gradient(160deg,#fff 55%,#FFFCF2);box-shadow:0 14px 36px rgba(17,17,17,.07)}
@@ -2950,15 +2950,15 @@ textarea{resize:none!important;box-sizing:border-box}
 }
 @media(prefers-reduced-motion:reduce){.file-drop{transition:none}.file-drop.drag-over{transform:none}}
 
-/* ===== Withdraw reflect note (brand-yellow-44) ===== */
+/* ===== Withdraw reflect note (brand-yellow-45) ===== */
 .withdraw-reflect-note{display:flex;align-items:center;gap:7px;color:#111111!important;font-weight:700;line-height:1.45}
 .withdraw-reflect-note svg{width:16px;height:16px;flex:0 0 auto;stroke:#B98A00;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #withdrawCard .withdraw-reflect-note{margin:12px 2px 0;background:#FFF6DB;border:1.5px solid #FFC400;border-radius:12px;padding:10px 12px}
 
-/* PULSE white-logo pill (brand-yellow-44) */
+/* PULSE white-logo pill (brand-yellow-45) */
 .side-logo img,.mobile-logo .logo-img{background:#fff;border:1.5px solid #111;border-radius:999px;padding:5px 12px;box-sizing:border-box;box-shadow:0 4px 14px rgba(17,17,17,.10)}
 
-/* ---- Campaign types: simple professional type flow (brand-yellow-44) ---- */
+/* ---- Campaign types: simple professional type flow (brand-yellow-45) ---- */
 .type-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#111111;color:#FFC400;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
 .type-badge svg{width:13px;height:13px}
 .type-brief{margin:12px 0;padding:14px 16px;border:1.5px solid #F0DFA8;border-radius:16px;background:linear-gradient(120deg,#FFFFFF 55%,#FFF6DB);display:grid;gap:6px}
@@ -2999,7 +2999,7 @@ textarea{resize:none!important;box-sizing:border-box}
  .cselect-menu{max-height:min(280px,60dvh)}
 }
 
-/* ===== Button contrast final audit (brand-yellow-44) =====
+/* ===== Button contrast final audit (brand-yellow-45) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now yellow background + black text with
    !important so no earlier/later sheet, inline class combo, visited
@@ -3040,14 +3040,14 @@ html body .btn.hero-ghost *{color:#FFC400!important}
 html body .btn.hero-ghost:hover{background:#FFC400!important;color:#111111!important}
 html body .btn.hero-ghost:hover *{color:#111111!important}
 
-/* Topbar auth visibility (brand-yellow-44): Google/Log in only logged out.
+/* Topbar auth visibility (brand-yellow-45): Google/Log in only logged out.
    Root cause: a later .topactions .btn.top-google display:inline-flex!important
    beat the earlier [hidden] rule, so Google stayed visible when logged in. */
 html body .topactions #topGoogle[hidden],html body .topactions #topLogin[hidden],
 html body .topactions .btn.top-google[hidden],html body .topactions .btn.top-login[hidden],
 html body #topAvatar[hidden],html body #topChev[hidden]{display:none!important}
 
-/* Survey poll (brand-yellow-44) */
+/* Survey poll (brand-yellow-45) */
 .survey-poll{display:grid;gap:10px}
 .survey-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid #E7E0C8;border-radius:16px;background:#FFFFFF;font-weight:700;color:#111111;cursor:pointer}
 .survey-opt input{position:absolute;opacity:0;pointer-events:none}
@@ -3060,11 +3060,11 @@ html body #topAvatar[hidden],html body #topChev[hidden]{display:none!important}
 .survey-bar i{display:block;height:100%;border-radius:999px;background:#FFC400;border-right:2px solid #111111}
 @media(max-width:560px){.survey-bar-row{grid-template-columns:1fr 44px 28px}.survey-bar{grid-column:1/-1;order:4}}
 
-/* Dropdown portal anchor (brand-yellow-44): portaled to body, fixed to anchor */
+/* Dropdown portal anchor (brand-yellow-45): portaled to body, fixed to anchor */
 body>.cselect-menu,body>.dpick-pop{position:fixed!important;z-index:9999!important;transform:none!important;right:auto!important}
 body>.cselect-menu[hidden],body>.dpick-pop[hidden]{display:none!important}
 
-/* ===== Badge contrast final audit (brand-yellow-44) =====
+/* ===== Badge contrast final audit (brand-yellow-45) =====
    Screenshot bug: Free "Current plan" pill was a black bar with no word.
    Root cause: .plan-option span{color:#111111} (0,1,1) outranked
    .plan-current-tag{color:#FFC400} (0,1,0), so black text sat on the
@@ -3103,7 +3103,7 @@ html body .badge,html body .sidebar .nav-badge,html body .topactions .badge{
 html body .msg-badge{color:#FFFFFF!important}
 html body .tx-status{color:#7C5700!important}
 
-/* Field question builder (brand-yellow-44): dynamic questions, 4 options each */
+/* Field question builder (brand-yellow-45): dynamic questions, 4 options each */
 .fq-intro{margin:0 0 12px}
 .fq-list{display:grid;gap:14px}
 .fq-card{border:1.5px solid #111111;border-radius:18px;background:#FFFDF4;padding:16px;display:grid;gap:12px;box-shadow:0 10px 24px rgba(17,17,17,.06)}
@@ -3121,3 +3121,93 @@ html body .tx-status{color:#7C5700!important}
 .field-result-q{margin-top:14px}
 .field-result-q .meta{margin:0 0 2px;color:#111111}
 @media(max-width:640px){.fq-options{grid-template-columns:1fr}.fq-card{padding:14px 12px}.fq-actions{align-items:flex-start;flex-direction:column;gap:8px}}
+
+/* ===== Leaderboard clean premium rows (brand-yellow-45) =====
+   Root cause of the mess: a later generic card rule repainted the
+   dark rank-1 row with a light background while its name/chips stayed
+   white (invisible), and CHAMPION/RUNNER-UP clipped inside the narrow
+   medal. Now: every row is a clean light card with black text, the
+   medal holds only trophy + number, and Champion/Runner-up/Top 3 is a
+   readable chip beside the name. No dot pattern, no stripes. */
+.leaderboard-list{gap:14px}
+html body .rank-row{display:grid;grid-template-columns:64px 56px minmax(0,1fr) 196px 112px;
+  align-items:center;gap:16px;padding:18px 20px;border-radius:20px;overflow:visible;
+  background:#FFFFFF!important;background-image:none!important;color:#111111;
+  border:1.5px solid #E8D9A8;box-shadow:0 8px 24px rgba(17,17,17,.06)}
+html body .rank-row::after{content:none!important;display:none!important}
+html body .rank-row:hover{transform:none;border-color:#FFC400;
+  box-shadow:0 14px 34px rgba(17,17,17,.10)}
+html body .rank-top-1{background:linear-gradient(120deg,#FFF0B8 0%,#FFFFFF 68%)!important;
+  border:2px solid #111111;color:#111111;box-shadow:0 16px 38px rgba(255,196,0,.28)}
+html body .rank-top-2{background:linear-gradient(120deg,#FFF6DB 0%,#FFFFFF 70%)!important;
+  border-color:#111111;color:#111111}
+html body .rank-top-3{background:linear-gradient(120deg,#FFF9E6 0%,#FFFFFF 70%)!important;
+  border-color:#D99A00;color:#111111}
+html body .rank-medal{width:64px;height:64px;min-height:64px;padding:4px;border-radius:18px;
+  display:grid;place-items:center;align-content:center;gap:2px;box-sizing:border-box;
+  background:#FAFAF7;border:1.5px solid #E8D9A8;color:#111111;box-shadow:none}
+html body .rank-medal svg{width:16px;height:16px;stroke-width:2.2}
+html body .rank-medal strong{font:800 22px/1 Inter,sans-serif;color:#111111}
+html body .rank-medal small{display:none}
+html body .rank-medal-1{background:linear-gradient(145deg,#FFD84D,#FFC400);border:2px solid #111111}
+html body .rank-medal-2{background:#FFFFFF;border:2px solid #111111}
+html body .rank-medal-3{background:#FFF1C2;border:2px solid #D99A00}
+html body .rank-avatar{width:56px;height:56px}
+html body .rank-avatar .avatar{width:56px;height:56px;font-size:21px}
+html body .rank-identity{min-width:0}
+html body .rank-identity h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 0 7px;font-size:16.5px;line-height:1.25;color:#111111}
+html body .rank-identity .namelink{color:#111111!important;font-size:16.5px;font-weight:800;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .rank-identity .namelink:hover{color:#7C5700!important}
+html body .rank-title{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;
+  background:#111111;color:#FFC400;font-size:10.5px;font-weight:850;letter-spacing:.06em;
+  text-transform:uppercase;line-height:1;white-space:nowrap}
+html body .rank-you{background:#FFC400;color:#111111;border:1.5px solid #111111}
+html body .rank-meta{display:flex;flex-wrap:wrap;gap:6px}
+html body .rank-meta span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;
+  border-radius:999px;background:#FFF6DB!important;border:1px solid #D9B84A!important;
+  color:#111111!important;font-size:11.5px;font-weight:700;line-height:1.3}
+html body .rank-meta svg{width:13px;height:13px;flex:none;color:#7C5700!important;stroke:#7C5700}
+html body .rank-score-panel{padding:12px 14px;border-radius:16px;background:#FFFDF4!important;
+  border:1.5px solid #E6C65C;color:#111111;box-shadow:none}
+html body .rank-top-1 .rank-score-panel{background:#FFFFFF!important;border-color:#111111}
+html body .rank-score-label{color:#7C5700}
+html body .rank-score-value{color:#111111}
+html body .rank-building-chip{background:#111111;color:#FFC400}
+html body .rank-score-panel.building small{color:#333333;font-weight:650}
+html body .rank-score-track{height:6px;background:#EFE3B8;box-shadow:none}
+html body .rank-score-track.building-track i{background:#FFC400}
+html body .rank-actions{display:flex;align-items:center;justify-content:flex-end;min-width:0}
+html body .rank-follow{min-width:104px;min-height:42px;padding:10px 16px;white-space:nowrap}
+html body .your-pos{background:#FFFFFF!important;background-image:none!important;
+  border:2px solid #111111;color:#111111}
+@media(max-width:900px){
+  html body .rank-row{grid-template-columns:56px 52px minmax(0,1fr) auto;gap:13px;padding:16px}
+  html body .rank-medal{width:56px;height:56px;min-height:56px}
+  html body .rank-avatar,html body .rank-avatar .avatar{width:52px;height:52px}
+  html body .rank-score-panel{grid-column:3/5;grid-row:2}
+  html body .rank-actions{grid-column:4;grid-row:1}
+  html body .rank-follow{min-width:92px}
+}
+@media(max-width:560px){
+  html body .rank-row{grid-template-columns:48px 48px minmax(0,1fr);gap:11px;padding:14px}
+  html body .rank-medal{grid-column:1;grid-row:1;width:48px;height:56px;min-height:56px;border-radius:15px}
+  html body .rank-medal strong{font-size:18px}
+  html body .rank-avatar{grid-column:2;grid-row:1;width:48px;height:48px}
+  html body .rank-avatar .avatar{width:48px;height:48px;font-size:18px}
+  html body .rank-identity{grid-column:3;grid-row:1}
+  html body .rank-identity h3,html body .rank-identity .namelink{font-size:15px}
+  html body .rank-title{font-size:9.5px;padding:3px 8px}
+  html body .rank-meta span{font-size:10.5px;padding:4px 8px}
+  html body .rank-actions{grid-column:3;grid-row:2;justify-content:flex-start}
+  html body .rank-follow{min-width:88px;min-height:38px;padding:8px 12px;font-size:12.5px}
+  html body .rank-score-panel{grid-column:1/4;grid-row:3;padding:11px 12px}
+}
+
+/* Plan card price: big and clear — Free ₹0/month, Pro ₹999/month. */
+html body .plan-price{margin:10px 0 2px;font:800 36px/1.05 Inter,sans-serif;
+  letter-spacing:-.03em;color:#111111!important}
+html body .plan-price small{font:700 15px Inter,sans-serif;letter-spacing:0;color:#3F3F3F}
+html body .plan-option.pro .plan-price{color:#111111!important}
+@media(max-width:560px){html body .plan-price{font-size:30px}}
