@@ -132,12 +132,16 @@ export async function sensitiveUploadsGuard(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  const match = /^\/(kyc|resumes|gritscore)\/([A-Za-z0-9._-]+)$/.exec(req.path);
+  let decoded = req.path;
+  for (let i = 0; i < 3; i++) { try { const d = decodeURIComponent(decoded); if (d === decoded) break; decoded = d; } catch { break; } }
+  const normalized = ("/" + decoded.replace(/\\/g, "/").split("/").filter(Boolean).join("/")).toLowerCase();
+  const match = /^\/(kyc|resumes|gritscore)\/([A-Za-z0-9._-]+)$/.exec(normalized);
   if (!match) {
+    if (/^\/(kyc|resumes|gritscore)(\/|$)/.test(normalized)) { deny(res, await viewerOf(req)); return; }
     next();
     return;
   }
-  const [, kind, name] = match;
+  const kind = match[1]; const name = decoded.replace(/\\/g, "/").split("/").filter(Boolean)[1] || match[2];
   const stored = `/uploads/${kind}/${name}`;
   try {
     const viewer = await viewerOf(req);

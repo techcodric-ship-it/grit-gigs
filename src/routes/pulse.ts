@@ -76,7 +76,7 @@ export function normalizePollQuestions(raw: unknown, isPro = false, kind: "surve
   const limit = isPro ? SURVEY_QUESTION_LIMITS.pro : SURVEY_QUESTION_LIMITS.free;
   if (list.length > limit) return { code: isPro ? undefined : "PLAN_REQUIRED", error: isPro
     ? `Survey campaigns support up to ${SURVEY_QUESTION_LIMITS.pro} questions`
-    : `Free plan allows up to ${SURVEY_QUESTION_LIMITS.free} survey questions. Upgrade to Business Pro for unlimited questions.` };
+    : `Free plan allows up to ${SURVEY_QUESTION_LIMITS.free} survey questions. Upgrade to Business Pro for up to 50 questions.` };
   const questions: FieldQuestion[] = [];
   for (let i = 0; i < list.length; i++) {
     const item: any = list[i] && typeof list[i] === "object" ? list[i] : {};
@@ -656,6 +656,7 @@ CREATE INDEX IF NOT EXISTS pulse_hub_join_requests_slug_status_idx ON pulse_comm
 CREATE INDEX IF NOT EXISTS pulse_hub_join_requests_user_status_idx ON pulse_community_join_requests(user_id,status);
 CREATE INDEX IF NOT EXISTS pulse_posts_user_status_created_idx ON pulse_posts(user_id,status,created_at DESC);
 CREATE INDEX IF NOT EXISTS pulse_comments_user_idx ON pulse_comments(user_id);
+CREATE TABLE IF NOT EXISTS pulse_comment_likes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), comment_id UUID NOT NULL REFERENCES pulse_comments(id) ON DELETE CASCADE, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(comment_id,user_id));
 CREATE INDEX IF NOT EXISTS pulse_messages_recipient_unread_idx ON pulse_messages(recipient_id) WHERE read_at IS NULL;
 CREATE INDEX IF NOT EXISTS notifications_user_unread_idx ON notifications(user_id) WHERE is_read=false;
 
@@ -927,7 +928,8 @@ async function gritScoreFor(userId: string, db: Db = pool as unknown as Db) {
 // stays visible so the contributor can retry. userParam is a $n placeholder.
 const availableMissionSql = (alias: string, userParam: string) =>
   `${alias}.slots_filled<${alias}.slots AND ${alias}.business_user_id IS DISTINCT FROM ${userParam}::uuid AND NOT EXISTS(SELECT 1 FROM pulse_submissions avs WHERE avs.mission_id=${alias}.id AND avs.user_id=${userParam}::uuid AND avs.status<>'REJECTED')`;
-const POST_SELECT = `SELECT p.id,p.community_slug AS community,p.kind,p.title,p.body,p.flair,p.media,p.poll,p.like_count AS likes,p.vote_score AS votes,p.created_at,p.updated_at,p.user_id AS author_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author,u.profile_photo AS author_avatar,(SELECT COUNT(*)::int FROM pulse_comments c WHERE c.post_id=p.id) AS comment_count,EXISTS(SELECT 1 FROM pulse_post_likes l WHERE l.post_id=p.id AND l.user_id=$1) AS liked_by_me,EXISTS(SELECT 1 FROM pulse_saves sv WHERE sv.post_id=p.id AND sv.user_id=$1) AS saved_by_me,COALESCE((SELECT v.value FROM pulse_post_votes v WHERE v.post_id=p.id AND v.user_id=$1),0) AS my_vote,(SELECT pv.option_index FROM pulse_poll_votes pv WHERE pv.post_id=p.id AND pv.user_id=$1) AS my_poll_vote FROM pulse_posts p JOIN users u ON u.id=p.user_id`;
+const POST_SELECT = `SELECT p.id,p.community_slug AS community,p.kind,p.title,p.body,p.flair,p.media,p.poll,p.like_count AS likes,p.vote_score AS votes,p.created_at,p.updated_at,p.user_id AS author_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author,u.profile_photo AS author_avatar,(SELECT COUNT(*)::int FROM pulse_comments c WHERE c.post_id=p.id) AS comment_count,
+COALESCE((SELECT json_agg(x ORDER BY x.created_at) FROM (SELECT c.id,c.content,c.parent_id,c.created_at,c.user_id AS author_id,TRIM(CONCAT(cu.first_name,' ',cu.last_name)) AS author,cu.profile_photo AS author_avatar FROM pulse_comments c JOIN users cu ON cu.id=c.user_id WHERE c.post_id=p.id AND c.parent_id IS NULL ORDER BY c.created_at DESC LIMIT 2) x),'[]'::json) AS top_comments,EXISTS(SELECT 1 FROM pulse_post_likes l WHERE l.post_id=p.id AND l.user_id=$1) AS liked_by_me,EXISTS(SELECT 1 FROM pulse_saves sv WHERE sv.post_id=p.id AND sv.user_id=$1) AS saved_by_me,COALESCE((SELECT v.value FROM pulse_post_votes v WHERE v.post_id=p.id AND v.user_id=$1),0) AS my_vote,(SELECT pv.option_index FROM pulse_poll_votes pv WHERE pv.post_id=p.id AND pv.user_id=$1) AS my_poll_vote FROM pulse_posts p JOIN users u ON u.id=p.user_id`;
 async function walletSummary(userId:string){
  const r=await pool.query(`SELECT COALESCE(w.balance,0) balance,COALESCE(w.bonus_balance,0) bonus_balance,
   GREATEST(COALESCE(w.total_earned,0),COALESCE((SELECT SUM(amount_inr) FROM pulse_ledger WHERE user_id=$1 AND kind IN ('MISSION_REWARD','DISPUTE_REFUND')),0)) total_earned,
@@ -1107,11 +1109,11 @@ router.post("/pulse/posts/:id/like", authenticate, async (req: Request, res: Res
   ok(res, { ...r.rows[0], liked: delta === 1 });
 });
 
-router.get("/pulse/posts/:id/comments", async (req: Request, res: Response) => {
+router.get("/pulse/posts/:id/comments", optionalAuth, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if(!(await postExists(req.params.id))) return res.status(404).json({ success: false, message: "Post not found" });
   const limit = parseLimit(req.query.limit, 100); const offset = Math.max(0, Math.floor(Number(req.query.offset)) || 0);
-  const r = await pool.query(`SELECT c.id,c.content,c.parent_id,c.created_at,c.user_id AS author_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author,u.profile_photo AS author_avatar,COUNT(*) OVER()::int AS total FROM pulse_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=$1 ORDER BY c.created_at LIMIT $2 OFFSET $3`, [req.params.id, limit, offset]);
+  const r = await pool.query(`SELECT c.id,c.content,c.parent_id,c.created_at,c.user_id AS author_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author,u.profile_photo AS author_avatar,(SELECT COUNT(*)::int FROM pulse_comment_likes l WHERE l.comment_id=c.id) AS likes,EXISTS(SELECT 1 FROM pulse_comment_likes l WHERE l.comment_id=c.id AND l.user_id=$4) AS liked_by_me,COUNT(*) OVER()::int AS total FROM pulse_comments c JOIN users u ON u.id=c.user_id WHERE c.post_id=$1 ORDER BY c.created_at LIMIT $2 OFFSET $3`, [req.params.id, limit, offset, req.user?.id ?? null]);
   const total = r.rows[0]?.total ?? 0;
   ok(res, r.rows.map(({ total: _t, ...row }: any) => row));
   void total;
@@ -1131,6 +1133,16 @@ router.post("/pulse/posts/:id/comments", authenticate, async (req: Request, res:
   ok(res, { ...r.rows[0], author: `${req.user!.firstName} ${req.user!.lastName}`.trim(), author_avatar: req.user!.profilePhoto ?? null });
 });
 
+router.post("/pulse/comments/:id/like", authenticate, async (req: Request, res: Response) => {
+  if (!isUuid(req.params.id)) return res.status(404).json({ success: false, message: "Comment not found" });
+  if (!(await guard(res))) return;
+  const c=await pool.query(`SELECT id FROM pulse_comments WHERE id=$1`,[req.params.id]);
+  if(!c.rows[0]) return res.status(404).json({ success: false, message: "Comment not found" });
+  const ins=await pool.query(`INSERT INTO pulse_comment_likes (comment_id,user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING id`,[req.params.id,req.user!.id]);
+  if(!ins.rows.length) await pool.query(`DELETE FROM pulse_comment_likes WHERE comment_id=$1 AND user_id=$2`,[req.params.id,req.user!.id]);
+  const n=await pool.query(`SELECT COUNT(*)::int AS likes FROM pulse_comment_likes WHERE comment_id=$1`,[req.params.id]);
+  ok(res,{likes:n.rows[0].likes,liked:ins.rows.length>0});
+});
 // ---- Hub join requests: Join = request, owner/admin accept panna dhaan member ----
 export function nextHubJoinAction(isMember: boolean, requestStatus: string | null, isOwnerOrAdmin: boolean):
   "LEAVE" | "CANCEL" | "REQUEST" | "JOIN" {
@@ -1628,9 +1640,21 @@ router.post("/pulse/notifications/read", authenticate, async (req: Request, res:
   ok(res,{read:true,unreadNotifications:unread.rows[0].n});
 });
 
+
+// Presence + read receipts privacy: reciprocal. If either side turned a
+// setting off, neither side sees it (WhatsApp-style), and raw read_at /
+// last_seen values never leave the server in that case.
+async function messagePrivacy(userId:string){const r=await pool.query(`SELECT prefs FROM pulse_settings WHERE user_id=$1`,[userId]);return mergePulseSettings(r.rows[0]?.prefs).privacy}
+function presenceFields(lastSeenAt:any,visible:boolean){if(!visible||!lastSeenAt)return{online:false,last_seen_at:null,presence_visible:false};const t=new Date(lastSeenAt);return{online:Date.now()-t.getTime()<120000,last_seen_at:t.toISOString(),presence_visible:true}}
 // ---- Messages ----
+router.post("/pulse/presence", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  await pool.query(`UPDATE users SET last_seen_at=now() WHERE id=$1`,[req.user!.id]);
+  ok(res,{online:true,lastSeenAt:new Date().toISOString()});
+});
 router.get("/pulse/unread", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
+  pool.query(`UPDATE users SET last_seen_at=now() WHERE id=$1`,[req.user!.id]).catch(()=>{});
   const r = await pool.query(`SELECT
     (SELECT COUNT(*)::int FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL) AS messages,
     (SELECT COUNT(*)::int FROM notifications WHERE user_id=$1 AND is_read=false) AS notifications`, [req.user!.id]);
@@ -1642,7 +1666,7 @@ router.get("/pulse/messages", authenticate, async (req: Request, res: Response) 
   const like=q?`%${q.replace(/[\\%_]/g,"\\$&")}%`:null;
   const r=await pool.query(`SELECT * FROM (
     SELECT DISTINCT ON (other_id) m.id,m.body,m.attachment,m.forwarded,m.created_at,m.read_at,m.sender_id,m.recipient_id,
-    TRIM(CONCAT(u.first_name,' ',u.last_name)) AS other_name, u.profile_photo AS other_avatar,
+    TRIM(CONCAT(u.first_name,' ',u.last_name)) AS other_name, u.profile_photo AS other_avatar, u.last_seen_at AS other_last_seen_at, (SELECT ps.prefs FROM pulse_settings ps WHERE ps.user_id=u.id) AS other_prefs,
     (SELECT COUNT(*)::int FROM pulse_messages um WHERE um.sender_id=(CASE WHEN m.sender_id=$1 THEN m.recipient_id ELSE m.sender_id END) AND um.recipient_id=$1 AND um.read_at IS NULL) AS unread_count,
     CASE WHEN m.sender_id=$1 THEN m.recipient_id ELSE m.sender_id END AS other_id
     FROM pulse_messages m JOIN users u ON u.id=(CASE WHEN m.sender_id=$1 THEN m.recipient_id ELSE m.sender_id END)
@@ -1650,7 +1674,10 @@ router.get("/pulse/messages", authenticate, async (req: Request, res: Response) 
     ORDER BY other_id,m.created_at DESC
   ) conv WHERE ($2::text IS NULL OR other_name ILIKE $2 OR body ILIKE $2)
   ORDER BY created_at DESC LIMIT $3`,[req.user!.id,like,parseLimit(req.query.limit,100)]);
-  ok(res,r.rows);
+  const mine=await messagePrivacy(req.user!.id);
+  ok(res,r.rows.map((row:any)=>{const other=mergePulseSettings(row.other_prefs).privacy;const {other_prefs,other_last_seen_at,...rest}=row;
+    const receipts=mine.showReadReceipts&&other.showReadReceipts;
+    return {...rest,read_at:receipts?row.read_at:null,...presenceFields(other_last_seen_at,mine.showOnlineStatus&&other.showOnlineStatus)}}));
 });
 const MSG_COLS="id,sender_id,recipient_id,body,attachment,reply_to_id,forwarded,read_at,created_at";
 async function messageForParticipant(messageId:string,userId:string){
@@ -2703,7 +2730,7 @@ router.get("/pulse/explore", optionalAuth, async (req: Request, res: Response) =
 router.get("/pulse/messages/:userId", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
   if (!isUuid(req.params.userId)) return res.status(404).json({ success: false, message: "User not found" });
-  const other = await pool.query(`SELECT id,TRIM(CONCAT(first_name,' ',last_name)) AS name,profile_photo AS avatar FROM users WHERE id=$1 AND is_active=true`, [req.params.userId]);
+  const other = await pool.query(`SELECT id,TRIM(CONCAT(first_name,' ',last_name)) AS name,profile_photo AS avatar,last_seen_at,(SELECT ps.prefs FROM pulse_settings ps WHERE ps.user_id=users.id) AS prefs FROM users WHERE id=$1 AND is_active=true`, [req.params.userId]);
   if (!other.rows[0]) return res.status(404).json({ success: false, message: "User not found" });
   const limit = parseLimit(req.query.limit, 200);
   const r = await pool.query(`SELECT m.id,m.sender_id,m.recipient_id,m.body,m.attachment,m.reply_to_id,m.forwarded,m.read_at,m.created_at,
@@ -2716,7 +2743,11 @@ router.get("/pulse/messages/:userId", authenticate, async (req: Request, res: Re
     [req.user!.id, req.params.userId, limit]);
   await pool.query(`UPDATE pulse_messages SET read_at=now() WHERE sender_id=$2 AND recipient_id=$1 AND read_at IS NULL`, [req.user!.id, req.params.userId]);
   const unread=await pool.query(`SELECT COUNT(*)::int AS n FROM pulse_messages WHERE recipient_id=$1 AND read_at IS NULL`,[req.user!.id]);
-  ok(res, { other: other.rows[0], messages: r.rows.reverse(), unreadMessages: unread.rows[0].n });
+  const mine=await messagePrivacy(req.user!.id);const otherPriv=mergePulseSettings(other.rows[0].prefs).privacy;
+  const receipts=mine.showReadReceipts&&otherPriv.showReadReceipts;
+  const {prefs:_p,last_seen_at:_ls,...otherSafe}=other.rows[0];
+  ok(res, { other: {...otherSafe,...presenceFields(other.rows[0].last_seen_at,mine.showOnlineStatus&&otherPriv.showOnlineStatus)},
+    messages: r.rows.reverse().map((m:any)=>({...m,read_at:receipts?m.read_at:null})), unreadMessages: unread.rows[0].n });
 });
 router.post("/pulse/disputes", authenticate, async (req: Request, res: Response) => {
   const reason = String(req.body?.reason ?? "").trim();

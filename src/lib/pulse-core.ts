@@ -166,7 +166,7 @@ export interface PulseSettings {
   language: string;
   appearance: "light" | "dark" | "system";
   theme: "light" | "dark" | "system";
-  privacy: { profileVisibility: "public" | "members" | "private"; showCity: boolean; showGritScore: boolean };
+  privacy: { profileVisibility: "public" | "members" | "private"; showCity: boolean; showGritScore: boolean; showOnlineStatus: boolean; showReadReceipts: boolean };
   publicProfile: boolean;
   notifyMissions: boolean; notifyMessages: boolean; notifyCommunities: boolean; notifyAccount: boolean;
   payments: { upiId: string | null };
@@ -176,7 +176,7 @@ export function defaultPulseSettings(): PulseSettings {
   return {
     notifications: { missions: true, communities: true, messages: true, account: true },
     language: "en", appearance: "light", theme: "light",
-    privacy: { profileVisibility: "public", showCity: true, showGritScore: true },
+    privacy: { profileVisibility: "public", showCity: true, showGritScore: true, showOnlineStatus: true, showReadReceipts: true },
     publicProfile: true, notifyMissions: true, notifyMessages: true, notifyCommunities: true, notifyAccount: true,
     payments: { upiId: null },
   };
@@ -206,9 +206,9 @@ export function validatePulseSettings(b: Record<string, unknown>): string | null
   const p = b.privacy as Record<string, unknown> | undefined;
   if (p !== undefined) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return "privacy must be an object";
-    for (const k of Object.keys(p)) if (!["profileVisibility", "showCity", "showGritScore"].includes(k)) return `Unknown privacy setting: ${k}`;
+    for (const k of Object.keys(p)) if (!["profileVisibility", "showCity", "showGritScore", "showOnlineStatus", "showReadReceipts"].includes(k)) return `Unknown privacy setting: ${k}`;
     if (p.profileVisibility !== undefined && !["public", "members", "private"].includes(String(p.profileVisibility))) return "privacy.profileVisibility must be public, members or private";
-    for (const k of ["showCity", "showGritScore"]) if (p[k] !== undefined && !isBool(p[k])) return `privacy.${k} must be true or false`;
+    for (const k of ["showCity", "showGritScore", "showOnlineStatus", "showReadReceipts"]) if (p[k] !== undefined && !isBool(p[k])) return `privacy.${k} must be true or false`;
   }
   const pay = b.payments as Record<string, unknown> | undefined;
   if (pay !== undefined) {
@@ -239,6 +239,8 @@ export function mergePulseSettings(existing: unknown, patch: Record<string, unkn
     if (p.profileVisibility === "public" || p.profileVisibility === "members" || p.profileVisibility === "private") s.privacy.profileVisibility = p.profileVisibility;
     if (isBool(p.showCity)) s.privacy.showCity = p.showCity as boolean;
     if (isBool(p.showGritScore)) s.privacy.showGritScore = p.showGritScore as boolean;
+    if (isBool(p.showOnlineStatus)) s.privacy.showOnlineStatus = p.showOnlineStatus as boolean;
+    if (isBool(p.showReadReceipts)) s.privacy.showReadReceipts = p.showReadReceipts as boolean;
     if (isBool(src.publicProfile)) s.privacy.profileVisibility = src.publicProfile ? "public" : "private";
     const pay = (src.payments ?? {}) as Record<string, unknown>;
     if (pay.upiId === null) s.payments.upiId = null;
