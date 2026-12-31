@@ -26,7 +26,7 @@ describe("old-design spots stay fixed", () => {
 
   it("admin is PULSE black/yellow theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/yellow admin (brand-yellow-34)");
+    expect(s).toContain("PULSE black/yellow admin (brand-yellow-35)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
@@ -46,6 +46,18 @@ describe("old-design spots stay fixed", () => {
     }
     for (const gone of ["Barter Orders", "Daily Logins", "Live Activity", "Send Email", "gritscoreFrame"])
       expect(s).not.toContain(gone);
+  });
+
+  it("admin PULSE endpoint map covers every pulse tab", () => {
+    const s = pub("admin.html");
+    expect(s).toContain("const PULSE_ADMIN_ENDPOINTS={");
+    for (const [tab, ep] of [["pulse-dashboard","/pulse/admin/overview"],["pulse-hubs","/pulse/admin/hubs"],
+      ["pulse-posts","/pulse/admin/posts"],["pulse-campaigns","/pulse/admin/campaigns"],
+      ["pulse-submissions","/pulse/admin/submissions"],["pulse-payments","/pulse/admin/payments"],
+      ["pulse-withdrawals","/pulse/admin/withdrawals"],["pulse-business","/pulse/admin/plans"],
+      ["pulse-disputes","/pulse/admin/disputes"],["pulse-audit","/pulse/admin/audit-logs"]])
+      expect(s).toContain(`'${tab}':'${ep}'`);
+    expect(s).toContain("brand-yellow-35");
   });
 
   it("blog tables scroll on mobile and mockups are noindex", () => {
