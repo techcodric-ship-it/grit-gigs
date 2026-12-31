@@ -107,7 +107,7 @@ export function layout(content: string): string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
                 <tr>
                   <td style="padding-right:10px;vertical-align:middle;">
-                    <img src="${APP_URL}/favicon-192.png?v=brand-yellow-30" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
+                    <img src="${APP_URL}/favicon-192.png?v=brand-yellow-31" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
                   </td>
                   <td style="vertical-align:middle;font-size:23px;line-height:1;">${BRAND_LOCKUP}</td>
                 </tr>
@@ -232,7 +232,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-30`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-31`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -280,7 +280,7 @@ export function pulseTeamInviteEmailHtml(opts: {
           <p style="margin:24px 0 0;padding-top:18px;border-top:1px solid #FFF6DB;font-family:${font};font-size:12.5px;line-height:1.65;color:#64748B;">Not expecting this? You can decline from the invitation page or ignore this email. Nothing is added to your account until you accept.</p>
         </td></tr>
         <tr><td align="center" style="padding:24px 16px 0;font-family:${font};font-size:12.5px;line-height:1.65;color:#64748B;">
-          <strong style="color:#111111;">Grit&amp;Gigs PULSE</strong> &mdash; Know more. Do more. Earn more.
+          <strong style="color:#111111;">Grit&amp;Gigs PULSE</strong> &mdash; Connecting Businesses. Empowering People.
         </td></tr>
       </table>
     </td></tr>

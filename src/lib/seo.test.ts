@@ -43,7 +43,8 @@ describe("SEO keyword landing pages", () => {
 
   it("homepage title and footer target the keywords", () => {
     const s = read("index.html");
-    expect(s).toMatch(/<title>[^<]*Grit&Gigs PULSE[^<]*Paid Missions[^<]*Earn Money in India/);
+    expect(s).toMatch(/<title>Grit&Gigs PULSE — Connecting Businesses\. Empowering People\.<\/title>/);
+    expect(s).toMatch(/name="description" content="Connecting Businesses\. Empowering People\.[^"]*paid missions[^"]*hubs[^"]*GritScore/);
     expect(s).toMatch(/name="keywords" content="[^"]*paid missions India[^"]*hubs[^"]*GritScore/);
     for (const href of ["/barter", "/skill-exchange", "/skill-swap", "/proof-score"]) {
       expect(s).toContain(`href="${href}"`);
@@ -119,7 +120,8 @@ describe("AEO/GEO answer-engine layer", () => {
 describe("PULSE SEO rebrand", () => {
   it("pulse homepage has canonical, OG, Twitter and schema graph", () => {
     const s = read("pulse.html");
-    expect(s).toMatch(/<title>Grit&Gigs PULSE — Paid Missions, Hubs & Earn Money in India<\/title>/);
+    expect(s).toMatch(/<title>Grit&Gigs PULSE — Connecting Businesses. Empowering People.<\/title>/);
+    expect(s).toContain("Connecting Businesses. Empowering People.");
     expect(s).toContain('<link rel="canonical" href="https://www.gritandgigs.in/">');
     expect(s).toMatch(/name="keywords" content="[^"]*paid missions India[^"]*earn money online India[^"]*GritScore/);
     expect(s).toMatch(/property="og:title" content="[^"]*PULSE/);
@@ -131,8 +133,8 @@ describe("PULSE SEO rebrand", () => {
     for (const href of ["/gritscore", "/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
-    expect(s).toContain("brand-yellow-28");
-    expect(s).not.toContain("brand-yellow-27");
+    expect(s).toContain("brand-yellow-31");
+    expect(s).not.toContain("brand-yellow-30");
   });
   it("sitemap homepage is fresh and robots blocks api", () => {
     expect(read("sitemap.xml")).toMatch(/<loc>https:\/\/www\.gritandgigs\.in\/<\/loc>\s*<lastmod>2026-12-31<\/lastmod>/);
