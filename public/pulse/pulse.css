@@ -2555,7 +2555,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-yellow-32) =====
+/* ===== Inter everywhere, long-name wrap (brand-yellow-33) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2569,7 +2569,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-yellow-32) =====
+/* ===== Join card spacing + premium avatar fallback (brand-yellow-33) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2595,7 +2595,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#FFC400}
 
 
-/* ===== Google label definitive fit (brand-yellow-32) =====
+/* ===== Google label definitive fit (brand-yellow-33) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2616,7 +2616,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
     padding:0 8px;gap:6px;font-size:12.5px}
 }
 
-/* ===== Visible input borders (brand-yellow-32) =====
+/* ===== Visible input borders (brand-yellow-33) =====
    Auth Email/Password + every field: dark-gold border on warm bg,
    black border + yellow ring on focus, readable placeholder. */
 .field input,.field textarea,.field select,
@@ -2645,7 +2645,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .field input:disabled,.field textarea:disabled,.field select:disabled{
   border-color:#9A8A5A;background:#F3EFE2;color:#3F3F3F}
 
-/* ===== Commission + Admin + badge audit (brand-yellow-32) ===== */
+/* ===== Commission + Admin + badge audit (brand-yellow-33) ===== */
 .wallet-fee-note{background:#FFF6DB;border:1.5px solid #FFC400;border-radius:14px;
   padding:12px 14px;color:#111111;font-weight:600;line-height:1.55;margin:14px 0}
 .tx-note{color:#3F3F3F;font-weight:600}
@@ -2680,7 +2680,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   font:700 14px Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:640px){.admin-panel{padding:16px}.admin-upi code{word-break:break-all}}
 
-/* ===== Wallet Add money (brand-yellow-32) ===== */
+/* ===== Wallet Add money (brand-yellow-33) ===== */
 .wallet-add-btn{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:800}
 .wallet-add-btn:hover{background:#111111;color:#FFC400}
 .modal-topup{width:min(460px,100%)}
@@ -2699,7 +2699,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .topup-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:480px){.topup-presets{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== Custom calendar date picker (brand-yellow-32) ===== */
+/* ===== Custom calendar date picker (brand-yellow-33) ===== */
 .dpick{position:relative}
 .dpick-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:0 8px 0 16px;border:1.5px solid #B98A00;border-radius:14px;background:#FFFCF2;
@@ -2740,7 +2740,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   .dpick-day{min-height:44px}}
 
 
-/* ===== Fixed textarea boxes + counter (brand-yellow-32) =====
+/* ===== Fixed textarea boxes + counter (brand-yellow-33) =====
    No drag-resize handle anywhere in PULSE: composer, modal, share,
    campaign and message boxes keep a proper fixed height and scroll
    internally. The campaign counter sits inside bottom-right with
@@ -2776,7 +2776,7 @@ textarea{resize:none!important;box-sizing:border-box}
   .camp-objective textarea{height:142px;min-height:142px;max-height:142px;padding-bottom:42px}
 }
 
-/* ===== Primary buttons yellow, black-button contrast audit (brand-yellow-32) =====
+/* ===== Primary buttons yellow, black-button contrast audit (brand-yellow-33) =====
    Root cause: .btn.dark kept a black background while the later brand
    rule set .btn text to black, so its letter was black-on-black and
    invisible. Primary buttons are now yellow with black text everywhere,
@@ -2816,14 +2816,14 @@ textarea{resize:none!important;box-sizing:border-box}
 .cat-chips button.active,.feed-tabs button.active,.sortbar button.active,
 .tabs button.active,.save-toggle.saved,.type-pill input:checked+span{
   background:#FFC400;color:#111111;border-color:#111111;line-height:1.25}
-/* ===== New black/yellow favicon + apple touch icon (brand-yellow-32) ===== */
+/* ===== New black/yellow favicon + apple touch icon (brand-yellow-33) ===== */
 
 .seo-links{display:flex;flex-wrap:wrap;gap:6px 12px;padding:14px 18px;font-size:12px}.seo-links a{color:#3f3f3f;text-decoration:none;font-weight:600}.seo-links a:hover{color:#111;text-decoration:underline}
 
-/* Withdraw minimum note (brand-yellow-32) */
+/* Withdraw minimum note (brand-yellow-33) */
 .wallet-min-note{background:#FFF6DB;border:1.5px solid #FFC400;color:#111111;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.45;margin:0 0 14px}
 
-/* ===== Notification type icons premium (brand-yellow-32) ===== */
+/* ===== Notification type icons premium (brand-yellow-33) ===== */
 .ntf-ico{border-radius:15px}
 .ntf-ico svg{width:23px;height:23px;margin:auto;display:block;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .ntf-follow{background:linear-gradient(145deg,#111,#3A2E00);color:#FFC400;border-color:#FFC400}.ntf-follow svg{stroke:#FFC400}
@@ -2842,14 +2842,14 @@ textarea{resize:none!important;box-sizing:border-box}
 .ntf-account{background:linear-gradient(145deg,#111,#111111);color:#FFC400;border-color:#FFC400}.ntf-account svg{stroke:#FFC400}
 .ntf-system{background:#111;color:#FFC400;border-color:#FFC400}.ntf-system svg{stroke:#FFC400}
 
-/* ===== Live unread badges (brand-yellow-32) ===== */
+/* ===== Live unread badges (brand-yellow-33) ===== */
 .badge,.sidebar .nav-badge,.topactions .badge{background:#FFC400;color:#111111;border:1.5px solid #111111;font-weight:850}
 .sidebar .navitem.active .nav-badge{background:#111111;color:#FFC400;border-color:#111111}
 .bottom-ico{position:relative;display:grid;place-items:center;line-height:0}
 .bottom-ico .badge{position:absolute;top:-7px;right:-13px;min-width:18px;height:18px;padding:0 5px;font-size:10px}
 .bottomnav button{position:relative}
 
-/* ===== Preferences icon alignment + KYC (brand-yellow-32) ===== */
+/* ===== Preferences icon alignment + KYC (brand-yellow-33) ===== */
 .pref-group-head,.pref-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;column-gap:13px}
 .pref-group-head{grid-template-columns:46px minmax(0,1fr)}
 .pref-group-ico,.pref-ico{width:46px!important;height:46px!important;flex:0 0 46px!important;display:grid!important;place-items:center!important;padding:0!important;line-height:0!important;box-sizing:border-box}
@@ -2861,3 +2861,91 @@ textarea{resize:none!important;box-sizing:border-box}
 .kyc-approved{background:#111111;color:#FFC400}.kyc-rejected{background:#FFF1F1;border-color:#E5484D;color:#8B1E24}
 .kyc-form{margin-top:16px}
 @media(max-width:520px){.pref-group-head,.pref-row{grid-template-columns:42px minmax(0,1fr) auto;column-gap:11px}.pref-group-head{grid-template-columns:42px minmax(0,1fr)}.pref-group-ico,.pref-ico{width:42px!important;height:42px!important;flex-basis:42px!important}.pref-group-ico svg,.pref-ico svg{width:20px!important;height:20px!important}.kyc-head{align-items:flex-start;flex-wrap:wrap}}
+
+/* ===== Premium design pass: admin-adjacent cards, KYC, preferences,
+   custom file dropzone (brand-yellow-33) ===== */
+.card{border-radius:22px}
+#set-account,#set-privacy,#set-notifications,.kyc-card{padding:24px;border:1.5px solid rgba(17,17,17,.14);
+ background:linear-gradient(160deg,#fff 55%,#FFFCF2);box-shadow:0 14px 36px rgba(17,17,17,.07)}
+#set-notifications>h3,#set-privacy>h3{font-size:19px;letter-spacing:-.02em;margin:0 0 16px;color:#111}
+.settings-menu{border-radius:20px;border:1.5px solid rgba(17,17,17,.14)}
+.settings-menu button{min-height:56px;padding:14px 18px;font-size:15px;gap:14px}
+.settings-menu .set-ico{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:grid;place-items:center;
+ background:#111;color:#FFC400;border:1.5px solid #FFC400;line-height:0}
+.settings-menu .set-ico svg{width:20px;height:20px;display:block;margin:auto}
+.settings-menu .am-chev{font-size:22px;color:#7C5700;line-height:1}
+/* Preferences */
+#prefsForm{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#prefsForm .pref-group{grid-column:1/-1;padding:18px;border-radius:20px}
+.pref-group-head{padding:0 2px 6px}
+.pref-group-head strong{font-size:16px;letter-spacing:-.01em}
+.pref-group-head span{font-size:13px;color:#3F3F3F}
+.pref-row{min-height:72px;padding:14px 16px;border-radius:17px}
+.pref-tx strong{font-size:15px}
+.pref-tx span{font-size:13px;color:#3F3F3F}
+.pref-switch{align-self:center}
+#prefsForm>.field{min-width:0}
+#prefsForm>.field:has(input[name="upiId"]){grid-column:1/-1}
+#prefsForm>.btn{grid-column:1/-1;justify-self:start;min-width:210px;min-height:50px}
+.support-row{border:1.5px solid #F0DFA8;border-radius:18px;padding:16px;margin:18px 0 14px}
+.support-row .set-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
+ background:#111;color:#FFC400;border:1.5px solid #FFC400;line-height:0}
+.support-row .set-ico svg{width:22px;height:22px;display:block;margin:auto}
+/* KYC */
+.kyc-card{position:relative;overflow:hidden}
+.kyc-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#111,#FFC400)}
+.kyc-head{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:15px}
+.kyc-head .pref-ico{width:52px!important;height:52px!important;flex-basis:52px!important;border-radius:16px;
+ background:#111!important;color:#FFC400!important;border:1.5px solid #FFC400!important}
+.kyc-head .pref-ico svg{width:25px!important;height:25px!important}
+.kyc-head h3{font-size:19px;letter-spacing:-.02em;color:#111}
+.kyc-head .meta{font-size:13.5px;line-height:1.55;color:#3F3F3F}
+.kyc-status{padding:8px 13px;font-size:11px;white-space:nowrap}
+.kyc-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;padding-top:20px;border-top:1.5px solid #F0DFA8}
+.kyc-file-field{grid-column:1/-1}
+.kyc-submit{grid-column:1/-1;justify-self:start;min-width:240px;min-height:52px;gap:9px}
+.kyc-submit svg{width:20px;height:20px}
+/* Custom file dropzone (all PULSE file inputs) */
+.file-drop{border:2px dashed #B98A00;border-radius:18px;background:linear-gradient(150deg,#FFFCF2,#FFF6DB);
+ transition:border-color .18s,background .18s,box-shadow .18s,transform .18s}
+.file-drop:hover,.file-drop.drag-over{border-color:#111;background:#FFF6DB;box-shadow:0 12px 28px rgba(255,196,0,.28)}
+.file-drop.drag-over{transform:scale(1.01)}
+.file-drop.file-error{border-color:#E5484D;box-shadow:0 0 0 4px rgba(229,72,77,.18)}
+.file-drop-main{display:flex;align-items:center;gap:15px;padding:18px;cursor:pointer;min-height:86px}
+.file-drop-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file-drop-ico{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;
+ background:#111;color:#FFC400;border:1.5px solid #FFC400;box-shadow:0 10px 22px rgba(17,17,17,.22);line-height:0}
+.file-drop-ico svg{width:25px;height:25px;display:block;margin:auto}
+.file-drop-tx{flex:1;min-width:0;display:grid;gap:3px}
+.file-drop-tx strong{font-size:15.5px;color:#111;letter-spacing:-.01em}
+.file-drop-tx span{font-size:13px;line-height:1.45;color:#3F3F3F}
+.file-drop-btn{flex:none;padding:10px 18px;border-radius:999px;background:#FFC400;color:#111;
+ border:1.5px solid #111;font-size:13.5px;font-weight:800;box-shadow:0 6px 16px rgba(255,196,0,.4)}
+.file-list{display:grid;gap:9px;padding:0 14px 14px}
+.file-list[hidden]{display:none}
+.file-item{display:grid;grid-template-columns:52px minmax(0,1fr) 40px;align-items:center;gap:13px;
+ padding:9px 10px;background:#fff;border:1.5px solid rgba(17,17,17,.14);border-radius:15px}
+.file-thumb{width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#FFF6DB}
+.file-thumb img,.file-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.file-thumb-ico{color:#7C5700;line-height:0}.file-thumb-ico svg{width:24px;height:24px;display:block}
+.file-meta{min-width:0;display:grid;gap:2px}
+.file-meta strong{font-size:14px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta span{font-size:12.5px;color:#64748B}
+.file-remove{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFF1F1;
+ color:#B42318;border:1.5px solid #F3B8B8;cursor:pointer;line-height:0}
+.file-remove:hover{background:#E5484D;color:#fff;border-color:#E5484D}
+.file-remove svg{width:18px;height:18px;display:block;margin:auto}
+.file-btn{gap:8px}.file-btn svg{width:18px;height:18px}
+@media(max-width:640px){
+ #set-account,#set-privacy,#set-notifications,.kyc-card{padding:18px;border-radius:20px}
+ #prefsForm,.kyc-form{grid-template-columns:1fr}
+ #prefsForm>.btn,.kyc-submit{width:100%;justify-self:stretch}
+ .kyc-head{grid-template-columns:46px minmax(0,1fr)}
+ .kyc-head .pref-ico{width:46px!important;height:46px!important;flex-basis:46px!important}
+ .kyc-status{grid-column:2;justify-self:start}
+ .file-drop-main{padding:15px;gap:12px;min-height:78px}
+ .file-drop-ico{width:46px;height:46px;flex-basis:46px}
+ .file-drop-btn{padding:9px 13px}
+ .pref-row{min-height:68px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.file-drop{transition:none}.file-drop.drag-over{transform:none}}

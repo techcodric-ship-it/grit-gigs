@@ -26,7 +26,7 @@ describe("old-design spots stay fixed", () => {
 
   it("admin is PULSE black/yellow theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/yellow admin (brand-yellow-32)");
+    expect(s).toContain("PULSE black/yellow admin (brand-yellow-33)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });

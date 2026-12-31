@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" href="/favicon.ico?v=brand-yellow-32"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-32"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-32"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-32"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-32"/>
+    <link rel="icon" href="/favicon.ico?v=brand-yellow-33"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=brand-yellow-33"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=brand-yellow-33"/><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=brand-yellow-33"/><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=brand-yellow-33"/>
 <meta charset="UTF-8"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
@@ -291,7 +291,7 @@ select.fi{width:auto}
 /* Mobile tap targets + input zoom guard (alignment audit) */
 @media(max-width:768px){.mc{width:40px;height:40px}.mob-toggle{width:44px;height:44px;top:8px;left:8px}.topbar{padding-left:64px}.btn-sm{min-height:40px}.btn-xs{min-height:36px}.tab{min-height:40px}.fi{font-size:16px}input[type=file]{min-height:40px;font-size:16px}}
 
-/* ===== PULSE black/yellow admin (brand-yellow-32) ===== */
+/* ===== PULSE black/yellow admin (brand-yellow-33) ===== */
 :root{--ink:#111111;--ink2:#111111;--bg:#FAFAF7;--bg2:#FFF6DB;--brand:#FFC400;--vd:#E6B000;--vl:#FFF6DB;--gold:#7C5700;--gl:#FFF6DB;--muted:#64748B;--sec:#333333;--bd:rgba(17,17,17,.12);--bd2:rgba(17,17,17,.28);--accent:#B98A00;--border:var(--bd);--text:var(--ink)}
 body{background:radial-gradient(900px 420px at 85% -10%,#FFF0B8 0,transparent 60%),#FAFAF7;color:#111}
 .adm-skel span{background:linear-gradient(100deg,#FFF0B8 40%,#FFFBEB 50%,#FFE58A 60%);background-size:200% 100%}
@@ -355,6 +355,75 @@ body{background:radial-gradient(900px 420px at 85% -10%,#FFF0B8 0,transparent 60
 .pulse-section{font-size:1rem;margin:22px 0 12px;color:#111}
 .pulse-upi{font-family:ui-monospace,monospace;background:#FFF6DB;border:1px dashed #B98A00;border-radius:10px;padding:6px 10px;display:inline-block;margin-top:6px;color:#111}
 @media(max-width:768px){.pulse-row{padding:14px}.pulse-actions{width:100%}.sb-logo-img{max-width:120px}}
+
+/* ===== Premium design pass (brand-yellow-33) ===== */
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.5}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid #FFC400;outline-offset:2px}
+.sb{width:264px}.main{margin-left:264px}
+.sb-logo{padding:20px 18px;gap:12px;flex-wrap:nowrap}
+.sb-logo-img{height:38px;max-width:150px}
+.lt2{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#7C5700;white-space:nowrap}
+.ns{font-size:.64rem;letter-spacing:.12em;padding:18px 12px 7px}
+.ni{min-height:46px;padding:8px 12px;gap:12px;border-radius:14px;font-size:.88rem;border:1.5px solid transparent}
+.ni svg{width:34px;height:34px;padding:8px;box-sizing:border-box;border-radius:11px;background:#FFF6DB;color:#7C5700;opacity:1;flex:none}
+.ni:hover svg{background:#111;color:#FFC400}
+.ni.active{border-color:#111}
+.ni.active svg{background:#111;color:#FFC400}
+.sb-foot{padding:14px!important}
+#adminAvatar{width:40px!important;height:40px!important;border:2px solid #FFC400!important;box-shadow:0 6px 16px rgba(17,17,17,.16)}
+#adminAvatar:hover{transform:scale(1.05)}
+.topbar{height:64px;padding:0 32px}
+.topbar-title{font-size:1.08rem;letter-spacing:-.02em}
+.pb{padding:30px 32px 48px;max-width:1320px}
+.ps h1{font-size:1.55rem!important;letter-spacing:-.03em;line-height:1.15}
+.pulse-head{margin-bottom:22px;align-items:center}
+.pulse-sub{font-size:.88rem;margin-top:5px}
+.card,.sc,.tbl-wrap,.pulse-stat,.pulse-row{border-radius:20px}
+.card{padding:22px}
+.pulse-grid{gap:16px}
+.pulse-stat{padding:20px;min-height:118px;display:flex;flex-direction:column;justify-content:center}
+.pulse-stat .v{font-size:1.85rem;letter-spacing:-.03em}
+.pulse-row{padding:18px;align-items:center}
+.pulse-row h3{font-size:.98rem}
+.pulse-meta{font-size:.8rem}
+.btn{min-height:42px;padding:10px 18px;border-radius:13px;font-weight:750;font-size:.86rem}
+.btn-sm{min-height:40px;padding:8px 15px}
+.btn-xs{min-height:34px;padding:6px 12px;font-size:.74rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.fi{min-height:46px;padding:11px 14px;border-radius:13px;font-size:.9rem}
+select.fi{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 13px center}
+.tbl-wrap{overflow-x:auto}
+.tbl{min-width:640px}
+.tbl th{padding:14px 16px;font-size:.66rem;letter-spacing:.07em;white-space:nowrap}
+.tbl td{padding:13px 16px;font-size:.84rem;line-height:1.45}
+.tbl tbody tr{transition:background .15s}
+.bdg,.pill,.pulse-chip{padding:5px 10px;font-size:.68rem;line-height:1.2;white-space:nowrap}
+.search-wrap input{padding-left:40px}
+.search-wrap svg{left:14px;width:16px;height:16px}
+.pagination{margin-top:20px}
+.empty{padding:52px 20px}
+.login-card{padding:42px;border-radius:26px}
+.login-title{font-size:1.55rem;letter-spacing:-.03em}
+.fl{font-size:.8rem;margin-bottom:6px}
+.fg{margin-bottom:18px}
+.md{border-radius:26px;padding:30px}
+.tabs{padding:6px;border-radius:16px}
+.tab{min-height:42px;padding:9px 16px;font-size:.8rem;border-radius:12px}
+.info-grid{gap:12px}.ig{padding:13px 14px;border-radius:14px}
+@media(max-width:900px){.pulse-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+ .main{margin-left:0}.pb{padding:20px 14px 40px}.topbar{padding:0 14px 0 66px;height:60px}
+ .ps h1{font-size:1.32rem!important}.card{padding:18px}
+ .pulse-row{align-items:flex-start}.pulse-actions{width:100%}
+ .pulse-actions .btn{flex:1 1 auto}
+ .login-card{padding:30px 22px}
+ .fi{font-size:16px}
+}
+@media(max-width:480px){.pulse-grid{grid-template-columns:1fr 1fr;gap:10px}.pulse-stat{padding:15px;min-height:102px}.pulse-stat .v{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){.ni:hover,.sc:hover,#adminAvatar:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -365,7 +434,7 @@ body{background:radial-gradient(900px 420px at 85% -10%,#FFF0B8 0,transparent 60
 <div id="loginScreen">
 <div class="login-card">
   <div class="login-logo">
-    <img class="pulse-logo-img" src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&amp;Gigs PULSE">
+    <img class="pulse-logo-img" src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&amp;Gigs PULSE">
   </div>
   <h1 class="login-title">Admin Sign In</h1>
   <p class="login-sub">Authorized personnel only.<br/>Enter your credentials to access the admin panel.</p>
@@ -394,7 +463,7 @@ body{background:radial-gradient(900px 420px at 85% -10%,#FFF0B8 0,transparent 60
 <!-- SIDEBAR -->
 <aside class="sb" id="sb">
   <div class="sb-logo">
-    <img class="pulse-logo-img sb-logo-img" src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&amp;Gigs PULSE"><span class="lt2">PULSE Admin</span>
+    <img class="pulse-logo-img sb-logo-img" src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&amp;Gigs PULSE"><span class="lt2">PULSE Admin</span>
   </div>
   <nav class="sb-nav">
     <div class="ns">PULSE Platform</div>
@@ -427,7 +496,7 @@ body{background:radial-gradient(900px 420px at 85% -10%,#FFF0B8 0,transparent 60
     </button>
   </nav>
   <div class="sb-foot" style="border-top:1px solid var(--bd);padding:10px 14px;display:flex;align-items:center;gap:8px;">
-    <div id="adminAvatar" onclick="document.getElementById('adminPhotoInput').click()" title="Change profile photo" style="width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;gap:0;font-family:'Inter',sans-serif;font-weight:800;font-size:10px;color:#111111;flex-shrink:0;letter-spacing:-.3px;cursor:pointer;overflow:hidden;position:relative;"><img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" style="width:100%;height:100%;object-fit:contain"></div>
+    <div id="adminAvatar" onclick="document.getElementById('adminPhotoInput').click()" title="Change profile photo" style="width:30px;height:30px;border-radius:50%;background:var(--white);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;gap:0;font-family:'Inter',sans-serif;font-weight:800;font-size:10px;color:#111111;flex-shrink:0;letter-spacing:-.3px;cursor:pointer;overflow:hidden;position:relative;"><img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" style="width:100%;height:100%;object-fit:contain"></div>
     <input type="file" id="adminPhotoInput" accept="image/*" style="display:none;" onchange="uploadAdminPhoto(this)"/>
     <div style="min-width:0;">
       <div style="font-weight:600;font-size:.78rem;">Grit&Gigs Admin</div>
@@ -457,7 +526,7 @@ body{background:radial-gradient(900px 420px at 85% -10%,#FFF0B8 0,transparent 60
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input class="fi" id="userSearch" placeholder="Search by GG ID, name or email..." oninput="debounceSearch()" style="max-width:320px;"/>
     </div>
-    <button class="btn bs btn-sm" onclick="loadUsers(1)">⟳ Refresh</button>
+    <button class="btn bs btn-sm" onclick="loadUsers(1)">Refresh</button>
   </div>
   <div id="usersList"></div>
   <div class="pagination">
@@ -478,7 +547,7 @@ body{background:radial-gradient(900px 420px at 85% -10%,#FFF0B8 0,transparent 60
         <option value="RESOLVED">Resolved</option>
         <option value="DISMISSED">Dismissed</option>
       </select>
-      <button class="btn bs btn-sm" onclick="loadReports(1)">⟳ Refresh</button>
+      <button class="btn bs btn-sm" onclick="loadReports(1)">Refresh</button>
     </div>
   </div>
   <div id="reportsList"></div>
@@ -708,7 +777,7 @@ async function loadAdminPhoto() {
     if (!key) return;
     // Reset to default G&G logo first
     const av = document.getElementById('adminAvatar');
-    if (av) { av.style.backgroundImage = ''; av.innerHTML = '<img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" style="width:100%;height:100%;object-fit:contain">'; }
+    if (av) { av.style.backgroundImage = ''; av.innerHTML = '<img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" style="width:100%;height:100%;object-fit:contain">'; }
     const meRes = await fetch(`${API}/admin/me`, { headers: { 'X-Admin-Key': key } });
     let adminId = localStorage.getItem('admin_user_id') || '';
     if (meRes.ok) { const meData = await meRes.json(); if (meData.success && meData.data?.id) { adminId = meData.data.id; localStorage.setItem('admin_user_id', adminId); } }
@@ -722,7 +791,7 @@ async function loadAdminPhoto() {
       if (el) {
         const img = new Image();
         img.onload = function() { el.style.backgroundImage='url('+d.data.profilePhoto+')'; el.style.backgroundSize='cover'; el.style.backgroundPosition='center'; el.textContent=''; };
-        img.onerror = function() { el.style.backgroundImage = ''; el.innerHTML = '<img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" style="width:100%;height:100%;object-fit:contain">'; };
+        img.onerror = function() { el.style.backgroundImage = ''; el.innerHTML = '<img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" style="width:100%;height:100%;object-fit:contain">'; };
         img.src = d.data.profilePhoto;
       }
     }

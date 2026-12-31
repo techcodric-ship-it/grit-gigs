@@ -124,6 +124,41 @@ function avatar(name,url,cls=""){
 const membersLabel=c=>Number((c?.members??c?.member_count)||0)>0?num(c.members??c.member_count)+" members":"New hub";
 const scoreLabel=v=>Number(v||0)>300?num(v):"Building score";
 function googleBtn(cls=""){return `<button class="btn ghost google-btn ${cls}" data-google><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.4 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C33.5 42.6 43.6 36.9 43.6 20.1z"/></svg><span class="google-label">Continue with Google</span></button>`}
+
+/* Custom file dropzone: no native file picker anywhere on PULSE.
+   Hidden input keeps the same name/accept; preview list + remove below. */
+function fileSize(n){n=Number(n||0);return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(1)+" MB"}
+function fileDrop(name,accept,o={}){
+  return `<div class="file-drop" data-file-drop data-max="${o.max||1}">
+   <label class="file-drop-main"><span class="file-drop-ico">${icon(o.icon||"upload")}</span>
+   <span class="file-drop-tx"><strong>${esc(o.title||"Drop file here or browse")}</strong><span>${esc(o.hint||"Tap to choose a file")}</span></span>
+   <span class="file-drop-btn">Browse</span>
+   <input class="file-drop-input" name="${name}" type="file" accept="${accept}"${o.multiple?" multiple":""}${o.required?' data-file-required="1"':""}></label>
+   <div class="file-list" hidden></div></div>`;
+}
+function renderFileDrop(input){
+  const box=input.closest("[data-file-drop]");if(!box)return;
+  const list=box.querySelector(".file-list"),files=[...(input.files||[])];
+  box.classList.toggle("has-files",files.length>0);
+  list.hidden=!files.length;
+  list.innerHTML=files.map((f,i)=>{
+    const url=(f.type.startsWith("image/")||f.type.startsWith("video/"))?URL.createObjectURL(f):"";
+    const thumb=f.type.startsWith("image/")?`<img src="${url}" alt="">`
+      :f.type.startsWith("video/")?`<video src="${url}" muted playsinline preload="metadata"></video>`
+      :`<span class="file-thumb-ico">${icon(f.type.includes("pdf")?"book":"paperclip")}</span>`;
+    return `<div class="file-item"><span class="file-thumb">${thumb}</span>
+     <span class="file-meta"><strong>${esc(f.name)}</strong><span>${fileSize(f.size)}${f.type?" · "+esc(f.type.split("/").pop().toUpperCase()):""}</span></span>
+     <button type="button" class="file-remove" data-file-remove="${i}" aria-label="Remove ${esc(f.name)}">${icon("x")}</button></div>`;
+  }).join("");
+  const count=document.getElementById("uploadCount");
+  if(input.name==="mediaFiles"&&count)count.textContent=files.length?files.length+" file"+(files.length>1?"s":"")+" selected":"";
+}
+function setDropFiles(input,files){
+  const box=input.closest("[data-file-drop]"),max=Number(box?.dataset.max||1);
+  const dt=new DataTransfer();
+  [...files].slice(0,input.multiple?max:1).forEach(f=>dt.items.add(f));
+  input.files=dt.files;renderFileDrop(input);
+}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("show"),3200)}
 function head(eyebrow,title,sub){return `<div class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`}
 function tabsHtml(group,items){return `<div class="sortbar feed-tabs tabs-scroll" role="tablist">${items.map(x=>
@@ -136,7 +171,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-32" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-33" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -164,7 +199,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -298,7 +333,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -652,9 +687,8 @@ function viewCreate(){
    <div class="share-grid">
     <div class="field"><label>Hub</label>${communitySelect(state.community||"")}</div>
     <div class="field"><label>Photos or video</label>
-     <label class="upload-btn">${icon("camera")}<span class="upload-label">Add photos or video</span><span class="upload-count" id="uploadCount"></span>
-     <input name="mediaFiles" type="file" accept="image/*,video/*" multiple hidden></label>
-     <p class="meta share-hint">Uploaded to PULSE and attached to your post.</p></div>
+     ${fileDrop("mediaFiles","image/*,video/*",{multiple:true,max:10,icon:"camera",title:"Add photos or video",hint:"Drop media here or browse. Attached to your post."})}
+     <span class="upload-count" id="uploadCount"></span></div>
    </div>
    <div class="poll-builder" id="pollBuilder">
     <div class="poll-head"><span class="poll-head-icon">${icon("poll")}</span>
@@ -740,7 +774,7 @@ function evidenceModal(id){
   <form class="form" id="evidenceForm" data-id="${id}">
    <div class="field"><label>Evidence summary</label><textarea name="summary" required rows="4" placeholder="What did you check, where, and what did you find?"></textarea></div>
    <div class="field"><label>Evidence link (optional)</label><input name="link" type="url" placeholder="https://"></div>
-   <div class="field"><label>Photos or files (up to 5)</label><input name="files" type="file" multiple accept="image/*,video/*,.pdf"></div>
+   <div class="field"><label>Photos or files (up to 5)</label>${fileDrop("files","image/*,video/*,.pdf",{multiple:true,max:5,icon:"camera",title:"Drop evidence here or browse",hint:"Photos, video or PDF. Up to 5 files."})}</div>
    <label class="check-row"><input type="checkbox" required aria-label="This evidence is genuine and collected by me"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>This evidence is genuine</strong><span>Collected by me, honestly and without edits.</span></span></label>
    <button class="btn">Submit for review</button></form>`);
 }
@@ -766,11 +800,11 @@ function kycCard(){
   const note=verified?"You can withdraw your earnings to UPI.":status==="PENDING"?"Admin is reviewing your document. You will get a notification after approval or rejection.":status==="REJECTED"?("Reason: "+esc(k.reviewNotes||"Please submit a clearer document.")):"Complete KYC once to withdraw earnings. Your full ID number is never stored — only the last 4 characters are saved masked.";
   return `<div class="card kyc-card" id="kycCard" style="margin-top:16px"><div class="kyc-head"><span class="pref-ico">${icon("shield")}</span><div class="grow"><h3>${label}</h3><p class="meta">${note}</p>${k?`<p class="meta">${esc(k.docType||"")} ${esc(k.idNumberMasked||"")}${k.submittedAt?" · submitted "+fmtDate(k.submittedAt):""}</p>`:""}</div><span class="kyc-status kyc-${status.toLowerCase()}">${esc(status.replace("_"," "))}</span></div>
   ${verified||status==="PENDING"?"":`<form class="form kyc-form" id="kycForm">
-   <div class="field"><label>Full name (as on ID)</label><input name="fullName" required minlength="2" autocomplete="name" placeholder="Your full name"></div>
-   <div class="field"><label>ID type</label>${customSelect("docType",["Aadhaar","PAN","Passport","Driving Licence","Voter ID"].map(v=>({value:v,label:v})),"Aadhaar")}</div>
-   <div class="field"><label>ID number</label><input name="idNumber" required minlength="4" autocomplete="off" placeholder="Enter ID number"></div>
-   <div class="field"><label>ID document (JPG, PNG or PDF, max 10 MB)</label><input name="file" type="file" required accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></div>
-   <button class="btn">Submit KYC for review</button></form>`}</div>`;
+   <div class="field kyc-name-field"><label>Full name (as on ID)</label><input name="fullName" required minlength="2" autocomplete="name" placeholder="Your full name"></div>
+   <div class="field kyc-type-field"><label>ID type</label>${customSelect("docType",["Aadhaar","PAN","Passport","Driving Licence","Voter ID"].map(v=>({value:v,label:v})),"Aadhaar")}</div>
+   <div class="field kyc-number-field"><label>ID number</label><input name="idNumber" required minlength="4" autocomplete="off" placeholder="Enter ID number"></div>
+   <div class="field kyc-file-field"><label>ID document</label>${fileDrop("file",".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf",{required:true,icon:"shield",title:"Drop your ID here or browse",hint:"JPG, PNG or PDF, max 10 MB. Private, admin review only."})}</div>
+   <button class="btn kyc-submit">${icon("shield")} Submit KYC for review</button></form>`}</div>`;
 }
 
 function viewWallet(){
@@ -949,7 +983,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1059,7 +1093,7 @@ function viewSettings(){
    ${[["set-account","Account","users"],["set-privacy","Privacy & Security","shield"],["set-notifications","Notifications","bell"],["set-language","Language","compass"],["set-payments","Payments & Wallet","wallet"],["set-help","Help & Support","help"],["set-about","About PULSE","zap"]].map(x=>`<button data-settings-go="${x[0]}"><span class="set-ico">${icon(x[2])}</span><span class="grow">${x[1]}</span><span class="am-chev">&rsaquo;</span></button>`).join("")}
   </nav>
   <div class="card" id="set-account"><div class="row-actions" style="margin-bottom:14px">${avatar(((u.first_name||"")+" "+(u.last_name||"")).trim(),u.avatar_url,"lg")}
-   <label class="btn ghost small file-btn">Upload profile photo<input type="file" accept="image/*" data-avatar-upload hidden></label></div>
+   <label class="btn ghost small file-btn">${icon("camera")} Upload profile photo<input type="file" accept="image/*" data-avatar-upload hidden></label></div>
   <form class="form" id="profileForm">
    <div class="field"><label>First name</label><input name="firstName" value="${esc(u.first_name||"")}"></div>
    <div class="field"><label>Last name</label><input name="lastName" value="${esc(u.last_name||"")}"></div>
@@ -1562,7 +1596,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1581,7 +1615,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1591,7 +1625,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1835,7 +1869,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-33" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1964,7 +1998,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-33" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2571,7 +2605,29 @@ document.addEventListener("dblclick",async e=>{
     setTimeout(render,450);
   }catch(err){toast(err.message)}
 });
+
+document.addEventListener("click",e=>{
+  const rm=e.target.closest?.("[data-file-remove]");if(!rm)return;
+  const box=rm.closest("[data-file-drop]"),input=box?.querySelector(".file-drop-input");if(!input)return;
+  e.preventDefault();e.stopPropagation();
+  setDropFiles(input,[...(input.files||[])].filter((_,i)=>i!==Number(rm.dataset.fileRemove)));
+},true);
+document.addEventListener("dragover",e=>{
+  const box=e.target.closest?.("[data-file-drop]");if(!box)return;
+  e.preventDefault();box.classList.add("drag-over");
+});
+document.addEventListener("dragleave",e=>{
+  const box=e.target.closest?.("[data-file-drop]");
+  if(box&&!box.contains(e.relatedTarget))box.classList.remove("drag-over");
+});
+document.addEventListener("drop",e=>{
+  const box=e.target.closest?.("[data-file-drop]");if(!box)return;
+  e.preventDefault();box.classList.remove("drag-over");
+  const input=box.querySelector(".file-drop-input");
+  if(input&&e.dataTransfer?.files?.length)setDropFiles(input,e.dataTransfer.files);
+});
 document.addEventListener("change",async e=>{
+  if(e.target.classList?.contains("file-drop-input")){renderFileDrop(e.target);return}
   if(e.target.id==="msgFile"&&e.target.files?.length){
     const file=e.target.files[0];
     try{toast("Uploading...");
@@ -2594,7 +2650,13 @@ document.addEventListener("change",async e=>{
 
 /* ---------- Forms: one write each, server response drives the UI ---------- */
 document.addEventListener("submit",async e=>{
-  const f=e.target;const d=new FormData(f);
+  const f=e.target;
+  const missing=[...f.querySelectorAll("[data-file-required]")].find(i=>!i.files?.length);
+  if(missing){e.preventDefault();toast("Please add the required file first");
+    missing.closest("[data-file-drop]")?.scrollIntoView({behavior:"smooth",block:"center"});
+    missing.closest("[data-file-drop]")?.classList.add("file-error");
+    setTimeout(()=>missing.closest("[data-file-drop]")?.classList.remove("file-error"),2400);return}
+  const d=new FormData(f);
   const btn=f.querySelector("button[type=submit],button:not([type])");
   const run=async fn=>{e.preventDefault();try{await busy(btn,fn)}catch(err){toast(err.message||"Something went wrong")}};
   if(f.id==="loginForm")return run(async()=>{
