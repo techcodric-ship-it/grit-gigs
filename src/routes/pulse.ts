@@ -79,10 +79,12 @@ export function normalizeCampaignConfig(type: CampaignType, raw: any): { config?
     return { config: { placeName, area, checkItems } };
   }
   if (type === "Survey") {
-    const questions = typeLines(b.questions);
-    if (!questions.length) return { error: "Survey campaign needs at least one question (one per line, up to 10)" };
-    if (questions.some((q) => q.length > 300)) return { error: "Survey questions must be under 300 characters" };
-    return { config: { questions } };
+    // Poll-style survey: one question + 2-6 options contributors pick from.
+    const question = typeText(b.question ?? b.pollQuestion, 300);
+    const options = [...new Set(typeLines(b.options ?? b.pollOptions, 6).map((o) => o.slice(0, 120)))];
+    if (question.length < 5) return { error: "Survey needs one clear poll question" };
+    if (options.length < 2) return { error: "Survey needs at least 2 options (one per line, up to 6)" };
+    return { config: { question, options } };
   }
   const appName = typeText(b.appName, 120), appLink = typeUrl(b.appLink ?? b.appUrl);
   if (appName.length < 2) return { error: "App Testing campaign needs the app name" };
@@ -98,9 +100,20 @@ export function validateSubmissionEvidence(type: CampaignType, config: any, body
   const summary = typeText(body?.summary, 2000);
   const base: Record<string, unknown> = { type, summary, files };
   if (type === "Survey") {
+    const options: string[] = Array.isArray(config?.options) ? config.options : [];
+    if (options.length >= 2) {
+      const selectedOption = typeText(body?.selectedOption ?? body?.option, 120);
+      const optionIndex = options.indexOf(selectedOption);
+      if (optionIndex < 0) return { error: "Select one survey option before submitting" };
+      const optionalText = typeText(body?.optionalText ?? body?.note, 1000);
+      return { evidence: { ...base, question: typeText(config?.question, 300),
+        selectedOption, optionIndex, optionalText: optionalText || null,
+        summary: summary || (selectedOption + (optionalText ? " — " + optionalText : "")).slice(0, 2000) } };
+    }
+    // Legacy text-question surveys created before poll surveys.
     const questions: string[] = Array.isArray(config?.questions) ? config.questions : [];
     const answers = Array.isArray(body?.answers) ? body.answers.map((a: unknown) => typeText(a, 1000)) : [];
-    if (!questions.length) return { error: "This survey has no questions set" };
+    if (!questions.length) return { error: "This survey has no question set" };
     if (answers.length !== questions.length || answers.some((a) => !a))
       return { error: "Answer every survey question before submitting" };
     return { evidence: { ...base, summary: summary || answers.join(" | ").slice(0, 2000),
@@ -134,8 +147,8 @@ export const APPROVAL_CHECKLISTS: Record<CampaignType, [string, string][]> = {
     ["matchesTask", "Every check item is covered"], ["findingsClear", "Findings are clear and believable"]],
   "Field (On-site)": [["placeMatches", "Visited place matches the campaign place/area"],
     ["photoClear", "Photo is clear and taken on-site"], ["priceVisible", "Price/detail in the photo matches the submitted value"]],
-  "Survey": [["allAnswered", "Every question is answered"], ["answersRelevant", "Answers are relevant, not copy-paste"],
-    ["noSpam", "No spam / fake-looking answers"]],
+  "Survey": [["allAnswered", "One poll option is selected"], ["answersRelevant", "Optional note is relevant, not copy-paste"],
+    ["noSpam", "No spam / fake-looking response"]],
   "App Testing": [["deviceGiven", "Device model is given"], ["stepsDone", "All test steps were completed"],
     ["feedbackClear", "Feedback/bugs are clear"], ["screenshotClear", "Screenshot/recording shows the app"]],
 };
@@ -143,6 +156,21 @@ export function validateApprovalChecklist(type: CampaignType, checklist: unknown
   const done = new Set(Array.isArray(checklist) ? checklist.map(String) : []);
   const missing = APPROVAL_CHECKLISTS[type].filter(([k]) => !done.has(k));
   return missing.length ? `Tick every approval check first: ${missing.map(([, l]) => l).join("; ")}` : null;
+}
+
+/** Poll survey results: per-option count + % from stored evidence. */
+export function surveyResults(config: any, evidences: any[]): { question: string; total: number; options: { option: string; count: number; pct: number }[] } | null {
+  const options: string[] = Array.isArray(config?.options) ? config.options : [];
+  if (options.length < 2) return null;
+  const counts = options.map(() => 0);
+  for (const ev of evidences || []) {
+    const e = typeof ev === "string" ? (() => { try { return JSON.parse(ev); } catch { return {}; } })() : (ev || {});
+    const idx = Number.isInteger(e.optionIndex) ? e.optionIndex : options.indexOf(e.selectedOption);
+    if (idx >= 0 && idx < options.length) counts[idx]++;
+  }
+  const total = counts.reduce((a, b) => a + b, 0);
+  return { question: typeText(config?.question, 300), total,
+    options: options.map((option, i) => ({ option, count: counts[i], pct: total ? Math.round((counts[i] / total) * 100) : 0 })) };
 }
 
 export const SUBSCRIPTION_PLANS: Record<string, number> = { basic: 499, pro: 1499 };
@@ -1296,8 +1324,10 @@ router.get("/pulse/business/campaigns", authenticate, async (req: Request, res: 
 });
 router.get("/pulse/business/submissions", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;
-  const r=await pool.query(`SELECT s.id,s.status,s.evidence,s.created_at,m.title,m.reward_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE m.business_user_id=$1 ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
-  ok(res,withEvidence(r.rows));
+  const r=await pool.query(`SELECT s.id,s.mission_id,s.status,s.evidence,s.created_at,m.title,m.reward_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE m.business_user_id=$1 ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
+  const rows=withEvidence(r.rows);
+  ok(res,rows.map((row:any)=>({...row,survey_results:row.campaign_type==="Survey"
+    ?surveyResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id).map((x:any)=>x.evidence)):null})));
 });
 router.get("/pulse/admin/submissions", pulseAdminAuth, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -2306,7 +2336,7 @@ router.post("/pulse/business/subscription", authenticate, async (req: Request, r
 // ---- Campaign edit / close+refund / analytics / CSV ----
 async function ownCampaign(req: Request, res: Response) {
   if (!isUuid(req.params.id)) { res.status(404).json({ success: false, message: "Campaign not found" }); return null; }
-  const r = await pool.query(`SELECT c.*,m.title,m.description,m.category,m.reward_inr,m.slots,m.slots_filled,m.location,m.deadline,m.min_grit_score,m.escrow_inr,m.status AS mission_status
+  const r = await pool.query(`SELECT c.*,m.title,m.description,m.category,m.reward_inr,m.slots,m.slots_filled,m.location,m.deadline,m.min_grit_score,m.escrow_inr,m.campaign_type,m.type_config,m.status AS mission_status
     FROM pulse_campaigns c LEFT JOIN pulse_missions m ON m.id=c.mission_id WHERE c.id=$1`, [req.params.id]);
   if (!r.rows[0]) { res.status(404).json({ success: false, message: "Campaign not found" }); return null; }
   if (r.rows[0].business_user_id !== req.user!.id && req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Only the campaign owner or an admin can do this" }); return null; }
@@ -2397,12 +2427,15 @@ router.get("/pulse/campaigns/:id/analytics", authenticate, async (req: Request, 
   if (!(await guard(res))) return;
   const c = await ownCampaign(req, res); if (!c) return;
   const counts = await pool.query(`SELECT status,COUNT(*)::int AS n FROM pulse_submissions WHERE mission_id=$1 GROUP BY status`, [c.mission_id]);
+  const surveyEv = c.campaign_type === "Survey"
+    ? (await pool.query(`SELECT evidence FROM pulse_submissions WHERE mission_id=$1`, [c.mission_id])).rows.map((r: any) => r.evidence) : [];
   const byStatus: Record<string, number> = {};
   for (const row of counts.rows) byStatus[row.status] = row.n;
   const approved = byStatus.APPROVED ?? 0;
   const plan = await businessPlan(c.business_user_id);
   const basic = { campaignId: c.id, missionId: c.mission_id, title: c.title, status: c.status, paymentStatus: c.payment_status,
     budget: Number(c.budget_inr), reward: c.reward_inr, slots: c.slots, slotsFilled: c.slots_filled,
+    surveyResults: c.campaign_type === "Survey" ? surveyResults(c.type_config, surveyEv) : null,
     submissions: byStatus, totalSubmissions: Object.values(byStatus).reduce((a, b) => a + b, 0), approved,
     planTier: plan.tier, isPro: plan.isPro };
   if (!plan.isPro && req.user!.role !== "ADMIN")

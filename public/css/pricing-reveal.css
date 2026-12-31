@@ -196,4 +196,43 @@
   #pricing.pricing-outside *, #pricing.pricing-outside *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
 }
 
-
+/* ===== Button contrast final audit (brand-yellow-42) =====
+   Screenshot bug: a wide black pill still showed no word. Every text
+   button/link-button is now yellow background + black text with
+   !important so no earlier/later sheet, inline class combo, visited
+   link or nested span can turn the letter dark on black.
+   Remaining black icon-only chips keep yellow icons. */
+html body .btn,html body .btn.dark,html body a.btn,html body button.btn,
+html body .btn-primary,html body .btn-join,html body .btn-cta,html body .calc-cta,
+html body .cta-primary,html body .signup-btn,html body .auth-submit,
+html body .topup-submit,html body .wallet-add-btn,html body .msg-new-btn,
+html body .cm-btn,html body .composer-post,html body .people-search-btn,
+html body .dpick-foot-btn,html body .topup-preset.active,html body .readall,
+html body .pulse-links a,html body .links a,html body .file-drop-btn,
+html body input[type="submit"],html body input[type="button"]{
+  background:#FFC400!important;color:#111111!important;
+  border:1.5px solid #111111!important;text-decoration:none!important;
+  opacity:1!important;text-shadow:none!important}
+html body .btn *,html body a.btn *,html body button.btn *,
+html body .btn-primary *,html body .pulse-links a *,html body .links a *{
+  color:#111111!important;text-shadow:none!important}
+html body .btn svg,html body a.btn svg,html body button.btn svg,
+html body .btn-primary svg{stroke:#111111!important;color:#111111!important}
+html body .btn:hover,html body .btn.dark:hover,html body a.btn:hover,
+html body .btn-primary:hover,html body .btn-join:hover,html body .btn-cta:hover,
+html body .pulse-links a:hover,html body .links a:hover,
+html body .topup-submit:hover:not(:disabled),html body .dpick-foot-btn:hover{
+  background:#FFD23F!important;color:#111111!important;border-color:#111111!important}
+html body .btn:visited,html body a.btn:visited,html body .pulse-links a:visited,
+html body .links a:visited{color:#111111!important}
+html body .btn:disabled,html body button.btn:disabled,html body .btn[disabled]{
+  background:#FFE27A!important;color:#111111!important;opacity:.75!important}
+html body .btn.ghost,html body .btn-secondary,html body .btn2{
+  background:#FFFFFF!important;color:#111111!important;border:1.5px solid #111111!important}
+html body .btn.ghost:hover,html body .btn-secondary:hover,html body .btn2:hover{
+  background:#FFF6DB!important;color:#111111!important}
+html body .btn.soft{background:#FFF6DB!important;color:#111111!important;border:1.5px solid #B98A00!important}
+html body .btn.hero-ghost{background:#111111!important;color:#FFC400!important;border:1.5px solid #FFC400!important}
+html body .btn.hero-ghost *{color:#FFC400!important}
+html body .btn.hero-ghost:hover{background:#FFC400!important;color:#111111!important}
+html body .btn.hero-ghost:hover *{color:#111111!important}
