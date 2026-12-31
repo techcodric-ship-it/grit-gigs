@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-86: leaderboard gold"));
+const layer = css.slice(css.indexOf("brand-lime-87: leaderboard gold"));
 
-describe("brand-lime-86 leaderboard medals", () => {
-  it("cache-busts brand-lime-86", () => {
-    expect(html).toContain("brand-lime-86");
+describe("brand-lime-87 leaderboard medals", () => {
+  it("cache-busts brand-lime-87", () => {
+    expect(html).toContain("brand-lime-87");
     expect(html).not.toContain("brand-lime-80");
   });
 

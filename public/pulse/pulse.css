@@ -2540,7 +2540,7 @@ input[type="checkbox"]{accent-color:#111111}
 @media(max-width:520px){.pref-group-ico,.ntf-ico{width:42px;height:42px;flex-basis:42px}.pref-group-ico svg,.ntf-ico svg{width:21px;height:21px}}
 
 
-/* ===== Inter everywhere, long-name wrap (brand-lime-86) =====
+/* ===== Inter everywhere, long-name wrap (brand-lime-87) =====
    Display font is Inter 700/800 with tight tracking across headings,
    logo text, stats and profile names. */
 h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
@@ -2554,7 +2554,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
 @media(max-width:640px){.profile-name{font-size:23px}}
 
-/* ===== Join card spacing + premium avatar fallback (brand-lime-86) =====
+/* ===== Join card spacing + premium avatar fallback (brand-lime-87) =====
    Google/Log in buttons sit inside the Join card with clear breathing
    room on every side — never touching the card border. */
 .side-login{padding:18px;gap:11px;box-sizing:border-box}
@@ -2580,7 +2580,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 #topAvatar{color:#111111}
 
 
-/* ===== Google label definitive fit (brand-lime-86) =====
+/* ===== Google label definitive fit (brand-lime-87) =====
    Width math: 248 sidebar - 28 sidebar padding - 2 card border
    - 24 card padding = 194px button. Content: 12 button padding
    + 18 icon + 6 gap + ~126 label at 11.5px = ~162px < 194px. */
@@ -2601,7 +2601,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
     padding:0 8px;gap:6px;font-size:12.5px}
 }
 
-/* ===== Visible input borders (brand-lime-86) =====
+/* ===== Visible input borders (brand-lime-87) =====
    Auth Email/Password + every field: dark-gold border on warm bg,
    black border + lime ring on focus, readable placeholder. */
 .field input,.field textarea,.field select,
@@ -2630,7 +2630,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .field input:disabled,.field textarea:disabled,.field select:disabled{
   border-color:#616C3F;background:#EFF3E2;color:#3F3F3F}
 
-/* ===== Commission + Admin + badge audit (brand-lime-86) ===== */
+/* ===== Commission + Admin + badge audit (brand-lime-87) ===== */
 .wallet-fee-note{background:#F3F4F6;border:1.5px solid #111111;border-radius:14px;
   padding:12px 14px;color:#111111;font-weight:600;line-height:1.55;margin:14px 0}
 .tx-note{color:#3F3F3F;font-weight:600}
@@ -2665,7 +2665,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   font:700 14px Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:640px){.admin-panel{padding:16px}.admin-upi code{word-break:break-all}}
 
-/* ===== Wallet Add money (brand-lime-86) ===== */
+/* ===== Wallet Add money (brand-lime-87) ===== */
 .wallet-add-btn{background:#111111;color:#FFFFFF;border:1.5px solid #111111;font-weight:800}
 .wallet-add-btn:hover{background:#111111;color:#FFFFFF}
 .modal-topup{width:min(460px,100%)}
@@ -2684,7 +2684,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
 .topup-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:480px){.topup-presets{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== Custom calendar date picker (brand-lime-86) ===== */
+/* ===== Custom calendar date picker (brand-lime-87) ===== */
 .dpick{position:relative}
 .dpick-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:0 8px 0 16px;border:1.5px solid #525252;border-radius:14px;background:#FAFAFA;
@@ -2725,7 +2725,7 @@ h1,h2,h3,.logo,.page-head h1,.section-title,.modal-head h2,.profile-name,
   .dpick-day{min-height:44px}}
 
 
-/* ===== Fixed textarea boxes + counter (brand-lime-86) =====
+/* ===== Fixed textarea boxes + counter (brand-lime-87) =====
    No drag-resize handle anywhere in PULSE: composer, modal, share,
    campaign and message boxes keep a proper fixed height and scroll
    internally. The campaign counter sits inside bottom-right with
@@ -2761,7 +2761,7 @@ textarea{resize:none!important;box-sizing:border-box}
   .camp-objective textarea{height:142px;min-height:142px;max-height:142px;padding-bottom:42px}
 }
 
-/* ===== Primary buttons lime, black-button contrast audit (brand-lime-86) =====
+/* ===== Primary buttons lime, black-button contrast audit (brand-lime-87) =====
    Root cause: .btn.dark kept a black background while the later brand
    rule set .btn text to black, so its letter was black-on-black and
    invisible. Primary buttons are now lime with black text everywhere,
@@ -2801,14 +2801,14 @@ textarea{resize:none!important;box-sizing:border-box}
 .cat-chips button.active,.feed-tabs button.active,.sortbar button.active,
 .tabs button.active,.save-toggle.saved,.type-pill input:checked+span{
   background:#111111;color:#FFFFFF;border-color:#111111;line-height:1.25}
-/* ===== New black/lime favicon + apple touch icon (brand-lime-86) ===== */
+/* ===== New black/lime favicon + apple touch icon (brand-lime-87) ===== */
 
 .seo-links{display:flex;flex-wrap:wrap;gap:6px 12px;padding:14px 18px;font-size:12px}.seo-links a{color:#3f3f3f;text-decoration:none;font-weight:600}.seo-links a:hover{color:#111;text-decoration:underline}
 
-/* Withdraw minimum note (brand-lime-86) */
+/* Withdraw minimum note (brand-lime-87) */
 .wallet-min-note{background:#F3F4F6;border:1.5px solid #111111;color:#111111;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.45;margin:0 0 14px}
 
-/* ===== Notification type icons premium (brand-lime-86) ===== */
+/* ===== Notification type icons premium (brand-lime-87) ===== */
 .ntf-ico{border-radius:15px}
 .ntf-ico svg{width:23px;height:23px;margin:auto;display:block;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .ntf-follow{background:linear-gradient(145deg,#111,#111111);color:#FFFFFF;border-color:#111111}.ntf-follow svg{stroke:#111111}
@@ -2827,14 +2827,14 @@ textarea{resize:none!important;box-sizing:border-box}
 .ntf-account{background:linear-gradient(145deg,#111,#111111);color:#FFFFFF;border-color:#111111}.ntf-account svg{stroke:#111111}
 .ntf-system{background:#111;color:#FFFFFF;border-color:#111111}.ntf-system svg{stroke:#111111}
 
-/* ===== Live unread badges (brand-lime-86) ===== */
+/* ===== Live unread badges (brand-lime-87) ===== */
 .badge,.sidebar .nav-badge,.topactions .badge{background:#111111;color:#FFFFFF;border:1.5px solid #111111;font-weight:850}
 .sidebar .navitem.active .nav-badge{background:#111111;color:#FFFFFF;border-color:#111111}
 .bottom-ico{position:relative;display:grid;place-items:center;line-height:0}
 .bottom-ico .badge{position:absolute;top:-7px;right:-13px;min-width:18px;height:18px;padding:0 5px;font-size:10px}
 .bottomnav button{position:relative}
 
-/* ===== Preferences icon alignment + KYC (brand-lime-86) ===== */
+/* ===== Preferences icon alignment + KYC (brand-lime-87) ===== */
 .pref-group-head,.pref-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;column-gap:13px}
 .pref-group-head{grid-template-columns:46px minmax(0,1fr)}
 .pref-group-ico,.pref-ico{width:46px!important;height:46px!important;flex:0 0 46px!important;display:grid!important;place-items:center!important;padding:0!important;line-height:0!important;box-sizing:border-box}
@@ -2848,7 +2848,7 @@ textarea{resize:none!important;box-sizing:border-box}
 @media(max-width:520px){.pref-group-head,.pref-row{grid-template-columns:42px minmax(0,1fr) auto;column-gap:11px}.pref-group-head{grid-template-columns:42px minmax(0,1fr)}.pref-group-ico,.pref-ico{width:42px!important;height:42px!important;flex-basis:42px!important}.pref-group-ico svg,.pref-ico svg{width:20px!important;height:20px!important}.kyc-head{align-items:flex-start;flex-wrap:wrap}}
 
 /* ===== Premium design pass: admin-adjacent cards, KYC, preferences,
-   custom file dropzone (brand-lime-86) ===== */
+   custom file dropzone (brand-lime-87) ===== */
 .card{border-radius:22px}
 #set-account,#set-privacy,#set-notifications,.kyc-card{padding:24px;border:1.5px solid rgba(17,17,17,.14);
  background:linear-gradient(160deg,#fff 55%,#FAFAFA);box-shadow:0 14px 36px rgba(17,17,17,.07)}
@@ -2935,15 +2935,15 @@ textarea{resize:none!important;box-sizing:border-box}
 }
 @media(prefers-reduced-motion:reduce){.file-drop{transition:none}.file-drop.drag-over{transform:none}}
 
-/* ===== Withdraw reflect note (brand-lime-86) ===== */
+/* ===== Withdraw reflect note (brand-lime-87) ===== */
 .withdraw-reflect-note{display:flex;align-items:center;gap:7px;color:#111111!important;font-weight:700;line-height:1.45}
 .withdraw-reflect-note svg{width:16px;height:16px;flex:0 0 auto;stroke:#525252;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #withdrawCard .withdraw-reflect-note{margin:12px 2px 0;background:#F3F4F6;border:1.5px solid #111111;border-radius:12px;padding:10px 12px}
 
-/* PULSE white-logo pill (brand-lime-86) */
+/* PULSE white-logo pill (brand-lime-87) */
 .side-logo img,.mobile-logo .logo-img{background:#fff;border:1.5px solid #111;border-radius:999px;padding:5px 12px;box-sizing:border-box;box-shadow:0 4px 14px rgba(17,17,17,.10)}
 
-/* ---- Campaign types: simple professional type flow (brand-lime-86) ---- */
+/* ---- Campaign types: simple professional type flow (brand-lime-87) ---- */
 .type-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#111111;color:#FFFFFF;font-size:11.5px;font-weight:800;vertical-align:middle;white-space:nowrap}
 .type-badge svg{width:13px;height:13px}
 .type-brief{margin:12px 0;padding:14px 16px;border:1.5px solid #E5E7EB;border-radius:16px;background:linear-gradient(120deg,#FFFFFF 55%,#F3F4F6);display:grid;gap:6px}
@@ -2984,7 +2984,7 @@ textarea{resize:none!important;box-sizing:border-box}
  .cselect-menu{max-height:min(280px,60dvh)}
 }
 
-/* ===== Button contrast final audit (brand-lime-86) =====
+/* ===== Button contrast final audit (brand-lime-87) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now lime background + black text with
    !important so no earlier/later sheet, inline class combo, visited
@@ -3025,14 +3025,14 @@ html body .btn.hero-ghost *{color:#111111!important}
 html body .btn.hero-ghost:hover{background:#111111!important;color:#FFFFFF!important}
 html body .btn.hero-ghost:hover *{color:#111111!important}
 
-/* Topbar auth visibility (brand-lime-86): Google/Log in only logged out.
+/* Topbar auth visibility (brand-lime-87): Google/Log in only logged out.
    Root cause: a later .topactions .btn.top-google display:inline-flex!important
    beat the earlier [hidden] rule, so Google stayed visible when logged in. */
 html body .topactions #topGoogle[hidden],html body .topactions #topLogin[hidden],
 html body .topactions .btn.top-google[hidden],html body .topactions .btn.top-login[hidden],
 html body #topAvatar[hidden],html body #topChev[hidden]{display:none!important}
 
-/* Survey poll (brand-lime-86) */
+/* Survey poll (brand-lime-87) */
 .survey-poll{display:grid;gap:10px}
 .survey-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid #E5E7EB;border-radius:16px;background:#FFFFFF;font-weight:700;color:#111111;cursor:pointer}
 .survey-opt input{position:absolute;opacity:0;pointer-events:none}
@@ -3045,11 +3045,11 @@ html body #topAvatar[hidden],html body #topChev[hidden]{display:none!important}
 .survey-bar i{display:block;height:100%;border-radius:999px;background:#111111;border-right:2px solid #111111}
 @media(max-width:560px){.survey-bar-row{grid-template-columns:1fr 44px 28px}.survey-bar{grid-column:1/-1;order:4}}
 
-/* Dropdown portal anchor (brand-lime-86): portaled to body, fixed to anchor */
+/* Dropdown portal anchor (brand-lime-87): portaled to body, fixed to anchor */
 body>.cselect-menu,body>.dpick-pop{position:fixed!important;z-index:9999!important;transform:none!important;right:auto!important}
 body>.cselect-menu[hidden],body>.dpick-pop[hidden]{display:none!important}
 
-/* ===== Badge contrast final audit (brand-lime-86) =====
+/* ===== Badge contrast final audit (brand-lime-87) =====
    Screenshot bug: Free "Current plan" pill was a black bar with no word.
    Root cause: .plan-option span{color:#111111} (0,1,1) outranked
    .plan-current-tag{color:#111111} (0,1,0), so black text sat on the
@@ -3088,7 +3088,7 @@ html body .badge,html body .sidebar .nav-badge,html body .topactions .badge{
 html body .msg-badge{color:#FFFFFF!important}
 html body .tx-status{color:#404040!important}
 
-/* Field question builder (brand-lime-86): dynamic questions, 4 options each */
+/* Field question builder (brand-lime-87): dynamic questions, 4 options each */
 .fq-intro{margin:0 0 12px}
 .fq-list{display:grid;gap:14px}
 .fq-card{border:1.5px solid #111111;border-radius:18px;background:#F3F4F6;padding:16px;display:grid;gap:12px;box-shadow:0 10px 24px rgba(17,17,17,.06)}
@@ -3107,7 +3107,7 @@ html body .tx-status{color:#404040!important}
 .field-result-q .meta{margin:0 0 2px;color:#111111}
 @media(max-width:640px){.fq-options{grid-template-columns:1fr}.fq-card{padding:14px 12px}.fq-actions{align-items:flex-start;flex-direction:column;gap:8px}}
 
-/* ===== Leaderboard clean premium rows (brand-lime-86) =====
+/* ===== Leaderboard clean premium rows (brand-lime-87) =====
    Root cause of the mess: a later generic card rule repainted the
    dark rank-1 row with a light background while its name/chips stayed
    white (invisible), and CHAMPION/RUNNER-UP clipped inside the narrow
@@ -3197,7 +3197,7 @@ html body .plan-price small{font:700 15px Inter,sans-serif;letter-spacing:0;colo
 html body .plan-option.pro .plan-price{color:#111111!important}
 @media(max-width:560px){html body .plan-price{font-size:30px}}
 
-/* ===== Hub join requests + leaderboard rank-1 visibility (brand-lime-86) =====
+/* ===== Hub join requests + leaderboard rank-1 visibility (brand-lime-87) =====
    Rank-1 name/chips must stay black on the light card: pin with the
    highest specificity in the sheet and !important, medal never clips. */
 .hub-request-list{margin-bottom:18px}
@@ -3216,7 +3216,7 @@ html body .leaderboard-list .rank-medal{overflow:visible!important;white-space:n
 html body .leaderboard-list .rank-medal small{display:none!important}
 html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFFFF!important;white-space:nowrap;flex:none}
 
-/* Share inside PULSE Messages (brand-lime-86) */
+/* Share inside PULSE Messages (brand-lime-87) */
 .share-sheet .share-preview{display:flex;gap:12px;align-items:center;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:16px;padding:12px 14px;margin:4px 0 14px}
 .share-sheet .share-preview .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
 .share-sheet .share-preview strong{color:#111111;font-size:15px;line-height:1.3}
@@ -3243,18 +3243,18 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .post-flash{outline:3px solid #111111;outline-offset:3px;transition:outline-color .4s}
 @media (max-width:560px){.share-sheet .share-actions .btn{flex:1}.msg-post-card{max-width:100%}}
 
-/* GG ID chip (brand-lime-86) */
+/* GG ID chip (brand-lime-87) */
 .gg-id-chip{display:inline-flex;align-items:center;background:#111111;color:#FFFFFF;border:1.5px solid #111111;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;letter-spacing:.06em;white-space:nowrap;vertical-align:2px;cursor:pointer;font-family:inherit}.gg-id-chip:hover{background:#111111;color:#FFFFFF}.gg-id-chip:focus-visible{outline:3px solid #111111;outline-offset:2px}.sub-profile-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 8px}.sub-profile-wrap .sub-profile{margin:0}
 .profile-meta .gg-id-chip{color:#111111}
 
-/* Auto-linked URLs: lime highlight, black readable text (brand-lime-86) */
+/* Auto-linked URLs: lime highlight, black readable text (brand-lime-87) */
 .text-link{background:#111111;color:#FFFFFF!important;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;border-radius:4px;padding:0 3px;word-break:break-all}
 .text-link:hover{background:#111111;color:#FFFFFF!important}
 
 #toast.toast-error{background:#B91C1C;color:#FFFFFF;border:2px solid #111111}
 .ev-error{outline:2px solid #E5484D;outline-offset:3px;border-radius:16px}
 
-/* Submission contributor profile (brand-lime-86) */
+/* Submission contributor profile (brand-lime-87) */
 .sub-profile{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;margin:10px 0 8px;padding:8px 14px 8px 8px;border:1.5px solid #111111;border-radius:999px;background:#F3F4F6;color:#111111;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .sub-profile:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(17,17,17,.14)}
 .sub-profile:focus-visible{outline:3px solid #111111;outline-offset:2px}
@@ -3266,7 +3266,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .sub-meta{margin:4px 0 10px}
 @media(max-width:560px){.sub-profile{width:100%;border-radius:18px}.sub-profile-copy strong{white-space:normal}}
 
-/* My Missions card alignment (brand-lime-86) */
+/* My Missions card alignment (brand-lime-87) */
 .my-missions-list{display:grid;gap:14px}
 .my-mission-card{align-items:stretch;padding:20px 22px}
 .my-mission-body{display:grid;gap:10px;min-width:0;width:100%}
@@ -3286,7 +3286,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .my-mission-actions:empty{display:none}
 @media(max-width:560px){.my-mission-card{padding:16px}.my-mission-head{gap:10px}.my-mission-head h3{font-size:17px}.my-mission-actions .btn{flex:1}}
 
-/* Mission cards best design/alignment (brand-lime-86) */
+/* Mission cards best design/alignment (brand-lime-87) */
 .mission-card2{display:grid;grid-template-columns:64px minmax(0,1fr) 168px;gap:18px;align-items:start;padding:20px 22px}
 .mission-card2 .mission-thumb{width:64px;height:64px;border-radius:18px}
 .mission-body{display:grid;gap:6px;min-width:0}
@@ -3309,7 +3309,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .mission-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}
 .mission-actions .btn:only-child{grid-column:1/-1}}
 
-/* Evidence lightbox preview (brand-lime-86) */
+/* Evidence lightbox preview (brand-lime-87) */
 .ev-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
 .ev-file{display:flex;align-items:center;gap:12px;text-align:left;background:#F3F4F6;border:1px solid #9CA3AF;border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;color:#111111;transition:border-color .15s,background .15s}
 .ev-file:hover{background:#EDFFB3;border-color:#111111}
@@ -3335,7 +3335,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .ev-download{margin-inline:auto}
 @media(max-width:560px){.ev-files{grid-template-columns:1fr}.ev-lightbox-actions .btn{flex:1;justify-content:center}.ev-download{margin-inline:0}}
 
-/* brand-lime-86: custom confirm popup + campaign cover */
+/* brand-lime-87: custom confirm popup + campaign cover */
 .pulse-confirm-back{position:fixed;inset:0;z-index:9998;background:rgba(17,17,17,.58);backdrop-filter:blur(5px);display:grid;place-items:center;padding:18px}
 .pulse-confirm{background:#fff;width:min(420px,100%);border-radius:24px;padding:26px;text-align:center;box-shadow:0 28px 70px rgba(17,17,17,.30)}
 .pulse-confirm-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#111111;color:#FFFFFF;margin-bottom:12px}
@@ -3350,7 +3350,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .mission-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .mission-detail-cover{width:100%;max-height:240px;object-fit:cover;border-radius:18px;margin-bottom:16px;display:block}
 
-/* Campaign analytics mobile alignment (brand-lime-86) */
+/* Campaign analytics mobile alignment (brand-lime-87) */
 .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0!important}
 .analytics-stat{min-width:0;padding:14px}
 .analytics-stat span{display:block;overflow-wrap:anywhere}
@@ -3359,7 +3359,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .modal .survey-bar-row span:first-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){.analytics-grid{gap:10px}.analytics-stat{padding:12px}.analytics-stat strong{font-size:18px}}
 
-/* Premium campaign/report cards (brand-lime-86) */
+/* Premium campaign/report cards (brand-lime-87) */
 .camp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
 .camp-card{background:#fff;border:1.5px solid #111;border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 #111111;display:flex;flex-direction:column;min-width:0}
 .camp-cover{position:relative;height:150px;background:linear-gradient(135deg,#111 0%,#151D00 55%,#111111 140%);overflow:hidden}
@@ -3387,7 +3387,7 @@ html body .leaderboard-list .rank-title{background:#111111!important;color:#FFFF
 .biz-panel{border:1.5px solid #111!important;border-radius:20px!important;box-shadow:5px 5px 0 #EBFFB3}
 @media(max-width:560px){.camp-grid{grid-template-columns:minmax(0,1fr);padding:0 12px}.camp-card{box-shadow:4px 4px 0 #111111}.camp-cover{height:132px}.camp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.camp-actions .btn{flex-basis:calc(50% - 4px)}}
 
-/* Mobile 360-430 full alignment/overflow guard (brand-lime-86) */
+/* Mobile 360-430 full alignment/overflow guard (brand-lime-87) */
 html,body{overflow-x:clip}
 *,*::before,*::after{box-sizing:border-box}
 img,video,svg{max-width:100%}
@@ -3414,7 +3414,7 @@ table{display:block;overflow-x:auto}
 }
 @media(max-width:360px){.stats-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 10px}.camp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* brand-lime-86 live QA: <=1100 sidebar collapse, stat truncate, hub/search */
+/* brand-lime-87 live QA: <=1100 sidebar collapse, stat truncate, hub/search */
 @media(max-width:1100px) and (min-width:761px){
   .sidebar{width:82px!important;padding:20px 10px!important;overflow-x:hidden}
   .mainwrap{margin-left:82px!important}
@@ -3438,7 +3438,7 @@ table{display:block;overflow-x:auto}
 .post-highlight{outline:3px solid #111111;outline-offset:2px;transition:outline-color .3s}
 .live-group{padding:8px 12px 4px;font-size:11px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#64748B}
 
-/* ===== brand-lime-86: mobile premium + live QA ===== */
+/* ===== brand-lime-87: mobile premium + live QA ===== */
 /* Stat labels wrap, never truncate (desktop + mobile + dashboard/reports) */
 .stat-label,.stat strong,.stat-sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 .stat-top{padding-right:0!important;align-items:flex-start}
@@ -3505,7 +3505,7 @@ body.auth-pending #sideProfile .side-login{visibility:hidden!important}
   .stat{padding:12px!important}.stat strong{font-size:22px!important}
 }
 
-/* ===== brand-lime-86: live bug specificity lock ===== */
+/* ===== brand-lime-87: live bug specificity lock ===== */
 html body #app .card,html body #app .post,html body #app .row-card,html body #app .stat,html body #app .mini-card,html body #app .profile-card,html body #app .composer,html body #rightRail section{animation:none!important;opacity:1!important;transform:none}
 html body #app .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body #app .stat{min-width:0!important;overflow:visible!important}
@@ -3520,7 +3520,7 @@ html body #app .comm-banner .chip{background:#F3F4F6!important;color:#111111!imp
 html body #app .camp-stat span,html body #app .camp-stat strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
 @media(max-width:760px){html body #app .comm-banner{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important}html body #app .comm-banner .stack{grid-column:1/-1!important}}
 
-/* ===== brand-lime-86 mobile premium: every tab ===== */
+/* ===== brand-lime-87 mobile premium: every tab ===== */
 @media(max-width:760px){
  html body{background:#FAFAFA!important}
  html body .topbar{padding:10px 14px!important;box-shadow:0 8px 28px rgba(17,17,17,.07)}
@@ -3555,7 +3555,7 @@ html body #app .camp-stat span,html body #app .camp-stat strong{white-space:norm
 }
 @media(max-width:380px){html body .shell{padding-left:10px!important;padding-right:10px!important}html body .hero-slide{padding:20px 16px 44px!important}html body #app .stat{padding:13px!important}}
 
-/* ===== brand-lime-86: mobile Business nav + profile menu ===== */
+/* ===== brand-lime-87: mobile Business nav + profile menu ===== */
 .profile-business-menu{margin:14px 0;padding:18px}
 .profile-business-head{display:flex;align-items:center;gap:14px}
 .profile-business-head h3{margin:0 0 4px;font-size:20px}
@@ -3631,7 +3631,7 @@ html body #app .analytics-stat strong{font-size:19px!important}
 .identity-skel{display:block;width:100%;height:100%;min-width:20px;min-height:20px;border-radius:50%;background:#F3F4F6;border:1.5px solid #111111}
 .side-profile.identity-loading{cursor:default}
 
-/* ===== brand-lime-86: stat/sidebar/fade final lock ===== */
+/* ===== brand-lime-87: stat/sidebar/fade final lock ===== */
 /* Desktop stats: one compact row of 4, never oversized 2x2 blocks. */
 @media(min-width:1101px){
   html body #app .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
@@ -3661,7 +3661,7 @@ html body #app .hero-carousel,html body #app .page-head,html body #app .section-
 html body #app .feed-tabs,html body #app .tabs,html body #rightRail section,html body #rightRail .profile-card,
 html body #rightRail .mini-card{animation:none!important;opacity:1!important}
 
-/* ===== brand-lime-86: saved state is unmistakably lime ===== */
+/* ===== brand-lime-87: saved state is unmistakably lime ===== */
 html body #app .post-actions .act.saved,
 html body #app .save-toggle.saved{
   background:#111111!important;color:#FFFFFF!important;
@@ -3676,7 +3676,7 @@ html body #app .save-toggle.saved svg{
 html body #app .menu button.saved{background:#111111!important;color:#FFFFFF!important;font-weight:800}
 html body #app .menu button.saved svg{fill:#111111!important;stroke:#111111!important}
 
-/* ===== brand-lime-86: money/hub/sidebar/stat/fade lock ===== */
+/* ===== brand-lime-87: money/hub/sidebar/stat/fade lock ===== */
 /* Sidebar: profile is in normal flow (never sticky over Settings/nav);
    the whole column scrolls and every item stays reachable. */
 @media(min-width:761px){
@@ -3713,7 +3713,7 @@ html body #app .pl-dots i{animation:plDot 1.2s ease-in-out infinite!important}
 html body #app .sk-line,html body #app .sk-avatar,html body #app .sk-cover,html body #app .sk-media,
 html body #app .sk-pill,html body #app .sk-stat,html body #app .sk-statcard{animation:skShimmer 1.35s linear infinite!important}
 
-/* ===== brand-lime-86: hub buttons, sidebar submenu, reload flash ===== */
+/* ===== brand-lime-87: hub buttons, sidebar submenu, reload flash ===== */
 /* Hub banner actions: one wrapping row, never a narrow stacked column. */
 html body #app .comm-banner .hub-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;flex:none!important;max-width:100%}
 html body #app .comm-banner .hub-actions .btn{width:auto!important;flex:0 1 auto!important;white-space:nowrap}
@@ -3742,7 +3742,7 @@ body.auth-pending .topactions #topAvatar,body.auth-pending .topactions #topChev{
   html body .sidebar .biz-subitem svg{width:19px!important;height:19px!important}
 }
 
-/* brand-lime-86 business/earn fixes */
+/* brand-lime-87 business/earn fixes */
 html body #app .biz-sub{grid-template-columns:1fr!important}
 html body .biz-subitem{min-width:0;white-space:normal;overflow-wrap:anywhere}
 html body .cat-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -3761,7 +3761,7 @@ body.auth-pending .topbar .top-actions,body.auth-pending #topAvatar,body.auth-pe
 .msg-ticks{opacity:.75}.msg-ticks.read{color:#111111;opacity:1}
 .msg-seen{display:block;text-align:right;font-size:11px;font-weight:600;color:#64748B;margin-top:3px}
 
-/* brand-lime-86 final sidebar lock: single column, no wrap/clip */
+/* brand-lime-87 final sidebar lock: single column, no wrap/clip */
 @media(min-width:1101px){
  html body .sidebar .biz-sub{display:grid!important;grid-template-columns:1fr!important;gap:2px!important;margin:4px 0 8px 10px!important;padding-left:10px!important}
  html body .sidebar .biz-subitem{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;min-height:36px!important}
@@ -3790,7 +3790,7 @@ body.auth-pending .topbar .top-actions,body.auth-pending #topAvatar,body.auth-pe
  html body #app .team-row .row-actions .btn{flex:1}
 }
 
-/* ===== Leaderboard rail rank + profile photo (brand-lime-86) =====
+/* ===== Leaderboard rail rank + profile photo (brand-lime-87) =====
    Root causes: backend sends profile photo as `avatar`, rail read only
    `avatar_url` (initial letter always); generic `.suggest span` display:block
    beat `.rail-rank-num` display:grid, so numbers sat top-left and clipped.
@@ -3805,7 +3805,7 @@ html body .avatar{position:relative}
 html body .avatar .avatar-initial{display:grid;place-items:center;width:100%;height:100%;line-height:1}
 html body .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 
-/* ===== Electric lime rebrand contrast (brand-lime-86) =====
+/* ===== Electric lime rebrand contrast (brand-lime-87) =====
    #111111 carries black text only (15.7:1); white on lime is 1.2:1. */
 html body ::selection{background:#111111;color:#FFFFFF}
 html body .badge,html body .bubble.mine,html body .sidebar .navitem.active,
@@ -3823,7 +3823,7 @@ html body .shield-badge,html body .cm-icon,html body .msg-send,html body .rank-t
 html body .your-pos-badge{background:linear-gradient(145deg,#111111,#404040)!important;color:#FFFFFF!important}
 html body .comment-like.liked{color:#404040}
 
-/* ===== brand-lime-86: electric lime ONLY where it earns attention =====
+/* ===== brand-lime-87: electric lime ONLY where it earns attention =====
    Lime (#BFFF00) is reserved for: hero card, active tab/nav switch, logo,
    like/upvote, and the primary CTAs (Create, View Profile, Post, Add money,
    Withdraw (UPI), Earn more, Join, Create hub, Post question, Browse paid
@@ -3900,7 +3900,7 @@ html body .composer-post:hover,html body .wallet-add-btn:hover,
 html body .wallet-withdraw-btn:hover,html body .wallet-earn-btn:hover,
 html body [data-create-community]:hover,html body [data-upgrade]:hover,
 html body [data-subscription="pro"]:hover{filter:brightness(.96)}
-/* brand-lime-86 neutral button/badge contrast (generic buttons are black/white) */
+/* brand-lime-87 neutral button/badge contrast (generic buttons are black/white) */
 html body .btn,html body .btn.dark,html body a.btn,html body button.btn{background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
 html body .btn *,html body a.btn *,html body button.btn *{color:inherit!important}
 html body .btn:hover,html body .btn.dark:hover{background:#262626!important;color:#FFFFFF!important}
@@ -3918,7 +3918,7 @@ html body .cselect-opt.selected{background:#F5F5F5!important;color:#111111!impor
 html body .cselect.open .cselect-btn{border-color:#111111!important;box-shadow:0 0 0 3px #E5E5E5!important}
 html body .plan-option.current{border-color:#111111!important;box-shadow:0 0 0 3px #E5E5E5!important}
 html body .profile-tabs button.active{color:#111111!important;box-shadow:inset 0 -3px #BFFF00!important}
-/* brand-lime-86 CTA lime re-asserted above neutral .btn */
+/* brand-lime-87 CTA lime re-asserted above neutral .btn */
 html body button.top-create,html body .bottomnav button[data-create-menu],
 html body .bottomnav button[data-go="create"],
 html body button.pc-btn[data-go="profile"],html body button.composer-post,
@@ -3933,7 +3933,7 @@ html body #app .hero-btns button.btn{
   background:#BFFF00!important;color:#111111!important;border-color:#BFFF00!important}
 html body #app .hero-btns button.btn.hero-ghost{background:transparent!important;color:#BFFF00!important;border:1.5px solid #BFFF00!important}
 
-/* ===== brand-lime-86: no black-on-black letters anywhere =====
+/* ===== brand-lime-87: no black-on-black letters anywhere =====
    Root cause: selective-lime pass turned lime backgrounds black while the
    black text stayed, so labels/icons vanished (mission reward, GG ID chip,
    rank chips, icon chips, admin chips, date picker, saved, reactions...).
@@ -3985,7 +3985,7 @@ html body .dpick-foot-btn:hover,html body .topup-submit:hover:not(:disabled),
 html body .msg-save-btn:hover,html body .file-drop-btn:hover{
   background:#262626!important;color:#FFFFFF!important}
 
-/* ===== brand-lime-86: premium campaign cards =====
+/* ===== brand-lime-87: premium campaign cards =====
    Screenshot faults: huge empty black cover with invisible black icon,
    hard offset shadow, stat labels wrapping mid-word ("Submission s"),
    uneven action buttons, cards of unequal rhythm. Fix: shorter cover
@@ -4036,7 +4036,7 @@ html body .camp-actions .btn:only-child{grid-column:1/-1}
   html body .camp-stat strong{font-size:15px}
 }
 
-/* ===== brand-lime-86: profile-card GritScore shield visible =====
+/* ===== brand-lime-87: profile-card GritScore shield visible =====
    Screenshot fault: black shield box with no icon. Root cause: the old
    icon-contrast layer set .shield-badge svg black stroke
    on the black badge); later layers only re-asserted color, never stroke.
@@ -4052,7 +4052,7 @@ html body .check-row input:checked+.check-box svg,
 html body .pref-row:has(input:checked) .pref-ico svg,
 html body .rank-top-1 .rank-building-chip svg{stroke:currentColor}
 
-/* ===== brand-lime-86: leaderboard gold / silver / bronze trophies =====
+/* ===== brand-lime-87: leaderboard gold / silver / bronze trophies =====
    Rank 1 gold, rank 2 silver, rank 3 bronze — trophy icon + number in
    both the right-rail leaderboard and the full leaderboard rows. */
 html body .rank-medal-1{background:linear-gradient(145deg,#FFE873,#F5C518 55%,#D99A00)!important;border:2px solid #B8860B!important;color:#3D2E00!important;box-shadow:0 12px 26px rgba(217,154,0,.35),inset 0 1px 0 rgba(255,255,255,.8)!important}
@@ -4076,7 +4076,7 @@ html body #rightRail .rail-rank-1{background:linear-gradient(145deg,#FFE873,#F5C
 html body #rightRail .rail-rank-2{background:linear-gradient(145deg,#FFFFFF,#DDE3EA 55%,#AEB8C4)!important;color:#262626!important;border:1.5px solid #8A95A5;box-shadow:0 8px 18px rgba(120,135,155,.30)}
 html body #rightRail .rail-rank-3{background:linear-gradient(145deg,#F2C49B,#CD7F32 58%,#9C5A24)!important;color:#FFF7ED!important;border:1.5px solid #8C5A2B;box-shadow:0 8px 18px rgba(156,90,36,.34)}
 
-/* ===== brand-lime-86: saved bookmark symbol only black =====
+/* ===== brand-lime-87: saved bookmark symbol only black =====
    Saved state: neutral button + neutral "Saved" text; only the bookmark
    symbol turns solid black. No lime/black pill behind it. */
 html body #app .post-actions .act.saved,
@@ -4112,7 +4112,7 @@ html body #app .msg-online-dot{background:#22C55E!important}
 html body #app .msg-offline-dot{background:#A3A3A3!important}
 html body #app .avatar:has(img){background:#F3F4F6!important}
 
-/* ===== brand-lime-86: leaderboard avatars have no corner circle =====
+/* ===== brand-lime-87: leaderboard avatars have no corner circle =====
    The black circle was the old top-3 avatar badge. Rank is already shown
    by the gold/silver/bronze medal, so leaderboard and right-rail avatars
    stay clean. Presence dots belong to Messages only (.msg-av-wrap). */
@@ -4125,7 +4125,7 @@ html body .leaderboard-list .msg-offline-dot,
 html body #rightRail .msg-online-dot,
 html body #rightRail .msg-offline-dot{display:none!important}
 
-/* ===== brand-lime-86: text link hover never goes white/invisible =====
+/* ===== brand-lime-87: text link hover never goes white/invisible =====
    Root cause: the old .text-link:hover rule set white text, and the later
    neutral layer forced a light grey background, so on hover the link
    turned white-on-light and vanished. Hover/focus/visited now always
@@ -4137,3 +4137,70 @@ html body .post-body a:not(.btn):hover,html body .post-body a:not(.btn):focus-vi
   text-decoration:underline!important;text-decoration-thickness:2px!important;
   text-underline-offset:2px!important;opacity:1!important}
 html body .text-link:visited{color:#111111!important}
+
+/* ===== brand-lime-87: Messages icons never hide in black circles =====
+   Screenshot fault: message-actions circles, own reaction pills and the
+   composer send button rendered as solid black shapes with invisible
+   icons. Root cause: older icon layers forced black SVG strokes (and the
+   own-reaction layer forced black icon/count) onto black backgrounds.
+   Fix: actions = white circle/black dots, send/attach = black circle/
+   white icon, own reaction = black pill/white icon+count, menu rows and
+   reaction choices keep readable black-on-light / white-on-black states. */
+html body #app .msg-actions-btn{
+  background:#FFFFFF!important;color:#111111!important;
+  border:1px solid #E5E5E5!important;box-shadow:0 4px 14px rgba(17,17,17,.12)!important}
+html body #app .msg-actions-btn svg,
+html body #app .msg-actions-btn svg path{
+  color:#111111!important;stroke:#111111!important;fill:none!important}
+html body #app .msg-actions-btn:hover,
+html body #app .msg-actions-btn:focus-visible{
+  background:#111111!important;color:#FFFFFF!important;border-color:#111111!important;opacity:1!important}
+html body #app .msg-actions-btn:hover svg,
+html body #app .msg-actions-btn:hover svg path,
+html body #app .msg-actions-btn:focus-visible svg,
+html body #app .msg-actions-btn:focus-visible svg path{
+  color:#FFFFFF!important;stroke:#FFFFFF!important;fill:none!important}
+html body #app .msg-send,
+html body #app .msg-attach-btn{
+  background:#111111!important;color:#FFFFFF!important;border:1px solid #111111!important}
+html body #app .msg-send svg,html body #app .msg-send svg path,
+html body #app .msg-attach-btn svg,html body #app .msg-attach-btn svg path{
+  color:#FFFFFF!important;stroke:#FFFFFF!important;fill:none!important}
+html body #app .msg-send:hover,html body #app .msg-attach-btn:hover{
+  background:#262626!important;color:#FFFFFF!important}
+html body #app .msg-reaction-chip{
+  background:#F5F5F5!important;color:#111111!important;border:1.5px solid #E5E5E5!important}
+html body #app .msg-reaction-chip svg,
+html body #app .msg-reaction-chip svg path{
+  color:#111111!important;stroke:#111111!important;fill:#111111!important;fill-opacity:.18!important}
+html body #app .msg-reaction-chip b{color:#111111!important}
+html body #app .msg-reaction-chip.mine{
+  background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
+html body #app .msg-reaction-chip.mine svg,
+html body #app .msg-reaction-chip.mine svg path{
+  color:#FFFFFF!important;stroke:#FFFFFF!important;fill:#FFFFFF!important;fill-opacity:.35!important}
+html body #app .msg-reaction-chip.mine b{color:#FFFFFF!important}
+html body .msg-menu{background:#FFFFFF!important;color:#111111!important;border:1px solid #E5E5E5!important}
+html body .msg-menu>button{color:#111111!important;background:transparent!important}
+html body .msg-menu>button svg,html body .msg-menu>button svg path{
+  color:#404040!important;stroke:#404040!important;fill:none!important}
+html body .msg-menu>button:hover,html body .msg-menu>button:focus-visible{
+  background:#F5F5F5!important;color:#111111!important}
+html body .msg-reaction-btn{
+  background:#F5F5F5!important;color:#111111!important;border:1.5px solid #E5E5E5!important}
+html body .msg-reaction-btn svg,html body .msg-reaction-btn svg path{
+  color:#111111!important;stroke:#111111!important;fill:#111111!important;fill-opacity:.18!important}
+html body .msg-reaction-btn span{color:#111111!important}
+html body .msg-reaction-btn:hover,html body .msg-reaction-btn:focus-visible{
+  background:#E5E5E5!important;color:#111111!important;border-color:#111111!important}
+html body .msg-reaction-btn.mine{
+  background:#111111!important;color:#FFFFFF!important;border-color:#111111!important}
+html body .msg-reaction-btn.mine svg,html body .msg-reaction-btn.mine svg path{
+  color:#FFFFFF!important;stroke:#FFFFFF!important;fill:#FFFFFF!important;fill-opacity:.35!important}
+html body .msg-reaction-btn.mine span{color:#FFFFFF!important}
+html body #app .msg-row.mine .msg-bubble p,
+html body #app .msg-row.mine .msg-time,
+html body #app .msg-row.mine .msg-ticks{color:#FFFFFF!important}
+html body #app .msg-row.mine .msg-ticks svg,
+html body #app .msg-row.mine .msg-ticks svg path{
+  color:#FFFFFF!important;stroke:#FFFFFF!important;fill:none!important}
