@@ -49,6 +49,7 @@ const purposeToken = (purpose: TokenPurpose): string => `${purpose}:${uuidv4()}`
 const hasPurpose = (token: unknown, purpose: TokenPurpose): token is string =>
   typeof token === "string" && token.startsWith(`${purpose}:`);
 const newOtp = (): string => String(crypto.randomInt(100000, 1000000));
+const otpAttempts = new Map<string, number>();
 
 router.post("/auth/register", registerLimiter, async (req, res): Promise<void> => {
   const { firstName, lastName, email, password, phone } = req.body;
@@ -175,9 +176,18 @@ router.post("/auth/verify-signup", verifyOtpLimiter, async (req, res): Promise<v
   }
 
   if (!reset.otp || reset.otp !== String(otp)) {
+    const tries = (otpAttempts.get(reset.id) ?? 0) + 1;
+    otpAttempts.set(reset.id, tries);
+    if (tries >= 5) {
+      otpAttempts.delete(reset.id);
+      await db.update(passwordResetsTable).set({ used: true }).where(eq(passwordResetsTable.id, reset.id));
+      res.status(429).json({ success: false, message: "Too many wrong codes. Request a new code." });
+      return;
+    }
     res.status(400).json({ success: false, message: "Invalid OTP. Please try again." });
     return;
   }
+  otpAttempts.delete(reset.id);
 
   await db.update(usersTable).set({ emailVerified: true }).where(eq(usersTable.id, reset.userId));
   await db.update(passwordResetsTable).set({ used: true }).where(eq(passwordResetsTable.id, reset.id));
@@ -210,7 +220,7 @@ router.post("/auth/verify-signup", verifyOtpLimiter, async (req, res): Promise<v
 
 router.post("/auth/resend-otp", otpLimiter, async (req, res): Promise<void> => {
   const { email } = req.body;
-  if (!email) { res.status(400).json({ success: false, message: "Email required" }); return; }
+  if (typeof email !== "string" || !email) { res.status(400).json({ success: false, message: "Email required" }); return; }
   const [user] = await db.select({ id: usersTable.id, emailVerified: usersTable.emailVerified }).from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
   if (!user) { res.status(404).json({ success: false, message: "No account found with this email" }); return; }
   if (user.emailVerified) { res.json({ success: true, message: "Email is already verified. You can log in." }); return; }
@@ -446,13 +456,14 @@ router.put("/auth/change-password", authenticate, async (req, res): Promise<void
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
   await db.update(usersTable).set({ passwordHash }).where(eq(usersTable.id, req.user!.id));
+  await deleteAllRefreshTokens(req.user!.id);
 
-  res.json({ success: true, message: "Password changed successfully" });
+  res.json({ success: true, message: "Password changed successfully. Please log in again." });
 });
 
 // ── Supabase Auth (Google login / Phone OTP) ──────────────────────────────
 
-router.post("/auth/supabase", async (req, res): Promise<void> => {
+router.post("/auth/supabase", loginLimiter, async (req, res): Promise<void> => {
   const { accessToken } = req.body;
   if (!accessToken) {
     res.status(400).json({ success: false, message: "Supabase access token required" });
@@ -466,6 +477,14 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
   }
 
   let email = supabaseUser.email;
+  if (email && !supabaseUser.emailConfirmed) {
+    res.status(403).json({ success: false, message: "Please confirm your email first, then log in." });
+    return;
+  }
+  if (!email && supabaseUser.phone && !supabaseUser.phoneConfirmed) {
+    res.status(403).json({ success: false, message: "Please confirm your phone first, then log in." });
+    return;
+  }
 
   if (!email) {
     // Try to find user by phone
@@ -476,6 +495,7 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
         .where(eq(usersTable.phone, supabaseUser.phone));
 
       if (existing) {
+        if (existing.isActive === false) { res.status(403).json({ success: false, message: "Account has been deactivated" }); return; }
         await recordLogin(req, existing.id, "phone");
         const accessToken2 = generateAccessToken(existing.id);
         const refreshToken2 = await generateRefreshToken(existing.id);
@@ -553,6 +573,7 @@ router.post("/auth/supabase", async (req, res): Promise<void> => {
     }
   }
 
+  if (user.isActive === false) { res.status(403).json({ success: false, message: "Account has been deactivated" }); return; }
   await recordLogin(req, user.id, "supabase");
 
   const accessToken2 = generateAccessToken(user.id);
@@ -798,6 +819,7 @@ router.get("/auth/google/callback", async (req, res): Promise<void> => {
     }
 
     const payload = await verifyResp.json() as {
+      email_verified?: string | boolean;
       email?: string;
       name?: string;
       picture?: string;
@@ -809,6 +831,10 @@ router.get("/auth/google/callback", async (req, res): Promise<void> => {
       return;
     }
 
+    if (payload.email_verified !== true && payload.email_verified !== "true") {
+      res.status(401).send(googleCallbackHtml(null, "Google email is not verified"));
+      return;
+    }
     if (!payload.email) {
       res.status(400).send(googleCallbackHtml(null, "Google account has no email"));
       return;
@@ -889,6 +915,7 @@ router.post("/auth/send-verification", authenticate, async (req, res): Promise<v
 
 // Test email — returns exact Resend API response
 router.post("/auth/test-email", authenticate, async (req, res): Promise<void> => {
+  if (req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Admin only" }); return; }
   const user = req.user!;
   const otp = newOtp();
   const result = await sendOtpEmail(user.email, otp);
@@ -930,7 +957,7 @@ router.post("/auth/verify-email", async (req, res): Promise<void> => {
 
 // ── Phone OTP via Supabase ────────────────────────────────────────────────
 
-router.post("/auth/phone/send-otp", async (req, res): Promise<void> => {
+router.post("/auth/phone/send-otp", otpLimiter, async (req, res): Promise<void> => {
   const { phone } = req.body;
   if (!phone) {
     res.status(400).json({ success: false, message: "Phone number required" });
@@ -952,7 +979,7 @@ router.post("/auth/phone/send-otp", async (req, res): Promise<void> => {
   res.json({ success: true, message: "OTP sent to phone" });
 });
 
-router.post("/auth/phone/verify", async (req, res): Promise<void> => {
+router.post("/auth/phone/verify", verifyOtpLimiter, async (req, res): Promise<void> => {
   const { phone, otp } = req.body;
   if (!phone || !otp) {
     res.status(400).json({ success: false, message: "Phone and OTP required" });
@@ -1000,6 +1027,7 @@ router.post("/auth/phone/verify", async (req, res): Promise<void> => {
       linkUrl: "/dashboard",
     });
   } else {
+    if (user.isActive === false) { res.status(403).json({ success: false, message: "Account has been deactivated" }); return; }
     await db.update(usersTable).set({ phoneVerified: true }).where(eq(usersTable.id, user.id));
   }
 

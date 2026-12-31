@@ -22,6 +22,8 @@ export async function verifySupabaseToken(accessToken: string): Promise<{
   email: string | null;
   phone: string | null;
   user_metadata: Record<string, any> | null;
+  emailConfirmed: boolean;
+  phoneConfirmed: boolean;
 } | null> {
   if (!supabase) return null;
 
@@ -37,6 +39,8 @@ export async function verifySupabaseToken(accessToken: string): Promise<{
       email: data.user.email ?? null,
       phone: data.user.phone ?? null,
       user_metadata: data.user.user_metadata ?? null,
+      emailConfirmed: !!data.user.email_confirmed_at,
+      phoneConfirmed: !!data.user.phone_confirmed_at,
     };
   } catch (err) {
     logger.error({ err }, "Supabase token verification error");

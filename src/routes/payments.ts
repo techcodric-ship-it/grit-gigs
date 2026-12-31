@@ -69,7 +69,7 @@ router.post("/payments/webhook", async (req: Request, res: Response): Promise<vo
           gatewayTxnId: payoutId || withdrawal.gatewayTxnId,
           processedAt: status === "processed" ? new Date() : withdrawal.processedAt,
         })
-        .where(eq(withdrawalRequestsTable.id, withdrawal.id));
+        .where(and(eq(withdrawalRequestsTable.id, withdrawal.id), inArray(withdrawalRequestsTable.status, ["PENDING", "PROCESSING"])));
     } else if (event === "payout.reversed" || event === "payout.failed") {
       // Idempotency: only process if withdrawal hasn't already been marked FAILED
       const updResult = await db
@@ -174,6 +174,14 @@ router.post("/payments/webhook", async (req: Request, res: Response): Promise<vo
       return;
     }
 
+    if (pending.type !== "CREDIT_PURCHASE") {
+      res.status(200).json({ success: true, message: "Non-wallet order ignored" });
+      return;
+    }
+    if (Number(amountPaise) !== Math.round(Number(pending.amount) * 100)) {
+      res.status(200).json({ success: true, message: "Amount mismatch" });
+      return;
+    }
     if (pending.status === "COMPLETED") {
       res.status(200).json({ success: true, message: "Already processed" });
       return;

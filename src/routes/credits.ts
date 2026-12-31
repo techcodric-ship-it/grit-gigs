@@ -17,8 +17,8 @@ const router: IRouter = Router();
 
 router.post("/credits/create-order", authenticate, async (req: Request, res: Response): Promise<void> => {
   const { amount } = req.body;
-  if (!amount || Number(amount) < 1) {
-    res.status(400).json({ success: false, message: "Invalid amount. Minimum ₹1." });
+  if (!Number.isInteger(Number(amount)) || Number(amount) < 1 || Number(amount) > 100000) {
+    res.status(400).json({ success: false, message: "Invalid amount. Whole rupees, ₹1 to ₹1,00,000." });
     return;
   }
   if (!razorpayConfigured()) {
@@ -38,7 +38,7 @@ router.post("/credits/create-order", authenticate, async (req: Request, res: Res
       });
       return;
     }
-  } catch { /* fall through on plan lookup failure */ }
+  } catch { res.status(503).json({ success: false, message: "Could not verify wallet limit. Try again." }); return; }
 
   try {
     const auth = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString("base64");
@@ -53,7 +53,7 @@ router.post("/credits/create-order", authenticate, async (req: Request, res: Res
     });
     if (!rzResp.ok) {
       const errBody = await rzResp.text();
-      res.status(502).json({ success: false, message: `Razorpay error: ${errBody}` });
+      res.status(502).json({ success: false, message: "Razorpay order failed. Try again." });
       return;
     }
     const order = await rzResp.json() as { id: string };
@@ -209,11 +209,11 @@ router.post("/credits/verify-payment", authenticate, async (req: Request, res: R
 router.get("/credits/check-order/:orderId", authenticate, async (req: Request, res: Response): Promise<void> => {
   const orderId = req.params.orderId as string;
   const [txn] = await db
-    .select({ id: transactionsTable.id, status: transactionsTable.status, amount: transactionsTable.amount, gatewayTxnId: transactionsTable.gatewayTxnId, gatewayOrderId: transactionsTable.gatewayOrderId, userId: transactionsTable.userId })
+    .select({ id: transactionsTable.id, type: transactionsTable.type, status: transactionsTable.status, amount: transactionsTable.amount, gatewayTxnId: transactionsTable.gatewayTxnId, gatewayOrderId: transactionsTable.gatewayOrderId, userId: transactionsTable.userId })
     .from(transactionsTable)
     .where(or(eq(transactionsTable.gatewayOrderId, orderId), eq(transactionsTable.gatewayTxnId, orderId)))
     .limit(1);
-  if (!txn || txn.userId !== req.user!.id) {
+  if (!txn || txn.userId !== req.user!.id || txn.type !== "CREDIT_PURCHASE") {
     res.json({ success: true, data: { status: "PENDING" } });
     return;
   }
@@ -229,8 +229,8 @@ router.get("/credits/check-order/:orderId", authenticate, async (req: Request, r
         headers: { Authorization: "Basic " + auth },
       });
       if (rzResp.ok) {
-        const rzData = await rzResp.json() as { items?: { status: string; id: string }[] };
-        const captured = (rzData.items || []).find((p: { status: string }) => p.status === "captured");
+        const rzData = await rzResp.json() as { items?: { status: string; id: string; amount: number }[] };
+        const captured = (rzData.items || []).find((p) => p.status === "captured" && p.amount === Math.round(Number(txn.amount) * 100));
         if (captured) {
           await db.transaction(async (tx) => {
             const claim = await tx
@@ -370,6 +370,7 @@ router.post("/credits/check-pending", authenticate, async (req: Request, res: Re
 
 // Diagnostic: check Razorpay account status
 router.get("/credits/diagnose", authenticate, async (req: Request, res: Response): Promise<void> => {
+  if (req.user!.role !== "ADMIN") { res.status(403).json({ success: false, message: "Admin only" }); return; }
   if (!razorpayConfigured()) {
     res.json({ success: false, message: "Payment gateway not configured" });
     return;
@@ -404,12 +405,7 @@ router.get("/credits/diagnose", authenticate, async (req: Request, res: Response
         }
       }
     }
-    // Try to get account info
-    const acResp = await fetch("https://api.razorpay.com/v1/orders?limit=3", {
-      headers: { Authorization: "Basic " + auth },
-    });
-    const recentOrders = acResp.ok ? await acResp.json() : null;
-    res.json({ success: true, data: { failureReason, recentOrders } });
+    res.json({ success: true, data: { failureReason } });
   } catch (e: any) {
     res.json({ success: false, message: "Could not check payout status. Please try again." });
   }
