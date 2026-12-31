@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-54): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-55): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -203,7 +203,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-54" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-55" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -231,7 +231,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-54" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -365,7 +365,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-54" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-55" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -637,7 +637,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-54): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-55): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -796,7 +796,7 @@ function viewCreate(){
 /* ---------- Missions, earn, wallet, score ---------- */
 const CAMPAIGN_TYPE_META={
  "Online":{icon:"compass",short:"Online",hint:"Check a website/link and submit link or screenshot"},
- "Field (On-site)":{icon:"pin",short:"Field",hint:"Visit a place, submit photo + price"},
+ "Field (On-site)":{icon:"pin",short:"Field",hint:"Visit a place, submit photo + what you observed"},
  "Survey":{icon:"poll",short:"Survey",hint:"Answer each poll question, add a note if you want"},
  "App Testing":{icon:"zap",short:"App Testing",hint:"Test an app, submit device + feedback + screenshot"}};
 function missionType(m){const t=m?.campaign_type||m?.type||m?.evidence?.type||"Online";return CAMPAIGN_TYPE_META[t]?t:"Online"}
@@ -826,10 +826,16 @@ function normMission(m){
 function missionCard(raw){
   const m=raw.business!==undefined&&raw.desc!==undefined?raw:normMission(raw);
   const saved=isMissionSaved(m);
-  return `<div class="row-card mission"><span class="mission-thumb">${icon("briefcase")}</span><div class="grow"><h3>${esc(m.title)}</h3><p>${linkify(m.desc||m.business||"Open for mission details.")}</p>
-  <div class="mission-meta">${typeBadge(m)}${m.place?`<span>${icon("pin")} ${esc(m.place)}</span>`:""}${m.category?`<span>${esc(m.category)}</span>`:""}<span>${m.time}</span>${m.matchScore!==undefined&&m.matchScore!==null?`<span>${num(m.matchScore)}% match</span>`:""}</div></div>
-  <div class="stack right"><span class="reward">${rs(m.reward)}</span>${m.slots?`<span class="meta">${m.slots}</span>`:""}
-  ${signedIn()?saveBtn("mission",m.id,saved,"Save"):""}<button class="btn soft small" data-mission="${m.id}">View Details</button></div></div>`;
+  const meta=[m.place?`<span class="mission-chip">${icon("pin")} ${esc(m.place)}</span>`:"",
+    m.category?`<span class="mission-chip">${esc(m.category)}</span>`:"",
+    `<span class="mission-chip">${icon("clock")} ${esc(m.time)}</span>`,
+    m.matchScore!==undefined&&m.matchScore!==null?`<span class="mission-chip">${num(m.matchScore)}% match</span>`:""].join("");
+  return `<article class="row-card mission mission-card2"><span class="mission-thumb">${icon("briefcase")}</span>
+  <div class="mission-body"><h3>${esc(m.title)}</h3>${m.business?`<p class="mission-biz">${esc(m.business)}</p>`:""}
+  ${m.desc?`<p class="mission-desc">${linkify(m.desc)}</p>`:""}
+  <div class="mission-meta">${typeBadge(m)}${meta}</div></div>
+  <div class="mission-side"><span class="mission-reward">${rs(m.reward)}</span>${m.slots?`<span class="mission-slots">${esc(m.slots)}</span>`:""}
+  <div class="mission-actions">${signedIn()?saveBtn("mission",m.id,saved,"Save"):""}<button class="btn soft small" data-mission="${m.id}">View Details</button></div></div></article>`;
 }
 function viewEarn(){
   const f=state.missionFilter;
@@ -912,11 +918,9 @@ function evidenceModal(id){
     const fq=Array.isArray(c.questions)?c.questions:[];
     fields=(fq.length?fq.map((q,qi)=>`<div class="field"><label>${qi+1}. ${esc(q.question)} <em>*</em></label>
      <div class="survey-poll">${(q.options||[]).map(o=>`<label class="survey-opt"><input type="radio" name="fieldAnswer${qi}" value="${esc(o)}" required><span class="survey-dot" aria-hidden="true"></span><span>${esc(o)}</span></label>`).join("")}</div></div>`).join(""):"")
-     +`<div class="camp-grid ev-grid">
-     <div class="field"><label>Place / shop you visited <em>*</em></label><input name="visitedPlace" required placeholder="${esc(c.placeName||"Shop name, area")}"></div>
-     <div class="field"><label>Price you saw (Rs) <em>*</em></label><input name="price" type="number" min="0" step="1" required placeholder="499"></div></div>
-     <div class="field"><label>What did you find? <em>*</em></label><textarea name="summary" required rows="3" placeholder="Price, availability, anything different from online?"></textarea></div>`
-     +fileField("Photo from the place","Clear photo showing product/price board. Required.",true);
+     +`<div class="field"><label>Place / shop you visited <em>*</em></label><input name="visitedPlace" required placeholder="${esc(c.placeName||"Shop name, area")}"></div>
+     <div class="field"><label>What did you observe / Answer <em>*</em></label><textarea name="summary" required rows="3" placeholder="Write what you saw / your answer — availability, crowd, service, display, offer, anything you checked"></textarea></div>`
+     +fileField("Photo from the place","Clear photo from the place showing what you checked. Required.",true);
   }else if(t==="App Testing"){
     fields=`<div class="camp-grid ev-grid">
      <div class="field"><label>Your device <em>*</em></label><input name="device" required placeholder="Redmi Note 13 / iPhone 13"></div>
@@ -1157,7 +1161,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-54" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-55" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1864,7 +1868,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-54" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1883,7 +1887,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-54" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1893,7 +1897,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-54" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2146,7 +2150,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-54" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2276,7 +2280,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-54" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-55" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -3132,7 +3136,6 @@ document.addEventListener("submit",async e=>{
       fail("Add your result link or a screenshot",f.querySelector('[name="link"]')?.closest(".field"));
     if(type==="Field (On-site)"){
       if(String(d.get("visitedPlace")||"").trim().length<2)fail("Enter the place/shop you visited",f.querySelector('[name="visitedPlace"]')?.closest(".field"));
-      if(d.get("price")===""||d.get("price")===null||Number(d.get("price"))<0)fail("Enter the price you saw (Rs)",f.querySelector('[name="price"]')?.closest(".field"));
     }
     if(type==="App Testing"&&String(d.get("device")||"").trim().length<2)
       fail("Enter your device model (example: Redmi Note 13)",f.querySelector('[name="device"]')?.closest(".field"));
@@ -3154,7 +3157,7 @@ document.addEventListener("submit",async e=>{
     await post(`/pulse/missions/${f.dataset.id}/submit`,{summary:d.get("summary")||"",link:link||null,files,answers,
       selectedOption:d.get("selectedOption")||undefined,optionalText:d.get("optionalText")||undefined,
       ...(fieldAnswers.length?{fieldAnswers}:{}),...(surveyAnswers.length?{surveyAnswers}:{}),
-      visitedPlace:d.get("visitedPlace")||undefined,price:d.get("price")?Number(d.get("price")):undefined,
+      visitedPlace:d.get("visitedPlace")||undefined,
       device:d.get("device")||undefined,osVersion:d.get("osVersion")||undefined,
       rating:d.get("rating")?Number(d.get("rating")):undefined,bugFound:d.get("bugFound")==="yes"});
     closeModal();invalidatePrefix("myMissions:");invalidate("myMissionsSummary");toast("Evidence submitted for review");go("mymissions");

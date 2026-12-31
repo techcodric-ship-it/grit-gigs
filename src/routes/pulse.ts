@@ -191,13 +191,13 @@ export function validateSubmissionEvidence(type: CampaignType, config: any, body
   }
   if (type === "Field (On-site)") {
     const visitedPlace = typeText(body?.visitedPlace ?? body?.place, 200);
-    const price = Number(body?.price);
+    // No price field: field work is any observation, answered in the common
+    // "What did you observe / Answer" summary. body.price is ignored.
     if (visitedPlace.length < 2) return { error: "Enter the place/shop you visited" };
-    if (!Number.isFinite(price) || price < 0 || price > 10000000) return { error: "Enter the price you saw (Rs, 0 or more)" };
     if (!files.length) return { error: "Field mission: upload a clear photo from the place" };
     const questions: FieldQuestion[] = Array.isArray(config?.questions) ? config.questions : [];
     if (!questions.length)
-      return { evidence: { ...base, visitedPlace, price, link: body?.link ? typeUrl(body.link) : null } };
+      return { evidence: { ...base, visitedPlace, link: body?.link ? typeUrl(body.link) : null } };
     const rawAnswers = Array.isArray(body?.fieldAnswers) ? body.fieldAnswers
       : Array.isArray(body?.answers) ? body.answers : [];
     if (rawAnswers.length !== questions.length)
@@ -210,7 +210,7 @@ export function validateSubmissionEvidence(type: CampaignType, config: any, body
       if (optionIndex < 0) return { error: `Select one option for question ${i + 1}` };
       fieldAnswers.push({ question: questions[i].question, selectedOption: selected, optionIndex });
     }
-    return { evidence: { ...base, visitedPlace, price, fieldAnswers,
+    return { evidence: { ...base, visitedPlace, fieldAnswers,
       answers: fieldAnswers.map((a) => ({ question: a.question, answer: a.selectedOption })),
       link: body?.link ? typeUrl(body.link) : null } };
   }
@@ -226,7 +226,7 @@ export const APPROVAL_CHECKLISTS: Record<CampaignType, [string, string][]> = {
   "Online": [["linkOrScreenshot", "Result link / screenshot opens and matches the task"],
     ["matchesTask", "Every check item is covered"], ["findingsClear", "Findings are clear and believable"]],
   "Field (On-site)": [["placeMatches", "Visited place matches the campaign place/area"],
-    ["photoClear", "Photo is clear and taken on-site"], ["priceVisible", "Price/detail in the photo matches the submitted value"],
+    ["photoClear", "Photo is clear and taken on-site"], ["priceVisible", "Photo/detail matches the submitted observation"],
     ["answersMatch", "Every check item is covered and matches the photo/evidence"]],
   "Survey": [["allAnswered", "Every poll question answered with one option"], ["answersRelevant", "Optional note is relevant, not copy-paste"],
     ["noSpam", "No spam / fake-looking response"]],
