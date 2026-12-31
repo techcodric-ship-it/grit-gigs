@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { dedupePeopleRows, escrowRemaining, pctOrNull } from "./pulse-core";
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-describe("brand-yellow-68 money/hub/sidebar/stat/fade", () => {
+describe("brand-yellow-69 money/hub/sidebar/stat/fade", () => {
   const js = read("public/pulse/pulse.js");
   const css = read("public/pulse/pulse.css");
   const api = read("src/routes/pulse.ts");
 
-  it("cache-busts brand-yellow-68", () => {
-    expect(read("public/pulse.html")).toContain("brand-yellow-68");
-    expect(js).toContain("brand-yellow-68");
+  it("cache-busts brand-yellow-69", () => {
+    expect(read("public/pulse.html")).toContain("brand-yellow-69");
+    expect(js).toContain("brand-yellow-69");
   });
 
   it("money semantics: mission earnings only, paid vs pending payouts", () => {
@@ -62,7 +62,7 @@ describe("brand-yellow-68 money/hub/sidebar/stat/fade", () => {
     expect(js).toContain("visiblePosts");
   });
 
-  it("duplicate Ajith collapses, same name different city stays", () => {
+  it("duplicate Ajith collapses even when city differs or is hidden", () => {
     const rows = dedupePeopleRows([
       { id: "1", name: "Ajith Kumar", city: "Chennai" },
       { id: "2", name: "Ajith Kumar — Approved", city: "Chennai" },
@@ -70,11 +70,11 @@ describe("brand-yellow-68 money/hub/sidebar/stat/fade", () => {
       { id: "4", name: "Srii May", city: "Chennai", email: "a@b.c" },
       { id: "5", name: "Other Name", city: "Salem", email: "A@b.c" },
     ]);
-    expect(rows.map((r) => r.id)).toEqual(["1", "3", "4"]);
+    expect(rows.map((r) => r.id)).toEqual(["1", "4"]);
   });
 
   it("sidebar settings reachable, stats compact, no fade", () => {
-    expect(css).toContain("brand-yellow-68: money/hub/sidebar/stat/fade lock");
+    expect(css).toContain("brand-yellow-69: money/hub/sidebar/stat/fade lock");
     expect(css).toContain("#sideProfile{position:static!important");
     expect(css).toMatch(/@media\(min-width:1101px\)\{[^}]*\.stats-grid\{grid-template-columns:repeat\(4/);
     expect(css).toContain("html body #app *,html body #rightRail *,html body .sidebar *{animation:none!important}");

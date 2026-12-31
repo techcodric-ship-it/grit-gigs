@@ -2262,7 +2262,7 @@ router.get("/pulse/posts", optionalAuth, async (req: Request, res: Response) => 
     AND ($8::boolean IS NOT TRUE OR NOT EXISTS(SELECT 1 FROM pulse_comments c WHERE c.post_id=p.id))
     AND ($9::boolean IS NOT TRUE OR p.user_id=$1 OR EXISTS(SELECT 1 FROM pulse_follows f WHERE f.follower_id=$1 AND f.followee_id=p.user_id AND f.status='ACCEPTED'))
     AND ($3::timestamptz IS NULL OR (p.created_at,p.id)<($3,$4)) ORDER BY ${order} LIMIT $5 OFFSET $6`,
-    [req.user?.id ?? null, community, cursor?.c ?? null, cursor?.i ?? null, limit + 1, cursor ? 0 : offset, kind, sort === "unanswered", sort === "following"]);
+    [req.user?.id ?? null, community, cursor?.c ?? null, cursor?.i ?? null, limit + 1, cursor ? 0 : offset, kind, sort === "unanswered", sort === "following" && !community]);
   const hasMore = r.rows.length > limit;
   const page = hasMore ? r.rows.slice(0, limit) : r.rows;
   const last = page[page.length - 1];
@@ -2390,7 +2390,8 @@ async function followList(req: Request, res: Response, kind: "followers" | "foll
        f.created_at AS followed_at
      FROM pulse_follows f JOIN users u ON ${join}
      WHERE u.is_active=true AND ${visiblePeopleSql('u','$1::uuid')} ORDER BY f.created_at DESC LIMIT 100`, [req.user!.id, target]);
-  ok(res, { users: r.rows, count: r.rows.length });
+  const users = dedupePeopleRows(r.rows);
+  ok(res, { users, count: users.length });
 }
 router.get("/pulse/me/followers", authenticate, (req, res) => followList(req, res, "followers"));
 router.get("/pulse/me/following", authenticate, (req, res) => followList(req, res, "following"));
@@ -2839,8 +2840,9 @@ router.get("/pulse/business/team", authenticate, async (req: Request, res: Respo
   const invites = isOwner
     ? (await pool.query(`${TEAM_INVITE_SELECT} WHERE i.business_profile_id=$1 AND i.status='PENDING' ORDER BY i.created_at DESC`, [memberOf.id])).rows.map(inviteView)
     : [];
-  ok(res, { profile: memberOf, team: [...owner.rows, ...r.rows], invites, isOwner,
-    seatsUsed: r.rows.length + invites.length,
+  const memberRows = r.rows.filter((m: any) => m.user_id !== memberOf.owner_user_id);
+  ok(res, { profile: memberOf, team: [...owner.rows, ...memberRows], invites, isOwner,
+    seatsUsed: memberRows.length + invites.length,
     planTier: plan.tier, isPro: plan.isPro, teamLimit: plan.limits.teamMembers });
 });
 router.post("/pulse/business/team", authenticate, async (req: Request, res: Response) => {
@@ -2865,11 +2867,11 @@ router.post("/pulse/business/team", authenticate, async (req: Request, res: Resp
       message: "An invite is already pending for that email. Resend or cancel it below." });
   const plan = await businessPlan(req.user!.id);
   const seats = await pool.query(`SELECT
-    (SELECT COUNT(*)::int FROM pulse_business_team WHERE business_profile_id=$1) +
-    (SELECT COUNT(*)::int FROM pulse_business_team_invites WHERE business_profile_id=$1 AND status='PENDING' AND expires_at>now()) AS n`, [profile.id]);
+    (SELECT COUNT(*)::int FROM pulse_business_team WHERE business_profile_id=$1 AND user_id<>$2) +
+    (SELECT COUNT(*)::int FROM pulse_business_team_invites WHERE business_profile_id=$1 AND status='PENDING' AND expires_at>now()) AS n`, [profile.id, profile.owner_user_id]);
   if (teamLimitReached(plan.tier, Number(seats.rows[0]?.n ?? 0)))
     return res.status(403).json({ success: false, code: "PLAN_LIMIT",
-      message: `Your ${plan.isPro ? "Business Pro" : "Free"} plan allows ${plan.limits.teamMembers} team member${plan.limits.teamMembers === 1 ? "" : "s"} including pending invites. Upgrade to Business Pro in Business > Billing for multiple team members.` });
+      message: `Your ${plan.isPro ? "Business Pro" : "Free"} plan allows ${plan.limits.teamMembers} invited teammate${plan.limits.teamMembers === 1 ? "" : "s"} (owner not counted) including pending invites. Upgrade to Business Pro in Business > Billing for multiple team members.` });
   const token = crypto.randomBytes(32).toString("base64url");
   let row: any;
   try {

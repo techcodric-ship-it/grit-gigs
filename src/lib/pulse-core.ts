@@ -259,9 +259,9 @@ export function pctOrNull(approved: number, rejected: number): number | null {
   return a + b > 0 ? Math.round((a / (a + b)) * 100) : null;
 }
 /** People rows dedupe by every identity key present (id / GG id / email),
- *  plus a normalized name+city fingerprint so duplicate accounts for the
- *  same person (e.g. "Ajith Kumar" twice) collapse, while two different
- *  people who merely share a name in different cities both stay listed. */
+ *  plus a normalized name fingerprint so duplicate accounts for the
+ *  same person (e.g. "Ajith Kumar" twice, city hidden or different)
+ *  collapse to the highest-ranked row, matching the frontend dedupe. */
 export function dedupePeopleRows<T extends Record<string, any>>(rows: T[]): T[] {
   const seen = new Set<string>();
   const norm = (v: unknown) => String(v ?? "").normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200d\ufeff]/g, "")
@@ -272,7 +272,7 @@ export function dedupePeopleRows<T extends Record<string, any>>(rows: T[]): T[] 
       x.id ? "id:" + x.id : "",
       (x.gg_id || x.ggId) ? "gg:" + String(x.gg_id || x.ggId).toUpperCase() : "",
       x.email ? "em:" + String(x.email).toLowerCase() : "",
-      name && norm(x.city) ? "nm:" + name + "|" + norm(x.city) : "",
+      name ? "nm:" + name : "",
     ].filter(Boolean);
     if (!keys.length) return true;
     if (keys.some((k) => seen.has(k))) return false;

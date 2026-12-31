@@ -643,7 +643,7 @@
 
   // ── avatar / handles ──
   function avatarFor(u) {
-    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-yellow-68';
+    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-yellow-69';
     if (u && u.profilePhoto) return u.profilePhoto;
     var seed = (u && (u.email || u.firstName)) || 'grit';
     return 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(seed) + '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true';

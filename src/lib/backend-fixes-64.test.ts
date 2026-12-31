@@ -44,7 +44,7 @@ describe("pure helpers", () => {
     expect(m.pctOrNull(0, 2)).toBe(0);
   });
 
-  it("dedupePeopleRows keys on identity, not name", async () => {
+  it("dedupePeopleRows keys on identity and normalized name", async () => {
     const m = await loadPulse();
     const rows = [
       { id: "a", name: "Same Name" },
@@ -56,7 +56,7 @@ describe("pure helpers", () => {
       { email: "x@example.com", name: "E" },
     ];
     expect(m.dedupePeopleRows(rows).map((r) => r.id ?? r.gg_id ?? r.email))
-      .toEqual(["a", "b", "G&G-1", "X@Example.com"]);
+      .toEqual(["a", "G&G-1", "X@Example.com"]);
   });
 });
 
