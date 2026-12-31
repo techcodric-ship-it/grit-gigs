@@ -17,6 +17,8 @@ import { sendPulseTeamInviteEmail, sendWithdrawalEmail, WITHDRAWAL_REFLECT_NOTE 
 import { calcWithdrawFee, MIN_WITHDRAWAL_INR, parseWithdrawAmount, isValidUpiId, normalizeIdempotencyKey } from "../lib/withdrawals";
 import { ggId, ggIdSearchTerm } from "../lib/gg-id";
 import { cleanNotificationText, cleanNotificationRow } from "../lib/notification-text";
+import { normalizePublicUrl } from "../lib/public-url";
+export { normalizePublicUrl };
 export { computeGritScore, verifyRazorpaySignature, notificationCategory, missionTabFilter,
   myMissionStatuses, deriveSlots, ledgerTransaction, gritMetrics, validatePulseSettings, mergePulseSettings, normalizeCity, commissionFor, campaignBudget, campaignPaymentSplit,
   pctOrNull, dedupePeopleRows, escrowRemaining };
@@ -59,10 +61,9 @@ export function normalizeCampaignType(v: unknown): CampaignType {
 }
 const typeLines = (v: unknown, max = 10): string[] =>
   (Array.isArray(v) ? v : String(v ?? "").split(/\n+/)).map((x) => String(x).trim()).filter(Boolean).slice(0, max);
-const typeUrl = (v: unknown): string | null => {
-  const s = String(v ?? "").trim();
-  return /^https?:\/\/[^\s]+\.[^\s]+$/.test(s) && s.length <= 500 ? s : null;
-};
+// Any public link form works: example.in, www.example.com/path,
+// http://example.co.in — stored normalized to https (SSRF-guarded).
+const typeUrl = (v: unknown): string | null => normalizePublicUrl(v);
 const typeText = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
 /** Survey poll questions: Free limited, Business Pro unlimited (safe cap).
  *  Field campaigns use simple free-text check items (no question builder). */
@@ -188,19 +189,21 @@ export function validateSubmissionEvidence(type: CampaignType, config: any, body
   if (summary.length < 10) return { error: "Write a short summary of what you found (at least 10 characters)" };
   if (type === "Online") {
     const link = body?.link ? typeUrl(body.link) : null;
-    if (body?.link && !link) return { error: "Evidence link must be a valid http(s) link" };
+    if (body?.link && !link) return { error: "Evidence link must be a valid link, like example.in/result" };
     if (!link && !files.length) return { error: "Online mission: add your result link or a screenshot" };
     return { evidence: { ...base, link } };
   }
   if (type === "Field (On-site)") {
     const visitedPlace = typeText(body?.visitedPlace ?? body?.place, 200);
+    const fieldLink = body?.link ? typeUrl(body.link) : null;
+    if (body?.link && !fieldLink) return { error: "Evidence link must be a valid link, like example.in/result" };
     // No price field: field work is any observation, answered in the common
     // "What did you observe / Answer" summary. body.price is ignored.
     if (visitedPlace.length < 2) return { error: "Enter the place/shop you visited" };
     if (!files.length) return { error: "Field mission: upload a clear photo from the place" };
     const questions: FieldQuestion[] = Array.isArray(config?.questions) ? config.questions : [];
     if (!questions.length)
-      return { evidence: { ...base, visitedPlace, link: body?.link ? typeUrl(body.link) : null } };
+      return { evidence: { ...base, visitedPlace, link: fieldLink } };
     const rawAnswers = Array.isArray(body?.fieldAnswers) ? body.fieldAnswers
       : Array.isArray(body?.answers) ? body.answers : [];
     if (rawAnswers.length !== questions.length)
@@ -215,7 +218,7 @@ export function validateSubmissionEvidence(type: CampaignType, config: any, body
     }
     return { evidence: { ...base, visitedPlace, fieldAnswers,
       answers: fieldAnswers.map((a) => ({ question: a.question, answer: a.selectedOption })),
-      link: body?.link ? typeUrl(body.link) : null } };
+      link: fieldLink } };
   }
   const device = typeText(body?.device, 120);
   if (device.length < 2) return { error: "Enter your device model (example: Redmi Note 13)" };
@@ -2795,7 +2798,7 @@ function validateBusinessInput(b: Record<string, unknown>, partial = false): str
   const brand = String(b.brandName ?? b.business ?? "").trim();
   if ((!partial || b.brandName !== undefined || b.business !== undefined) && (brand.length < 2 || brand.length > 120)) return "Brand name must be 2-120 characters";
   if (b.description && String(b.description).length > 1000) return "Description is too long";
-  if (b.website && !/^https:\/\/[^\s]+$/.test(String(b.website))) return "Website must be an https URL";
+  if (b.website && !normalizePublicUrl(b.website)) return "Website must be a valid link, like example.in";
   if (b.logoUrl && !isValidMediaUrl(b.logoUrl)) return "Logo must be an uploaded image url";
   if (b.category != null && String(b.category).trim().length > 60) return "Category is too long";
   if (b.gstin != null && String(b.gstin).trim() && !/^[0-9A-Z]{15}$/.test(String(b.gstin).trim().toUpperCase()))
@@ -2814,7 +2817,7 @@ router.post("/pulse/business/profile", authenticate, async (req: Request, res: R
   const brand = String(req.body.brandName ?? req.body.business).trim();
   try {
     const r = await pool.query(`INSERT INTO pulse_business_profiles (owner_user_id,brand_name,brand_name_lower,description,website,city,logo_url,category,gstin) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,owner_user_id,brand_name,description,website,city,logo_url,category,gstin,verification_status,created_at`,
-      [req.user!.id, brand, brand.toLowerCase(), String(req.body.description ?? ""), req.body.website ?? null, req.body.city ?? null, req.body.logoUrl ?? null, req.body.category != null ? String(req.body.category).trim().slice(0,60) || null : null, req.body.gstin != null ? String(req.body.gstin).trim().toUpperCase() || null : null]);
+      [req.user!.id, brand, brand.toLowerCase(), String(req.body.description ?? ""), (req.body.website ? normalizePublicUrl(req.body.website) : null), req.body.city ?? null, req.body.logoUrl ?? null, req.body.category != null ? String(req.body.category).trim().slice(0,60) || null : null, req.body.gstin != null ? String(req.body.gstin).trim().toUpperCase() || null : null]);
     ok(res, { profile: r.rows[0] });
   } catch (e: any) {
     if (e?.code === "23505") return res.status(409).json({ success: false, message: "That brand name is already registered by another business", code: "BRAND_NAME_TAKEN" });
@@ -2834,7 +2837,7 @@ router.patch("/pulse/business/profile", authenticate, async (req: Request, res: 
       RETURNING id,owner_user_id,brand_name,description,website,city,logo_url,category,gstin,verification_status,updated_at`,
       [profile.id, brand, brand.toLowerCase(),
        req.body.description !== undefined ? String(req.body.description) : profile.description,
-       req.body.website !== undefined ? req.body.website : profile.website,
+       req.body.website !== undefined ? (req.body.website ? normalizePublicUrl(req.body.website) : null) : profile.website,
        req.body.city !== undefined ? req.body.city : profile.city,
        req.body.logoUrl !== undefined ? req.body.logoUrl : profile.logo_url,
        req.body.category !== undefined ? (req.body.category == null ? null : String(req.body.category).trim().slice(0,60) || null) : profile.category ?? null,

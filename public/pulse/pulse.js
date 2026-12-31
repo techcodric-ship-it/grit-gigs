@@ -29,19 +29,42 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-72): http/https/www only,
-   everything escaped first-class, trailing punctuation trimmed. */
+/* Public link normalize (brand-yellow-73): example.in, www.example.com,
+   http://example.co.in — any TLD, stored/opened as https. Private/local
+   hosts, IP literals, credentials and non-web schemes are rejected. */
+function normalizePublicLink(v){
+ const raw=String(v??"").trim();
+ if(!raw||raw.length>500||/[\s\\\u0000-\u001f\u007f]/.test(raw))return null;
+ let cand;
+ if(raw.startsWith("//"))cand="https:"+raw;
+ else if(/^https?:\/\//i.test(raw))cand=raw.replace(/^https?/i,"https");
+ else if(/^[a-z][a-z0-9+.-]*:/i.test(raw)&&!/^[a-z0-9-]+(\.[a-z0-9-]+)+:\d+(?:[/?#]|$)/i.test(raw))return null;
+ else cand="https://"+raw;
+ let u;try{u=new URL(cand)}catch(e){return null}
+ if(u.protocol!=="https:"||u.username||u.password)return null;
+ if(u.port&&u.port!=="80"&&u.port!=="443")return null;
+ u.port="";
+ const host=u.hostname.toLowerCase().replace(/\.$/,"");
+ if(!host||host.length>253||host==="localhost"||host==="metadata.google.internal"||host==="instance-data")return null;
+ if([".localhost",".local",".internal",".home.arpa",".invalid"].some(x=>host.endsWith(x)))return null;
+ const labels=host.split(".");
+ if(labels.length<2||labels.some(l=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l)))return null;
+ if(!/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(labels[labels.length-1]))return null;
+ u.hostname=host;return u.href;
+}
+/* Auto-link URLs in user text (brand-yellow-73): http/https/www and bare
+   domains on any TLD, href normalized to https, punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
- const re=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;let m;
+ const re=/(?<![\w@.-])(?:https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?::\d{1,5})?(?:[/?#][^\s<>"']*)?)/gi;let m;
  while((m=re.exec(raw))){
   let url=m[0],tail="";
   while(url&&/[.,;:!?]$/.test(url)){tail=url.slice(-1)+tail;url=url.slice(0,-1)}
   for(const[open,close]of[["(",")"],["[","]"],["{","}"]]){
    while(url.endsWith(close)&&url.split(close).length>url.split(open).length){tail=close+tail;url=url.slice(0,-1)}
   }
-  if(!url)continue;
-  const href=/^www\./i.test(url)?"https://"+url:url;
+  const href=normalizePublicLink(url);
+  if(!url||!href){out+=esc(raw.slice(last,m.index+m[0].length));last=m.index+m[0].length;continue}
   out+=esc(raw.slice(last,m.index))+`<a class="text-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`+esc(tail);
   last=m.index+m[0].length;
  }
@@ -116,7 +139,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-yellow-72): image/video/PDF preview inside the
+/* Evidence lightbox (brand-yellow-73): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -340,7 +363,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-72" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-73" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -368,7 +391,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-72" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-73" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -542,7 +565,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-72" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-73" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -832,7 +855,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-72): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-73): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1166,7 +1189,7 @@ function evidenceModal(id){
      <div class="field"><label>Feedback / bugs <em>*</em></label><textarea name="summary" required rows="3" placeholder="What worked, what broke, where exactly?"></textarea></div>`
      +fileField("Screenshot / screen recording","Show the app screen or the bug. Required.",true);
   }else{
-    fields=`<div class="field"><label>Result link</label><input name="link" type="text" inputmode="url" autocomplete="off" placeholder="https://page-you-checked"></div>
+    fields=`<div class="field"><label>Result link</label><input name="link" type="text" inputmode="url" autocomplete="off" placeholder="example.in/result"></div>
      <div class="field"><label>What did you find? <em>*</em></label><textarea name="summary" required rows="3" placeholder="What did you check and what was the result?"></textarea></div>`
      +fileField("Screenshot","Add a screenshot, or give the result link above.",false);
   }
@@ -1192,7 +1215,7 @@ function evidenceLinks(ev){
     :Array.isArray(ev.answers)?ev.answers.map((a,i)=>`<p class="ev-answer"><strong>${i+1}. ${esc(a.question)}</strong><br>${linkify(a.answer)}</p>`).join(""):"";
   return `${facts.length?`<div class="ev-facts">${facts.map(f=>`<span><small>${esc(f[0])}</small><strong>${esc(f[1])}</strong></span>`).join("")}</div>`:""}
    ${answers}${ev.summary&&!answers?`<p>${linkify(ev.summary)}</p>`:""}
-   ${ev.link&&/^https:\/\//i.test(String(ev.link).trim())?`<p><button class="linkbtn" data-evidence-link="${esc(String(ev.link).trim())}">Open evidence link</button></p>`:ev.link?`<p class="meta">Evidence link hidden — only https links are opened.</p>`:""}
+   ${(()=>{const href=ev.link?normalizePublicLink(ev.link):null;return href?`<p><button class="linkbtn" data-evidence-link="${esc(href)}">Open evidence link</button></p>`:ev.link?`<p class="meta">Evidence link hidden — it is not a valid public link.</p>`:""})()}
    ${(()=>{const urls=files.map(f=>typeof f==="string"?f:f?.url).filter(Boolean);
      return urls.length?`<div class="ev-files">${urls.map((url,i)=>`<button type="button" class="ev-file" data-evidence="${esc(url)}" data-evidence-idx="${i}" data-evidence-group="${esc(JSON.stringify(urls))}" aria-label="Preview evidence file ${i+1}"><span class="ev-file-ico">${icon("camera")}</span><span class="ev-file-tx"><strong>Evidence file ${i+1}</strong><small>Tap to preview</small></span></button>`).join("")}</div>`:""})()}`;
 }
@@ -1401,7 +1424,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-72" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-73" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -2106,7 +2129,7 @@ function bizProfileForm(b){
   return `<form class="form" id="bizProfileForm">
    <div class="field"><label>Business name</label><input name="name" required value="${esc(b.brand_name||b.name||b.business_name||"")}"></div>
    <div class="field"><label>Category</label><input name="category" value="${esc(b.category||"")}" placeholder="Retail, fintech, D2C..."></div>
-   <div class="field"><label>Website</label><input name="website" type="url" value="${esc(b.website||"")}" placeholder="https://"></div>
+   <div class="field"><label>Website</label><input name="website" type="text" inputmode="url" autocomplete="off" value="${esc(b.website||"")}" placeholder="example.in"></div>
    <div class="field"><label>City</label><input name="city" value="${esc(b.city||"")}"></div>
    <div class="field"><label>GSTIN (optional)</label><input name="gstin" value="${esc(b.gstin||"")}"></div>
    <div class="field"><label>About</label><textarea name="description" rows="3">${esc(b.description||b.about||"")}</textarea></div>
@@ -2165,7 +2188,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-72" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-73" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2184,7 +2207,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-72" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-73" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2194,7 +2217,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-72" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-73" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2447,7 +2470,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-72" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-73" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2589,7 +2612,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-72" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-73" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2648,11 +2671,11 @@ function campaignTypeFieldsHtml(type){
    <span class="fq-hint" id="sqHint"></span></div></div>`;
  if(type==="App Testing")return head("App details","Contributors test on their phone and submit device + feedback + screenshot.")+`<div class="camp-grid">
    <div class="field"><label>App name <em>*</em></label><input name="appName" required placeholder="Your app"></div>
-   <div class="field"><label>App / store link <em>*</em></label><input name="appLink" type="url" required placeholder="https://play.google.com/..."></div>
+   <div class="field"><label>App / store link <em>*</em></label><input name="appLink" type="text" inputmode="url" autocomplete="off" required placeholder="play.google.com/store/apps/..."></div>
    <div class="field"><label>Platform</label>${customSelect("platform",["Android","iOS","Web","Android + iOS"].map(v=>({value:v,label:v})),"Android")}</div></div>
    <div class="field"><label>Test steps, one per line <em>*</em></label><textarea name="testSteps" required rows="3" placeholder="Sign up with mobile number&#10;Place a test order"></textarea></div>`;
  return head("Online details","Contributors open the link and submit result link or screenshot.")+`<div class="camp-grid">
-   <div class="field"><label>Website / task link <em>*</em></label><input name="websiteUrl" type="url" required placeholder="https://example.com/product"></div></div>
+   <div class="field"><label>Website / task link <em>*</em></label><input name="websiteUrl" type="text" inputmode="url" autocomplete="off" required placeholder="example.com/product"></div></div>
    <div class="field"><label>What must they check? One per line <em>*</em></label><textarea name="checkItems" required rows="3" placeholder="Current price&#10;Delivery charge to Chennai"></textarea></div>`;
 }
 /* Type-field snapshots per campaign type: switching Online -> Survey ->
@@ -2741,7 +2764,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-yellow-72): background loads/polls must
+/* Flicker/form-erase guard (brand-yellow-73): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
@@ -3461,8 +3484,9 @@ document.addEventListener("click",async e=>{
     }
     else if(t.hasAttribute("data-evidence-nav")){const n=evLightbox.idx+Number(d.evidenceNav||0);if(n>=0&&n<evLightbox.urls.length)await openEvidencePreview(evLightbox.urls,n)}
     else if(d.evidenceLink){
-      if(!/^https:\/\//i.test(String(d.evidenceLink).trim())){toast("Only https evidence links can be opened",true);return}
-      if(evKind("",d.evidenceLink)==="file")window.open(d.evidenceLink,"_blank","noopener noreferrer");else await openEvidencePreview([d.evidenceLink],0)}
+      const href=normalizePublicLink(d.evidenceLink);
+      if(!href){toast("That evidence link is not a valid public link",true);return}
+      if(evKind("",href)==="file")window.open(href,"_blank","noopener noreferrer");else await openEvidencePreview([href],0)}
     else if(d.evidence){let urls=[d.evidence];try{const g=JSON.parse(d.evidenceGroup||"[]");if(Array.isArray(g)&&g.length)urls=g}catch(e){}await openEvidencePreview(urls,Number(d.evidenceIdx||0))}
     else if(d.payCampaign)await payCampaign(d.payCampaign);
     else if(d.payWallet)await payCampaign(d.payWallet,"wallet");
@@ -3734,10 +3758,9 @@ document.addEventListener("submit",async e=>{
     const summaryEl=f.querySelector('[name="summary"]');
     if(type!=="Survey"&&String(d.get("summary")||"").trim().length<10)
       fail("Write what you found (at least 10 characters)",summaryEl?.closest(".field")||summaryEl);
-    let link=String(d.get("link")||"").trim();
-    if(link&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(link))link="https://"+link;
-    if(link&&!/^https:\/\//i.test(link))fail("Result link must start with https:// — http and other links are not accepted",f.querySelector('[name="link"]')?.closest(".field"));
-    if(link){try{new URL(link)}catch{fail("Result link is not valid. Example: https://example.com/page",f.querySelector('[name="link"]')?.closest(".field"))}}
+    const rawLink=String(d.get("link")||"").trim();
+    const link=rawLink?normalizePublicLink(rawLink):"";
+    if(rawLink&&!link)fail("Result link is not valid. Example: example.in/result",f.querySelector('[name="link"]')?.closest(".field"));
     const chosen=f.querySelector('input[name="files"]')?.files;
     if(type==="Online"&&!link&&!(chosen&&chosen.length))
       fail("Add your result link or a screenshot",f.querySelector('[name="link"]')?.closest(".field"));
@@ -3801,9 +3824,8 @@ document.addEventListener("submit",async e=>{
     if(txt("desc").length<20)fail("Campaign instructions need at least 20 characters — say exactly what contributors must check and upload",'[name="desc"]');
     if(d.get("deadline")){const dl=new Date(d.get("deadline")+"T23:59:59");
       if(isNaN(dl)||dl<=new Date())fail("Deadline must be a future date",'[data-dpick] .cselect-btn,[name="deadline"]')}
-    const urlOk=v=>{try{const u=new URL(/^https?:\/\//i.test(v)?v:"https://"+v);return u.hostname.includes(".")}catch(e){return false}};
     if(type==="Online"){
-      if(!urlOk(txt("websiteUrl")))fail("Enter a valid website / task link, like https://example.com/product",'[name="websiteUrl"]');
+      if(!normalizePublicLink(txt("websiteUrl")))fail("Enter a valid website / task link, like example.com/product",'[name="websiteUrl"]');
       if(!txt("checkItems"))fail("Add at least one thing contributors must check (one per line)",'[name="checkItems"]');
     }
     if(type==="Field (On-site)"){
@@ -3813,7 +3835,7 @@ document.addEventListener("submit",async e=>{
     }
     if(type==="App Testing"){
       if(txt("appName").length<2)fail("Enter the app name",'[name="appName"]');
-      if(!urlOk(txt("appLink")))fail("Enter a valid app / store link",'[name="appLink"]');
+      if(!normalizePublicLink(txt("appLink")))fail("Enter a valid app / store link, like play.google.com/store/apps/details?id=...",'[name="appLink"]');
       if(!txt("testSteps"))fail("Add the test steps, one per line",'[name="testSteps"]');
     }
     if(type==="Survey"){
@@ -3836,8 +3858,8 @@ document.addEventListener("submit",async e=>{
       throw new Error(isProPlan()?"Survey campaigns support up to 50 questions.":"Free plan allows up to 3 survey questions. Upgrade to Business Pro for up to 50 questions.");
     const typeConfig=type==="Field (On-site)"?{placeName:d.get("placeName"),area:d.get("area"),checkItems:d.get("checkItems")}
       :type==="Survey"?{questions:surveyQuestions}
-      :type==="App Testing"?{appName:d.get("appName"),appLink:d.get("appLink"),platform:d.get("platform"),testSteps:d.get("testSteps")}
-      :{websiteUrl:d.get("websiteUrl"),checkItems:d.get("checkItems")};
+      :type==="App Testing"?{appName:d.get("appName"),appLink:normalizePublicLink(txt("appLink")),platform:d.get("platform"),testSteps:d.get("testSteps")}
+      :{websiteUrl:normalizePublicLink(txt("websiteUrl")),checkItems:d.get("checkItems")};
     const coverFile=f.querySelector('input[name="coverImage"]')?.files?.[0];
     const coverUrl=coverFile?await uploadFile(coverFile,"/pulse/uploads?purpose=media"):undefined;
     const extras=[d.get("audience")?"Target audience: "+String(d.get("audience")).trim():""].filter(Boolean).join(". ");
@@ -3867,7 +3889,10 @@ document.addEventListener("submit",async e=>{
     closeModal();invalidate("campaigns");render();toast("Campaign updated");
   });
   if(f.id==="bizProfileForm")return run(async()=>{
-    const payload={brandName:d.get("name"),name:d.get("name"),category:d.get("category")||undefined,website:d.get("website")||undefined,
+    const rawWebsite=String(d.get("website")||"").trim();
+    const website=rawWebsite?normalizePublicLink(rawWebsite):undefined;
+    if(rawWebsite&&!website){toast("Website must be a valid link, like example.in",true);f.querySelector('[name="website"]')?.focus();return}
+    const payload={brandName:d.get("name"),name:d.get("name"),category:d.get("category")||undefined,website,
       city:d.get("city")||undefined,gstin:d.get("gstin")||undefined,description:d.get("description")||""};
     try{await api("/pulse/business/profile",{method:"PATCH",body:JSON.stringify(payload)})}
     catch(err){await post("/pulse/business/profile",payload)}

@@ -6,7 +6,7 @@ const PUBLIC = resolve(__dirname, "..", "..", "public");
 const blogs = readdirSync(PUBLIC).filter((f) => /^blog.*\.html$/.test(f));
 const read = (f: string) => readFileSync(resolve(PUBLIC, f), "utf8");
 
-describe("blogs updated for Grit&Gigs PULSE (brand-yellow-72)", () => {
+describe("blogs updated for Grit&Gigs PULSE (brand-yellow-73)", () => {
   it("every blog carries the updated PULSE banner and business/earn links", () => {
     expect(blogs.length).toBeGreaterThanOrEqual(50);
     for (const f of blogs) {
