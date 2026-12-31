@@ -84,7 +84,7 @@ export function deriveSlots(reward: unknown, slots: unknown, budget: unknown): n
 
 /** Campaign escrow budget is the GROSS reward total. Platform commission is
  * deducted later from each approved payout, never from the amount the
- * business is asked to fund (reward Rs 20 x 1 slot = Rs 20 escrow, not Rs 14/18). */
+ * business is asked to fund (reward ₹20 x 1 slot = ₹20 escrow, not ₹14/18). */
 export function campaignBudget(reward: unknown, slots: unknown): number {
   const r = Number(reward), n = Number(slots);
   if (!Number.isFinite(r) || !Number.isFinite(n) || r < 0 || n < 0) return 0;
@@ -251,4 +251,43 @@ export function mergePulseSettings(existing: unknown, patch: Record<string, unkn
   s.notifyMissions = s.notifications.missions; s.notifyCommunities = s.notifications.communities;
   s.notifyMessages = s.notifications.messages; s.notifyAccount = s.notifications.account;
   return s;
+}
+
+/** Approval rate is null (not 0/100) when nothing has been decided yet. */
+export function pctOrNull(approved: number, rejected: number): number | null {
+  const a = Number(approved) || 0, b = Number(rejected) || 0;
+  return a + b > 0 ? Math.round((a / (a + b)) * 100) : null;
+}
+/** People rows dedupe by every identity key present (id / GG id / email),
+ *  plus a normalized name+city fingerprint so duplicate accounts for the
+ *  same person (e.g. "Ajith Kumar" twice) collapse, while two different
+ *  people who merely share a name in different cities both stay listed. */
+export function dedupePeopleRows<T extends Record<string, any>>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  const norm = (v: unknown) => String(v ?? "").normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200d\ufeff]/g, "")
+    .toLowerCase().replace(/\b(approved|verified)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+  return rows.filter((x) => {
+    const name = norm(x.name || `${x.first_name ?? x.firstName ?? ""} ${x.last_name ?? x.lastName ?? ""}`);
+    const keys = [
+      x.id ? "id:" + x.id : "",
+      (x.gg_id || x.ggId) ? "gg:" + String(x.gg_id || x.ggId).toUpperCase() : "",
+      x.email ? "em:" + String(x.email).toLowerCase() : "",
+      name && norm(x.city) ? "nm:" + name + "|" + norm(x.city) : "",
+    ].filter(Boolean);
+    if (!keys.length) return true;
+    if (keys.some((k) => seen.has(k))) return false;
+    keys.forEach((k) => seen.add(k)); return true;
+  });
+}
+/** Escrow still held for a campaign. Closed/refunded campaigns hold none,
+ *  even if the stored mission escrow is stale; unpaid campaigns hold none
+ *  until payment lands. Paid: budget minus gross approved rewards minus
+ *  refunds, never above the stored escrow when that is lower (dispute
+ *  payouts already left escrow without an approval). */
+export function escrowRemaining(c: { status?: string; payment_status?: string; budget_inr?: number; reward_inr?: number; escrow_inr?: number; refunded_inr?: number }, approved: number): number {
+  if (String(c.status ?? "").toUpperCase() === "CLOSED") return 0;
+  if (String(c.payment_status ?? "").toUpperCase() !== "PAID") return 0;
+  const derived = Number(c.budget_inr || 0) - approved * Number(c.reward_inr || 0) - Number(c.refunded_inr || 0);
+  const stored = Number(c.escrow_inr ?? derived);
+  return Math.max(0, Math.min(stored, derived));
 }

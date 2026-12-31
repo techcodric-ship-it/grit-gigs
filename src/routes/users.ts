@@ -386,7 +386,7 @@ router.post("/users/me/wallet/withdraw", authenticate, async (req: Request, res:
   const upiId = String(req.body?.upiId ?? "").trim();
   const idem = normalizeIdempotencyKey(req.body?.idempotencyKey);
   if (amount === null) {
-    res.status(400).json({ success: false, message: "Enter a whole rupee amount (minimum ₹1)" });
+    res.status(400).json({ success: false, message: "Enter a whole rupee amount (minimum ₹100)" });
     return;
   }
   if (!isValidUpiId(upiId)) {

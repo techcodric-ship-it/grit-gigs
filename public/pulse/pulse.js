@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-67): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-68): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -54,7 +54,7 @@ const gritScoreStats=m=>{const g=m?.gritScore;return (g&&typeof g==="object"&&g.
 const plural=(n,one,many)=>num(n)+" "+(Number(n)===1?one:(many||one+"s"));
 function dedupeBy(list,key){const seen=new Set();return asList(list).filter(x=>{const k=String(key(x)??"");if(!k||seen.has(k))return false;seen.add(k);return true})}
 const dedupePeople=list=>{const seen=new Set();return asList(list).filter(u=>{const cands=[u.name,((u.first_name||u.firstName||"")+" "+(u.last_name||u.lastName||"")).trim()].filter(Boolean).sort((a,b)=>String(b).length-String(a).length);
- const name=String(cands[0]||"").toLowerCase().replace(/\b(approved|verified)\b/g," ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+ const name=String(cands[0]||"").normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200d\ufeff]/g,"").toLowerCase().replace(/\b(approved|verified)\b/g," ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
  const gg=u.gg_id||u.ggId||"";
  const keys=[u.id?"id:"+u.id:"",gg?"gg:"+String(gg).toUpperCase():"",u.email?"em:"+String(u.email).toLowerCase():"",name?"nm:"+name:""].filter(Boolean);
  if(keys.some(k=>seen.has(k)))return false;keys.forEach(k=>seen.add(k));return true})};
@@ -112,7 +112,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-yellow-67): image/video/PDF preview inside the
+/* Evidence lightbox (brand-yellow-68): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -199,7 +199,9 @@ const identityUser=()=>state.me?.user||(state.me&&!state.me._cached?state.me:nul
 const identityName=()=>{const u=identityUser();return u?(u.name||((u.first_name||u.firstName||"")+" "+(u.last_name||u.lastName||"")).trim()):""};
 const GRADS=["grad-a","grad-b","grad-c","grad-d","grad-e"];
 const gradFor=s=>GRADS[[...String(s||"p")].reduce((a,c)=>a+c.charCodeAt(0),0)%GRADS.length];
-const commOf=p=>state.communities.find(c=>c.slug===p.community||c.id===p.community_id||c.id===p.community)||null;
+const slugKey=v=>String(v??"").replace(/^[rh]\//i,"").trim().toLowerCase();
+const commOf=p=>state.communities.find(c=>slugKey(c.slug)===slugKey(p.community||p.community_slug)||String(c.id)===String(p.community_id||p.community))||null;
+const hubBySlug=slug=>state.communities.find(c=>slugKey(c.slug)===slugKey(slug))||null;
 const myId=()=>state.me?.user?.id||state.me?.id||null;
 function followStateOf(u){
   const id=String(u?.id||"");
@@ -218,8 +220,8 @@ function followBtn(u,cls="btn soft small"){
 
 function hubJoinState(c){
   const slug=typeof c==="string"?c:c?.slug;
-  if(state.joined.includes(slug)||c?.joined)return "MEMBER";
-  if(state.hubRequested.includes(slug)||c?.requested)return "PENDING";
+  if(state.joined.map(slugKey).includes(slugKey(slug))||c?.joined)return "MEMBER";
+  if(state.hubRequested.map(slugKey).includes(slugKey(slug))||c?.requested)return "PENDING";
   return null;
 }
 function hubJoinBtn(c,cls="btn small"){
@@ -334,7 +336,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-67" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-68" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -362,7 +364,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-68" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -485,11 +487,11 @@ async function fetchComments(id){
   render({background:true});
 }
 function feedList(){
-  const comm=state.community?state.communities.find(c=>c.slug===state.community):null;
-  let list=state.community?state.posts.filter(p=>[p.community,p.community_slug,p.community_id].map(x=>String(x??"").replace(/^[rh]\//,"")).includes(state.community)||(comm&&String(p.community_id||"")===String(comm.id||"\0"))):[...state.posts];
+  const comm=state.community?hubBySlug(state.community):null;
+  let list=state.community?state.posts.filter(p=>[p.community,p.community_slug].map(slugKey).includes(slugKey(state.community))||(comm&&String(p.community_id||"")===String(comm.id||"\0"))):[...state.posts];
   list=dedupeBy(list,p=>p.id);
   if(state.sort==="top")list.sort((a,b)=>((b.likes||0)+(b.votes||0)*2+(b.comment_count||0)*3)-((a.likes||0)+(a.votes||0)*2+(a.comment_count||0)*3));
-  if(state.sort==="following")list=list.filter(p=>state.joined.includes(p.community)||state.following.map(String).includes(String(p.author_id||p.user_id)));
+  if(state.sort==="following"&&!state.community)list=list.filter(p=>state.joined.map(slugKey).includes(slugKey(p.community||p.community_slug))||state.following.map(String).includes(String(p.author_id||p.user_id)));
   return list;
 }
 function stories(){
@@ -516,7 +518,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-67" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-68" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -577,16 +579,16 @@ function initHeroCarousel(){
 function composerHtml(){
  const u=identityUser()||{};
  const name=signedIn()?(identityName()||"You"):"PULSE";
- const hub=state.community?state.communities.find(c=>c.slug===state.community):null;
+ const hub=state.community?hubBySlug(state.community):null;
  const hubState=hub?hubJoinState(hub):null;
- const canPost=!hub||hubState==="MEMBER";
- const act=!signedIn()?'data-auth="login"':canPost?'data-go="create"':`data-join="${esc(hub.slug)}"`;
+ const canPost=state.community?!!hub&&hubState==="MEMBER":true;
+ const act=!signedIn()?'data-auth="login"':canPost?'data-go="create"':hub?`data-join="${esc(hub.slug)}"`:'data-go="communities"';
  return `<section class="composer"><div class="composer-top">${avatar(name,signedIn()?(u.avatar_url||u.profile_photo||u.profilePhoto||u.avatar):null)}
- <button class="composer-input" ${act}>${!signedIn()?"Log in to post in a hub":hub&&!canPost?(hubState==="PENDING"?"Join request sent — owner must accept before you post":"Join h/"+esc(hub.slug)+" to post here"):hub?"Share with h/"+esc(hub.slug)+"...":"What's happening in your hub?"}</button></div>
+ <button class="composer-input" ${act}>${!signedIn()?"Log in to post in a hub":state.community&&!hub?"Loading hub…":hub&&!canPost?(hubState==="PENDING"?"Join request sent — owner must accept before you post":"Join h/"+esc(hub.slug)+" to post here"):hub?"Share with h/"+esc(hub.slug)+"...":"What's happening in your hub?"}</button></div>
  <div class="composer-actions">
   <button ${act}>${icon("camera")} Photo</button><button ${act}>${icon("video")} Video</button>
   <button ${act}>${icon("poll")} Poll</button><button ${signedIn()?'data-go="ask"':'data-auth="login"'}>${icon("help")} Question</button>
-  <span class="spacer"></span><button class="btn composer-post" ${act}>${!signedIn()?"Log in":canPost?"Post":hubState==="PENDING"?"Requested":"Request to join"}</button></div>
+  <span class="spacer"></span><button class="btn composer-post" ${act}>${!signedIn()?"Log in":canPost?"Post":!hub?"Browse hubs":hubState==="PENDING"?"Requested":"Request to join"}</button></div>
  ${hub&&signedIn()&&!canPost?`<p class="meta composer-login-note">Only accepted members can post in h/${esc(hub.slug)}.</p>`:""}
  ${signedIn()?"":`<p class="meta composer-login-note">Posting, commenting and earning need a free account. <button class="linkbtn" data-auth="signup">Create account</button></p>`}</section>`;
 }
@@ -596,7 +598,7 @@ function homeStatsHtml(){
  return `<div class="stats-grid home-stats" aria-label="Your PULSE numbers">
   ${statCard("briefcase","Open missions",num(st.openMissions),"Live paid missions")}
   ${statCard("users","Hubs joined",st.communitiesJoined===null||st.communitiesJoined===undefined?"—":num(st.communitiesJoined),signedIn()?"Your hubs":"Log in to join")}
-  ${statCard("wallet","Total earnings",totalEarnedValue()===null?"—":rs(totalEarnedValue()),signedIn()?"From approved missions":"Log in to earn")}
+  ${statCard("wallet","Mission earnings",totalEarnedValue()===null?"—":rs(totalEarnedValue()),signedIn()?"Approved missions only":"Log in to earn")}
   ${statCard("shield","GritScore",signedIn()?gritScoreDisplay(st.gritScore??gritScoreValue(state.me)):"—",signedIn()?"Proof from real activity":"Log in for your score")}
  </div>`;
 }
@@ -632,12 +634,13 @@ function communityBanner(raw){
   const c=normCommunity(raw);
   const joined=hubJoinState(c)==="MEMBER";
   const owner=myId()&&String(raw.owner_id||raw.creator_id||raw.created_by||c.creator_id||"")===String(myId());
-  const postCount=c.posts!==undefined?c.posts:feedList().length;
+  const visiblePosts=state.community&&slugKey(state.community)===slugKey(c.slug)&&state.feed.loaded?feedList().length:null;
+  const postCount=visiblePosts!==null?visiblePosts:(c.posts!==undefined?c.posts:feedList().length);
   return `<div class="card comm-banner">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><p class="hub-handle">h/${esc(c.slug)}</p><h2>${esc(c.title||c.name)}</h2>${c.description?`<p>${linkify(c.description)}</p>`:""}
-  <div class="chips"><span class="chip">${membersLabel(c)}</span><span class="chip">${plural(postCount,"post")}</span>${c.city?`<span class="chip">${icon("pin")} ${esc(c.city)}</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}${joined?`<span class="chip chip-joined">${icon("check")} Joined</span>`:""}</div></div>
-  <div class="stack">${signedIn()?`${hubJoinBtn(c)}
+  <div class="chips"><span class="chip">${membersLabel(c)}</span><span class="chip">${plural(postCount,"post")}</span>${c.city?`<span class="chip">${icon("pin")} ${esc(c.city)}</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}${owner?`<span class="chip chip-joined">${icon("check")} Owner</span>`:joined?`<span class="chip chip-joined">${icon("check")} Joined</span>`:""}</div></div>
+  <div class="stack">${signedIn()?`${owner?"":hubJoinBtn(c)}
   ${saveBtn("community",c.slug,isCommunitySaved(c),"Save hub")}
-  ${joined?`<button class="btn ghost small" data-leave-community="${esc(c.id||c.slug)}">Leave</button>`:""}
+  ${joined&&!owner?`<button class="btn ghost small" data-leave-community="${esc(c.id||c.slug)}">Leave</button>`:""}
   ${owner?`<button class="btn ghost small" data-edit-community="${esc(c.id||c.slug)}">Edit</button><button class="btn ghost small" data-delete-community="${esc(c.id||c.slug)}">Delete</button>`:""}
   <button class="btn ghost small" data-report="community:${esc(c.id||c.slug)}">Report</button>`:`<button class="btn small" data-auth="login">Log in to join</button>`}</div></div>`;
 }
@@ -805,7 +808,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-67): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-68): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1201,7 +1204,7 @@ function viewWallet(){
   const gate=cacheView("wallet","Loading your wallet.");if(gate)return head("Wallet","Your earnings","")+gate;
   const w=state.cache.wallet||{};
   const txs=state.walletTx||asList(w.transactions);
-  const minW=Number(w.minWithdrawal||1);
+  const minW=Number(w.minWithdrawal||100);
   return `${head("Wallet","Your earnings, withdrawals and transactions.","Withdraw to UPI after a mission is approved. Payouts are processed by admin.")}
   <section class="wallet-hero"><span class="wallet-hero-ico">${icon("wallet")}</span>
    <span>Available Balance</span><strong>${rs(w.balance)}</strong>
@@ -1210,7 +1213,7 @@ function viewWallet(){
    <button class="btn wallet-earn-btn" data-go="earn">Earn more</button></div></section>
   <p class="meta wallet-fee-note">Approved mission payouts carry a platform fee, deducted before credit: 10% for Free businesses, 5% for Business Pro. Example: ₹1,000 reward credits ₹900 (Free) or ₹950 (Business Pro).</p>
   <h3 class="section-title">Earnings Summary</h3>
-  <div class="stats-grid wallet-summary">${statCard("wallet","Total Earned",rs(w.totalEarned),"Approved mission earnings")}${statCard("clock","Pending approval",rs(w.pendingApproval),num(w.pendingCount)+" submission"+(Number(w.pendingCount)===1?"":"s")+" in review")}${statCard("download","Withdrawn",rs(w.totalWithdrawn),num(w.payoutsCompleted)+" payouts completed")}${statCard("check","Payouts",num(w.payoutsCompleted),num(w.payoutsPending)+" pending"+(w.kycVerified?" · KYC verified":""))}</div>
+  <div class="stats-grid wallet-summary">${statCard("wallet","Mission earnings",rs(w.totalEarned),"Approved missions only — top-ups, admin credit and refunds are not earnings")}${statCard("clock","Pending approval",rs(w.pendingApproval),num(w.pendingCount)+" submission"+(Number(w.pendingCount)===1?"":"s")+" in review")}${statCard("download","Withdrawn (paid)",rs(w.totalWithdrawn),num(w.payoutsCompleted)+" completed payout"+(Number(w.payoutsCompleted)===1?"":"s")+(Number(w.payoutsPending)?" · "+rs(w.pendingWithdrawn)+" pending":""))}${statCard("check","Completed payouts",num(w.payoutsCompleted),num(w.payoutsPending)+" pending admin payout"+(Number(w.payoutsPending)===1?"":"s")+(w.kycVerified?" · KYC verified":""))}</div>
   ${kycCard()}
   ${(()=>{const bal=Number(w.withdrawableBalance||0),can=bal>=minW;return `<div class="card" id="withdrawCard" style="margin-top:16px"><h3>Withdraw to UPI</h3>${can?"":`<p class="meta wallet-min-note">Minimum withdrawal is ${rs(minW)}. Your withdrawable balance is ${rs(bal)} — earn ${rs(minW-bal)} more from approved missions to withdraw.</p>`}<form class="form" id="withdrawForm">
    <div class="field"><label>Amount (₹, minimum ${num(minW)})</label><input name="amount" type="number" inputmode="numeric" min="${can?minW:0}" max="${Math.max(bal,minW)}" step="1" placeholder="${can?num(minW):"Minimum "+num(minW)}" ${can?"required":"disabled"}></div>
@@ -1374,7 +1377,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-67" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-68" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1938,13 +1941,13 @@ function bizLineHtml(chart){
   <text x="${p[0]}" y="${H-12}" text-anchor="middle" font-size="11" fill="#64748B">${esc(chart[i].day||"")}</text>`).join("")}</svg>`;
 }
 function bizDonutHtml(ds){
-  const sub=Number(ds.submissions||0),app=Number(ds.approved||0);
-  const pct=sub>0?Math.round(app/sub*100):0,C=2*Math.PI*54;
+  const app=Number(ds.approved||0),rej=Number(ds.rejected||0),decided=app+rej;
+  const pct=ds.approval_rate!==null&&ds.approval_rate!==undefined?Number(ds.approval_rate):decided>0?Math.round(app/decided*100):0,C=2*Math.PI*54;
   return `<div class="donut-wrap"><svg viewBox="0 0 140 140" role="img" aria-label="Approval rate ${pct} percent">
   <circle cx="70" cy="70" r="54" fill="none" stroke="#FFF6DB" stroke-width="14"></circle>
   <circle cx="70" cy="70" r="54" fill="none" stroke="#FFC400" stroke-width="14" stroke-linecap="round"
    stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 70 70)"></circle></svg>
-  <div class="donut-center"><strong>${sub>0?pct+"%":"—"}</strong><span>${num(app)} of ${num(sub)} approved</span></div></div>`;
+  <div class="donut-center"><strong>${decided>0?pct+"%":"—"}</strong><span>${decided>0?num(app)+" of "+num(decided)+" decided approved":"No decided submissions yet"}</span></div></div>`;
 }
 
 function campaignStatusChip(c){
@@ -1968,7 +1971,7 @@ function campaignCard(c,mode="manage"){
     <p class="meta">${esc(c.location||"India")} · ${rs(c.reward_inr)} per approved slot${c.deadline?` · ends ${fmtDate(c.deadline)}`:""}</p>
     <div class="camp-progress"><div class="camp-progress-head"><span>Approved progress</span><strong>${num(approved)} / ${num(slots)} slots · ${pct}%</strong></div>
      <span class="camp-progress-bar"><i style="width:${pct}%"></i></span></div>
-    <div class="camp-stats">${stat("Budget",rs(c.budget_inr))}${stat("Escrow left",rs(Math.max(Number(c.escrow_inr||0),c.payment_status==="PAID"?Number(c.budget_inr||0)-approved*Number(c.reward_inr||0)-Number(c.refunded_inr||0):0)))}
+    <div class="camp-stats">${stat("Budget",rs(c.budget_inr))}${stat("Escrow left",rs(c.escrow_remaining!==undefined?c.escrow_remaining:(String(c.status).toUpperCase()==="CLOSED"||c.payment_status!=="PAID"?0:Math.max(0,Math.min(Number(c.escrow_inr??0),Number(c.budget_inr||0)-approved*Number(c.reward_inr||0)-Number(c.refunded_inr||0))))))}
      ${stat("Submissions",num(c.submissions))}${stat("In review",num(c.in_review))}</div>
     <div class="row-actions camp-actions">
     ${mode==="manage"&&c.is_owner!==false&&c.payment_status!=="PAID"&&c.status!=="CLOSED"
@@ -1997,7 +2000,7 @@ function viewBusiness(){
   const tab=state.bizTab;
   const campsHtml=camps.length?`<h3 class="section-title">${tab==="campaigns"?"My campaigns":"Recent campaigns"}</h3>`:"";
   return `${headHtml}${bizTabs()}
-  ${tab==="dashboard"?(dashGate||`<div class="stats-grid home-stats">${statCard("briefcase","Active Campaigns",num(ds.active_campaigns),num(ds.total_campaigns)+" total")}${statCard("users","Total Submissions",num(ds.submissions),num(ds.in_review)+" in review")}${statCard("check","Approved",num(ds.approved),"Verified submissions")}${statCard("wallet","Total Spend",rs(ds.total_spend_inr),"Paid to approved contributors")}</div>
+  ${tab==="dashboard"?(dashGate||`<div class="stats-grid home-stats">${statCard("briefcase","Active Campaigns",num(ds.active_campaigns),num(ds.total_campaigns)+" total")}${statCard("users","Total Submissions",num(ds.submissions),num(ds.in_review)+" in review")}${statCard("check","Approved",num(ds.approved),"Verified submissions")}${statCard("wallet","Total Spend",rs(ds.total_spend_inr),"Gross approved rewards (before platform fee)")}</div>
   ${dash?.advancedLocked?lockedCard("Advanced analytics","Campaign performance charts and approval-rate insights are Business Pro features. Basic campaign numbers above stay free."):
   `<div class="biz-panels"><section class="card biz-panel"><h3>Campaign Performance</h3>${bizLineHtml(asList(dash?.chart))}</section>
   <section class="card biz-panel approval-panel"><h3>Approval Rate</h3>${bizDonutHtml(ds)}</section></div>
@@ -2123,7 +2126,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-68" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2142,7 +2145,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-68" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2152,7 +2155,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-68" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2405,7 +2408,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-67" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-68" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2547,7 +2550,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-67" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-68" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2699,7 +2702,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-yellow-67): background loads/polls must
+/* Flicker/form-erase guard (brand-yellow-68): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
@@ -3718,7 +3721,7 @@ document.addEventListener("submit",async e=>{
     invalidate("kyc","wallet");render();toast("KYC submitted for admin review");
   });
   if(f.id==="withdrawForm")return run(async()=>{
-    const amt=Number(d.get("amount")),w=state.cache.wallet||{},minW=Number(w.minWithdrawal||1),bal=Number(w.withdrawableBalance||0);
+    const amt=Number(d.get("amount")),w=state.cache.wallet||{},minW=Number(w.minWithdrawal||100),bal=Number(w.withdrawableBalance||0);
     if(!Number.isInteger(amt)||amt<minW)throw new Error("Enter a whole rupee amount (minimum ₹"+num(minW)+").");
     if(amt>bal)throw new Error("You can withdraw up to ₹"+num(bal)+" right now.");
     if(!f.dataset.idem)f.dataset.idem=(crypto.randomUUID?crypto.randomUUID():"wd-"+Date.now()+"-"+Math.random().toString(36).slice(2));

@@ -9,11 +9,11 @@ export function calcWithdrawFee(amount: number): { feePct: number; commission: n
   return { feePct: WITHDRAW_FEE_PCT, commission, netAmount: gross - commission };
 }
 
-export const MIN_WITHDRAWAL_INR = 1;
+export const MIN_WITHDRAWAL_INR = 100;
 export const MAX_WITHDRAWAL_INR = 1000000;
 
-/** Whole rupees only: a fractional amount (e.g. Rs 2.50) would round the
- *  net payout up to Rs 3 and pay out more than was debited. */
+/** Whole rupees only: a fractional amount (e.g. ₹2.50) would round the
+ *  net payout up to ₹3 and pay out more than was debited. */
 export function parseWithdrawAmount(v: unknown): number | null {
   const n = typeof v === "number" || typeof v === "string" ? Number(v) : NaN;
   if (!Number.isInteger(n) || n < MIN_WITHDRAWAL_INR || n > MAX_WITHDRAWAL_INR) return null;

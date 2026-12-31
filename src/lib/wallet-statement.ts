@@ -103,7 +103,7 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
         { label: "Description", x: left + 82, w: 178 },
         { label: "Type", x: left + 264, w: 92 },
         { label: "Status", x: left + 360, w: 62 },
-        { label: "Amount (INR)", x: left + 426, w: width - 426, align: "right" as const },
+        { label: "Amount (₹)", x: left + 426, w: width - 426, align: "right" as const },
       ];
       let y = 152;
       const header = () => {
@@ -170,7 +170,7 @@ export function generateWalletStatementPdf(data: StatementData): Promise<Buffer>
 
       // Footer
       doc.font("Helvetica").fontSize(8).fillColor(MUTED).text(
-        "This statement was generated from your Grit&Gigs account. Amounts in INR. Totals include completed transactions only.",
+        "This statement was generated from your Grit&Gigs account. Amounts in ₹. Totals include completed transactions only.",
         left, doc.page.height - 64, { width, align: "center" },
       );
 
@@ -224,11 +224,11 @@ export function generateTransactionReceiptPdf(data: ReceiptData): Promise<Buffer
       }
       y += 16;
       doc.roundedRect(left, y, width, 64, 10).fillColor("#F4F1FF").fill();
-      doc.font("Helvetica").fontSize(10).fillColor(MUTED).text("Amount (INR)", left + 18, y + 12);
+      doc.font("Helvetica").fontSize(10).fillColor(MUTED).text("Amount (₹)", left + 18, y + 12);
       doc.font("Helvetica-Bold").fontSize(22).fillColor(debit ? "#C62828" : "#1A9E6C")
         .text((debit ? "- " : "+ ") + fmt(Number(t.amount || 0)), left + 18, y + 28);
       doc.font("Helvetica").fontSize(8).fillColor(MUTED).text(
-        "This receipt was generated from your Grit&Gigs account. Amounts in INR.",
+        "This receipt was generated from your Grit&Gigs account. Amounts in ₹.",
         left, doc.page.height - 64, { width, align: "center" });
       doc.end();
     } catch (err) { reject(err); }
