@@ -35,10 +35,11 @@ describe("SEO keyword landing pages", () => {
     const blocks = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     expect(blocks.length).toBeGreaterThanOrEqual(2);
     for (const b of blocks) expect(() => JSON.parse(b[1])).not.toThrow();
-    // Internal links to the sibling keyword pages + GritScore.
-    for (const href of ["/barter", "/skill-exchange", "/skill-swap", "/proof-score", "/gritscore"]) {
+    // Old keyword routes stay indexable, but navigation now points to PULSE.
+    for (const href of ["/", "/about", "/faq", "/blog", "/contact"]) {
       expect(s, `${file} must link ${href}`).toContain(`href="${href}"`);
     }
+    expect(s).not.toMatch(/href="\/(barter|skill-exchange|skill-swap|proof-score|gritscore)"/);
   });
 
   it("homepage title and footer target the keywords", () => {
@@ -46,9 +47,7 @@ describe("SEO keyword landing pages", () => {
     expect(s).toMatch(/<title>Grit&Gigs PULSE — Connecting Businesses\. Empowering People\.<\/title>/);
     expect(s).toMatch(/name="description" content="Connecting Businesses\. Empowering People\.[^"]*paid missions[^"]*hubs[^"]*GritScore/);
     expect(s).toMatch(/name="keywords" content="[^"]*paid missions India[^"]*hubs[^"]*GritScore/);
-    for (const href of ["/barter", "/skill-exchange", "/skill-swap", "/proof-score"]) {
-      expect(s).toContain(`href="${href}"`);
-    }
+    expect(s).not.toMatch(/href="\/(barter|skill-exchange|skill-swap|proof-score)"/);
     const blocks = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     for (const b of blocks) expect(() => JSON.parse(b[1])).not.toThrow();
   });
@@ -130,10 +129,11 @@ describe("PULSE SEO rebrand", () => {
     const blocks = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     const types = blocks.flatMap((b) => (JSON.parse(b[1])["@graph"] ?? []).map((n: any) => n["@type"]));
     expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite", "WebApplication"]));
-    for (const href of ["/gritscore", "/about", "/faq", "/answers", "/blog", "/contact"]) {
+    for (const href of ["/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
-    expect(s).toContain("brand-yellow-38");
+    expect(s).toContain("brand-yellow-39");
+    expect(s).not.toContain('href="/gritscore"');
     expect(s).not.toContain("brand-yellow-30");
   });
   it("sitemap homepage is fresh and robots blocks api", () => {

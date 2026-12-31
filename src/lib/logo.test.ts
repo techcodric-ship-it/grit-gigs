@@ -44,7 +44,7 @@ describe("single-box Grit&Gigs logo", () => {
     for (const page of htmlPages()) {
       const s = read(page);
       if (!/<div class="nav-logo-mark"><img/.test(s)) continue;
-      const shared = /feed\.css\?v=|css\/main\.css\?v=|professional-platform\.css\?v=/.test(s);
+      const shared = /feed\.css\?v=|css\/main\.css\?v=|professional-platform\.css\?v=|pulse-info\.css\?v=|gritscore\.css\?v=/.test(s);
       const local = /\.nav-logo-mark:has\(img\)/.test(s);
       expect(shared || local, `${page} has no single-box nav rule`).toBe(true);
     }
@@ -52,11 +52,12 @@ describe("single-box Grit&Gigs logo", () => {
 
   it("busts logo, favicon and social-image caches", () => {
     const page = read("index.html");
-    expect(page).toMatch(/\/logo\.svg\?v=4/);
-    expect(page).toMatch(/\/logo-og\.png\?v=6/);
-    expect(page).toMatch(/favicon\.ico\?v=brand-yellow-38/);
-    expect(page).toMatch(/favicon-32\.png\?v=brand-yellow-38/);
-    expect(page).toMatch(/apple-touch-icon\.png\?v=brand-yellow-38/);
+    expect(page).not.toContain("/logo.svg");
+    expect(page).toContain("/pulse/logo-black.png?v=brand-yellow-39");
+    expect(page).not.toContain("/logo-og.png");
+    expect(page).toMatch(/favicon\.ico\?v=brand-yellow-39/);
+    expect(page).toMatch(/favicon-32\.png\?v=brand-yellow-39/);
+    expect(page).toMatch(/apple-touch-icon\.png\?v=brand-yellow-39/);
     expect(page).toMatch(/professional-platform\.css\?v=7/);
     expect(read("feed.html")).toMatch(/feed\.css\?v=99/);
     expect(page).not.toMatch(/\/logo\.svg\?v=3/);
