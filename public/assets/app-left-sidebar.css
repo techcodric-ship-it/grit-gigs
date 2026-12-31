@@ -138,7 +138,7 @@ html { scrollbar-gutter: stable; }
   .app-left-sidebar { display: none; }
 }
 
-/* ===== Button contrast final audit (brand-yellow-60) =====
+/* ===== Button contrast final audit (brand-yellow-61) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now yellow background + black text with
    !important so no earlier/later sheet, inline class combo, visited

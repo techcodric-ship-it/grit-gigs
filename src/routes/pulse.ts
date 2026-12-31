@@ -1421,7 +1421,7 @@ router.get("/pulse/me", authenticate, async (req: Request, res: Response) => {
       (SELECT COUNT(*)::int FROM pulse_follows WHERE follower_id=users.id AND status='ACCEPTED') AS following_count,
       (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=users.id AND status='ACTIVE') AS posts_count
       FROM users WHERE id=$1`,[req.user!.id]),
-    lite ? empty : pool.query(`SELECT balance,total_earned,total_withdrawn FROM freelance_wallets WHERE user_id=$1`,[req.user!.id]),
+    pool.query(`SELECT balance,total_earned,total_withdrawn FROM freelance_wallets WHERE user_id=$1`,[req.user!.id]),
     lite ? empty : pool.query(`SELECT prefs FROM pulse_settings WHERE user_id=$1`,[req.user!.id]),
     gritScoreFor(req.user!.id),
     lite ? empty : pool.query(`SELECT id,amount,upi_id,status,created_at FROM withdrawal_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20`,[req.user!.id]),
@@ -1753,9 +1753,9 @@ router.get("/pulse/business/submissions", authenticate, async (req: Request, res
   for (const row of r.rows) row.my_role = subRoles.get(row.business_user_id);
   const rows=withEvidence(r.rows);
   ok(res,rows.map((row:any)=>({...row,survey_results:row.campaign_type==="Survey"
-    ?surveyResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id&&x.status==='APPROVED').map((x:any)=>x.evidence)):null,
+    ?surveyResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id&&(x.status==='APPROVED'||x.status==='IN_REVIEW')).map((x:any)=>x.evidence)):null,
     field_results:row.campaign_type==="Field (On-site)"
-    ?fieldResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id&&x.status==='APPROVED').map((x:any)=>x.evidence)):null})));
+    ?fieldResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id&&(x.status==='APPROVED'||x.status==='IN_REVIEW')).map((x:any)=>x.evidence)):null})));
 });
 router.get("/pulse/admin/submissions", pulseAdminAuth, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -3190,7 +3190,7 @@ router.get("/pulse/wallet", authenticate, async (req: Request, res: Response) =>
   const balance = Number(w.rows[0]?.balance ?? 0), bonus = Number(w.rows[0]?.bonus_balance ?? 0);
   ok(res, { balance, withdrawableBalance: Math.max(0, balance - bonus), bonusBalance: bonus,
     pendingApproval: pending.rows[0].amount, pendingCount: pending.rows[0].count,
-    totalEarned: Number(w.rows[0]?.total_earned ?? 0), totalWithdrawn: Number(w.rows[0]?.total_withdrawn ?? 0),
+    totalEarned: Math.max(Number(w.rows[0]?.total_earned ?? 0), transactions.filter((x:any)=>x.kind==='MISSION_REWARD').reduce((a:number,x:any)=>a+Number(x.amount||0),0)), totalWithdrawn: Number(w.rows[0]?.total_withdrawn ?? 0),
     payoutsCompleted: payouts.rows[0].completed, payoutsPending: payouts.rows[0].pending,
     minWithdrawal: 1, kycVerified: !!kyc.rows[0]?.kyc_verified,
     defaultUpiId: mergePulseSettings(settingsRow.rows[0]?.prefs).payments.upiId,

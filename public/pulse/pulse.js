@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-60): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-61): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -51,7 +51,9 @@ const num=v=>Number(v||0).toLocaleString("en-IN");
 const rs=v=>"\u20B9"+num(v);
 const plural=(n,one,many)=>num(n)+" "+(Number(n)===1?one:(many||one+"s"));
 function dedupeBy(list,key){const seen=new Set();return asList(list).filter(x=>{const k=String(key(x)??"");if(!k||seen.has(k))return false;seen.add(k);return true})}
-const dedupePeople=list=>dedupeBy(list,u=>u.id||u.gg_id||u.email);
+const dedupePeople=list=>{const seen=new Set();return asList(list).filter(u=>{const name=String(u.name||((u.first_name||"")+" "+(u.last_name||""))).trim().toLowerCase().replace(/\s+/g," ");
+ const keys=[u.id?"id:"+u.id:"",u.gg_id?"gg:"+u.gg_id:"",u.email?"em:"+String(u.email).toLowerCase():"",name?"nm:"+name+"|"+String(u.city||"").trim().toLowerCase():""].filter(Boolean);
+ if(keys.some(k=>seen.has(k)))return false;keys.forEach(k=>seen.add(k));return true})};
 function walletBalance(){const v=state.cache.wallet?.balance??state.cache.bizBilling?.walletBalance??state.cache.bizPlan?.walletBalance??state.me?.wallet?.balance??state.me?.balance;return v===undefined||v===null?null:Number(v)}
 function syncWalletBalance(v){if(v===undefined||v===null||isNaN(Number(v)))return;const bal=Number(v);
   if(state.me){state.me.balance=bal;state.me.wallet={...(state.me.wallet||{}),balance:bal}}
@@ -66,6 +68,8 @@ function timeAgo(x){if(!x)return"";const s=(Date.now()-new Date(x))/1e3;if(isNaN
 /* ---------- API (existing auth token handling, reused) ---------- */
 const pulseToken=()=>localStorage.getItem("se_token");
 const signedIn=()=>!!pulseToken();
+const cachedUser=()=>{try{return JSON.parse(localStorage.getItem("se_user")||"null")}catch(e){return null}};
+let authPending=!!pulseToken();
 async function api(path,opts={},retried=false){
   const isForm=typeof FormData!=="undefined"&&opts.body instanceof FormData;
   const ctl=typeof AbortController!=="undefined"?new AbortController():null;
@@ -98,7 +102,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-yellow-60): image/video/PDF preview inside the
+/* Evidence lightbox (brand-yellow-61): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -306,7 +310,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-60" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-61" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -334,7 +338,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-60" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-61" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -345,7 +349,8 @@ function load(key,path,force=false){
   // background only when older than 60s (or forced).
   if(state.cache[key]!==undefined&&state.cache[key]!==null&&!force&&Date.now()-(state.cacheAt[key]||0)<60000)return;
   state.loading[key]=true;
-  api(path).then(d=>{state.cache[key]=d;state.cacheAt[key]=Date.now();delete state.cacheErr[key];if(key==="wallet")syncWalletBalance(d?.balance);if(key==="bizPlan"||key==="bizBilling")syncWalletBalance(d?.walletBalance);if(key==="me")syncWalletBalance(d?.wallet?.balance??d?.balance);if(key==="me"&&d){state.me=d;
+  api(path).then(d=>{state.cache[key]=d;state.cacheAt[key]=Date.now();delete state.cacheErr[key];if(key==="wallet")syncWalletBalance(d?.balance);if(key==="bizPlan"||key==="bizBilling")syncWalletBalance(d?.walletBalance);if(key==="me"&&d){const prev=state.me||{};state.me={...prev,...d,wallet:{...(prev.wallet||{}),...(d.wallet||{})},joined:prev.joined||d.joined,gritScore:d.gritScore??prev.gritScore};
+      if(Number(d.wallet?.balance||0)>0||!prev.wallet)syncWalletBalance(d.wallet?.balance??d.balance);authPending=false;document.body.classList.remove("auth-pending");
       if(d.unreadNotifications!==undefined)state.unread.notifications=Number(d.unreadNotifications);
       if(d.unreadMessages!==undefined)state.unread.messages=Number(d.unreadMessages);renderChrome()}
       if(key==="notifications:all"&&state.view==="notifications"){markAllNotificationsRead()}
@@ -472,7 +477,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-60" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-61" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -531,16 +536,19 @@ function initHeroCarousel(){
  view.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);
 }
 function composerHtml(){
- const u=state.me?.user||state.me||{};
- const name=signedIn()?(u.name||((u.first_name||"")+" "+(u.last_name||"")).trim()||"You"):"PULSE";
- const act=signedIn()?'data-go="create"':'data-auth="login"';
+ const u=state.me?.user||state.me||cachedUser()||{};
+ const name=signedIn()?(u.name||((u.first_name||u.firstName||"")+" "+(u.last_name||u.lastName||"")).trim()||"You"):"PULSE";
  const hub=state.community?state.communities.find(c=>c.slug===state.community):null;
+ const hubState=hub?hubJoinState(hub):null;
+ const canPost=!hub||hubState==="MEMBER";
+ const act=!signedIn()?'data-auth="login"':canPost?'data-go="create"':`data-join="${esc(hub.slug)}"`;
  return `<section class="composer"><div class="composer-top">${avatar(name,signedIn()?(u.avatar_url||u.profile_photo||u.avatar):null)}
- <button class="composer-input" ${act}>${signedIn()?(hub?"Share with h/"+esc(hub.slug)+"...":"What's happening in your hub?"):"Log in to post in a hub"}</button></div>
+ <button class="composer-input" ${act}>${!signedIn()?"Log in to post in a hub":hub&&!canPost?(hubState==="PENDING"?"Join request sent — owner must accept before you post":"Join h/"+esc(hub.slug)+" to post here"):hub?"Share with h/"+esc(hub.slug)+"...":"What's happening in your hub?"}</button></div>
  <div class="composer-actions">
   <button ${act}>${icon("camera")} Photo</button><button ${act}>${icon("video")} Video</button>
   <button ${act}>${icon("poll")} Poll</button><button ${signedIn()?'data-go="ask"':'data-auth="login"'}>${icon("help")} Question</button>
-  <span class="spacer"></span><button class="btn composer-post" ${act}>${signedIn()?"Post":"Log in"}</button></div>
+  <span class="spacer"></span><button class="btn composer-post" ${act}>${!signedIn()?"Log in":canPost?"Post":hubState==="PENDING"?"Requested":"Request to join"}</button></div>
+ ${hub&&signedIn()&&!canPost?`<p class="meta composer-login-note">Only accepted members can post in h/${esc(hub.slug)}.</p>`:""}
  ${signedIn()?"":`<p class="meta composer-login-note">Posting, commenting and earning need a free account. <button class="linkbtn" data-auth="signup">Create account</button></p>`}</section>`;
 }
 function homeStatsHtml(){
@@ -549,7 +557,7 @@ function homeStatsHtml(){
  return `<div class="stats-grid home-stats" aria-label="Your PULSE numbers">
   ${statCard("briefcase","Open missions",num(st.openMissions),"Live paid missions")}
   ${statCard("users","Hubs joined",st.communitiesJoined===null||st.communitiesJoined===undefined?"—":num(st.communitiesJoined),signedIn()?"Your hubs":"Log in to join")}
-  ${statCard("wallet","Total earnings",st.totalEarnings===null||st.totalEarnings===undefined?"—":rs(st.totalEarnings),signedIn()?"From approved missions":"Log in to earn")}
+  ${statCard("wallet","Total earnings",(st.totalEarnings??state.cache.wallet?.totalEarned??state.me?.wallet?.totalEarned??state.me?.totalEarned)===null||(st.totalEarnings??state.cache.wallet?.totalEarned??state.me?.wallet?.totalEarned??state.me?.totalEarned)===undefined?"—":rs(st.totalEarnings??state.cache.wallet?.totalEarned??state.me?.wallet?.totalEarned??state.me?.totalEarned),signedIn()?"From approved missions":"Log in to earn")}
   ${statCard("shield","GritScore",st.gritScore===null||st.gritScore===undefined?"—":num(st.gritScore),signedIn()?"Proof from real activity":"Log in for your score")}
  </div>`;
 }
@@ -749,7 +757,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-60): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-61): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -960,7 +968,7 @@ function viewEarn(){
   ${tabsHtml("earn",[["all","All"],["online","Online"],["field","Field"],["surveys","Surveys"],["app-testing","App testing"]])}
   ${ms?`<div class="stats-grid home-stats" style="margin-bottom:16px">
     ${statCard("briefcase","Open missions",num(ms.openMissions),"Live paid missions")}${statCard("zap","Typical reward",Number(ms.openMissions||0)>0&&Number(ms.typicalReward||0)>0?rs(ms.typicalReward):"—","Median live reward")}${statCard("pin",ms.localCity?"Near "+esc(ms.localCity):"Field missions",num(ms.localMissions),"On-ground tasks")}${statCard("check",ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your approval rate":"Approval rate",(ms.myApprovalRate??ms.approvalRate)===null||(ms.myApprovalRate??ms.approvalRate)===undefined?"—":num(ms.myApprovalRate??ms.approvalRate)+"%",ms.myApprovalRate!==null&&ms.myApprovalRate!==undefined?"Your decided submissions":"Decided submissions")}</div>`:""}
-  <div class="cat-chips"><button class="${!f.category?"active":""}" data-mission-cat="">All</button>${cats.map(c=>`<button class="${f.category===c?"active":""}" data-mission-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  ${cats.length?`<div class="cat-chips" aria-label="Mission categories"><button class="${!f.category?"active":""}" data-mission-cat="">All categories</button>${cats.map(c=>`<button class="${f.category===c?"active":""}" data-mission-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
   ${signedIn()&&me?`<div class="stats-grid earn-balance-grid" style="margin-bottom:16px">${statCard("wallet","Available balance",rs(walletBalance()??0),"Wallet balance, same as Wallet and Billing")}${statCard("shield",me.gritScore?.stats?"Missions approved":"GritScore",me.gritScore?.stats?num(me.gritScore.stats.approved):num(typeof me.gritScore==="number"?me.gritScore:me.gritScore?.score),me.gritScore?.stats?"Approved submissions":"Proof from real activity")}</div>`
     :signedIn()?"":`<div class="card" style="margin-bottom:16px"><p>Browse real paid missions. Log in to accept one and earn.</p><button class="btn" data-auth="login">Log in</button> <button class="btn soft" data-auth="signup">Create account</button> ${googleBtn()}</div>`}
   <div class="card" style="margin-bottom:16px"><form class="form filters" id="missionFilterForm">
@@ -1248,7 +1256,7 @@ function viewLeaderboard(){
   const gate=cacheView(key,"Loading top contributors.");
   if(gate)return head("Leaderboard","Top contributors","")+tabs+gate;
   const payload=state.cache[key];
-  const rows=asList(payload);
+  const rows=dedupePeople(asList(payload).length?asList(payload):(tab==="overall"?state.leaderboard:[]));
   const cityMissing=tab==="city"&&!!payload?.cityMissing;
   const city=payload?.city||state.me?.city||state.me?.user?.city||"";
   if(tab==="overall")state.leaderboard=rows;
@@ -1278,7 +1286,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-60" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-61" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -2013,7 +2021,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-60" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-61" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2032,7 +2040,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-60" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-61" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2042,7 +2050,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-60" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-61" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2294,7 +2302,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-60" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-61" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2435,7 +2443,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-60" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-61" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2552,7 +2560,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-yellow-60): background loads/polls must
+/* Flicker/form-erase guard (brand-yellow-61): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
@@ -2646,13 +2654,13 @@ function renderRight(){
   const rail=$("#rightRail");if(!rail)return;
   const comms=state.homeSuggested?.length?state.homeSuggested:(asList(state.explore?.communities).length?asList(state.explore.communities):state.communities);
   const miss=availableMissions(state.homePicks?.length?state.homePicks:(asList(state.explore?.missions).length?asList(state.explore.missions):state.missions));
-  const leaders=state.leaderboard.filter(x=>Number((x.gritScore??x.grit_score)||0)>300||Number(x.approved||0)>0||Number(x.posts||0)>0);
+  const leaders=dedupePeople(state.leaderboard);
   const me=state.me,u=me?.user||me||{};
   const name=u.name||((u.first_name||"")+" "+(u.last_name||"")).trim();
   const score=typeof me?.gritScore==="number"?me.gritScore:me?.gritScore?.score;
   const stats=me?.gritScore?.stats||{};
   const earnings=me?.wallet?.totalEarned??me?.totalEarned;
-  const profileCard=signedIn()&&me?`<section class="profile-card">
+  const profileCard=signedIn()&&(me||cachedUser())?`<section class="profile-card">
    <div class="pc-head">${avatar(name||"Member",u.avatar_url||u.profile_photo||u.avatar,"lg")}
     <div class="grow"><strong>${esc(name||"Member")}${u.is_verified||u.verified?` <span class="verified">${icon("check")}</span>`:""}</strong>
     <span>${u.email?"@"+esc(String(u.email).split("@")[0]):esc(u.city||"PULSE contributor")}</span></div></div>
@@ -2694,11 +2702,11 @@ function renderChrome(){
     <button class="biz-subitem ${state.view==="business"&&state.bizTab==="campaigns"?"active":""}" data-biz-go="campaigns">${icon("briefcase")} My Campaigns</button>
     <button class="biz-subitem ${state.view==="business"&&state.bizTab==="submissions"?"active":""}" data-biz-go="submissions">${icon("check")} Submissions</button>
     <button class="biz-subitem ${state.view==="business"&&state.bizTab==="reports"?"active":""}" data-biz-go="reports">${icon("chart")} Reports</button></div>`:"";
-  const navBtn=n=>`<button class="navitem ${state.view===n[0]||(n[0]==="business"&&state.view==="createcampaign")?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}${
+  const navBtn=n=>`<button class="navitem ${(state.community?n[0]==="communities":state.view===n[0])||(n[0]==="business"&&state.view==="createcampaign")?"active":""}" data-go="${n[0]}">${icon(n[2])}${n[1]}${
     n[0]==="messages"?badgeHtml(state.unread.messages):n[0]==="notifications"?badgeHtml(state.unread.notifications):""}</button>`;
   $("#sideNav").innerHTML=`<div class="nav-more-label">Main</div>`+nav.slice(0,3).map(navBtn).join("")+`<div class="nav-more-label">Earn &amp; proof</div>`+nav.slice(3,6).map(navBtn).join("")+`<div class="nav-more-label">Connect</div>`+nav.slice(6).map(navBtn).join("")+`<div class="nav-more-label">More</div>`+more.map(n=>navBtn(n)+(n[0]==="business"?bizSub:"")).join("");
   const sp=$("#sideProfile");if(sp){const u2=state.me?.user||state.me||{};const nm=u2.name||((u2.first_name||"")+" "+(u2.last_name||"")).trim();
-   sp.innerHTML=signedIn()&&state.me?`<button class="side-profile" data-go="profile">${avatar(nm||"Member",u2.avatar_url||u2.profile_photo||u2.avatar,"sm")}<span class="grow"><strong>${esc(nm||"Member")}</strong><span>${Number(state.me.gritScore?.score||0)>300?"GritScore "+num(state.me.gritScore.score):"Building your score"}</span></span><span aria-hidden="true">&rsaquo;</span></button>`
+   sp.innerHTML=signedIn()&&(state.me||cachedUser())?`<button class="side-profile" data-go="profile">${avatar(nm||"Member",u2.avatar_url||u2.profile_photo||u2.avatar,"sm")}<span class="grow"><strong>${esc(nm||"Member")}</strong><span>${Number(state.me.gritScore?.score||0)>300?"GritScore "+num(state.me.gritScore.score):"Building your score"}</span></span><span aria-hidden="true">&rsaquo;</span></button>`
    :`<div class="side-login"><strong>Join PULSE free</strong><span>Earn from real missions.</span>${googleBtn("side-google")}<button class="btn small side-login-btn" data-auth="login">Log in</button></div>`}
   $("#bottomNav").innerHTML=bottom.map(n=>n[0]==="create"
     ?`<button data-create-menu aria-label="Create">${icon(n[2])}${n[1]}</button>`
@@ -2815,7 +2823,7 @@ function applyBootstrap(d){
   if(Array.isArray(d.missions))state.missions=d.missions.map(normMission);
   if(Array.isArray(d.leaderboard))state.leaderboard=d.leaderboard;
   if(d.explore)state.explore=d.explore;
-  if(d.stats&&!state.homeStats)state.homeStats=d.stats;
+  if(d.stats)state.homeStats={...(state.homeStats||{}),...Object.fromEntries(Object.entries(d.stats).filter(([,v])=>v!==null&&v!==undefined))};
   if(d.me){state.me=d.me;state.joined=Array.isArray(d.me.joined)?d.me.joined:(d.me.user?.joined||state.joined);
     if(Array.isArray(d.me.requestedHubs))state.hubRequested=d.me.requestedHubs;
     state.following=Array.isArray(d.me.followingIds)?d.me.followingIds:state.following;
@@ -2829,7 +2837,7 @@ function applyBootstrap(d){
 }
 async function loadHome(){
   try{const d=await api("/pulse/home");if(!d)return;
-    if(d.stats)state.homeStats=d.stats;
+    if(d.stats)state.homeStats={...(state.homeStats||{}),...Object.fromEntries(Object.entries(d.stats).filter(([,v])=>v!==null&&v!==undefined))};
     if(Array.isArray(d.missionPicks))state.homePicks=d.missionPicks.map(normMission);
     if(Array.isArray(d.suggestedCommunities))state.homeSuggested=d.suggestedCommunities.map(normCommunity);
     if(Array.isArray(d.feed)&&!state.posts.length){state.posts=d.feed;state.feed.loaded=true}
@@ -2839,6 +2847,7 @@ async function loadHome(){
 async function bootstrap(){
   try{applyBootstrap(await api("/pulse/bootstrap"))}
   catch(e){state.feed.error="PULSE could not load: "+e.message;state.feed.loaded=true}
+  authPending=false;document.body.classList.remove("auth-pending");
   render();
   loadHome();
   loadExplore(state.tabs.explore);

@@ -6,10 +6,10 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 
-describe("brand-yellow-60 live QA", () => {
-  it("cache-busts brand-yellow-60", () => {
-    expect(html).toContain("brand-yellow-60");
-    expect(html).not.toContain("brand-yellow-59");
+describe("brand-yellow-61 live QA", () => {
+  it("cache-busts brand-yellow-61", () => {
+    expect(html).toContain("brand-yellow-61");
+    expect(html).not.toContain("brand-yellow-60");
   });
   it("notification text strips UUIDs and converts Rs to rupee", () => {
     const id = "123e4567-e89b-12d3-a456-426614174000";
@@ -21,8 +21,8 @@ describe("brand-yellow-60 live QA", () => {
     expect(css).toContain("@media(max-width:1100px) and (min-width:761px)");
     expect(css).toContain(".mainwrap{margin-left:82px!important}");
   });
-  it("stat values truncate with full title", () => {
-    expect(css).toContain(".stat-label,.stat strong,.stat-sub{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis");
+  it("stat labels wrap instead of truncating", () => {
+    expect(css).toContain(".stat-label,.stat strong,.stat-sub{white-space:normal!important");
     expect(js).toContain('title="${plain(val)}"');
   });
   it("one wallet balance source for Earn/Wallet/Billing", () => {
@@ -65,5 +65,36 @@ describe("brand-yellow-60 live QA", () => {
     expect(js).toContain("state.searchLoading");
     expect(js).toContain('plural(total,"result")');
     expect(js).toContain("Check the spelling, try a shorter word");
+  });
+});
+
+describe("brand-yellow-61 mobile + live bugs", () => {
+  const ts = readFileSync("src/routes/pulse.ts", "utf8");
+  it("mobile topbar/search/hero/stat/bottomnav fit 360-430", () => {
+    expect(css).toContain(".topbar{height:auto!important");
+    expect(css).toContain(".searchbox{order:3;flex:1 1 100%!important");
+    expect(css).toContain(".bottomnav{display:grid!important;grid-template-columns:repeat(5");
+    expect(css).toContain("@media(max-width:380px)");
+  });
+  it("no faded card transitions on rerender", () => {
+    expect(css).toContain(".card,.post,.row-card,.stat{animation:none!important;opacity:1!important}");
+  });
+  it("reload has no logged-out flash", () => {
+    expect(html).toContain("auth-pending");
+    expect(js).toContain("cachedUser");
+  });
+  it("hub nav active + composer join gating", () => {
+    expect(js).toContain('state.community?n[0]==="communities"');
+    expect(js).toContain("Request to join");
+  });
+  it("earn has no duplicate All, leaderboard falls back, people dedupe by name", () => {
+    expect(js).toContain("All categories");
+    expect(js).toContain('tab==="overall"?state.leaderboard:[]');
+    expect(js).toContain('"nm:"+name');
+  });
+  it("wallet race + survey submitted results", () => {
+    expect(ts).not.toContain("lite ? empty : pool.query(`SELECT balance,total_earned");
+    expect(ts).toContain("x.status==='IN_REVIEW'");
+    expect(js).toContain("prev.wallet");
   });
 });
