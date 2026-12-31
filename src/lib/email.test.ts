@@ -21,7 +21,7 @@ describe("email layout", () => {
   });
 
   it("shows the logo, white card and footer links", () => {
-    expect(html).toContain("/pulse/logo-black.png?v=brand-lime-87");
+    expect(html).toContain("/pulse/logo-black.png?v=brand-lime-88");
     expect(html).toContain("background-color:#ffffff");
     expect(html).toContain("Connecting Businesses. Empowering People.");
     expect(html).toContain("/#earn");
@@ -72,7 +72,7 @@ describe("withdrawalEmailHtml", () => {
 describe("pulseTeamInviteEmailHtml", () => {
   it("black/lime, logo on white pill, no PULSE lime", () => {
     const html = pulseTeamInviteEmailHtml({ brandName: "Acme", inviterName: "Asha", role: "ADMIN", inviteUrl: "https://www.gritandgigs.in/invite/x", expiresAt: new Date("2027-01-07") });
-    expect(html).toContain("/pulse/logo-black.png?v=brand-lime-87");
+    expect(html).toContain("/pulse/logo-black.png?v=brand-lime-88");
     expect(html).toContain("background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px");
     expect(html).toContain("#BFFF00");
     expect(html).not.toContain("#6C3FE8");

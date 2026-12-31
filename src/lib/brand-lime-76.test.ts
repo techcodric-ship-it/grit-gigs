@@ -6,9 +6,9 @@ const html = readFileSync("public/pulse.html", "utf8");
 const blog = readFileSync("public/css/blog.css", "utf8");
 const email = readFileSync("src/lib/email.ts", "utf8");
 
-describe("brand-lime-87 electric lime rebrand", () => {
-  it("cache-busts brand-lime-87 and uses #BFFF00, no butter yellow left", () => {
-    expect(html).toContain("brand-lime-87");
+describe("brand-lime-88 electric lime rebrand", () => {
+  it("cache-busts brand-lime-88 and uses #BFFF00, no butter yellow left", () => {
+    expect(html).toContain("brand-lime-88");
     for (const src of [css, blog, email]) {
       expect(src).toContain("#BFFF00");
       expect(src).not.toContain("#FFC400");
@@ -17,7 +17,7 @@ describe("brand-lime-87 electric lime rebrand", () => {
   });
 
   it("lime surfaces carry black text for readable contrast", () => {
-    expect(css).toContain("Electric lime rebrand contrast (brand-lime-87)");
+    expect(css).toContain("Electric lime rebrand contrast (brand-lime-88)");
     expect(css).toContain("html body .sidebar .navitem.active");
     expect(blog).toContain("black text on lime");
   });
