@@ -797,7 +797,7 @@ body .btn:focus-visible, body .faq-q:focus-visible {
   outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 4px;
 }
 
-/* PULSE logo audit (brand-yellow-39): wide black logo on light, white logo on dark footer. */
+/* PULSE logo audit (brand-yellow-40): wide black logo on light, white logo on dark footer. */
 html body .nav-logo .nav-logo-mark:has(img),html body .nav-logo-mark:has(img),html body .topnav .nav-logo-mark:has(img),html body header .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img){flex:0 0 auto!important;width:154px!important;min-width:154px!important;height:44px!important;max-height:44px!important;padding:2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex!important;align-items:center!important}
 html body .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important;object-fit:contain!important;display:block!important;border-radius:0!important}
 html body .nav-logo:has(.nav-logo-mark img) .nav-logo-text{display:none!important}
@@ -808,3 +808,14 @@ html body .gs-brand-mark:has(img) img{width:150px!important;height:38px!importan
 html body .pulse-links a,html body .links a{background:#111!important;color:#fff!important;border:1.5px solid #111!important;text-decoration:none!important}
 html body .pulse-links a:hover,html body .links a:hover{background:#FFC400!important;color:#111!important}
 @media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:124px!important;min-width:124px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:154px!important;min-width:154px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
+
+/* PULSE white-logo pill + readable dark CTA (brand-yellow-40) */
+html body .pulse-cta-card,html body .pulse-cta-card p,html body .page-content .pulse-cta-card p{color:#ffffff!important}
+html body .pulse-cta-card h2{color:#FFC400!important}
+html body .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important;overflow:hidden!important;box-sizing:border-box!important}
+html body .nav-logo-mark:has(img){width:176px!important;min-width:176px!important;height:50px!important;max-height:50px!important}
+html body .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important;object-fit:contain!important}
+html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:196px!important;min-width:196px!important;height:54px!important;max-height:54px!important}
+html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:170px!important;height:43px!important;max-width:170px!important;max-height:43px!important;object-fit:contain!important}
+html body a.logo:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;display:inline-flex!important;align-items:center!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important}
+@media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:146px!important;min-width:146px!important;height:44px!important;max-height:44px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:176px!important;min-width:176px!important;height:50px!important;max-height:50px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
