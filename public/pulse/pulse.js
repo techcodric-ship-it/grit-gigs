@@ -172,7 +172,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-43" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-44" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -200,7 +200,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-43" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-44" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -334,7 +334,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-43" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-44" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -599,7 +599,7 @@ function communitySelect(selected=""){
   return customSelect("community",state.communities.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),selected,
    `<div class="cselect-empty">${icon("users")}<b>No hubs yet</b><span>Create the first hub to post in.</span><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-43): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-44): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -767,7 +767,8 @@ function typeBadge(m){const t=missionType(m);return `<span class="type-badge">${
 function typeBriefHtml(m){
  const t=missionType(m),c=typeConfig(m);let rows=[];
  if(t==="Online")rows=[["Website / task link",c.websiteUrl],["Check these",(c.checkItems||[]).join(" · ")]];
- else if(t==="Field (On-site)")rows=[["Visit",[c.placeName,c.area].filter(Boolean).join(", ")],["Check these",(c.checkItems||[]).join(" · ")]];
+ else if(t==="Field (On-site)")rows=[["Visit",[c.placeName,c.area].filter(Boolean).join(", ")],
+  ["Check these",(c.questions?.length?c.questions.map((q,i)=>(i+1)+". "+q.question):(c.checkItems||[])).join(" · ")]];
  else if(t==="Survey")rows=c.options?.length?[["Poll question",c.question],["Options",(c.options||[]).join(" · ")]]:[["Questions",(c.questions||[]).map((q,i)=>(i+1)+". "+q).join("  ")]];
  else rows=[["App",[c.appName,c.platform].filter(Boolean).join(" · ")],["App link",c.appLink],["Test steps",(c.testSteps||[]).join(" · ")]];
  rows=rows.filter(r=>r[1]);
@@ -861,7 +862,10 @@ function evidenceModal(id){
     fields=(c.questions||[]).map((q,i)=>`<div class="field"><label>${i+1}. ${esc(q)} <em>*</em></label><textarea name="answer${i}" required rows="2" placeholder="Your honest answer"></textarea></div>`).join("")
       +fileField("Screenshot (optional)","Only if it supports your answers.",false);
   }else if(t==="Field (On-site)"){
-    fields=`<div class="camp-grid ev-grid">
+    const fq=Array.isArray(c.questions)?c.questions:[];
+    fields=(fq.length?fq.map((q,qi)=>`<div class="field"><label>${qi+1}. ${esc(q.question)} <em>*</em></label>
+     <div class="survey-poll">${(q.options||[]).map(o=>`<label class="survey-opt"><input type="radio" name="fieldAnswer${qi}" value="${esc(o)}" required><span class="survey-dot" aria-hidden="true"></span><span>${esc(o)}</span></label>`).join("")}</div></div>`).join(""):"")
+     +`<div class="camp-grid ev-grid">
      <div class="field"><label>Place / shop you visited <em>*</em></label><input name="visitedPlace" required placeholder="${esc(c.placeName||"Shop name, area")}"></div>
      <div class="field"><label>Price you saw (Rs) <em>*</em></label><input name="price" type="number" min="0" step="1" required placeholder="499"></div></div>
      <div class="field"><label>What did you find? <em>*</em></label><textarea name="summary" required rows="3" placeholder="Price, availability, anything different from online?"></textarea></div>`
@@ -881,7 +885,7 @@ function evidenceModal(id){
   }
   modal(`<div class="modal-head"><div><div class="eyebrow">${esc(CAMPAIGN_TYPE_META[t].short)} mission</div><h2>Submit proof</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
   ${typeBriefHtml(m)}
-  <form class="form ev-form" id="evidenceForm" data-id="${id}" data-type="${esc(t)}" data-qcount="${(c.questions||[]).length}">
+  <form class="form ev-form" id="evidenceForm" data-id="${id}" data-type="${esc(t)}" data-qcount="${(c.questions||[]).length}" data-fqcount="${t==="Field (On-site)"?(c.questions||[]).length:0}">
    ${fields}
    <label class="check-row"><input type="checkbox" required aria-label="This evidence is genuine and collected by me"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>This evidence is genuine</strong><span>Collected by me, honestly and without edits.</span></span></label>
    <button class="btn ev-submit">Submit for review</button></form>`);
@@ -1101,7 +1105,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-43" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-44" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1529,10 +1533,11 @@ const PLAN_FEATURES=[
  ["Basic analytics","Yes","Yes"],["Advanced analytics","No","Yes"],
  ["Detailed research reports","No","Yes"],["Audience targeting","Basic","Advanced"],
  ["Export reports","No","Yes"],["Team members","Limited (1)","Multiple (10)"],
+ ["Field check questions","Limited (3 questions)","Unlimited questions"],
  ["Priority support","No","Yes"],["Platform fee","10% of approved payout","5% of approved payout"]];
 function planSummaryHtml(isPro=false){
-  const free=["3 active campaigns","Basic analytics","Basic audience targeting","1 team member","10% platform fee on approved payouts"];
-  const pro=["50 active campaigns","Advanced analytics + detailed reports","CSV report export","Advanced audience targeting","10 team members","Priority support","5% platform fee on approved payouts"];
+  const free=["3 active campaigns","Basic analytics","Basic audience targeting","1 team member","3 field check questions","10% platform fee on approved payouts"];
+  const pro=["₹999/month","50 active campaigns","Advanced analytics + detailed reports","CSV report export","Advanced audience targeting","10 team members","Unlimited field check questions","Priority support","5% platform fee on approved payouts"];
   const list=(items,ic)=>`<ul class="plan-list">${items.map(x=>`<li>${icon(ic)}<span>${x}</span></li>`).join("")}</ul>`;
   return `<div class="plan-summary">
    <div class="plan-option${isPro?"":" current"}"><div class="plan-option-head"><strong>Free</strong>${isPro?"":`<span class="plan-current-tag">Current plan</span>`}</div>
@@ -1635,7 +1640,7 @@ function viewBusiness(){
 }
 const APPROVAL_CHECKS={
  "Online":[["linkOrScreenshot","Link / screenshot matches the task"],["matchesTask","Every check item covered"],["findingsClear","Findings clear and believable"]],
- "Field (On-site)":[["placeMatches","Place matches campaign"],["photoClear","Photo clear, taken on-site"],["priceVisible","Price in photo matches submitted value"]],
+ "Field (On-site)":[["placeMatches","Place matches campaign"],["photoClear","Photo clear, taken on-site"],["priceVisible","Price in photo matches submitted value"],["answersMatch","Every question answered, matches photo/evidence"]],
  "Survey":[["allAnswered","One poll option selected"],["answersRelevant","Optional note relevant, not copy-paste"],["noSpam","No spam / fake response"]],
  "App Testing":[["deviceGiven","Device given"],["stepsDone","All test steps done"],["feedbackClear","Feedback / bugs clear"],["screenshotClear","Screenshot shows the app"]]};
 function surveyResultsHtml(s){
@@ -1644,11 +1649,17 @@ function surveyResultsHtml(s){
    <p class="meta">${esc(r.question||"")}</p>
    ${r.options.map(o=>`<div class="survey-bar-row"><span>${esc(o.option)}</span><span class="survey-bar"><i style="width:${Math.min(100,Number(o.pct)||0)}%"></i></span><strong>${num(o.pct)}%</strong><small>${num(o.count)}</small></div>`).join("")}</div>`;
 }
+function fieldResultsHtml(s){
+  const r=s.field_results||s.fieldResults;if(!r||!r.questions?.length)return"";
+  return `<div class="survey-results field-results"><p class="approve-title">${icon("pin")} Field results · ${num(r.total)} response${r.total===1?"":"s"}</p>
+   ${r.questions.map((q,qi)=>`<div class="field-result-q"><p class="meta"><strong>${qi+1}. ${esc(q.question)}</strong> · ${num(q.total)} answered</p>
+   ${q.options.map(o=>`<div class="survey-bar-row"><span>${esc(o.option)}</span><span class="survey-bar"><i style="width:${Math.min(100,Number(o.pct)||0)}%"></i></span><strong>${num(o.pct)}%</strong><small>${num(o.count)}</small></div>`).join("")}</div>`).join("")}</div>`;
+}
 function submissionRow(s){
   const t=missionType(s),checks=APPROVAL_CHECKS[t];
   return `<div class="row-card sub-card"><div class="grow"><h3>${esc(s.title)} ${typeBadge(s)}</h3>
   <p>${esc(s.contributor||s.contributor_name||"")} · ${rs(s.reward)} · ${esc(s.status)}</p>
-  ${typeBriefHtml(s)}${surveyResultsHtml(s)}${evidenceLinks(s.evidence)}
+  ${typeBriefHtml(s)}${surveyResultsHtml(s)}${fieldResultsHtml(s)}${evidenceLinks(s.evidence)}
   ${s.status==="IN_REVIEW"?`<div class="approve-box" data-approve-box="${s.id}">
     <p class="approve-title">${icon("check")} Approve checklist — tick all, then approve</p>
     ${checks.map(c=>`<label class="check-row mini"><input type="checkbox" data-approve-check="${c[0]}"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>${c[1]}</strong></span></label>`).join("")}
@@ -1731,7 +1742,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-43" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-44" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1750,7 +1761,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-43" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-44" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1760,7 +1771,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-43" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-44" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1772,7 +1783,7 @@ function bizBillingView(){
   const sub=b.subscription||{};
   const isPro=!!(b.isPro||b.planTier==="pro"||sub.plan);
   const invoices=asList(b.ledger||b.invoices||b.payments||b.transactions);
-  const proPrice=Number(b.proPrice||b.plans?.pro||1499);
+  const proPrice=Number(b.proPrice||b.plans?.pro||999);
   const table=asList(b.featureTable).length?b.featureTable
     :PLAN_FEATURES.map(x=>({feature:x[0],free:x[1],businessPro:x[2]}));
   const cell=v=>v==="Yes"?`<span class="plan-yes">${icon("check")} Yes</span>`:v==="No"?`<span class="plan-no">${icon("x")} No</span>`:esc(v);
@@ -1783,13 +1794,13 @@ function bizBillingView(){
    <div class="stat"><span>Wallet balance</span><strong>${rs(b.walletBalance)}</strong></div>
    <div class="stat"><span>Support</span><strong>${isPro?"Priority":"Standard"}</strong></div></div>
   <div class="card plan-card" style="margin-top:16px"><div class="plan-head"><div><h3>Free vs Business Pro</h3>
-   <p class="plan-intro">Free is for starting small. Business Pro (${rs(proPrice)} for 30 days, paid from wallet) unlocks advanced analytics, detailed reports, CSV export, advanced targeting, more campaigns and team members, priority support and a 5% platform fee on approved payouts (Free is 10%).</p></div>
+   <p class="plan-intro">Free is for starting small. Business Pro (${rs(proPrice)}/month, paid from wallet) unlocks advanced analytics, detailed reports, CSV export, advanced targeting, more campaigns and team members, priority support and a 5% platform fee on approved payouts (Free is 10%).</p></div>
    ${isPro?`<span class="pro-badge big">${icon("zap")} Business Pro active</span>`
-     :`<button class="btn" data-subscription="pro">Upgrade to Business Pro · ${rs(proPrice)} / 30 days</button>`}</div>
+     :`<button class="btn" data-subscription="pro">Upgrade to Business Pro · ${rs(proPrice)}/month</button>`}</div>
    ${planSummaryHtml(isPro)}
    <div class="plan-table-wrap"><table class="plan-table"><thead><tr><th>Feature</th>
    <th class="${isPro?"":"plan-current"}">Free${isPro?"":" · current"}</th>
-   <th class="${isPro?"plan-current":""}">Business Pro${isPro?" · current":""}</th></tr></thead>
+   <th class="${isPro?"plan-current":""}">Business Pro · ₹999/month${isPro?" · current":""}</th></tr></thead>
    <tbody>${table.map(r=>`<tr><td><strong>${esc(r.feature)}</strong></td><td class="${isPro?"":"plan-current-cell"}">${cell(r.free)}</td><td class="${isPro?"plan-current-cell":""}">${cell(r.businessPro)}</td></tr>`).join("")}</tbody></table></div>
    <p class="meta">Publish limit counts active published campaigns. Drafts stay free to create.</p></div>
   ${invoices.length?`<h3 class="section-title">Billing history</h3><div class="list">${invoices.map(x=>`<div class="row-card"><div class="grow">
@@ -2004,7 +2015,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-43" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-44" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2134,7 +2145,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-43" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-44" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2150,12 +2161,41 @@ function viewCreateCampaign(){
    </aside>
   </form>`;
 }
+const FIELD_FREE_QUESTIONS=3,FIELD_MAX_QUESTIONS=50;
+function fieldQuestionLimit(){return isProPlan()?FIELD_MAX_QUESTIONS:FIELD_FREE_QUESTIONS}
+function fieldQuestionCardHtml(n){
+ const ex=[["Rice 5kg price?","Below Rs 300","Rs 300-400","Rs 400-500","Above Rs 500"],
+  ["Is the offer available?","Yes, available","No, not available","Offer board only","Staff did not know"],
+  ["Is the product in stock?","Yes, plenty","Few pieces left","Out of stock","Not displayed"]][(n-1)%3];
+ return `<section class="fq-card" data-fq-card>
+  <div class="fq-head"><span class="fq-num">${n}</span><strong>Question ${n}</strong>
+  ${n>1?`<button type="button" class="fq-remove" data-fq-remove aria-label="Remove question ${n}">${icon("x")} Remove</button>`:""}</div>
+  <div class="field"><label>What must they check? <em>*</em></label>
+  <input name="fieldQuestion" required maxlength="300" placeholder="${esc(ex[0])}"></div>
+  <div class="fq-options">${[1,2,3,4].map(i=>`<div class="field"><label>Option ${i} <em>*</em></label>
+   <input name="fieldOption" required maxlength="120" placeholder="${esc(ex[i])}"></div>`).join("")}</div>
+ </section>`;
+}
+function syncFieldBuilder(form){
+ const box=form?.querySelector("#fieldQuestions");if(!box)return;
+ const cards=[...box.querySelectorAll("[data-fq-card]")],limit=fieldQuestionLimit(),pro=isProPlan();
+ cards.forEach((card,i)=>{card.querySelector(".fq-num").textContent=i+1;
+  const st=card.querySelector(".fq-head strong");if(st)st.textContent="Question "+(i+1)});
+ const add=form.querySelector("[data-fq-add]");if(add)add.disabled=cards.length>=limit;
+ const hint=form.querySelector("#fqHint");
+ if(hint)hint.innerHTML=pro?`${cards.length} question${cards.length===1?"":"s"} · Business Pro: unlimited questions`
+  :`${cards.length} / ${FIELD_FREE_QUESTIONS} questions on Free · <button type="button" class="linkbtn" data-upgrade>Upgrade to Business Pro for unlimited</button>`;
+}
 function campaignTypeFieldsHtml(type){
  const head=(title,hint)=>`<div class="type-fields-head">${icon(CAMPAIGN_TYPE_META[type].icon)}<div><strong>${title}</strong><span>${hint}</span></div></div>`;
  if(type==="Field (On-site)")return head("Field details","Contributors visit this place and submit photo + price.")+`<div class="camp-grid">
    <div class="field"><label>Shop / place name <em>*</em></label><input name="placeName" required placeholder="Saravana Stores"></div>
    <div class="field"><label>Area / city <em>*</em></label><input name="area" required placeholder="T. Nagar, Chennai"></div></div>
-   <div class="field"><label>What must they check? One per line <em>*</em></label><textarea name="checkItems" required rows="3" placeholder="Rice 5kg price&#10;Is the offer available?"></textarea></div>`;
+   <div class="field"><label>Check questions <em>*</em></label>
+   <p class="meta fq-intro">Add a question, give 4 options below it. Contributors select one option per question at the place, with photo + price proof.</p>
+   <div id="fieldQuestions" class="fq-list">${fieldQuestionCardHtml(1)}</div>
+   <div class="fq-actions"><button type="button" class="fq-add" data-fq-add>${icon("plus")} Add question</button>
+   <span class="fq-hint" id="fqHint"></span></div></div>`;
  if(type==="Survey")return head("Survey poll","One question, options to pick. Results show as % for you.")+
    `<div class="field"><label>Poll question <em>*</em></label><input name="pollQuestion" required maxlength="300" placeholder="Which brand do you buy most?"></div>
     <div class="field"><label>Options, one per line (2-6) <em>*</em></label><textarea name="pollOptions" required rows="4" placeholder="Brand A&#10;Brand B&#10;Brand C&#10;Other"></textarea>
@@ -2174,6 +2214,7 @@ function syncCampaignType(form){
  const type=form.querySelector('input[name="type"]:checked')?.value||"Online";
  const box=form.querySelector("#typeFields");
  if(box)box.innerHTML=campaignTypeFieldsHtml(type);
+ syncFieldBuilder(form);
  const loc=form.querySelector('input[name="location"]');
  if(loc){loc.value=type==="Field (On-site)"?"":type==="Online"?"Online":loc.value||"Online";
    loc.placeholder=type==="Field (On-site)"?"City / area (auto from place)":"Online or city, area";}
@@ -2432,10 +2473,15 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-fq-add],[data-fq-remove],[data-follow-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
   if(!t)return;
   const d=t.dataset;
   try{
+    if(t.hasAttribute("data-fq-add")){const form=t.closest("#campaignForm"),box=form?.querySelector("#fieldQuestions");
+      if(box&&box.children.length<fieldQuestionLimit()){box.insertAdjacentHTML("beforeend",fieldQuestionCardHtml(box.children.length+1));
+        syncFieldBuilder(form);box.lastElementChild.querySelector('input[name="fieldQuestion"]')?.focus()}return}
+    if(t.hasAttribute("data-fq-remove")){const form=t.closest("#campaignForm"),card=t.closest("[data-fq-card]");
+      if(card&&form.querySelectorAll("[data-fq-card]").length>1){card.remove();syncFieldBuilder(form)}return}
     if(t.hasAttribute("data-poll-add")){const rows=document.getElementById("pollRows");if(rows&&rows.children.length<6){const n=rows.children.length+1;const div=document.createElement("div");div.className="poll-row";div.innerHTML=`<span class="poll-num">${n}</span><input name="pollOption" maxlength="60" placeholder="Option ${n}" autocomplete="off"><span class="poll-count">0/60</span><button type="button" class="poll-remove" data-poll-remove aria-label="Remove option">${icon("x")}</button>`;rows.appendChild(div);div.querySelector("input").focus();syncPollBuilder()}}
     else if(t.hasAttribute("data-poll-remove")){t.closest(".poll-row")?.remove();syncPollBuilder()}
     else if(d.exploreCat){state.commQuery=d.exploreCat;state.tabs.communities="discover";go("communities")}
@@ -2908,8 +2954,10 @@ document.addEventListener("submit",async e=>{
     const chosen=f.querySelector('input[name="files"]')?.files;let files=[];
     if(chosen&&chosen.length){toast("Uploading evidence...");for(const file of chosen)files.push(await uploadFile(file,"/pulse/uploads?purpose=evidence"))}
     const answers=Array.from({length:Number(f.dataset.qcount||0)},(_,i)=>d.get("answer"+i));
+    const fieldAnswers=Array.from({length:Number(f.dataset.fqcount||0)},(_,i)=>({selectedOption:d.get("fieldAnswer"+i)}));
     await post(`/pulse/missions/${f.dataset.id}/submit`,{summary:d.get("summary")||"",link:d.get("link")||null,files,answers,
       selectedOption:d.get("selectedOption")||undefined,optionalText:d.get("optionalText")||undefined,
+      ...(fieldAnswers.length?{fieldAnswers}:{}),
       visitedPlace:d.get("visitedPlace")||undefined,price:d.get("price")?Number(d.get("price")):undefined,
       device:d.get("device")||undefined,osVersion:d.get("osVersion")||undefined,
       rating:d.get("rating")?Number(d.get("rating")):undefined,bugFound:d.get("bugFound")==="yes"});
@@ -2933,7 +2981,12 @@ document.addEventListener("submit",async e=>{
   if(f.id==="campaignForm")return run(async()=>{
     const draft=e.submitter?.dataset?.mode==="draft";
     const type=d.get("type")||"Online";
-    const typeConfig=type==="Field (On-site)"?{placeName:d.get("placeName"),area:d.get("area"),checkItems:d.get("checkItems")}
+    const fieldQuestions=[...f.querySelectorAll("[data-fq-card]")].map(card=>({
+      question:card.querySelector('input[name="fieldQuestion"]')?.value.trim()||"",
+      options:[...card.querySelectorAll('input[name="fieldOption"]')].map(i=>i.value.trim())}));
+    if(type==="Field (On-site)"&&fieldQuestions.length>fieldQuestionLimit())
+      throw new Error(isProPlan()?"Field campaigns support up to 50 questions.":"Free plan allows up to 3 field questions. Upgrade to Business Pro for unlimited questions.");
+    const typeConfig=type==="Field (On-site)"?{placeName:d.get("placeName"),area:d.get("area"),questions:fieldQuestions}
       :type==="Survey"?{question:d.get("pollQuestion"),options:d.get("pollOptions")}
       :type==="App Testing"?{appName:d.get("appName"),appLink:d.get("appLink"),platform:d.get("platform"),testSteps:d.get("testSteps")}
       :{websiteUrl:d.get("websiteUrl"),checkItems:d.get("checkItems")};

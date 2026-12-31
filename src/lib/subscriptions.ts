@@ -74,7 +74,7 @@ export const PLANS: PlanConfig[] = [
   {
     id: "squad",
     name: "Squad",
-    priceInr: 1499,
+    priceInr: 999,
     weeklyBidCredits: -1,
     maxActiveGigs: -1,
     maxActiveBarterRequests: -1,

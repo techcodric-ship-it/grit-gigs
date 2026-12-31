@@ -141,7 +141,7 @@ router.post("/squads", authenticate, async (req: Request, res: Response): Promis
 
   const leaderPlan = await getActivePlanForUser(leaderId);
   if (leaderPlan.squadMembers < 2) {
-    res.status(403).json({ success: false, message: `Grit Circles are a Squad plan feature (₹1,499/month). Upgrade to your Squad plan to start a circle.`, _planRequired: "squad" });
+    res.status(403).json({ success: false, message: `Grit Circles are a Squad plan feature (₹999/month). Upgrade to your Squad plan to start a circle.`, _planRequired: "squad" });
     return;
   }
 

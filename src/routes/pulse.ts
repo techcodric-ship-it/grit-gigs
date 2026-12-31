@@ -60,8 +60,35 @@ const typeUrl = (v: unknown): string | null => {
   return /^https?:\/\/[^\s]+\.[^\s]+$/.test(s) && s.length <= 500 ? s : null;
 };
 const typeText = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
+/** Field check questions: Free limited, Business Pro unlimited (safe cap). */
+export const FIELD_QUESTION_LIMITS = { free: 3, pro: 50 } as const;
+export interface FieldQuestion { question: string; options: string[] }
+export function normalizeFieldQuestions(raw: unknown, isPro = false):
+  { questions?: FieldQuestion[]; error?: string } {
+  const list = Array.isArray(raw) ? raw : [];
+  if (!list.length) return { error: "Add at least one field question with 4 options" };
+  const limit = isPro ? FIELD_QUESTION_LIMITS.pro : FIELD_QUESTION_LIMITS.free;
+  if (list.length > limit) return { error: isPro
+    ? `Field campaigns support up to ${FIELD_QUESTION_LIMITS.pro} questions`
+    : `Free plan allows up to ${FIELD_QUESTION_LIMITS.free} field questions. Upgrade to Business Pro for unlimited questions.` };
+  const questions: FieldQuestion[] = [];
+  for (let i = 0; i < list.length; i++) {
+    const item: any = list[i] && typeof list[i] === "object" ? list[i] : {};
+    const question = typeText(item.question ?? item.q ?? item.text, 300);
+    if (question.length < 3) return { error: `Question ${i + 1} needs a clear question` };
+    const rawOptions = Array.isArray(item.options) ? item.options
+      : [item.option1, item.option2, item.option3, item.option4];
+    const options = rawOptions.map((o: unknown) => typeText(o, 120));
+    if (options.length !== 4 || options.some((o) => !o))
+      return { error: `Question ${i + 1} needs exactly 4 options` };
+    if (new Set(options.map((o) => o.toLowerCase())).size !== 4)
+      return { error: `Question ${i + 1} options must all be different` };
+    questions.push({ question, options });
+  }
+  return { questions };
+}
 /** Type-specific campaign setup. Returns {config} or {error}. */
-export function normalizeCampaignConfig(type: CampaignType, raw: any): { config?: Record<string, unknown>; error?: string } {
+export function normalizeCampaignConfig(type: CampaignType, raw: any, opts: { isPro?: boolean } = {}): { config?: Record<string, unknown>; error?: string } {
   const b = (raw && typeof raw === "object") ? raw : {};
   if (type === "Online") {
     const websiteUrl = typeUrl(b.websiteUrl ?? b.taskUrl ?? b.url);
@@ -74,8 +101,20 @@ export function normalizeCampaignConfig(type: CampaignType, raw: any): { config?
     const placeName = typeText(b.placeName ?? b.place, 160), area = typeText(b.area ?? b.city, 160);
     if (placeName.length < 2) return { error: "Field campaign needs the shop/place name" };
     if (area.length < 2) return { error: "Field campaign needs the area/city" };
-    const checkItems = typeLines(b.checkItems ?? b.checklist);
-    if (!checkItems.length) return { error: "Add at least one thing contributors must check on-site (one per line)" };
+    const rawQuestions = b.questions ?? b.fieldQuestions;
+    if (rawQuestions !== undefined) {
+      const parsed = normalizeFieldQuestions(rawQuestions, !!opts.isPro);
+      if (parsed.error) return { error: parsed.error };
+      const questions = parsed.questions!;
+      return { config: { placeName, area, questions, checkItems: questions.map((q) => q.question) } };
+    }
+    // Legacy field campaigns (pre question-builder) used free-text check items.
+    const checkItems = typeLines(b.checkItems ?? b.checklist, FIELD_QUESTION_LIMITS.pro + 1);
+    if (!checkItems.length) return { error: "Add at least one field question with 4 options" };
+    const limit = opts.isPro ? FIELD_QUESTION_LIMITS.pro : FIELD_QUESTION_LIMITS.free;
+    if (checkItems.length > limit) return { error: opts.isPro
+      ? `Field campaigns support up to ${FIELD_QUESTION_LIMITS.pro} questions`
+      : `Free plan allows up to ${FIELD_QUESTION_LIMITS.free} field questions. Upgrade to Business Pro for unlimited questions.` };
     return { config: { placeName, area, checkItems } };
   }
   if (type === "Survey") {
@@ -132,7 +171,24 @@ export function validateSubmissionEvidence(type: CampaignType, config: any, body
     if (visitedPlace.length < 2) return { error: "Enter the place/shop you visited" };
     if (!Number.isFinite(price) || price < 0 || price > 10000000) return { error: "Enter the price you saw (Rs, 0 or more)" };
     if (!files.length) return { error: "Field mission: upload a clear photo from the place" };
-    return { evidence: { ...base, visitedPlace, price, link: body?.link ? typeUrl(body.link) : null } };
+    const questions: FieldQuestion[] = Array.isArray(config?.questions) ? config.questions : [];
+    if (!questions.length)
+      return { evidence: { ...base, visitedPlace, price, link: body?.link ? typeUrl(body.link) : null } };
+    const rawAnswers = Array.isArray(body?.fieldAnswers) ? body.fieldAnswers
+      : Array.isArray(body?.answers) ? body.answers : [];
+    if (rawAnswers.length !== questions.length)
+      return { error: "Answer every field question before submitting" };
+    const fieldAnswers: { question: string; selectedOption: string; optionIndex: number }[] = [];
+    for (let i = 0; i < questions.length; i++) {
+      const a: any = rawAnswers[i];
+      const selected = typeText(typeof a === "string" ? a : a?.selectedOption ?? a?.option, 120);
+      const optionIndex = questions[i].options.indexOf(selected);
+      if (optionIndex < 0) return { error: `Select one option for question ${i + 1}` };
+      fieldAnswers.push({ question: questions[i].question, selectedOption: selected, optionIndex });
+    }
+    return { evidence: { ...base, visitedPlace, price, fieldAnswers,
+      answers: fieldAnswers.map((a) => ({ question: a.question, answer: a.selectedOption })),
+      link: body?.link ? typeUrl(body.link) : null } };
   }
   const device = typeText(body?.device, 120);
   if (device.length < 2) return { error: "Enter your device model (example: Redmi Note 13)" };
@@ -146,7 +202,8 @@ export const APPROVAL_CHECKLISTS: Record<CampaignType, [string, string][]> = {
   "Online": [["linkOrScreenshot", "Result link / screenshot opens and matches the task"],
     ["matchesTask", "Every check item is covered"], ["findingsClear", "Findings are clear and believable"]],
   "Field (On-site)": [["placeMatches", "Visited place matches the campaign place/area"],
-    ["photoClear", "Photo is clear and taken on-site"], ["priceVisible", "Price/detail in the photo matches the submitted value"]],
+    ["photoClear", "Photo is clear and taken on-site"], ["priceVisible", "Price/detail in the photo matches the submitted value"],
+    ["answersMatch", "Every field question is answered and matches the photo/evidence"]],
   "Survey": [["allAnswered", "One poll option is selected"], ["answersRelevant", "Optional note is relevant, not copy-paste"],
     ["noSpam", "No spam / fake-looking response"]],
   "App Testing": [["deviceGiven", "Device model is given"], ["stepsDone", "All test steps were completed"],
@@ -173,7 +230,34 @@ export function surveyResults(config: any, evidences: any[]): { question: string
     options: options.map((option, i) => ({ option, count: counts[i], pct: total ? Math.round((counts[i] / total) * 100) : 0 })) };
 }
 
-export const SUBSCRIPTION_PLANS: Record<string, number> = { basic: 499, pro: 1499 };
+/** Field question results: per-question option count + % from evidence. */
+export function fieldResults(config: any, evidences: any[]):
+  { total: number; questions: { question: string; total: number; options: { option: string; count: number; pct: number }[] }[] } | null {
+  const questions: FieldQuestion[] = Array.isArray(config?.questions) ? config.questions : [];
+  if (!questions.length) return null;
+  const counts = questions.map((q) => q.options.map(() => 0));
+  let total = 0;
+  for (const ev of evidences || []) {
+    const e = typeof ev === "string" ? (() => { try { return JSON.parse(ev); } catch { return {}; } })() : (ev || {});
+    const answers = Array.isArray(e.fieldAnswers) ? e.fieldAnswers : [];
+    if (!answers.length) continue;
+    total++;
+    answers.forEach((a: any, qi: number) => {
+      if (qi >= questions.length) return;
+      const idx = Number.isInteger(a?.optionIndex) ? a.optionIndex
+        : questions[qi].options.indexOf(a?.selectedOption);
+      if (idx >= 0 && idx < questions[qi].options.length) counts[qi][idx]++;
+    });
+  }
+  return { total, questions: questions.map((q, qi) => {
+    const qTotal = counts[qi].reduce((a, b) => a + b, 0);
+    return { question: q.question, total: qTotal,
+      options: q.options.map((option, i) => ({ option, count: counts[qi][i],
+        pct: qTotal ? Math.round((counts[qi][i] / qTotal) * 100) : 0 })) };
+  }) };
+}
+
+export const SUBSCRIPTION_PLANS: Record<string, number> = { basic: 499, pro: 999 };
 export function subscriptionPrice(plan: unknown): number | null {
   const p = SUBSCRIPTION_PLANS[String(plan ?? "").toLowerCase()];
   return p ?? null;
@@ -181,8 +265,8 @@ export function subscriptionPrice(plan: unknown): number | null {
 /** Free vs Business Pro gating. Any active paid subscription (basic/pro)
  *  counts as Business Pro; no subscription = Free. Prices unchanged. */
 export const PLAN_LIMITS = {
-  free: { activeCampaigns: 3, teamMembers: 1 },
-  pro: { activeCampaigns: 50, teamMembers: 10 },
+  free: { activeCampaigns: 3, teamMembers: 1, fieldQuestions: FIELD_QUESTION_LIMITS.free },
+  pro: { activeCampaigns: 50, teamMembers: 10, fieldQuestions: FIELD_QUESTION_LIMITS.pro },
 } as const;
 export type PlanTier = keyof typeof PLAN_LIMITS;
 export function planTierOf(plan: unknown): PlanTier {
@@ -197,6 +281,7 @@ export const PLAN_FEATURES: [string, string, string][] = [
   ["Audience targeting", "Basic", "Advanced"],
   ["Export reports", "No", "Yes"],
   ["Team members", "Limited (1)", "Multiple (10)"],
+  ["Field check questions", "Limited (3 questions)", "Unlimited questions"],
   ["Priority support", "No", "Yes"],
   ["Platform fee", "10% of approved payout", "5% of approved payout"],
 ];
@@ -207,6 +292,7 @@ export function planGate(tier: PlanTier) {
       basicAnalytics: true, advancedAnalytics: pro, detailedReports: pro,
       audienceTargeting: pro ? "advanced" : "basic", exportReports: pro,
       teamMembers: PLAN_LIMITS[tier].teamMembers, prioritySupport: pro,
+      fieldQuestions: pro ? "unlimited" : FIELD_QUESTION_LIMITS.free,
       platformFee: pro ? "5%" : "10%", platformFeePct: pro ? 5 : 10 },
     featureTable: PLAN_FEATURES.map(([feature, free, businessPro]) => ({ feature, free, businessPro })) };
 }
@@ -905,9 +991,11 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
   const deadline = req.body.deadline ? new Date(req.body.deadline) : null;
   if (deadline && (Number.isNaN(deadline.getTime()) || deadline <= new Date())) return res.status(400).json({ success: false, message: "Deadline must be in the future" });
   const campaignType = normalizeCampaignType(req.body.type ?? req.body.campaignType);
-  const typeCfg = normalizeCampaignConfig(campaignType, req.body.typeConfig ?? req.body);
-  if (typeCfg.error) return res.status(400).json({ success: false, message: typeCfg.error });
-  if (usesAdvancedTargeting(req.body) && !(await businessPlan(req.user!.id)).isPro)
+  const plan = await businessPlan(req.user!.id);
+  const typeCfg = normalizeCampaignConfig(campaignType, req.body.typeConfig ?? req.body, { isPro: plan.isPro });
+  if (typeCfg.error) return res.status(400).json({ success: false, message: typeCfg.error,
+    ...(campaignType === "Field (On-site)" && !plan.isPro ? { code: "PLAN_REQUIRED" } : {}) });
+  if (usesAdvancedTargeting(req.body) && !plan.isPro)
     return planRequired(res, "Advanced audience targeting (target audience / minimum GritScore)");
   const client = await pool.connect();
   try {
@@ -1327,7 +1415,9 @@ router.get("/pulse/business/submissions", authenticate, async (req: Request, res
   const r=await pool.query(`SELECT s.id,s.mission_id,s.status,s.evidence,s.created_at,m.title,m.reward_inr,m.campaign_type,m.type_config,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS contributor FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id JOIN users u ON u.id=s.user_id WHERE m.business_user_id=$1 ORDER BY s.created_at DESC LIMIT 100`,[req.user!.id]);
   const rows=withEvidence(r.rows);
   ok(res,rows.map((row:any)=>({...row,survey_results:row.campaign_type==="Survey"
-    ?surveyResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id).map((x:any)=>x.evidence)):null})));
+    ?surveyResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id).map((x:any)=>x.evidence)):null,
+    field_results:row.campaign_type==="Field (On-site)"
+    ?fieldResults(row.type_config,rows.filter((x:any)=>x.mission_id===row.mission_id).map((x:any)=>x.evidence)):null})));
 });
 router.get("/pulse/admin/submissions", pulseAdminAuth, async (_req: Request, res: Response) => {
   if (!(await guard(res))) return;
@@ -2310,7 +2400,7 @@ router.get("/pulse/business/billing", authenticate, async (req: Request, res: Re
 });
 router.post("/pulse/business/subscription", authenticate, async (req: Request, res: Response) => {
   const price = subscriptionPrice(req.body?.plan);
-  if (!price) return res.status(400).json({ success: false, message: "Plan must be basic (Rs 499) or pro (Rs 1499) for 30 days" });
+  if (!price) return res.status(400).json({ success: false, message: "Plan must be basic (Rs 499) or Business Pro (Rs 999/month) for 30 days" });
   if (!(await guard(res))) return;
   const profile = await myProfile(req.user!.id);
   if (!profile) return res.status(400).json({ success: false, message: "Create a business profile before subscribing", code: "BUSINESS_PROFILE_REQUIRED" });
@@ -2427,7 +2517,7 @@ router.get("/pulse/campaigns/:id/analytics", authenticate, async (req: Request, 
   if (!(await guard(res))) return;
   const c = await ownCampaign(req, res); if (!c) return;
   const counts = await pool.query(`SELECT status,COUNT(*)::int AS n FROM pulse_submissions WHERE mission_id=$1 GROUP BY status`, [c.mission_id]);
-  const surveyEv = c.campaign_type === "Survey"
+  const surveyEv = (c.campaign_type === "Survey" || c.campaign_type === "Field (On-site)")
     ? (await pool.query(`SELECT evidence FROM pulse_submissions WHERE mission_id=$1`, [c.mission_id])).rows.map((r: any) => r.evidence) : [];
   const byStatus: Record<string, number> = {};
   for (const row of counts.rows) byStatus[row.status] = row.n;
@@ -2436,6 +2526,7 @@ router.get("/pulse/campaigns/:id/analytics", authenticate, async (req: Request, 
   const basic = { campaignId: c.id, missionId: c.mission_id, title: c.title, status: c.status, paymentStatus: c.payment_status,
     budget: Number(c.budget_inr), reward: c.reward_inr, slots: c.slots, slotsFilled: c.slots_filled,
     surveyResults: c.campaign_type === "Survey" ? surveyResults(c.type_config, surveyEv) : null,
+    fieldResults: c.campaign_type === "Field (On-site)" ? fieldResults(c.type_config, surveyEv) : null,
     submissions: byStatus, totalSubmissions: Object.values(byStatus).reduce((a, b) => a + b, 0), approved,
     planTier: plan.tier, isPro: plan.isPro };
   if (!plan.isPro && req.user!.role !== "ADMIN")

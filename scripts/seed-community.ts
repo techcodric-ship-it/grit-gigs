@@ -28,7 +28,7 @@ const SEED_POSTS: {
     text: "Logo + full brand kit for small businesses. 3 revisions, PNG + SVG + social media pack. DM to order.",
     kind: "GIG",
     tags: ["design", "branding"],
-    priceInr: 1499,
+    priceInr: 999,
     deliveryDays: 4,
     location: "Delhi",
     hoursAgo: 5,
