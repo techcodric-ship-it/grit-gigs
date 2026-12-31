@@ -112,6 +112,8 @@ export const kycDocumentsTable = pgTable("kyc_documents", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().unique().references(() => usersTable.id, { onDelete: "cascade" }),
   docType: text("document_type").notNull(),
+  fullName: text("full_name"),
+  idNumberMasked: text("id_number_masked"),
   fileUrl: text("document_url").notNull(),
   status: kycStatusEnum("status").default("PENDING").notNull(),
   reviewNotes: text("notes"),

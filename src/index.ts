@@ -555,6 +555,8 @@ app.set("io", io);
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             document_type TEXT NOT NULL,
+            full_name TEXT,
+            id_number_masked TEXT,
             document_url TEXT NOT NULL,
             status kyc_status NOT NULL DEFAULT 'PENDING',
             reviewed_at TIMESTAMPTZ,
@@ -562,6 +564,9 @@ app.set("io", io);
             created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
             updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
           );
+
+          ALTER TABLE kyc_documents ADD COLUMN IF NOT EXISTS full_name TEXT;
+          ALTER TABLE kyc_documents ADD COLUMN IF NOT EXISTS id_number_masked TEXT;
 
           CREATE TABLE IF NOT EXISTS saved_searches (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

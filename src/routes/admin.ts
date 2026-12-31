@@ -403,7 +403,7 @@ router.get("/admin/users/:id/kyc", async (req: Request, res: Response) => {
 router.get("/admin/kyc/pending", async (req: Request, res: Response) => {
   const docs = await db.select({
     id: kycDocumentsTable.id, userId: kycDocumentsTable.userId,
-    docType: kycDocumentsTable.docType, fileUrl: kycDocumentsTable.fileUrl,
+    docType: kycDocumentsTable.docType, fullName: kycDocumentsTable.fullName, idNumberMasked: kycDocumentsTable.idNumberMasked, fileUrl: kycDocumentsTable.fileUrl,
     status: kycDocumentsTable.status, submittedAt: kycDocumentsTable.submittedAt,
     firstName: usersTable.firstName, lastName: usersTable.lastName,
     email: usersTable.email,
@@ -420,12 +420,15 @@ router.put("/admin/kyc/:userId/review", async (req: Request, res: Response) => {
   if (!status || !["APPROVED", "REJECTED"].includes(status)) {
     return res.status(400).json({ success: false, message: "Status must be APPROVED or REJECTED" });
   }
+  if (status === "REJECTED" && !String(reviewNotes || "").trim()) {
+    return res.status(400).json({ success: false, message: "A rejection reason is required" });
+  }
   const [doc] = await db.update(kycDocumentsTable).set({ status, reviewNotes: reviewNotes || null, reviewedAt: new Date() }).where(eq(kycDocumentsTable.userId, req.params.userId as string)).returning();
+  await db.update(usersTable).set({ kycVerified: status === "APPROVED" }).where(eq(usersTable.id, req.params.userId as string));
   if (status === "APPROVED") {
-    await db.update(usersTable).set({ kycVerified: true }).where(eq(usersTable.id, req.params.userId as string));
     const [kycUser] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, req.params.userId as string)).limit(1);
     if (kycUser?.email) {
-      sendNotificationEmail(kycUser.email, "KYC Approved — You're verified! ✅", "Your identity has been verified. A verified badge is now visible on your profile.", "/dashboard.html?tab=my-profile").catch(() => {});
+      sendNotificationEmail(kycUser.email, "KYC Approved — You're verified!", "Your identity has been verified. A verified badge is now visible on your profile.", "/#settings").catch(() => {});
     }
   }
   await db.insert(notificationsTable).values({
@@ -434,7 +437,7 @@ router.put("/admin/kyc/:userId/review", async (req: Request, res: Response) => {
     message: status === "APPROVED"
       ? "Your identity has been verified. A verified badge is now visible on your profile."
       : `Your KYC was not approved. ${reviewNotes ? "Note: " + reviewNotes : "Please re-submit with a clearer document."}`,
-    linkUrl: "/dashboard.html?tab=my-profile",
+    linkUrl: "/#settings",
   });
   try { req.app?.get("io")?.emit("profile:updated", { userId: req.params.userId as string }); } catch {}
   res.json({ success: true, data: doc });

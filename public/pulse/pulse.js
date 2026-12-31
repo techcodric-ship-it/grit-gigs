@@ -136,7 +136,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-31" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-32" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -164,7 +164,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-31" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -298,7 +298,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-31" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -758,9 +758,24 @@ function txRow(x){
   <div class="stack right"><strong class="${amt>=0?"green":""}">${amt>=0?"+":"-"}${rs(Math.abs(amt))}</strong>
   ${x.status?`<span class="chip tx-status">${esc(String(x.status).replace(/_/g," "))}</span>`:""}</div></div>`;
 }
+function kycCard(){
+  load("kyc","/kyc/status");
+  const d=state.cache.kyc,k=d?.kyc,verified=!!d?.kycVerified||k?.status==="APPROVED";
+  const status=verified?"APPROVED":(k?.status||"NOT_SUBMITTED");
+  const label={APPROVED:"KYC verified",PENDING:"KYC under review",REJECTED:"KYC rejected — submit again",NOT_SUBMITTED:"KYC not submitted"}[status];
+  const note=verified?"You can withdraw your earnings to UPI.":status==="PENDING"?"Admin is reviewing your document. You will get a notification after approval or rejection.":status==="REJECTED"?("Reason: "+esc(k.reviewNotes||"Please submit a clearer document.")):"Complete KYC once to withdraw earnings. Your full ID number is never stored — only the last 4 characters are saved masked.";
+  return `<div class="card kyc-card" id="kycCard" style="margin-top:16px"><div class="kyc-head"><span class="pref-ico">${icon("shield")}</span><div class="grow"><h3>${label}</h3><p class="meta">${note}</p>${k?`<p class="meta">${esc(k.docType||"")} ${esc(k.idNumberMasked||"")}${k.submittedAt?" · submitted "+fmtDate(k.submittedAt):""}</p>`:""}</div><span class="kyc-status kyc-${status.toLowerCase()}">${esc(status.replace("_"," "))}</span></div>
+  ${verified||status==="PENDING"?"":`<form class="form kyc-form" id="kycForm">
+   <div class="field"><label>Full name (as on ID)</label><input name="fullName" required minlength="2" autocomplete="name" placeholder="Your full name"></div>
+   <div class="field"><label>ID type</label>${customSelect("docType",["Aadhaar","PAN","Passport","Driving Licence","Voter ID"].map(v=>({value:v,label:v})),"Aadhaar")}</div>
+   <div class="field"><label>ID number</label><input name="idNumber" required minlength="4" autocomplete="off" placeholder="Enter ID number"></div>
+   <div class="field"><label>ID document (JPG, PNG or PDF, max 10 MB)</label><input name="file" type="file" required accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"></div>
+   <button class="btn">Submit KYC for review</button></form>`}</div>`;
+}
+
 function viewWallet(){
   if(!signedIn())return needLogin("Wallet");
-  load("wallet","/pulse/wallet");
+  load("wallet","/pulse/wallet");load("kyc","/kyc/status");
   const gate=cacheView("wallet","Loading your wallet.");if(gate)return head("Wallet","Your earnings","")+gate;
   const w=state.cache.wallet||{};
   const txs=state.walletTx||asList(w.transactions);
@@ -774,6 +789,7 @@ function viewWallet(){
   <p class="meta wallet-fee-note">Approved mission payouts carry a platform fee, deducted before credit: 10% for Free businesses, 5% for Business Pro. Example: Rs 1,000 reward credits Rs 900 (Free) or Rs 950 (Business Pro).</p>
   <h3 class="section-title">Earnings Summary</h3>
   <div class="stats-grid wallet-summary">${statCard("wallet","Total Earned",rs(w.totalEarned),"Approved mission earnings")}${statCard("clock","Pending approval",rs(w.pendingApproval),num(w.pendingCount)+" submission"+(Number(w.pendingCount)===1?"":"s")+" in review")}${statCard("download","Withdrawn",rs(w.totalWithdrawn),num(w.payoutsCompleted)+" payouts completed")}${statCard("check","Payouts",num(w.payoutsCompleted),num(w.payoutsPending)+" pending"+(w.kycVerified?" · KYC verified":""))}</div>
+  ${kycCard()}
   ${(()=>{const bal=Number(w.withdrawableBalance||0),can=bal>=minW;return `<div class="card" id="withdrawCard" style="margin-top:16px"><h3>Withdraw to UPI</h3>${can?"":`<p class="meta wallet-min-note">Minimum withdrawal is ${rs(minW)}. Your withdrawable balance is ${rs(bal)} — earn ${rs(minW-bal)} more from approved missions to withdraw.</p>`}<form class="form" id="withdrawForm">
    <div class="field"><label>Amount (Rs, minimum ${num(minW)})</label><input name="amount" type="number" inputmode="numeric" min="${can?minW:0}" max="${Math.max(bal,minW)}" step="1" placeholder="${can?num(minW):"Minimum "+num(minW)}" ${can?"required":"disabled"}></div>
    <div class="field"><label>UPI ID</label><input name="upi" ${can?"required":"disabled"} value="${esc(w.defaultUpiId||"")}" placeholder="yourname@okbank" pattern=".+@.+"></div>
@@ -933,7 +949,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-31" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1034,7 +1050,7 @@ function prefToggle(name,ico,title,sub,on){
 }
 function viewSettings(){
   if(!signedIn())return needLogin("Settings");
-  load("meFull","/pulse/me");load("settings","/pulse/me/settings");bizPlan();
+  load("meFull","/pulse/me");load("settings","/pulse/me/settings");load("kyc","/kyc/status");bizPlan();
   const gate=cacheView("meFull","Loading settings.");if(gate)return head("Settings","Your account","")+gate;
   const me=state.cache.meFull;const u=me.user||{};
   const st=state.cache.settings||me.settings||{};const nt=st.notifications||{};
@@ -1056,6 +1072,7 @@ function viewSettings(){
    ${u.created_at?`<div class="break-row"><span>Member since</span><strong>${fmtDate(u.created_at)}</strong></div>`:""}
    <div class="row-actions"><button class="btn ghost small" data-forgot>Reset password</button>
    <button class="btn ghost small" data-logout>Log out</button></div></div>
+  ${kycCard()}
   <div class="card" id="set-notifications" style="margin-top:16px"><h3>Preferences &amp; support</h3><span id="set-language"></span><span id="set-payments"></span><span id="set-help"></span><form class="form" id="prefsForm">
    <div class="pref-group"><div class="pref-group-head"><span class="pref-group-ico">${icon("bell")}</span><div><strong>Notifications</strong><span>Choose what PULSE tells you about.</span></div></div>
    ${prefToggle("notifyMissions","briefcase","Mission updates","New paid missions, approvals and payouts.",(nt.missions??st.notifyMissions)!==false)}
@@ -1545,7 +1562,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-31" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1564,7 +1581,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-31" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1574,7 +1591,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-31" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1818,7 +1835,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-31" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-32" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1947,7 +1964,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-31" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-32" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2665,6 +2682,11 @@ document.addEventListener("submit",async e=>{
     closeModal();invalidatePrefix("myMissions:");invalidate("myMissionsSummary");toast("Evidence submitted for review");go("mymissions");
   });
   if(f.id==="topupForm"){e.preventDefault();submitTopup(f);return}
+  if(f.id==="kycForm")return run(async()=>{
+    const fd=new FormData(f);
+    await api("/kyc/submit",{method:"POST",body:fd});
+    invalidate("kyc","wallet");render();toast("KYC submitted for admin review");
+  });
   if(f.id==="withdrawForm")return run(async()=>{
     const amt=Number(d.get("amount")),w=state.cache.wallet||{},minW=Number(w.minWithdrawal||1),bal=Number(w.withdrawableBalance||0);
     if(!Number.isFinite(amt)||amt<minW)throw new Error("Minimum withdrawal is Rs "+minW+".");

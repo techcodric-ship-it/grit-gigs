@@ -21,33 +21,31 @@ describe("old-design spots stay fixed", () => {
     }
     expect(pub("assets/feed-app.js")).toContain("ggConfirm");
     expect(pub("assets/gritscore.js")).toContain("confirmDialog");
-    expect(pub("admin.html")).toContain("await ggConfirm");
+    expect(pub("admin.html")).toContain("function ggConfirm");
   });
 
   it("admin is PULSE black/yellow theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/yellow admin (brand-yellow-31)");
+    expect(s).toContain("PULSE black/yellow admin (brand-yellow-32)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
 
-  it("admin removed tabs stay removed, premium design present", () => {
+  it("admin is PULSE only, old platform tabs removed", () => {
     const s = pub("admin.html");
-    expect(s).not.toMatch(/Grit Circles|Calculator Leads|data-p="(squads|withdrawals|referrals|tool-leads)"|id="ps-(squads|withdrawals|referrals|tool-leads)"/);
     expect(s).toContain("Premium White+Yellow admin (all tabs)");
-    for (const tab of ["overview", "users", "logins", "orders", "gritscore", "reports", "kyc", "messages", "email", "activity"]) {
+    for (const tab of ["users", "reports", "kyc", "pulse-dashboard", "pulse-hubs", "pulse-posts",
+      "pulse-campaigns", "pulse-submissions", "pulse-payments", "pulse-withdrawals",
+      "pulse-business", "pulse-disputes", "pulse-audit"]) {
       expect(s).toContain(`data-p="${tab}"`);
       expect(s).toContain(`id="ps-${tab}"`);
     }
-  });
-
-  it("admin barter orders only, gritscore inside, live stats only", () => {
-    const s = pub("admin.html");
-    expect(s).toContain('data-p="gritscore"');
-    expect(s).toContain('id="ps-gritscore"');
-    expect(s).not.toContain('href="/gritscore/admin"');
-    for (const gone of ["Order GMV","Wallet Top-ups","Commissions Earned","Boost Earnings","User Wallet Balance"]) expect(s).not.toContain(gone);
-    for (const keep of ["Total Users","Barter Requests","Barter Orders","Community Posts","Disputes","KYC Pending","Active Subscriptions (Pro)"]) expect(s).toContain(keep);
+    for (const gone of ["overview", "logins", "orders", "gritscore", "messages", "email", "activity"]) {
+      expect(s).not.toContain(`data-p="${gone}"`);
+      expect(s).not.toContain(`id="ps-${gone}"`);
+    }
+    for (const gone of ["Barter Orders", "Daily Logins", "Live Activity", "Send Email", "gritscoreFrame"])
+      expect(s).not.toContain(gone);
   });
 
   it("blog tables scroll on mobile and mockups are noindex", () => {
