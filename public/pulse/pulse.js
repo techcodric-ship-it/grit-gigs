@@ -185,7 +185,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-46" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-47" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -213,7 +213,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-47" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -347,7 +347,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-46" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-47" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -617,7 +617,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-46): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-47): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1123,7 +1123,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-46" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-47" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1288,7 +1288,7 @@ function convRow(m){
   const name=m.other_name||m.name||"Member";
   const unread=Number(m.unread_count||m.unread||0);
   const mine=String(m.sender_id||"")===String(myId());
-  const last=(mine?"You: ":"")+((m.last_message||m.body||"")||(m.attachment?(m.attachment.kind==="image"?"Photo":m.attachment.kind==="video"?"Video":"File: "+(m.attachment.name||"attachment")):""));
+  const last=(mine?"You: ":"")+((m.last_message||m.body||"")||(m.attachment?(m.attachment.kind==="post"?"Shared a post":m.attachment.kind==="image"?"Photo":m.attachment.kind==="video"?"Video":"File: "+(m.attachment.name||"attachment")):""));
   const on=String(state.thread||"")===String(m.other_id);
   return `<button class="msg-conv${on?" on":""}${unread?" unread":""}" data-thread="${m.other_id}" aria-current="${on}">
     ${avatar(name,m.other_avatar||m.avatar_url,"msg-av-lg")}
@@ -1311,7 +1311,14 @@ const reactionIcon=n=>{const r=reactionMeta(n);
   return `<svg class="react-ico react-${r[0]}" viewBox="0 0 24 24" aria-hidden="true"><path d="${r[2]}"/></svg>`};
 const reactionName=n=>(MSG_REACTIONS.find(x=>x[0]===n)||[])[1]||n;
 function msgAttachmentHtml(m){
-  const a=m.attachment;if(!a||!a.url)return "";
+  const a=m.attachment;if(!a)return "";
+  if(a.kind==="post")return `<button type="button" class="msg-post-card" data-open-post="${esc(a.postId||"")}" aria-label="Open shared post">
+    ${a.mediaUrl?`<img src="${esc(a.mediaUrl)}" alt="" loading="lazy">`:`<span class="msg-post-ico">${icon("share")}</span>`}
+    <span class="grow"><small>${icon("share")} Shared post · h/${esc(String(a.community||"pulse").replace(/^[rh]\//,""))}</small>
+    <strong>${esc(a.title||"PULSE post")}</strong>
+    ${a.excerpt?`<span class="msg-post-excerpt">${esc(a.excerpt)}</span>`:""}
+    <span class="msg-post-open">by ${esc(a.author||"Member")} · Open post</span></span></button>`;
+  if(!a.url)return "";
   if(a.kind==="image")return `<button type="button" class="msg-media" data-msg-media="${m.id}" aria-label="Open photo"><img src="${esc(a.url)}" alt="${esc(a.name||"Photo")}" loading="lazy"></button>`;
   if(a.kind==="video")return `<span class="msg-media video"><video src="${esc(a.url)}" controls preload="metadata" playsinline></video></span>`;
   return `<span class="msg-file"><span class="msg-file-ico">${icon("book")}</span><span class="grow"><strong>${esc(a.name||"File")}</strong><small>${a.size?num(Math.round(a.size/1024))+" KB":"File"}</small></span><button type="button" class="msg-save-btn" data-msg-save="${m.id}" aria-label="Save file">${icon("download")}<span>Save</span></button></span>`;
@@ -1384,6 +1391,58 @@ function forwardModal(id){
     if(!box.querySelector("[data-forward-to]"))box.innerHTML=`<p class="meta follow-empty">No one to forward to yet. Follow someone first.</p>`;
   }).catch(()=>{});
   fill("/pulse/me/followers");fill("/pulse/me/following");
+}
+/* Share inside PULSE: choose conversations / followers / following and
+   send the post as a card into Messages. Copy link stays as a fallback. */
+let shareState=null;
+function shareSheet(postId){
+  if(!requireAuth())return;
+  const post=findPost(postId);
+  shareState={postId,selected:new Set(),targets:null,q:""};
+  modal(`${modalHead("Share","Send in Messages")}
+    ${post?`<div class="share-preview">${avatar(post.author||"Member",post.author_avatar)}
+      <div class="grow"><strong>${esc(post.title||"PULSE post")}</strong>
+      <span>h/${esc(String(post.community||"pulse").replace(/^[rh]\//,""))} · by ${esc(post.author||"Member")}</span></div></div>`:""}
+    <div class="msg-search share-search">${icon("search")}<input id="shareSearch" type="search" placeholder="Search conversations and followers" aria-label="Search people to share with"></div>
+    <div class="msg-people share-people" id="shareList">${pulseLoader("Loading people","pl-small")}</div>
+    <input id="shareNote" class="share-note" maxlength="500" placeholder="Add a note (optional)" aria-label="Add a note">
+    <div class="share-actions">
+      <button class="btn soft" data-share-copy="${postId}">${icon("copy")} Copy link</button>
+      <button class="btn" id="shareSend" data-share-send="${postId}" disabled>${icon("send")} Send</button>
+    </div>`,"modal-message share-sheet");
+  const loadTargets=async()=>{
+    try{
+      const r=await api("/pulse/share-targets"+(shareState.q?"?q="+encodeURIComponent(shareState.q):""));
+      if(!shareState||shareState.postId!==postId)return;
+      shareState.targets=asList(r.targets||r);renderShareList();
+    }catch(e){const box=$("#shareList");if(box)box.innerHTML=`<p class="meta follow-empty">${esc(e.message||"Could not load people.")}</p>`}
+  };
+  loadTargets();
+  const input=$("#shareSearch");let timer=null;
+  input?.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>{if(shareState){shareState.q=input.value.trim();loadTargets()}},250)});
+  setTimeout(()=>input?.focus(),60);
+}
+function renderShareList(){
+  const box=$("#shareList");if(!box||!shareState)return;
+  const rows=shareState.targets||[];
+  box.innerHTML=rows.length?rows.map(u=>{
+    const on=shareState.selected.has(String(u.id));
+    return `<div class="msg-person share-person${on?" on":""}">${avatar(u.name||"Member",u.avatar)}
+      <div class="grow"><strong>${esc(u.name||"Member")}</strong><span>${esc(u.source||"PULSE member")}</span></div>
+      <button class="btn small ${on?"":"soft"}" data-share-to="${u.id}" aria-pressed="${on}">${on?icon("check")+" Selected":"Select"}</button></div>`;
+  }).join(""):`<p class="meta follow-empty">No conversations or followers yet. Follow someone first, then share posts with them here.</p>`;
+  const send=$("#shareSend");if(send){const n=shareState.selected.size;
+    send.disabled=!n;send.innerHTML=`${icon("send")} Send${n?" to "+n:""}`;}
+}
+async function openPostById(id){
+  closeModal();
+  let post=findPost(id);
+  if(!post){try{post=await api("/pulse/posts/"+id);
+    if(post&&post.id){state.posts=[post,...state.posts.filter(x=>String(x.id)!==String(id))]}}catch(e){toast(e.message||"Post not found");return}}
+  state.community=null;state.sort="hot";go("home");
+  setTimeout(()=>{const el=document.querySelector(`[data-post="${CSS.escape(String(id))}"]`);
+    if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("post-flash");
+      setTimeout(()=>el.classList.remove("post-flash"),1800)}},120);
 }
 function openThread(userId){
   if(!requireAuth())return;
@@ -1763,7 +1822,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-47" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1782,7 +1841,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-47" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1792,7 +1851,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-47" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2036,7 +2095,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-46" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-47" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2166,7 +2225,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-46" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-47" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2495,7 +2554,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-fq-add],[data-fq-remove],[data-follow-respond],[data-hub-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-fq-add],[data-fq-remove],[data-follow-respond],[data-hub-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile],[data-share-to],[data-share-send],[data-share-copy]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -2542,7 +2601,7 @@ document.addEventListener("click",async e=>{
     else if(d.sort){if(d.sort==="following"&&!requireAuth())return;state.sort=d.sort;state.feed.nextCursor=null;state.feed.offset=0;render();loadFeed(true)}
     else if(d.community){state.community=d.community;state.view="home";state.feed.nextCursor=null;render();window.scrollTo({top:0});loadFeed(true)}
     else if(d.user){state.profileUser=d.user;state.view="userprofile";render();window.scrollTo({top:0})}
-    else if(d.openPost){go("home");setTimeout(()=>{const el=document.querySelector(`[data-post="${CSS.escape(d.openPost)}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},80)}
+    else if(d.openPost){await openPostById(d.openPost)}
     else if(t.hasAttribute("data-load-more"))await loadFeed(false);
     else if(d.toggleComments){
       const id=d.toggleComments;state.openComments[id]=!state.openComments[id];render();
@@ -2555,10 +2614,25 @@ document.addEventListener("click",async e=>{
       if(navigator.share)await navigator.share({title:"Grit&Gigs PULSE profile",url}).catch(()=>{});
       else if(navigator.clipboard){await navigator.clipboard.writeText(url);toast("Profile link copied")}
     }
-    else if(d.share){
-      const url=location.href.split("#")[0]+"#post-"+d.share;
+    else if(d.share){shareSheet(d.share)}
+    else if(d.shareTo){if(shareState){const id=String(d.shareTo);
+      if(shareState.selected.has(id))shareState.selected.delete(id);
+      else if(shareState.selected.size>=10){toast("You can share with up to 10 people");return}
+      else shareState.selected.add(id);
+      renderShareList()}}
+    else if(d.shareCopy){
+      const url=location.href.split("#")[0]+"#post-"+d.shareCopy;
       if(navigator.share)await navigator.share({title:"Grit&Gigs PULSE",url}).catch(()=>{});
       else if(navigator.clipboard){await navigator.clipboard.writeText(url);toast("Link copied")}
+    }
+    else if(d.shareSend){
+      if(!shareState||!shareState.selected.size)return;
+      const note=($("#shareNote")?.value||"").trim();
+      const r=await busy(t,()=>post(`/pulse/posts/${d.shareSend}/share`,
+        {recipientIds:[...shareState.selected],note}));
+      const n=r?.shared||shareState.selected.size;
+      shareState=null;closeModal();invalidate("messages");
+      toast(n===1?"Post shared in Messages":"Post shared with "+n+" people");
     }
     else if(t.hasAttribute("data-share-score")){
       const url=location.href.split("#")[0]+"#gritscore-"+(myId()||"");
@@ -2577,7 +2651,7 @@ document.addEventListener("click",async e=>{
     else if(d.msgReact){const[mid,reaction]=d.msgReact.split(":");await reactToMsg(mid,reaction)}
     else if(d.msgReply){const m=findThreadMsg(d.msgReply);closeMsgMenu();
       state.msgReply={id:d.msgReply,name:String(m?.sender_id||"")===String(myId())?"yourself":"message",
-        preview:m?.body||(m?.attachment?(m.attachment.kind==="image"?"Photo":m.attachment.kind==="video"?"Video":m.attachment.name||"File"):"")};
+        preview:m?.body||(m?.attachment?(m.attachment.kind==="post"?"Shared post":m.attachment.kind==="image"?"Photo":m.attachment.kind==="video"?"Video":m.attachment.name||"File"):"")};
       render();setTimeout(()=>document.querySelector(".msg-composer textarea")?.focus(),40)}
     else if(t.hasAttribute("data-msg-reply-cancel")){state.msgReply=null;render()}
     else if(t.hasAttribute("data-msg-attach-remove")){state.msgAttach=null;render()}

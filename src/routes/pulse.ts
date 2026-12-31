@@ -452,6 +452,31 @@ export function validateMessageInput(body: unknown, attachment: unknown): string
   return null;
 }
 
+
+// ---- Share a post inside PULSE Messages ----
+// The shared post travels as a message attachment card (kind "post") built
+// server-side from the real post row, so a client cannot forge the card.
+export interface PostShareAttachment { kind: "post"; postId: string; title: string; excerpt: string;
+  author: string; authorAvatar: string | null; community: string; mediaUrl: string | null; link: string }
+export function buildPostShareAttachment(post: Record<string, unknown>): PostShareAttachment {
+  const media = Array.isArray(post.media) ? post.media : [];
+  const first = media.map((m: any) => typeof m === "string" ? { url: m } : m).find((m: any) => m && m.url);
+  const mediaUrl = first && /^\/(uploads|pulse)\//.test(String(first.url)) || first && /^https:\/\/[^\s]+$/.test(String(first?.url ?? ""))
+    ? String(first.url) : null;
+  return { kind: "post", postId: String(post.id), title: String(post.title ?? "").slice(0, 140),
+    excerpt: String(post.body ?? "").trim().slice(0, 240),
+    author: String(post.author ?? "Member").slice(0, 80),
+    authorAvatar: post.author_avatar ? String(post.author_avatar).slice(0, 500) : null,
+    community: String(post.community ?? post.community_slug ?? "pulse").slice(0, 60),
+    mediaUrl, link: "/#post-" + String(post.id) };
+}
+export function validateShareRecipients(raw: unknown, selfId: string): string[] | null {
+  const list: unknown[] = Array.isArray(raw) ? raw : [raw];
+  const ids = [...new Set(list.map((x) => String(x ?? "")).filter(Boolean))];
+  if (!ids.length || ids.length > 10 || ids.some((id) => !isUuid(id) || id === selfId)) return null;
+  return ids;
+}
+
 const DDL = `
 CREATE TABLE IF NOT EXISTS pulse_communities (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS pulse_community_members (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), community_slug TEXT NOT NULL, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(community_slug,user_id));
@@ -1501,6 +1526,58 @@ router.post("/pulse/messages/:id/forward", authenticate, async (req: Request, re
     await notify(to,"PULSE_MESSAGE","New PULSE message",`${req.user!.firstName} forwarded a message`,"/#messages");
   }
   ok(res,{forwarded:sent.length,messages:sent});
+});
+router.get("/pulse/share-targets", authenticate, async (req: Request, res: Response) => {
+  if (!(await guard(res))) return;
+  const q=String(req.query.q??"").trim().slice(0,80);
+  const like=q?`%${q.replace(/[\\%_]/g,"\\$&")}%`:null;
+  const me=req.user!.id;
+  const [convs,followers,following]=await Promise.all([
+    pool.query(`SELECT other_id AS id,other_name AS name,other_avatar AS avatar,created_at FROM (
+      SELECT CASE WHEN m.sender_id=$1 THEN m.recipient_id ELSE m.sender_id END AS other_id,
+      TRIM(CONCAT(u.first_name,' ',u.last_name)) AS other_name,u.profile_photo AS other_avatar,m.created_at
+      FROM pulse_messages m JOIN users u ON u.id=(CASE WHEN m.sender_id=$1 THEN m.recipient_id ELSE m.sender_id END)
+      WHERE (m.sender_id=$1 OR m.recipient_id=$1) AND u.is_active=true
+      ORDER BY other_id,m.created_at DESC) c
+      WHERE ($2::text IS NULL OR other_name ILIKE $2) ORDER BY created_at DESC LIMIT 30`,[me,like]),
+    pool.query(`SELECT u.id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.profile_photo AS avatar
+      FROM pulse_follows f JOIN users u ON u.id=f.follower_id
+      WHERE f.followee_id=$1 AND f.status='ACCEPTED' AND u.is_active=true
+      AND ($2::text IS NULL OR TRIM(CONCAT(u.first_name,' ',u.last_name)) ILIKE $2) ORDER BY name LIMIT 50`,[me,like]),
+    pool.query(`SELECT u.id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,u.profile_photo AS avatar
+      FROM pulse_follows f JOIN users u ON u.id=f.followee_id
+      WHERE f.follower_id=$1 AND f.status='ACCEPTED' AND u.is_active=true
+      AND ($2::text IS NULL OR TRIM(CONCAT(u.first_name,' ',u.last_name)) ILIKE $2) ORDER BY name LIMIT 50`,[me,like]),
+  ]);
+  const seen=new Set<string>();const targets:any[]=[];
+  const push=(rows:any[],source:string)=>rows.forEach((r:any)=>{
+    const id=String(r.id);if(id===me||seen.has(id))return;seen.add(id);
+    targets.push({id,name:r.name||"Member",avatar:r.avatar??null,source});});
+  push(convs.rows,"Conversation");push(followers.rows,"Follower");push(following.rows,"Following");
+  ok(res,{targets});
+});
+router.post("/pulse/posts/:id/share", authenticate, async (req: Request, res: Response) => {
+  if(!isUuid(req.params.id)) return res.status(404).json({success:false,message:"Post not found"});
+  const recipients=validateShareRecipients(req.body?.recipientIds??req.body?.recipientId,req.user!.id);
+  if(!recipients) return res.status(400).json({success:false,message:"Choose 1-10 people to share with"});
+  const note=String(req.body?.note??"").trim();
+  if(note.length>500) return res.status(400).json({success:false,message:"Note is too long"});
+  if (!(await guard(res))) return;
+  const post=await pool.query(`SELECT p.id,p.community_slug AS community,p.title,p.body,p.media,
+      TRIM(CONCAT(u.first_name,' ',u.last_name)) AS author,u.profile_photo AS author_avatar
+    FROM pulse_posts p JOIN users u ON u.id=p.user_id WHERE p.id=$1 AND p.status='ACTIVE'`,[req.params.id]);
+  if(!post.rows[0]) return res.status(404).json({success:false,message:"Post not found"});
+  const users=await pool.query(`SELECT id FROM users WHERE id=ANY($1::uuid[]) AND is_active=true`,[recipients]);
+  if(users.rows.length!==recipients.length) return res.status(404).json({success:false,message:"A recipient was not found"});
+  const card=buildPostShareAttachment(post.rows[0]);
+  const sent:any[]=[];
+  for(const to of recipients){
+    const r=await pool.query(`INSERT INTO pulse_messages (sender_id,recipient_id,body,attachment) VALUES ($1,$2,$3,$4::jsonb) RETURNING ${MSG_COLS}`,
+      [req.user!.id,to,note,JSON.stringify(card)]);
+    sent.push(r.rows[0]);
+    await notify(to,"PULSE_MESSAGE","Post shared with you",`${req.user!.firstName} shared a post: ${card.title}`,"/#messages");
+  }
+  ok(res,{shared:sent.length,messages:sent});
 });
 router.post("/pulse/messages/read", authenticate, async (req: Request, res: Response) => {
   if (!(await guard(res))) return;

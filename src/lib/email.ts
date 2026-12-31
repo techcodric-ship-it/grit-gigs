@@ -107,7 +107,7 @@ export function layout(content: string): string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
                 <tr>
                   <td style="padding-right:10px;vertical-align:middle;">
-                    <img src="${APP_URL}/favicon-192.png?v=brand-yellow-46" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
+                    <img src="${APP_URL}/favicon-192.png?v=brand-yellow-47" width="42" height="42" alt="Grit&amp;Gigs" style="display:block;border:0;border-radius:11px;"/>
                   </td>
                   <td style="vertical-align:middle;font-size:23px;line-height:1;">${BRAND_LOCKUP}</td>
                 </tr>
@@ -232,7 +232,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-46`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo.png?v=brand-yellow-47`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
