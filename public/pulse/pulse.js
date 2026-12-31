@@ -114,7 +114,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-28" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-29" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -142,7 +142,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-28" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -276,7 +276,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-28" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-29" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -678,7 +678,7 @@ function viewEarn(){
   <div class="card" style="margin-bottom:16px"><form class="form filters" id="missionFilterForm">
     <div class="field"><label>Search</label><input name="q" value="${esc(f.q)}" placeholder="Price check, app test, store..."></div>
     <div class="field"><label>Category</label><input name="category" value="${esc(f.category)}" placeholder="Any category"></div>
-    <div class="field"><label>Minimum reward (Rs)</label><input name="minReward" type="number" min="0" value="${esc(f.minReward)}" placeholder="Any"></div>
+    <div class="field"><label>Minimum reward (Rs)</label><input name="minReward" type="number" min="0" max="1000000" step="1" value="${esc(f.minReward)}" placeholder="Any"></div>
     <div class="field"><label>Sort</label>${customSelect("sort",[["","Recommended"],["reward_desc","Highest reward"],["reward_asc","Lowest reward"],["newest","Newest"],["deadline","Deadline soon"]].map(o=>({value:o[0],label:o[1]})),f.sort)}</div>
     <div class="filter-actions"><button class="btn">Apply filters</button><button class="btn ghost" type="button" data-clear-mission-filter>Clear</button></div>
   </form></div>
@@ -752,10 +752,10 @@ function viewWallet(){
   <p class="meta wallet-fee-note">Approved mission payouts carry a platform fee, deducted before credit: 10% for Free businesses, 5% for Business Pro. Example: Rs 1,000 reward credits Rs 900 (Free) or Rs 950 (Business Pro).</p>
   <h3 class="section-title">Earnings Summary</h3>
   <div class="stats-grid wallet-summary">${statCard("wallet","Total Earned",rs(w.totalEarned),"Approved mission earnings")}${statCard("clock","Pending approval",rs(w.pendingApproval),num(w.pendingCount)+" submission"+(Number(w.pendingCount)===1?"":"s")+" in review")}${statCard("download","Withdrawn",rs(w.totalWithdrawn),num(w.payoutsCompleted)+" payouts completed")}${statCard("check","Payouts",num(w.payoutsCompleted),num(w.payoutsPending)+" pending"+(w.kycVerified?" · KYC verified":""))}</div>
-  <div class="card" id="withdrawCard" style="margin-top:16px"><h3>Withdraw to UPI</h3><form class="form" id="withdrawForm">
-   <div class="field"><label>Amount (Rs, minimum ${num(minW)})</label><input name="amount" type="number" min="${minW}" max="${Number(w.withdrawableBalance||0)}" required></div>
-   <div class="field"><label>UPI ID</label><input name="upi" required value="${esc(w.defaultUpiId||"")}" placeholder="yourname@okbank" pattern=".+@.+"></div>
-   <button class="btn">Withdraw via UPI</button></form></div>
+  ${(()=>{const bal=Number(w.withdrawableBalance||0),can=bal>=minW;return `<div class="card" id="withdrawCard" style="margin-top:16px"><h3>Withdraw to UPI</h3>${can?"":`<p class="meta wallet-min-note">Minimum withdrawal is ${rs(minW)}. Your withdrawable balance is ${rs(bal)} — earn ${rs(minW-bal)} more from approved missions to withdraw.</p>`}<form class="form" id="withdrawForm">
+   <div class="field"><label>Amount (Rs, minimum ${num(minW)})</label><input name="amount" type="number" inputmode="numeric" min="${can?minW:0}" max="${Math.max(bal,minW)}" step="1" placeholder="${can?num(minW):"Minimum "+num(minW)}" ${can?"required":"disabled"}></div>
+   <div class="field"><label>UPI ID</label><input name="upi" ${can?"required":"disabled"} value="${esc(w.defaultUpiId||"")}" placeholder="yourname@okbank" pattern=".+@.+"></div>
+   <button class="btn" ${can?"":"disabled"}>Withdraw via UPI</button></form></div>`})()}
   <div class="sec-head"><h3 class="section-title">Recent Transactions</h3></div>
   ${txs.length?`<div class="list">${txs.map(txRow).join("")}</div>
     ${txs.length>=50&&state.walletHasMore!==false?`<div class="loadmore"><button class="btn ghost" data-wallet-more>Load more transactions</button></div>`:""}`
@@ -911,7 +911,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-28" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-29" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1520,7 +1520,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-28" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1539,7 +1539,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-28" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1549,7 +1549,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-28" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -1793,7 +1793,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML=""}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-28" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-29" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -1849,7 +1849,7 @@ function editCampaignModal(c){
    <div class="field"><label>Campaign title</label><input name="title" required value="${esc(c.name||c.title||"")}"></div>
    <div class="field"><label>Instructions</label><textarea name="description" rows="3">${esc(c.description||"")}</textarea></div>
    <div class="field"><label>Location</label><input name="location" value="${esc(c.location||"Online")}"></div>
-   <div class="field"><label>Contributors needed</label><input name="slots" type="number" min="1" value="${esc(c.slots||"")}"></div>
+   <div class="field"><label>Contributors needed</label><input name="slots" type="number" min="1" max="10000" step="1" value="${esc(c.slots||"")}"></div>
    <button class="btn">Save changes</button></form>
   <p style="color:var(--muted)">Reward and paid budget cannot change after payment. Close the campaign to refund unused escrow.</p>`);
 }
@@ -1908,10 +1908,10 @@ function viewCreateCampaign(){
      <div class="field"><label>Campaign Type <em>*</em></label><div class="type-pills">${types.map((t,i)=>`<label class="type-pill"><input type="radio" name="type" value="${t[0]}" ${i===0?"checked":""}><span>${icon(t[1])}${t[0]}</span></label>`).join("")}</div></div>
      <div class="field"><label>Location / Coverage</label><input name="location" value="Online" placeholder="Online or city, area"></div>
      <div class="field"><label>Target Audience <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="audience" placeholder="Students, freelancers, shoppers..." ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro. <button type="button" class="linkbtn" data-upgrade>Upgrade</button></small>`:""}</div>
-     <div class="field"><label>Contributors Needed <em>*</em></label><input name="slots" type="number" min="1" required placeholder="20"></div>
-     <div class="field"><label>Reward per Contributor <em>*</em></label><input name="reward" type="number" min="10" required placeholder="300"></div>
+     <div class="field"><label>Contributors Needed <em>*</em></label><input name="slots" type="number" min="1" max="10000" step="1" required placeholder="20"></div>
+     <div class="field"><label>Reward per Contributor <em>*</em></label><input name="reward" type="number" min="10" max="1000000" step="1" required placeholder="300"></div>
      <div class="field"><label>Deadline</label>${customDate("deadline","Select deadline")}</div>
-     <div class="field"><label>Minimum GritScore <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="minGritScore" type="number" min="0" max="900" placeholder="0" ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro.</small>`:""}</div>
+     <div class="field"><label>Minimum GritScore <span class="label-opt">${advLocked?"Business Pro":"optional"}</span></label><input name="minGritScore" type="number" min="0" max="900" step="1" placeholder="0" ${advLocked?"disabled":""}>${advLocked?`<small class="field-lock">${icon("lock")} Advanced targeting is Business Pro.</small>`:""}</div>
     </div>
     <div class="field camp-objective"><label>Campaign Objective / Instructions <em>*</em></label>
      <textarea name="desc" rows="4" maxlength="500" required placeholder="Exactly what should contributors check and upload?"></textarea>
@@ -1922,7 +1922,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-28" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-29" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2615,7 +2615,10 @@ document.addEventListener("submit",async e=>{
   });
   if(f.id==="topupForm"){e.preventDefault();submitTopup(f);return}
   if(f.id==="withdrawForm")return run(async()=>{
-    await post("/pulse/wallet/withdraw",{amount:Number(d.get("amount")),upiId:d.get("upi")});
+    const amt=Number(d.get("amount")),w=state.cache.wallet||{},minW=Number(w.minWithdrawal||100),bal=Number(w.withdrawableBalance||0);
+    if(!Number.isFinite(amt)||amt<minW)throw new Error("Minimum withdrawal is Rs "+minW+".");
+    if(amt>bal)throw new Error("You can withdraw up to Rs "+bal+" right now.");
+    await post("/pulse/wallet/withdraw",{amount:amt,upiId:d.get("upi")});
     invalidate("me","wallet");state.walletTx=null;render();toast("Withdrawal requested");
   });
   if(f.id==="campaignForm")return run(async()=>{
