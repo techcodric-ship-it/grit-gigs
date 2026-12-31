@@ -1024,7 +1024,7 @@ router.get("/pulse/bootstrap", optionalAuth, async (req: Request, res: Response)
       pool.query(`SELECT community_slug FROM pulse_saved_communities WHERE user_id=$1`, [req.user.id]),
       pool.query(`SELECT community_slug FROM pulse_community_join_requests WHERE user_id=$1 AND status='PENDING'`, [req.user.id]),
     ]);
-    me = { id: req.user.id, name: `${req.user.firstName} ${req.user.lastName}`.trim(), role: req.user.role, city: normalizeCity(req.user.city), avatar: req.user.profilePhoto, balance: w.balance,totalEarned:w.totalEarned,wallet:w, gritScore: gs.score, joined: joined.rows.map((r: any) => r.community_slug),
+    me = { id: req.user.id, name: `${req.user.firstName} ${req.user.lastName}`.trim(), email: req.user.email, role: req.user.role, city: normalizeCity(req.user.city), avatar: req.user.profilePhoto, balance: w.balance,totalEarned:w.totalEarned,wallet:w, gritScore: gs, joined: joined.rows.map((r: any) => r.community_slug),
       unreadMessages: unread.rows[0].messages, unreadNotifications: unread.rows[0].notifications,
       savedPostIds: saved.rows.map((r: any) => r.post_id), followingIds: following.rows.filter((r: any) => r.status === 'ACCEPTED').map((r: any) => r.followee_id),
       requestedIds: following.rows.filter((r: any) => r.status === 'PENDING').map((r: any) => r.followee_id), followerIds: followerRows.rows.map((r: any) => r.follower_id),
@@ -1033,7 +1033,7 @@ router.get("/pulse/bootstrap", optionalAuth, async (req: Request, res: Response)
   const meAny = me as any;
   ok(res, { communities: communities.rows, posts: page, missions: missions.rows, me, explore, stories: explore.stories,
     stats: { openMissions: openCount.rows[0].open_missions, communitiesJoined: meAny ? meAny.joined.length : null,
-      totalEarnings: meAny ? Number(meAny.totalEarned) : null, gritScore: meAny ? meAny.gritScore : null },
+      totalEarnings: meAny ? Number(meAny.totalEarned) : null, gritScore: meAny ? meAny.gritScore.score : null },
     postsHasMore: hasMore, postsNextCursor: hasMore && last ? encodeCursor(new Date(last.created_at).toISOString(), last.id) : null });
 });
 
@@ -2683,6 +2683,8 @@ router.get("/pulse/missions", optionalAuth, async (req: Request, res: Response) 
   ok(res, { missions, stats: { openMissions: statsRow.rows[0].open_missions, typicalReward: statsRow.rows[0].typical_reward,
     localMissions: city ? statsRow.rows[0].local_missions : statsRow.rows[0].field_missions, localCity: city,
     fieldMissions: statsRow.rows[0].field_missions,
+    approved: rates.rows[0].approved, rejected: rates.rows[0].rejected,
+    myApproved: req.user ? rates.rows[0].my_approved : null, myRejected: req.user ? rates.rows[0].my_rejected : null,
     approvalRate: pctOrNull(rates.rows[0].approved, rates.rows[0].rejected),
     myApprovalRate: req.user ? pctOrNull(rates.rows[0].my_approved, rates.rows[0].my_rejected) : null } });
 });
