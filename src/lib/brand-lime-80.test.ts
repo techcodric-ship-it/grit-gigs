@@ -4,11 +4,14 @@ import { readFileSync } from "node:fs";
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-81: profile-card GritScore shield visible"));
+const layer = css.slice(
+  css.indexOf("brand-lime-82: profile-card GritScore shield visible"),
+  css.indexOf("brand-lime-82: leaderboard gold"),
+);
 
-describe("brand-lime-81 profile-card GritScore shield", () => {
-  it("cache-busts brand-lime-81", () => {
-    expect(html).toContain("brand-lime-81");
+describe("brand-lime-82 profile-card GritScore shield", () => {
+  it("cache-busts brand-lime-82", () => {
+    expect(html).toContain("brand-lime-82");
     expect(html).not.toContain("brand-lime-79");
   });
 

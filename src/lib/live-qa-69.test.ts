@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { dedupePeopleRows } from "./pulse-core";
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
-describe("brand-lime-81 hub/team/dedupe/reload/sidebar", () => {
+describe("brand-lime-82 hub/team/dedupe/reload/sidebar", () => {
   const js = read("public/pulse/pulse.js");
   const css = read("public/pulse/pulse.css");
   const api = read("src/routes/pulse.ts");
 
-  it("cache-busts brand-lime-81", () => {
-    expect(read("public/pulse.html")).toContain("brand-lime-81");
-    expect(js).toContain("brand-lime-81");
+  it("cache-busts brand-lime-82", () => {
+    expect(read("public/pulse.html")).toContain("brand-lime-82");
+    expect(js).toContain("brand-lime-82");
   });
 
   it("hub post visible: Following sort never filters a hub feed", () => {
@@ -19,7 +19,7 @@ describe("brand-lime-81 hub/team/dedupe/reload/sidebar", () => {
     expect(js).toContain('if(["following","unanswered"].includes(state.sort))state.sort="hot"');
     expect(api).toContain('sort === "following" && !community');
     expect(js).toContain('class="hub-actions"');
-    expect(css).toContain("brand-lime-81: hub buttons, sidebar submenu, reload flash");
+    expect(css).toContain("brand-lime-82: hub buttons, sidebar submenu, reload flash");
     expect(css).toContain(".comm-banner .hub-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important");
   });
 
