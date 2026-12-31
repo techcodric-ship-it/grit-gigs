@@ -61,17 +61,19 @@ const typeUrl = (v: unknown): string | null => {
   return /^https?:\/\/[^\s]+\.[^\s]+$/.test(s) && s.length <= 500 ? s : null;
 };
 const typeText = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
-/** Field check questions: Free limited, Business Pro unlimited (safe cap). */
-export const FIELD_QUESTION_LIMITS = { free: 3, pro: 50 } as const;
+/** Survey poll questions: Free limited, Business Pro unlimited (safe cap).
+ *  Field campaigns use simple free-text check items (no question builder). */
+export const SURVEY_QUESTION_LIMITS = { free: 3, pro: 50 } as const;
 export interface FieldQuestion { question: string; options: string[] }
-export function normalizeFieldQuestions(raw: unknown, isPro = false):
-  { questions?: FieldQuestion[]; error?: string } {
+export type PollQuestion = FieldQuestion;
+export function normalizePollQuestions(raw: unknown, isPro = false, kind: "survey" = "survey"):
+  { questions?: FieldQuestion[]; error?: string; code?: string } {
   const list = Array.isArray(raw) ? raw : [];
-  if (!list.length) return { error: "Add at least one field question with 4 options" };
-  const limit = isPro ? FIELD_QUESTION_LIMITS.pro : FIELD_QUESTION_LIMITS.free;
-  if (list.length > limit) return { error: isPro
-    ? `Field campaigns support up to ${FIELD_QUESTION_LIMITS.pro} questions`
-    : `Free plan allows up to ${FIELD_QUESTION_LIMITS.free} field questions. Upgrade to Business Pro for unlimited questions.` };
+  if (!list.length) return { error: `Add at least one ${kind} question with 4 options` };
+  const limit = isPro ? SURVEY_QUESTION_LIMITS.pro : SURVEY_QUESTION_LIMITS.free;
+  if (list.length > limit) return { code: isPro ? undefined : "PLAN_REQUIRED", error: isPro
+    ? `Survey campaigns support up to ${SURVEY_QUESTION_LIMITS.pro} questions`
+    : `Free plan allows up to ${SURVEY_QUESTION_LIMITS.free} survey questions. Upgrade to Business Pro for unlimited questions.` };
   const questions: FieldQuestion[] = [];
   for (let i = 0; i < list.length; i++) {
     const item: any = list[i] && typeof list[i] === "object" ? list[i] : {};
@@ -88,8 +90,9 @@ export function normalizeFieldQuestions(raw: unknown, isPro = false):
   }
   return { questions };
 }
+export const normalizeSurveyQuestions = (raw: unknown, isPro = false) => normalizePollQuestions(raw, isPro, "survey");
 /** Type-specific campaign setup. Returns {config} or {error}. */
-export function normalizeCampaignConfig(type: CampaignType, raw: any, opts: { isPro?: boolean } = {}): { config?: Record<string, unknown>; error?: string } {
+export function normalizeCampaignConfig(type: CampaignType, raw: any, opts: { isPro?: boolean } = {}): { config?: Record<string, unknown>; error?: string; code?: string } {
   const b = (raw && typeof raw === "object") ? raw : {};
   if (type === "Online") {
     const websiteUrl = typeUrl(b.websiteUrl ?? b.taskUrl ?? b.url);
@@ -102,24 +105,22 @@ export function normalizeCampaignConfig(type: CampaignType, raw: any, opts: { is
     const placeName = typeText(b.placeName ?? b.place, 160), area = typeText(b.area ?? b.city, 160);
     if (placeName.length < 2) return { error: "Field campaign needs the shop/place name" };
     if (area.length < 2) return { error: "Field campaign needs the area/city" };
-    const rawQuestions = b.questions ?? b.fieldQuestions;
-    if (rawQuestions !== undefined) {
-      const parsed = normalizeFieldQuestions(rawQuestions, !!opts.isPro);
-      if (parsed.error) return { error: parsed.error };
-      const questions = parsed.questions!;
-      return { config: { placeName, area, questions, checkItems: questions.map((q) => q.question) } };
-    }
-    // Legacy field campaigns (pre question-builder) used free-text check items.
-    const checkItems = typeLines(b.checkItems ?? b.checklist, FIELD_QUESTION_LIMITS.pro + 1);
-    if (!checkItems.length) return { error: "Add at least one field question with 4 options" };
-    const limit = opts.isPro ? FIELD_QUESTION_LIMITS.pro : FIELD_QUESTION_LIMITS.free;
-    if (checkItems.length > limit) return { error: opts.isPro
-      ? `Field campaigns support up to ${FIELD_QUESTION_LIMITS.pro} questions`
-      : `Free plan allows up to ${FIELD_QUESTION_LIMITS.free} field questions. Upgrade to Business Pro for unlimited questions.` };
+    // Simple check items, one per line. No question builder / plan limit for Field.
+    const checkItems = typeLines(b.checkItems ?? b.checklist, 50);
+    if (!checkItems.length) return { error: "Add at least one thing contributors must check (one per line)" };
     return { config: { placeName, area, checkItems } };
   }
   if (type === "Survey") {
-    // Poll-style survey: one question + 2-6 options contributors pick from.
+    // Multi-question poll builder: each question has exactly 4 choose options.
+    const rawQuestions = b.questions ?? b.surveyQuestions;
+    if (Array.isArray(rawQuestions) && rawQuestions.some((q: any) => q && typeof q === "object")) {
+      const parsed = normalizeSurveyQuestions(rawQuestions, !!opts.isPro);
+      if (parsed.error) return { error: parsed.error, code: parsed.code };
+      const questions = parsed.questions!;
+      // question/options mirror question 1 for legacy clients + results.
+      return { config: { questions, question: questions[0].question, options: questions[0].options } };
+    }
+    // Legacy single poll: one question + 2-6 options contributors pick from.
     const question = typeText(b.question ?? b.pollQuestion, 300);
     const options = [...new Set(typeLines(b.options ?? b.pollOptions, 6).map((o) => o.slice(0, 120)))];
     if (question.length < 5) return { error: "Survey needs one clear poll question" };
@@ -140,6 +141,28 @@ export function validateSubmissionEvidence(type: CampaignType, config: any, body
   const summary = typeText(body?.summary, 2000);
   const base: Record<string, unknown> = { type, summary, files };
   if (type === "Survey") {
+    const pollQuestions: FieldQuestion[] = Array.isArray(config?.questions)
+      ? config.questions.filter((q: any) => q && typeof q === "object" && Array.isArray(q.options)) : [];
+    if (pollQuestions.length) {
+      const rawAnswers = Array.isArray(body?.surveyAnswers) ? body.surveyAnswers
+        : Array.isArray(body?.answers) ? body.answers : [];
+      if (rawAnswers.length !== pollQuestions.length)
+        return { error: "Answer every survey question before submitting" };
+      const surveyAnswers: { question: string; selectedOption: string; optionIndex: number }[] = [];
+      for (let i = 0; i < pollQuestions.length; i++) {
+        const a: any = rawAnswers[i];
+        const selected = typeText(typeof a === "string" ? a : a?.selectedOption ?? a?.option ?? a?.answer, 120);
+        const optionIndex = pollQuestions[i].options.indexOf(selected);
+        if (optionIndex < 0) return { error: `Select one option for question ${i + 1}` };
+        surveyAnswers.push({ question: pollQuestions[i].question, selectedOption: selected, optionIndex });
+      }
+      const optionalText = typeText(body?.optionalText ?? body?.note, 1000);
+      return { evidence: { ...base, surveyAnswers,
+        answers: surveyAnswers.map((a) => ({ question: a.question, answer: a.selectedOption })),
+        question: surveyAnswers[0].question, selectedOption: surveyAnswers[0].selectedOption,
+        optionIndex: surveyAnswers[0].optionIndex, optionalText: optionalText || null,
+        summary: summary || surveyAnswers.map((a) => a.selectedOption).join(" | ").slice(0, 2000) } };
+    }
     const options: string[] = Array.isArray(config?.options) ? config.options : [];
     if (options.length >= 2) {
       const selectedOption = typeText(body?.selectedOption ?? body?.option, 120);
@@ -204,8 +227,8 @@ export const APPROVAL_CHECKLISTS: Record<CampaignType, [string, string][]> = {
     ["matchesTask", "Every check item is covered"], ["findingsClear", "Findings are clear and believable"]],
   "Field (On-site)": [["placeMatches", "Visited place matches the campaign place/area"],
     ["photoClear", "Photo is clear and taken on-site"], ["priceVisible", "Price/detail in the photo matches the submitted value"],
-    ["answersMatch", "Every field question is answered and matches the photo/evidence"]],
-  "Survey": [["allAnswered", "One poll option is selected"], ["answersRelevant", "Optional note is relevant, not copy-paste"],
+    ["answersMatch", "Every check item is covered and matches the photo/evidence"]],
+  "Survey": [["allAnswered", "Every poll question answered with one option"], ["answersRelevant", "Optional note is relevant, not copy-paste"],
     ["noSpam", "No spam / fake-looking response"]],
   "App Testing": [["deviceGiven", "Device model is given"], ["stepsDone", "All test steps were completed"],
     ["feedbackClear", "Feedback/bugs are clear"], ["screenshotClear", "Screenshot/recording shows the app"]],
@@ -216,19 +239,43 @@ export function validateApprovalChecklist(type: CampaignType, checklist: unknown
   return missing.length ? `Tick every approval check first: ${missing.map(([, l]) => l).join("; ")}` : null;
 }
 
-/** Poll survey results: per-option count + % from stored evidence. */
-export function surveyResults(config: any, evidences: any[]): { question: string; total: number; options: { option: string; count: number; pct: number }[] } | null {
-  const options: string[] = Array.isArray(config?.options) ? config.options : [];
-  if (options.length < 2) return null;
-  const counts = options.map(() => 0);
+/** Poll survey results: per-question option count + % from stored evidence.
+ *  Legacy single-poll config/evidence returns the same shape plus questions[]. */
+export function surveyResults(config: any, evidences: any[]):
+  { question: string; total: number; options: { option: string; count: number; pct: number }[];
+    questions: { question: string; total: number; options: { option: string; count: number; pct: number }[] }[] } | null {
+  const pollQuestions: FieldQuestion[] = Array.isArray(config?.questions)
+    ? config.questions.filter((q: any) => q && typeof q === "object" && Array.isArray(q.options) && q.options.length >= 2) : [];
+  const questions: FieldQuestion[] = pollQuestions.length ? pollQuestions
+    : (Array.isArray(config?.options) && config.options.length >= 2
+      ? [{ question: typeText(config?.question, 300), options: config.options }] : []);
+  if (!questions.length) return null;
+  const counts = questions.map((q) => q.options.map(() => 0));
+  let total = 0;
   for (const ev of evidences || []) {
     const e = typeof ev === "string" ? (() => { try { return JSON.parse(ev); } catch { return {}; } })() : (ev || {});
-    const idx = Number.isInteger(e.optionIndex) ? e.optionIndex : options.indexOf(e.selectedOption);
-    if (idx >= 0 && idx < options.length) counts[idx]++;
+    const answers = Array.isArray(e.surveyAnswers) ? e.surveyAnswers : null;
+    if (answers?.length) {
+      total++;
+      answers.forEach((a: any, qi: number) => {
+        if (qi >= questions.length) return;
+        const idx = Number.isInteger(a?.optionIndex) ? a.optionIndex
+          : questions[qi].options.indexOf(a?.selectedOption ?? a?.answer);
+        if (idx >= 0 && idx < questions[qi].options.length) counts[qi][idx]++;
+      });
+      continue;
+    }
+    // Legacy single-poll evidence counts toward question 1.
+    const idx = Number.isInteger(e.optionIndex) ? e.optionIndex : questions[0].options.indexOf(e.selectedOption);
+    if (idx >= 0 && idx < questions[0].options.length) { counts[0][idx]++; total++; }
   }
-  const total = counts.reduce((a, b) => a + b, 0);
-  return { question: typeText(config?.question, 300), total,
-    options: options.map((option, i) => ({ option, count: counts[i], pct: total ? Math.round((counts[i] / total) * 100) : 0 })) };
+  const perQuestion = questions.map((q, qi) => {
+    const qTotal = counts[qi].reduce((a, b) => a + b, 0);
+    return { question: q.question, total: qTotal,
+      options: q.options.map((option, i) => ({ option, count: counts[qi][i],
+        pct: qTotal ? Math.round((counts[qi][i] / qTotal) * 100) : 0 })) };
+  });
+  return { question: perQuestion[0].question, total, options: perQuestion[0].options, questions: perQuestion };
 }
 
 /** Field question results: per-question option count + % from evidence. */
@@ -266,8 +313,8 @@ export function subscriptionPrice(plan: unknown): number | null {
 /** Free vs Business Pro gating. Any active paid subscription (basic/pro)
  *  counts as Business Pro; no subscription = Free. Prices unchanged. */
 export const PLAN_LIMITS = {
-  free: { activeCampaigns: 3, teamMembers: 1, fieldQuestions: FIELD_QUESTION_LIMITS.free },
-  pro: { activeCampaigns: 50, teamMembers: 10, fieldQuestions: FIELD_QUESTION_LIMITS.pro },
+  free: { activeCampaigns: 3, teamMembers: 1, surveyQuestions: SURVEY_QUESTION_LIMITS.free },
+  pro: { activeCampaigns: 50, teamMembers: 10, surveyQuestions: SURVEY_QUESTION_LIMITS.pro },
 } as const;
 export type PlanTier = keyof typeof PLAN_LIMITS;
 export function planTierOf(plan: unknown): PlanTier {
@@ -282,7 +329,7 @@ export const PLAN_FEATURES: [string, string, string][] = [
   ["Audience targeting", "Basic", "Advanced"],
   ["Export reports", "No", "Yes"],
   ["Team members", "Limited (1)", "Multiple (10)"],
-  ["Field check questions", "Limited (3 questions)", "Unlimited questions"],
+  ["Survey poll questions", "Limited (3 questions)", "Unlimited questions"],
   ["Priority support", "No", "Yes"],
   ["Platform fee", "10% of approved payout", "5% of approved payout"],
 ];
@@ -293,7 +340,7 @@ export function planGate(tier: PlanTier) {
       basicAnalytics: true, advancedAnalytics: pro, detailedReports: pro,
       audienceTargeting: pro ? "advanced" : "basic", exportReports: pro,
       teamMembers: PLAN_LIMITS[tier].teamMembers, prioritySupport: pro,
-      fieldQuestions: pro ? "unlimited" : FIELD_QUESTION_LIMITS.free,
+      surveyQuestions: pro ? "unlimited" : SURVEY_QUESTION_LIMITS.free,
       platformFee: pro ? "5%" : "10%", platformFeePct: pro ? 5 : 10 },
     featureTable: PLAN_FEATURES.map(([feature, free, businessPro]) => ({ feature, free, businessPro })) };
 }
@@ -1146,7 +1193,7 @@ router.post("/pulse/campaigns", authenticate, async (req: Request, res: Response
   const plan = await businessPlan(req.user!.id);
   const typeCfg = normalizeCampaignConfig(campaignType, req.body.typeConfig ?? req.body, { isPro: plan.isPro });
   if (typeCfg.error) return res.status(400).json({ success: false, message: typeCfg.error,
-    ...(campaignType === "Field (On-site)" && !plan.isPro ? { code: "PLAN_REQUIRED" } : {}) });
+    ...(typeCfg.code ? { code: typeCfg.code } : {}) });
   if (usesAdvancedTargeting(req.body) && !plan.isPro)
     return planRequired(res, "Advanced audience targeting (target audience / minimum GritScore)");
   const client = await pool.connect();
