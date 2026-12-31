@@ -29,7 +29,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Auto-link URLs in user text (brand-yellow-55): http/https/www only,
+/* Auto-link URLs in user text (brand-yellow-56): http/https/www only,
    everything escaped first-class, trailing punctuation trimmed. */
 function linkify(s){
  const raw=String(s??"");let out="",last=0;
@@ -87,6 +87,59 @@ async function openAuthed(url){
   if(!r){window.open(abs,"_blank","noopener");return}
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
+}
+/* Evidence lightbox (brand-yellow-56): image/video/PDF preview inside the
+   platform popup, never a new tab. Private files fetched with auth header. */
+let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
+function evKind(mime,url){
+  const m=String(mime||"").toLowerCase(),u=String(url||"").split(/[?#]/)[0].toLowerCase();
+  if(m.startsWith("image/")||/\.(png|jpe?g|gif|webp|avif|bmp|svg)$/.test(u))return"image";
+  if(m.startsWith("video/")||/\.(mp4|webm|mov|m4v)$/.test(u))return"video";
+  if(m==="application/pdf"||/\.pdf$/.test(u))return"pdf";
+  return"file";
+}
+function evLightboxShell(body,downloadUrl,downloadName){
+  const{urls,idx}=evLightbox,total=urls.length;
+  modal(`${modalHead("Evidence preview",`Evidence file ${idx+1}${total>1?` of ${total}`:""}`)}
+   <div class="ev-lightbox">${body}</div>
+   <div class="ev-lightbox-actions">
+    ${total>1?`<button class="btn ghost small" data-evidence-nav="-1" ${idx===0?"disabled":""}>${icon("back")} Prev</button>`:""}
+    ${downloadUrl?`<a class="btn small ev-download" href="${esc(downloadUrl)}" download="${esc(downloadName||"evidence")}" target="_blank" rel="noopener">${icon("download")} Download</a>`:""}
+    ${total>1?`<button class="btn ghost small" data-evidence-nav="1" ${idx>=total-1?"disabled":""}>Next ${icon("back")}</button>`:""}
+    <button class="btn ghost small" data-close>Close</button>
+   </div>`,"modal-evidence");
+}
+async function openEvidencePreview(urls,idx=0){
+  evLightbox.urls=urls;evLightbox.idx=Math.min(Math.max(idx,0),urls.length-1);
+  const seq=++evLightbox.seq,url=urls[evLightbox.idx];
+  if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}
+  evLightboxShell(`<div class="pulse-loader"><span class="ev-loading-ring" aria-hidden="true"></span><p>Loading preview...</p></div>`);
+  let src=url,mime="",name="evidence-"+(evLightbox.idx+1);
+  try{
+    if(!/^https?:\/\//i.test(url)){
+      const abs=url.startsWith("/")?url:"/"+url;
+      const path=abs.startsWith("/api/")?abs:abs.startsWith("/uploads/")?abs:"/api"+abs;
+      const r=await fetch(path,{headers:pulseToken()?{Authorization:"Bearer "+pulseToken()}:{}});
+      if(!r.ok)throw new Error("Could not load this evidence file ("+r.status+")");
+      const blob=await r.blob();mime=blob.type;
+      const cd=r.headers.get("content-disposition")||"";
+      const nm=cd.match(/filename="?([^";]+)"?/i);if(nm)name=nm[1];
+      src=URL.createObjectURL(blob);evLightbox.objUrl=src;
+    }else{
+      const base=url.split(/[?#]/)[0].split("/").pop();if(base)name=decodeURIComponent(base);
+    }
+  }catch(e){
+    if(seq!==evLightbox.seq)return;
+    evLightboxShell(`<p class="ev-lightbox-error">${esc(e.message||"Could not load this evidence file")}</p>`);
+    return;
+  }
+  if(seq!==evLightbox.seq)return;
+  const kind=evKind(mime,url);
+  const body=kind==="image"?`<img src="${esc(src)}" alt="Evidence file ${evLightbox.idx+1}">`
+    :kind==="video"?`<video src="${esc(src)}" controls autoplay playsinline></video>`
+    :kind==="pdf"?`<iframe src="${esc(src)}" title="Evidence PDF preview"></iframe>`
+    :`<div class="ev-lightbox-file">${icon("paperclip")}<p>Preview is not available for this file type.<br>Download it to view.</p></div>`;
+  evLightboxShell(body,src,name);
 }
 async function downloadCsv(path,filename){
   const r=await api(path,{raw:true});const blob=await r.blob();
@@ -203,7 +256,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#FFC400" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#FFC400"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-55" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-yellow-56" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -231,7 +284,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label">${label}</span></div><strong>${val}</strong>${sub?`<small class="stat-sub">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-yellow-56" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -365,7 +418,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-yellow-55" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-yellow-56" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -637,7 +690,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-yellow-55): menus move to <body> so a
+/* Dropdown portal + anchor (brand-yellow-56): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -956,8 +1009,9 @@ function evidenceLinks(ev){
     :Array.isArray(ev.answers)?ev.answers.map((a,i)=>`<p class="ev-answer"><strong>${i+1}. ${esc(a.question)}</strong><br>${linkify(a.answer)}</p>`).join(""):"";
   return `${facts.length?`<div class="ev-facts">${facts.map(f=>`<span><small>${esc(f[0])}</small><strong>${esc(f[1])}</strong></span>`).join("")}</div>`:""}
    ${answers}${ev.summary&&!answers?`<p>${linkify(ev.summary)}</p>`:""}
-   ${ev.link?`<p><button class="linkbtn" data-evidence="${esc(ev.link)}">Open evidence link</button></p>`:""}
-   ${files.map((f,i)=>{const url=typeof f==="string"?f:f.url;return url?`<p><button class="linkbtn" data-evidence="${esc(url)}">Open evidence file ${i+1}</button></p>`:""}).join("")}`;
+   ${ev.link?`<p><button class="linkbtn" data-evidence-link="${esc(ev.link)}">Open evidence link</button></p>`:""}
+   ${(()=>{const urls=files.map(f=>typeof f==="string"?f:f?.url).filter(Boolean);
+     return urls.length?`<div class="ev-files">${urls.map((url,i)=>`<button type="button" class="ev-file" data-evidence="${esc(url)}" data-evidence-idx="${i}" data-evidence-group="${esc(JSON.stringify(urls))}" aria-label="Preview evidence file ${i+1}"><span class="ev-file-ico">${icon("camera")}</span><span class="ev-file-tx"><strong>Evidence file ${i+1}</strong><small>Tap to preview</small></span></button>`).join("")}</div>`:""})()}`;
 }
 function txRow(x){
   const amt=Number(x.amount??x.amount_inr??0);
@@ -1161,7 +1215,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-55" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-yellow-56" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1868,7 +1922,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-56" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -1887,7 +1941,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-56" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -1897,7 +1951,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-yellow-56" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2147,10 +2201,10 @@ function adminRow(tab,r){
 
 /* ---------- Modals: auth, report, dispute, edit, hub, analytics ---------- */
 function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot").innerHTML=`<div class="modal-back" data-close-back><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div></div>`}
-function closeModal(){$("#modalRoot").innerHTML=""}
+function closeModal(){$("#modalRoot").innerHTML="";if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-55" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-yellow-56" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2280,7 +2334,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-55" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-yellow-56" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2611,7 +2665,7 @@ document.addEventListener("click",async e=>{
   if(e.target.matches("[data-close-back]")){closeModal();return}
   const menuBtn=e.target.closest("[data-menu]");
   if(!menuBtn)$$(".menu").forEach(m=>m.hidden=true);
-  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-sq-add],[data-sq-remove],[data-follow-respond],[data-hub-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile],[data-share-to],[data-share-send],[data-share-copy]");
+  const t=e.target.closest("[data-go],[data-auth],[data-close],[data-join],[data-leave-community],[data-like],[data-save],[data-save-mission],[data-save-community],[data-wallet-more],[data-vote],[data-poll-vote],[data-sort],[data-community],[data-user],[data-follow],[data-mission],[data-accept],[data-share],[data-share-score],[data-toggle-comments],[data-reload-comments],[data-open-post],[data-load-more],[data-menu],[data-edit-post],[data-delete-post],[data-report],[data-create-community],[data-edit-community],[data-delete-community],[data-message-user],[data-thread],[data-close-thread],[data-notif],[data-notif-read],[data-submit-mission],[data-dispute],[data-evidence],[data-evidence-link],[data-evidence-nav],[data-biz-tab],[data-admin-tab],[data-pay-campaign],[data-pay-wallet],[data-review],[data-edit-campaign],[data-close-campaign],[data-campaign-analytics],[data-campaign-csv],[data-remove-team],[data-subscription],[data-admin-user],[data-admin-withdraw],[data-admin-hub-delete],[data-admin-post-remove],[data-copy-upi],[data-verify-business],[data-admin-close-mission],[data-resolve-report],[data-resolve-dispute],[data-clear-mission-filter],[data-mission-cat],[data-retry],[data-logout],[data-forgot],[data-tab],[data-create-menu],[data-create-campaign],[data-new-message],[data-google],[data-explore-cat],[data-ask-cat],[data-settings-go],[data-wallet-withdraw],[data-wallet-add],[data-topup-preset],[data-date-btn],[data-date-nav],[data-date-day],[data-date-today],[data-date-clear],[data-campaign-cancel],[data-biz-go],[data-poll-add],[data-poll-remove],[data-sq-add],[data-sq-remove],[data-follow-respond],[data-hub-respond],[data-upgrade],[data-followback-dismiss],[data-msg-actions],[data-msg-react],[data-msg-reply],[data-msg-reply-cancel],[data-msg-copy],[data-msg-forward],[data-forward-to],[data-msg-save],[data-msg-media],[data-msg-attach-remove],[data-profile-list],[data-share-profile],[data-share-to],[data-share-send],[data-share-copy]");
   if(!t)return;
   const d=t.dataset;
   try{
@@ -2887,7 +2941,9 @@ document.addEventListener("click",async e=>{
       Object.keys(state.cache).filter(k=>k.startsWith("notifications:")).forEach(k=>asList(state.cache[k]?.notifications||state.cache[k]).forEach(r=>r.is_read=true));
       render();toast("All notifications marked read");
     }
-    else if(d.evidence)await openAuthed(d.evidence);
+    else if(t.hasAttribute("data-evidence-nav")){const n=evLightbox.idx+Number(d.evidenceNav||0);if(n>=0&&n<evLightbox.urls.length)await openEvidencePreview(evLightbox.urls,n)}
+    else if(d.evidenceLink){if(evKind("",d.evidenceLink)==="file")window.open(d.evidenceLink,"_blank","noopener");else await openEvidencePreview([d.evidenceLink],0)}
+    else if(d.evidence){let urls=[d.evidence];try{const g=JSON.parse(d.evidenceGroup||"[]");if(Array.isArray(g)&&g.length)urls=g}catch(e){}await openEvidencePreview(urls,Number(d.evidenceIdx||0))}
     else if(d.payCampaign)await payCampaign(d.payCampaign);
     else if(d.payWallet)await payCampaign(d.payWallet,"wallet");
     else if(d.review){
@@ -3479,3 +3535,9 @@ startUnreadPoll();bootstrap().then(()=>{pollUnread();const q=new URLSearchParams
  if(invite)openTeamInvite(invite);
  else if(q.get("login")==="1"&&!signedIn())authModal("login");
  if(q.get("google_error"))toast("Google sign-in failed. Please try again.")});
+document.addEventListener("keydown",e=>{
+  if(!document.querySelector(".modal-evidence"))return;
+  if(e.key==="Escape")closeModal();
+  else if(e.key==="ArrowRight"&&evLightbox.idx<evLightbox.urls.length-1)openEvidencePreview(evLightbox.urls,evLightbox.idx+1);
+  else if(e.key==="ArrowLeft"&&evLightbox.idx>0)openEvidencePreview(evLightbox.urls,evLightbox.idx-1);
+});
