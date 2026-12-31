@@ -1579,7 +1579,7 @@ router.get("/pulse/leaderboard", optionalAuth, async (req: Request, res: Respons
   // "This month": activity since the 1st; likes/votes count current totals on
   // posts created this month. Overall: all-time. Score = pulse-core formula.
   const since=period==="month"?"date_trunc('month',now())":"'-infinity'::timestamptz";
-  const r=await pool.query(`SELECT u.id,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,${cityExpr('u','$3::uuid')} AS city,u.profile_photo AS avatar,
+  const r=await pool.query(`SELECT u.id,('G&G-' || upper(substr(replace(u.id::text,'-',''),1,8))) AS gg_id,TRIM(CONCAT(u.first_name,' ',u.last_name)) AS name,${cityExpr('u','$3::uuid')} AS city,u.profile_photo AS avatar,u.profile_photo AS avatar_url,
     COUNT(s.id) FILTER (WHERE s.status='APPROVED' AND s.updated_at>=${since})::int AS approved,
     COUNT(s.id) FILTER (WHERE s.status='REJECTED' AND s.updated_at>=${since})::int AS rejected,
     (SELECT COUNT(*)::int FROM pulse_comments c WHERE c.user_id=u.id AND c.created_at>=${since}) AS comments,
