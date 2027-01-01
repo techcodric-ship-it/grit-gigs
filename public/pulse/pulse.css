@@ -5199,3 +5199,16 @@ html body #app .biz-tabs button.active{background:#BFFF00!important;color:#11111
 }
 html body #app .camp-chip.completed{background:#FFFFFF;color:#262626;border-color:#DBDBDB}
 html body #app .camp-chip.completed i{background:#65A30D}
+
+/* brand-lime-110: Join PULSE Google label never clips.
+   208px sidebar - 24px sidebar padding = 184px card; 10px card
+   padding leaves a 162px button. Icon 16 + gap 5 + label at 11px
+   (~112px) + 8px button padding = ~141px, clear headroom. */
+html body .side-login{padding:14px 10px!important;overflow:hidden!important}
+html body .side-login .btn.google-btn.side-google{
+  padding:0 4px!important;gap:5px!important;font-size:11px!important;
+  font-weight:700!important;letter-spacing:-.04em!important;overflow:visible!important}
+html body .side-login .btn.google-btn.side-google>svg{
+  width:16px!important;height:16px!important;flex:0 0 16px!important}
+html body .side-login .btn.google-btn.side-google>.google-label{
+  flex:0 0 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important}
