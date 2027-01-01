@@ -5,8 +5,8 @@ const html = readFileSync("public/pulse.html", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const layer = css.slice(
-  css.indexOf("brand-lime-103: reactions in their own colours"),
-  css.indexOf("brand-lime-103: settings toggles"),
+  css.indexOf("brand-lime-104: reactions in their own colours"),
+  css.indexOf("brand-lime-104: settings toggles"),
 );
 
 const EXPECTED: Record<string, string[]> = {
@@ -18,9 +18,9 @@ const EXPECTED: Record<string, string[]> = {
   support: ["#2563EB", "#38BDF8", "#EFF6FF", "#1D4ED8", "#FFFFFF"],
 };
 
-describe("brand-lime-103 coloured reactions", () => {
-  it("cache-busts brand-lime-103", () => {
-    expect(html).toContain("brand-lime-103");
+describe("brand-lime-104 coloured reactions", () => {
+  it("cache-busts brand-lime-104", () => {
+    expect(html).toContain("brand-lime-104");
     expect(html).not.toContain("brand-lime-87");
   });
 
@@ -56,8 +56,8 @@ describe("brand-lime-103 coloured reactions", () => {
   });
 
   it("colour layer wins over the old neutral/black reaction rules", () => {
-    expect(css.indexOf("brand-lime-103: reactions in their own colours")).toBeGreaterThan(
-      css.indexOf("brand-lime-103: Messages icons"),
+    expect(css.indexOf("brand-lime-104: reactions in their own colours")).toBeGreaterThan(
+      css.indexOf("brand-lime-104: Messages icons"),
     );
     expect(layer).not.toContain("background:#F5F5F5!important");
     expect(layer).not.toContain("background:#111111!important");

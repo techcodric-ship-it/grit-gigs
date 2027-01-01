@@ -5,13 +5,13 @@ const css = readFileSync("public/pulse/pulse.css", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 const layer = css.slice(
-  css.indexOf("brand-lime-103: profile-card GritScore shield visible"),
-  css.indexOf("brand-lime-103: leaderboard gold"),
+  css.indexOf("brand-lime-104: profile-card GritScore shield visible"),
+  css.indexOf("brand-lime-104: leaderboard gold"),
 );
 
-describe("brand-lime-103 profile-card GritScore shield", () => {
-  it("cache-busts brand-lime-103", () => {
-    expect(html).toContain("brand-lime-103");
+describe("brand-lime-104 profile-card GritScore shield", () => {
+  it("cache-busts brand-lime-104", () => {
+    expect(html).toContain("brand-lime-104");
     expect(html).not.toContain("brand-lime-79");
   });
 

@@ -5,10 +5,10 @@ import { normalizePublicUrl } from "./public-url";
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 
-describe("brand-lime-103 public link normalization", () => {
-  it("cache-busts brand-lime-103", () => {
-    expect(html).toContain("brand-lime-103");
-    expect(js).toContain("brand-lime-103");
+describe("brand-lime-104 public link normalization", () => {
+  it("cache-busts brand-lime-104", () => {
+    expect(html).toContain("brand-lime-104");
+    expect(js).toContain("brand-lime-104");
   });
 
   it("accepts bare, www, http and https links on any TLD, normalized to https", () => {

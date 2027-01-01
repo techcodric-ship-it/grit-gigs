@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-103: Messages icons"));
-describe("brand-lime-103 messages icon contrast", () => {
-  it("cache-busts brand-lime-103", () => {
-    expect(html).toContain("brand-lime-103");
+const layer = css.slice(css.indexOf("brand-lime-104: Messages icons"));
+describe("brand-lime-104 messages icon contrast", () => {
+  it("cache-busts brand-lime-104", () => {
+    expect(html).toContain("brand-lime-104");
     expect(html).not.toContain("brand-lime-86");
   });
   it("message actions are black dots on white, white dots on black hover", () => {
@@ -30,10 +30,10 @@ describe("brand-lime-103 messages icon contrast", () => {
     expect(layer).toContain("stroke:#404040!important");
   });
   it("fix layer wins over the old black-stroke icon rules", () => {
-    expect(css.indexOf("brand-lime-103: Messages icons")).toBeGreaterThan(
+    expect(css.indexOf("brand-lime-104: Messages icons")).toBeGreaterThan(
       css.indexOf(".msg-reaction-chip.mine svg{fill:#111111!important"),
     );
-    expect(css.indexOf("brand-lime-103: Messages icons")).toBeGreaterThan(
+    expect(css.indexOf("brand-lime-104: Messages icons")).toBeGreaterThan(
       css.indexOf(".msg-send svg,.bottomnav button[data-create-menu] svg"),
     );
   });

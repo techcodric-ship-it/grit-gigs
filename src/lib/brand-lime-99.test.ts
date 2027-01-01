@@ -5,9 +5,9 @@ const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 
-describe("brand-lime-103 Earn mission cards premium redesign", () => {
-  it("cache-busts brand-lime-103", () => {
-    expect(html).toContain("brand-lime-103");
+describe("brand-lime-104 Earn mission cards premium redesign", () => {
+  it("cache-busts brand-lime-104", () => {
+    expect(html).toContain("brand-lime-104");
     expect(html).not.toContain("brand-lime-98");
   });
 
@@ -24,7 +24,7 @@ describe("brand-lime-103 Earn mission cards premium redesign", () => {
   });
 
   it("premium card styling: lime accent rail, reward panel, lime View Details", () => {
-    expect(css).toContain("brand-lime-103: Earn mission cards premium redesign");
+    expect(css).toContain("brand-lime-104: Earn mission cards premium redesign");
     expect(css).toMatch(/\.earn-card::before\{[^}]*linear-gradient\(180deg,#BFFF00,#84CC16\)/);
     expect(css).toMatch(/\.earn-card \.mission-side\{[^}]*background:#FAFAFA;border:1px solid #EDEFF1;border-radius:18px/);
     expect(css).toMatch(/\.earn-card \.earn-view\{background:#BFFF00!important;color:#111111!important/);

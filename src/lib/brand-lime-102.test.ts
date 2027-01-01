@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-103: Create a Campaign"));
-describe("brand-lime-103 create campaign button", () => {
-  it("cache-busts brand-lime-103", () => {
-    expect(html).toContain("brand-lime-103");
+const layer = css.slice(css.indexOf("brand-lime-104: Create a Campaign"));
+describe("brand-lime-104 create campaign button", () => {
+  it("cache-busts brand-lime-104", () => {
+    expect(html).toContain("brand-lime-104");
     expect(html).not.toContain("brand-lime-101");
   });
   it("button fits the narrow sidebar card and label can wrap", () => {
