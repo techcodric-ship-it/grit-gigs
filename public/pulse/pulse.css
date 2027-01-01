@@ -5171,3 +5171,31 @@ html body .side-login .btn.google-btn.side-google>.google-label{flex:0 1 auto;mi
 html body .btn.google-btn.auth-google,html body .btn.google-btn.invite-google,
 html body .btn.google-btn.hero-google,html body .need-login-actions .btn.google-btn{
   display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box}
+
+/* ===== brand-lime-108: escrow info card + business tabs one row ===== */
+html body #app .escrow-info{margin:14px 0 0;padding:14px;border:1px solid #DBDBDB;border-radius:14px;background:#FAFAFA;color:#404040;font-size:12.5px;line-height:1.5;text-align:left}
+html body #app .escrow-head{display:flex;align-items:center;gap:8px;color:#262626;font-size:13px;margin-bottom:9px}
+html body #app .escrow-head svg{width:18px;height:18px;flex:none;color:#262626}
+html body #app .escrow-points{margin:0;padding:0 0 0 16px;display:grid;gap:5px}
+html body #app .escrow-points strong{color:#262626}
+html body #app .escrow-fees{margin:11px 0 0;border:1px solid #DBDBDB;border-radius:10px;overflow:hidden;background:#FFFFFF}
+html body #app .escrow-fee-row{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:6px;padding:6px 10px;border-top:1px solid #EFEFEF;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #app .escrow-fee-row:first-child{border-top:0}
+html body #app .escrow-fee-row span:nth-child(2),html body #app .escrow-fee-row span:nth-child(3){text-align:right;font-weight:700;color:#262626}
+html body #app .escrow-fee-head{background:#EFEFEF;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#737373;font-weight:700}
+html body #app .escrow-fee-head span:nth-child(2),html body #app .escrow-fee-head span:nth-child(3){color:#737373}
+html body #app .escrow-covers{margin:9px 0 0;color:#737373}
+html body #app .escrow-example{margin:9px 0 0;padding:9px 10px;border-radius:10px;background:#FFFFFF;border:1px dashed #DBDBDB;color:#404040}
+html body #app .escrow-example strong{color:#262626;white-space:nowrap}
+html body #app .biz-tabs{display:flex!important;flex-wrap:nowrap!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;scrollbar-width:none;gap:4px!important;padding:5px!important;margin:2px 0 16px!important;background:#FFFFFF!important;border:1px solid #DBDBDB!important;border-radius:16px!important;box-sizing:border-box}
+html body #app .biz-tabs::-webkit-scrollbar{display:none}
+html body #app .biz-tabs button{flex:1 1 auto!important;min-width:max-content;width:auto!important;min-height:40px;padding:9px 12px!important;border-radius:11px!important;white-space:nowrap!important;font-size:13px;line-height:1.15;color:#737373!important;background:transparent!important;box-shadow:none!important;justify-content:center}
+html body #app .biz-tabs button:hover{background:#EFEFEF!important;color:#262626!important}
+html body #app .biz-tabs button.active{background:#BFFF00!important;color:#111111!important;font-weight:800;box-shadow:none!important;border-bottom-color:transparent!important}
+@media(max-width:760px){
+  html body #app .biz-tabs{border-radius:14px!important}
+  html body #app .biz-tabs button{flex:none!important;padding:9px 13px!important}
+  html body #app .escrow-fee-row{grid-template-columns:minmax(0,1fr) 46px 46px;padding:6px 8px}
+}
+html body #app .camp-chip.completed{background:#FFFFFF;color:#262626;border-color:#DBDBDB}
+html body #app .camp-chip.completed i{background:#65A30D}

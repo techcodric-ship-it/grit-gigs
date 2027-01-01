@@ -1450,7 +1450,7 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const s = await client.query(`SELECT s.user_id,s.status,s.evidence,m.reward_inr,m.escrow_inr,m.business_user_id,m.id AS mission_id,m.title,m.campaign_type,m.status AS mission_status,(SELECT c.id FROM pulse_campaigns c WHERE c.mission_id=m.id ORDER BY c.created_at DESC LIMIT 1) AS campaign_id,(SELECT c.platform_fee_pct FROM pulse_campaigns c WHERE c.mission_id=m.id ORDER BY c.created_at DESC LIMIT 1) AS platform_fee_pct,(SELECT c.platform_fee_plan FROM pulse_campaigns c WHERE c.mission_id=m.id ORDER BY c.created_at DESC LIMIT 1) AS platform_fee_plan FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.id=$1 FOR UPDATE OF s,m`, [req.params.id]);
+    const s = await client.query(`SELECT s.user_id,s.status,s.evidence,m.reward_inr,m.escrow_inr,m.slots,m.business_user_id,m.id AS mission_id,m.title,m.campaign_type,m.status AS mission_status,(SELECT c.id FROM pulse_campaigns c WHERE c.mission_id=m.id ORDER BY c.created_at DESC LIMIT 1) AS campaign_id,(SELECT c.platform_fee_pct FROM pulse_campaigns c WHERE c.mission_id=m.id ORDER BY c.created_at DESC LIMIT 1) AS platform_fee_pct,(SELECT c.platform_fee_plan FROM pulse_campaigns c WHERE c.mission_id=m.id ORDER BY c.created_at DESC LIMIT 1) AS platform_fee_plan FROM pulse_submissions s JOIN pulse_missions m ON m.id=s.mission_id WHERE s.id=$1 FOR UPDATE OF s,m`, [req.params.id]);
     if (!s.rows[0]) { await client.query("ROLLBACK"); return res.status(404).json({ success: false, message: "Submission not found" }); }
     if (s.rows[0].status !== "IN_REVIEW") { await client.query("ROLLBACK"); return res.status(409).json({ success: false, message: "Only submissions in review can be reviewed" }); }
     const reviewerRole = req.user!.role === "ADMIN" ? "ADMIN"
@@ -1503,10 +1503,20 @@ router.post("/pulse/submissions/:id/review", authenticate, async (req: Request, 
         note: `Escrow released for ${s.rows[0].title}: contributor full reward ₹${payout.net}  + owner PULSE Campaign Service Fee ₹${payout.fee}`,
         metadata: { grossInr: Number(s.rows[0].reward_inr), platformFeeInr: payout.fee, platformFeePct: payout.pct, netInr: payout.net, feeBasis: "owner_on_top", ownerFeePct: payout.pct, feeLabel: CAMPAIGN_FEE_LABEL, ownerPlan: s.rows[0].platform_fee_plan ?? null } });
     }
+    let campaignCompleted=false;
+    if (approve && Number(s.rows[0].slots||0)>0) {
+      const ac=await client.query(`SELECT COUNT(*)::int AS n FROM pulse_submissions WHERE mission_id=$1 AND status='APPROVED'`,[s.rows[0].mission_id]);
+      if (Number(ac.rows[0].n)>=Number(s.rows[0].slots)) {
+        campaignCompleted=true;
+        await client.query(`UPDATE pulse_missions SET status='CLOSED' WHERE id=$1 AND status='OPEN'`,[s.rows[0].mission_id]);
+        if (s.rows[0].campaign_id)
+          await client.query(`UPDATE pulse_campaigns SET status='COMPLETED',closed_at=COALESCE(closed_at,now()) WHERE id=$1 AND status='ACTIVE'`,[s.rows[0].campaign_id]);
+      }
+    }
     await client.query("COMMIT");
     await notify(s.rows[0].user_id,approve?"PULSE_APPROVED":"PULSE_REJECTED",approve?"Mission approved":"Mission needs correction",approve?`₹${payout.net} full reward credited to your wallet for ${s.rows[0].title}`:`Your submission for ${s.rows[0].title} was not approved`,"/#wallet");
     ok(res, { status: approve ? "APPROVED" : "REJECTED", credited: approve ? payout.net : 0, escrowRefunded,
-      gross: approve ? Number(s.rows[0].reward_inr) : 0, platformFee: approve ? payout.fee : 0, platformFeePct: approve ? payout.pct : 0, feeBasis: "owner_on_top", escrowReleased: approve ? payout.total : 0 });
+      gross: approve ? Number(s.rows[0].reward_inr) : 0, platformFee: approve ? payout.fee : 0, platformFeePct: approve ? payout.pct : 0, feeBasis: "owner_on_top", escrowReleased: approve ? payout.total : 0, campaignCompleted });
   } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 

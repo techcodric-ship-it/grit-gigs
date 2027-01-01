@@ -2074,8 +2074,10 @@ function bizDonutHtml(ds){
 
 function campaignStatusChip(c){
   const st=String(c.status||"").toUpperCase(),pay=String(c.payment_status||"").toUpperCase();
-  const label=st==="CLOSED"?"Closed":c.deadline&&new Date(c.deadline)<new Date()&&pay==="PAID"?"Ended":pay==="PAID"?"Live":pay==="PARTIAL"?"Payment partial":pay==="UNPAID"?"Draft · unpaid":st||pay||"Draft";
-  const cls=label==="Live"?"live":label==="Closed"?"closed":"pending";
+  const slots=Number(c.slots||0),approved=Number(c.approved||0);
+  const completed=st==="COMPLETED"||(slots>0&&approved>=slots&&pay==="PAID");
+  const label=completed?"Completed":st==="CLOSED"?"Closed":c.deadline&&new Date(c.deadline)<new Date()&&pay==="PAID"?"Ended":pay==="PAID"?"Live":pay==="PARTIAL"?"Payment partial":pay==="UNPAID"?"Draft · unpaid":st||pay||"Draft";
+  const cls=label==="Live"?"live":label==="Completed"?"completed":label==="Closed"?"closed":"pending";
   return `<span class="camp-chip ${cls}"><i></i>${esc(label)}</span>`;
 }
 function campaignCard(c,mode="manage"){
@@ -2102,7 +2104,7 @@ function campaignCard(c,mode="manage"){
     <button class="btn ${mode==="report"?"":"ghost"} small" data-campaign-analytics="${c.id}">${icon("chart")} Analytics</button>
     ${csvBtn(c.id)}
     ${mode==="manage"&&c.is_owner!==false&&c.payment_status==="UNPAID"&&c.status!=="CLOSED"?`<button class="btn ghost small" data-edit-campaign="${c.id}">Edit</button>`:""}
-    ${mode==="manage"&&c.is_owner!==false&&c.status!=="CLOSED"
+    ${mode==="manage"&&c.is_owner!==false&&c.status!=="CLOSED"&&!(slots>0&&approved>=slots)
       ?`<button class="btn ghost small danger" data-close-campaign="${c.id}">Close & refund</button>`:""}
     </div></div></article>`;
 }
@@ -2724,7 +2726,23 @@ function viewCreateCampaign(){
      <div class="budget-total"><span>Total Estimated Budget (escrow)</span><strong id="bpTotal">—</strong></div>
      <div class="budget-row"><span>Wallet balance used first</span><strong id="bpWallet">—</strong></div>
      <div class="budget-row"><span>Razorpay due (shortfall only)</span><strong id="bpRazorpay">—</strong></div>
-     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow: your wallet balance is used first and Razorpay opens only for the shortfall. The PULSE Campaign Service Fee is charged on top of the rewards and paid by you, tiered by total reward budget: Free 8% / 6% / 5% / 4%, Business Pro 5% / 4% / 3% / 2.5%. This fee covers campaign publishing, contributor discovery, submission management and campaign tracking. Escrow holds rewards + fee, and every contributor receives the full reward. Example: ₹100 × 100 contributors = ₹10,000 rewards; Free total ₹10,600 (6% fee), Business Pro total ₹10,400 (4% fee).</span></p>
+     <div class="escrow-info">
+      <div class="escrow-head">${icon("shield")}<strong>How escrow &amp; the fee work</strong></div>
+      <ul class="escrow-points">
+       <li><strong>Wallet first.</strong> Your wallet balance is used first; Razorpay opens only for the shortfall.</li>
+       <li><strong>Fee on top, paid by you.</strong> The PULSE Campaign Service Fee is charged on top of rewards — contributors always receive the full reward.</li>
+       <li><strong>Escrow holds rewards + fee</strong> until you approve each submission.</li>
+      </ul>
+      <div class="escrow-fees" role="table" aria-label="Campaign service fee by reward budget">
+       <div class="escrow-fee-row escrow-fee-head"><span>Reward budget</span><span>Free</span><span>Pro</span></div>
+       <div class="escrow-fee-row"><span>Up to ₹5,000</span><span>8%</span><span>5%</span></div>
+       <div class="escrow-fee-row"><span>₹5,001–₹10,000</span><span>6%</span><span>4%</span></div>
+       <div class="escrow-fee-row"><span>₹10,001–₹25,000</span><span>5%</span><span>3%</span></div>
+       <div class="escrow-fee-row"><span>Above ₹25,000</span><span>4%</span><span>2.5%</span></div>
+      </div>
+      <p class="escrow-covers">This fee covers campaign publishing, contributor discovery, submission management and campaign tracking.</p>
+      <p class="escrow-example"><strong>Example:</strong> ₹100 × 100 contributors = ₹10,000 rewards<br>Free total <strong>₹10,600</strong> (6% fee) · Business Pro total <strong>₹10,400</strong> (4% fee)</p>
+     </div>
     </section>
     <section class="card guide-card"><h3><span class="budget-ico">${icon("book")}</span>Campaign Setup Guide</h3>
      <ul>${["Use a clear and specific title","Add detailed instructions and evidence needs","Set a fair reward and realistic deadline","Choose the right target audience","Review the total budget before publishing"].map(x=>`<li>${icon("check")}<span>${x}</span></li>`).join("")}</ul>
