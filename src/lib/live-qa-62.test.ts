@@ -1,14 +1,14 @@
 import {describe,expect,it} from "vitest";import {readFileSync,readdirSync,statSync} from "node:fs";import {join} from "node:path";
 const read=(p:string)=>readFileSync(join(process.cwd(),p),"utf8");
 function walk(d:string):string[]{return readdirSync(d).flatMap(n=>{const p=join(d,n);return statSync(p).isDirectory()?walk(p):[p]})}
-describe("brand-lime-96 live bugs + old design sweep",()=>{
+describe("brand-lime-97 live bugs + old design sweep",()=>{
  it("canonical wallet, hub bootstrap, dedupe, escrow",()=>{
   const api=read("src/routes/pulse.ts"),js=read("public/pulse/pulse.js"),css=read("public/pulse/pulse.css");
   expect(api).toContain("async function walletSummary");expect(api).toContain("status='COMPLETED'),0) total_withdrawn");
   expect(api).toContain("dedupePeopleRows");expect(api).toContain("AS joined");expect(api).toContain("escrowRemaining: escrowRemaining(c, approved)");
   expect(js).toContain("syncWalletSummary");expect(js).toContain('name?"nm:"+name:""');
   expect(js).toContain('hash="business-dashboard"');expect(js).toContain("Join h/");
-  expect(css).toContain("brand-lime-96: live bug specificity lock");
+  expect(css).toContain("brand-lime-97: live bug specificity lock");
   expect(css).toMatch(/html body #app \.comm-banner h2\{[^}]*color:#FFFFFF!important/);
   expect(css).toMatch(/html body #app \.stat \.stat-label[^}]*white-space:normal!important/);
  });
@@ -25,6 +25,6 @@ describe("brand-lime-96 live bugs + old design sweep",()=>{
     expect(s,f).not.toContain('class="nav-logo-text"');
    }
   }
-  expect(read("public/pulse.html")).toContain("brand-lime-96");
+  expect(read("public/pulse.html")).toContain("brand-lime-97");
  });
 });
