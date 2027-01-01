@@ -5,9 +5,9 @@ const html = readFileSync("public/pulse.html", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 
-describe("brand-lime-104 edit profile shows existing photo", () => {
-  it("cache-busts brand-lime-104", () => {
-    expect(html).toContain("brand-lime-104");
+describe("brand-lime-105 edit profile shows existing photo", () => {
+  it("cache-busts brand-lime-105", () => {
+    expect(html).toContain("brand-lime-105");
     expect(html).not.toContain("brand-lime-92");
   });
 

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-104: default ~80%"));
-describe("brand-lime-104 default 80% scale", () => {
-  it("cache-busts brand-lime-104", () => {
-    expect(html).toContain("brand-lime-104");
+const layer = css.slice(css.indexOf("brand-lime-105: default ~80%"));
+describe("brand-lime-105 default 80% scale", () => {
+  it("cache-busts brand-lime-105", () => {
+    expect(html).toContain("brand-lime-105");
     expect(html).not.toContain("brand-lime-100");
   });
   it("80% density without CSS zoom, readable floor kept", () => {

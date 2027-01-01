@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-104: profile avatar"));
-describe("brand-lime-104 mobile profile avatar ring fill", () => {
-  it("cache-busts brand-lime-104", () => {
-    expect(html).toContain("brand-lime-104");
-    expect(html).not.toContain("brand-lime-103");
+const layer = css.slice(css.indexOf("brand-lime-105: profile avatar"));
+describe("brand-lime-105 mobile profile avatar ring fill", () => {
+  it("cache-busts brand-lime-105", () => {
+    expect(html).toContain("brand-lime-105");
+    expect(html).not.toContain("brand-lime-104");
   });
   it("profile photo fills the gradient ring instead of shrinking to 36px", () => {
     expect(layer).toMatch(/\.profile-ring \.avatar\.lg\{[^}]*width:100%!important[^}]*height:100%!important/);

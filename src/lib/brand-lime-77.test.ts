@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-104: electric lime ONLY"));
+const layer = css.slice(css.indexOf("brand-lime-105: electric lime ONLY"));
 
-describe("brand-lime-104 selective electric lime", () => {
-  it("cache-busts brand-lime-104", () => {
-    expect(html).toContain("brand-lime-104");
+describe("brand-lime-105 selective electric lime", () => {
+  it("cache-busts brand-lime-105", () => {
+    expect(html).toContain("brand-lime-105");
     expect(html).not.toContain("brand-lime-76");
   });
 
@@ -15,7 +15,7 @@ describe("brand-lime-104 selective electric lime", () => {
     expect(css).toContain("--line:#E5E5E5");
     expect(css).toContain("--soft:#F5F5F5");
     expect(css).not.toContain("#F6FFDB");
-    expect(css.slice(0, css.indexOf("brand-lime-104: electric lime ONLY"))).not.toContain("#BFFF00");
+    expect(css.slice(0, css.indexOf("brand-lime-105: electric lime ONLY"))).not.toContain("#BFFF00");
   });
 
   it("lime only on hero, active tabs, like/upvote and named CTAs", () => {
