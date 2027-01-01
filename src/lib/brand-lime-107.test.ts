@@ -4,8 +4,8 @@ const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const layer = css.slice(css.indexOf("brand-lime-107: message actions"));
 describe("brand-lime-107 message actions never overlay photo", () => {
-  it("cache-busts pulse.css brand-lime-110", () => {
-    expect(html).toContain("/pulse/pulse.css?v=brand-lime-110");
+  it("cache-busts pulse.css brand-lime-111", () => {
+    expect(html).toContain("/pulse/pulse.css?v=brand-lime-111");
   });
   it("media fits inside the bubble so the button cannot land on it", () => {
     expect(layer).toContain("html body #app .msg-media{max-width:100%}");

@@ -5212,3 +5212,31 @@ html body .side-login .btn.google-btn.side-google>svg{
   width:16px!important;height:16px!important;flex:0 0 16px!important}
 html body .side-login .btn.google-btn.side-google>.google-label{
   flex:0 0 auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important}
+
+/* brand-lime-111: Join PULSE Google overflow fixed properly.
+   Root cause: 208px sidebar left only a ~162px button and the
+   nowrap icon+label group overflowed the pill on both sides.
+   Widen desktop sidebar to 240px (mainwrap follows), card grid
+   is minmax(0,1fr) so buttons can never exceed the card, label
+   stays 11px. Math: 240 - 24 sidebar padding - 24 card padding
+   = 192px button; icon 16 + gap 6 + label ~118 + padding 20
+   = ~160px content, clear headroom, overflow hidden as guard. */
+@media(min-width:1181px){
+  html body .sidebar{width:240px!important;padding:16px 12px!important}
+  html body .mainwrap{margin-left:240px!important}
+}
+html body .sidebar #sideProfile{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body .side-login{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  padding:14px 12px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body .side-login .btn.google-btn.side-google,html body .side-login .side-login-btn{
+  width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+  box-sizing:border-box!important;overflow:hidden!important}
+html body .side-login .btn.google-btn.side-google{
+  padding:0 10px!important;gap:6px!important;font-size:11px!important;
+  font-weight:700!important;letter-spacing:-.03em!important}
+html body .side-login .btn.google-btn.side-google>svg{
+  width:16px!important;height:16px!important;flex:0 0 16px!important}
+html body .side-login .btn.google-btn.side-google>.google-label{
+  flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important}
