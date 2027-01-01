@@ -2544,20 +2544,22 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-105" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
-  ${mode==="signup"?`<form class="form" id="signupForm">
-    <div class="field"><label>First name</label><input name="firstName" required></div>
-    <div class="field"><label>Last name</label><input name="lastName" required></div>
-    <div class="field"><label>Email</label><input name="email" type="email" required value="${esc(prefillEmail)}"></div>
-    <div class="field"><label>Phone</label><input name="phone" required placeholder="10 digit mobile"></div>
-    <div class="field"><label>Password</label><input name="password" type="password" minlength="8" required></div>
-    <button class="btn auth-submit">Create account</button></form><div class="auth-switch">Already have an account? <button class="textlink" data-auth="login">Log in</button></div>`
+  const signup=mode==="signup";
+  modal(`<div class="auth-hero"><div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-105" alt="Grit&Gigs PULSE"></div><p class="auth-tagline">Connecting Businesses. Empowering People.</p></div>${modalHead(signup?"Join PULSE free":"Grit&Gigs PULSE",signup?"Create account":"Welcome back")}<p class="auth-sub">${signup?"Complete real missions, submit proof and build your GritScore.":"Missions, hubs and your GritScore are waiting for you."}</p>${googleBtn("auth-google")}<div class="g-or"><span>or continue with email</span></div>
+  ${signup?`<form class="form" id="signupForm">
+    <div class="auth-name-row"><div class="field"><label>First name</label><input name="firstName" autocomplete="given-name" placeholder="First name" required></div>
+    <div class="field"><label>Last name</label><input name="lastName" autocomplete="family-name" placeholder="Last name" required></div></div>
+    <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" placeholder="you@example.com" required value="${esc(prefillEmail)}"></div>
+    <div class="field"><label>Phone</label><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" required placeholder="10-digit mobile"></div>
+    <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" placeholder="Create a password" minlength="8" required><small class="auth-hint">8 or more characters</small></div>
+    <button class="btn auth-submit">Create free account</button></form><div class="auth-switch">Already have an account? <button class="textlink" data-auth="login">Log in</button></div>`
   :`<form class="form" id="loginForm">
-    <div class="field"><label>Email</label><input name="email" type="email" required value="${esc(prefillEmail)}"></div>
-    <div class="field"><label>Password</label><input name="password" type="password" required></div>
-    <button class="btn auth-submit">Log in</button></form>
+    <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" placeholder="you@example.com" required value="${esc(prefillEmail)}"></div>
+    <div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+    <button class="btn auth-submit">Log in to PULSE</button></form>
     <div class="auth-foot"><button class="textlink" data-forgot>Forgot password?</button></div>
-    <div class="auth-switch">New here? <button class="textlink" data-auth="signup">Create account</button></div>`}`,"modal-auth");
+    <div class="auth-switch">New here? <button class="textlink" data-auth="signup">Create account</button></div>`}
+  <div class="auth-trust"><span>Escrow-protected rewards</span><span>Proof-based GritScore</span></div>`,"modal-auth");
 }
 function reportModal(targetType,targetId){
   if(!requireAuth())return;
@@ -3820,11 +3822,12 @@ document.addEventListener("submit",async e=>{
   });
   if(f.id==="signupForm")return run(async()=>{
     const r=await post("/auth/register",{firstName:d.get("firstName"),lastName:d.get("lastName"),email:d.get("email"),phone:d.get("phone"),password:d.get("password")});
-    modal(`${modalHead("Verify email","Enter the code")}
-     <p style="color:var(--muted)">We sent a 6 digit code to ${esc(r.email)}.</p>
+    modal(`<div class="auth-hero auth-hero-otp"><div class="otp-shield">${icon("shield")}</div><div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-105" alt="Grit&Gigs PULSE"></div></div>${modalHead("Verify email","Enter the code")}
+     <p class="auth-sub">We sent a 6-digit code to <strong>${esc(r.email)}</strong>.</p>
      <form class="form" id="otpForm" data-email="${esc(r.email)}" data-token="${esc(r.signupToken||"")}">
-     <div class="field"><label>Code</label><input name="otp" inputmode="numeric" required></div>
-     <button class="btn">Verify and enter PULSE</button></form>`);
+     <div class="field"><label>Verification code</label><input class="otp-input" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="------" required><small class="auth-hint">Check spam or promotions if you do not see it.</small></div>
+     <button class="btn auth-submit">Verify and enter PULSE</button></form>
+     <div class="auth-trust"><span>Your account stays protected</span><span>Proof-based GritScore</span></div>`,"modal-auth modal-otp");
   });
   if(f.id==="otpForm")return run(async()=>{
     const v=await post("/auth/verify-signup",{email:f.dataset.email,otp:d.get("otp"),signupToken:f.dataset.token});

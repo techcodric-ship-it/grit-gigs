@@ -5240,3 +5240,89 @@ html body .side-login .btn.google-btn.side-google>svg{
   width:16px!important;height:16px!important;flex:0 0 16px!important}
 html body .side-login .btn.google-btn.side-google>.google-label{
   flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important}
+
+/* brand-lime-114: premium login / signup / OTP modals.
+   Screenshots showed plain white cards, grey submit, pill inputs
+   and a heavy scrollbar. Instagram neutrals + selective electric
+   lime: lime-tint hero panel, 16px-radius inputs on #FAFAFA,
+   lime primary (black text), thin scrollbar, big OTP digits. */
+html body .modal-auth{
+  width:min(460px,100%)!important;padding:26px 28px 22px!important;
+  border-radius:28px!important;border:1px solid #DBDBDB!important;
+  box-shadow:0 32px 80px rgba(38,38,38,.28)!important;
+  scrollbar-width:thin;scrollbar-color:#DBDBDB transparent}
+html body .modal-auth::-webkit-scrollbar{width:5px}
+html body .modal-auth::-webkit-scrollbar-thumb{background:#DBDBDB;border-radius:99px}
+html body .modal-auth::-webkit-scrollbar-track{background:transparent}
+html body .auth-hero{
+  margin:-6px -8px 18px;padding:20px 16px 16px;border-radius:20px;text-align:center;
+  background:radial-gradient(340px 150px at 50% -30%,rgba(191,255,0,.38),transparent 70%),linear-gradient(180deg,#F7FEE7,#FAFAFA);
+  border:1px solid #E7F5C8}
+html body .auth-hero .auth-brand{margin:0!important}
+html body .auth-hero .auth-brand img{height:54px!important}
+html body .auth-tagline{margin:10px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#4D6600}
+html body .modal-auth .modal-head{margin-bottom:6px!important}
+html body .modal-auth .modal-head .eyebrow{color:#4D6600!important;font-weight:800}
+html body .modal-auth .modal-head h2{font-size:27px!important;letter-spacing:-.03em!important;color:#262626!important}
+html body .modal-auth .modal-head .iconbtn{background:#EFEFEF!important;color:#262626!important}
+html body .modal-auth .modal-head .iconbtn:hover{background:#BFFF00!important;color:#000!important;transform:none!important}
+html body .auth-sub{margin:0 0 18px;color:#737373;font-size:14px;line-height:1.55}
+html body .auth-sub strong{color:#262626;word-break:break-all}
+html body .modal-auth .btn.google-btn.auth-google{
+  min-height:52px!important;border-radius:16px!important;background:#fff!important;
+  border:1.5px solid #DBDBDB!important;color:#262626!important;font-size:15px!important;
+  box-shadow:0 6px 18px rgba(38,38,38,.07)!important;transition:transform .15s,box-shadow .15s,border-color .15s}
+html body .modal-auth .btn.google-btn.auth-google:hover{
+  border-color:#262626!important;transform:translateY(-1px);box-shadow:0 10px 24px rgba(38,38,38,.12)!important}
+html body .modal-auth .g-or{margin:16px 0!important;color:#A8A8A8!important;font-size:11px!important}
+html body .modal-auth .g-or:before,html body .modal-auth .g-or:after{background:#DBDBDB!important}
+html body .modal-auth .form{gap:12px!important}
+html body .auth-name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html body .modal-auth .field{gap:6px!important}
+html body .modal-auth .field label{font-size:13px!important;font-weight:700!important;color:#262626!important}
+html body .modal-auth .field input{
+  min-height:52px!important;height:52px!important;padding:0 16px!important;
+  border:1.5px solid #DBDBDB!important;border-radius:16px!important;background:#FAFAFA!important;
+  font-size:16px!important;color:#262626!important;transition:border-color .15s,box-shadow .15s,background .15s}
+html body .modal-auth .field input::placeholder{color:#A8A8A8!important}
+html body .modal-auth .field input:hover{border-color:#BDBDBD!important}
+html body .modal-auth .field input:focus{
+  background:#fff!important;border-color:#262626!important;outline:none!important;
+  box-shadow:0 0 0 4px rgba(191,255,0,.45)!important}
+html body .auth-hint{color:#A8A8A8;font-size:12px;line-height:1.4}
+html body .modal-auth .btn.auth-submit{
+  width:100%!important;min-height:54px!important;margin-top:6px!important;border-radius:16px!important;
+  background:#BFFF00!important;color:#000!important;border:1.5px solid #BFFF00!important;
+  font-size:15.5px!important;font-weight:800!important;letter-spacing:-.01em;
+  box-shadow:0 12px 26px rgba(140,190,0,.32)!important;transition:transform .15s,box-shadow .15s,filter .15s}
+html body .modal-auth .btn.auth-submit:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 16px 32px rgba(140,190,0,.38)!important}
+html body .modal-auth .btn.auth-submit:active{transform:translateY(0)}
+html body .modal-auth .btn.auth-submit:disabled{background:#EFEFEF!important;border-color:#EFEFEF!important;color:#737373!important;box-shadow:none!important;transform:none}
+html body .modal-auth .auth-foot{margin-top:12px!important}
+html body .modal-auth .textlink{color:#4D6600!important;font-weight:750!important}
+html body .modal-auth .textlink:hover{text-decoration:underline}
+html body .modal-auth .auth-switch{margin-top:16px!important;padding-top:16px!important;border-top:1px solid #EFEFEF!important;color:#737373!important}
+html body .auth-trust{
+  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+html body .auth-trust span{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+  background:#FAFAFA;border:1px solid #EFEFEF;color:#737373;font-size:11.5px;font-weight:650}
+html body .auth-trust span:before{content:"";width:6px;height:6px;border-radius:50%;background:#BFFF00;box-shadow:0 0 0 2px rgba(191,255,0,.3)}
+html body .auth-hero-otp{padding-top:16px}
+html body .otp-shield{
+  width:52px;height:52px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;
+  background:#BFFF00;color:#000;box-shadow:0 10px 24px rgba(140,190,0,.35)}
+html body .otp-shield svg{width:26px;height:26px}
+html body .auth-hero-otp .auth-brand img{height:38px!important}
+html body .modal-otp .field input.otp-input{
+  min-height:64px!important;height:64px!important;text-align:center!important;
+  font-size:28px!important;font-weight:800!important;letter-spacing:.42em!important;
+  padding:0 8px 0 calc(8px + .42em)!important;font-variant-numeric:tabular-nums}
+html body .modal-otp .field input.otp-input::placeholder{color:#DBDBDB!important}
+@media(max-width:480px){
+  html body .modal-auth{padding:20px 18px calc(18px + env(safe-area-inset-bottom))!important;border-radius:24px!important}
+  html body .auth-hero{margin:-2px -2px 14px;padding:16px 10px 13px}
+  html body .auth-hero .auth-brand img{height:46px!important}
+  html body .modal-auth .modal-head h2{font-size:24px!important}
+}
+@media(max-width:360px){html body .auth-name-row{grid-template-columns:1fr}}
