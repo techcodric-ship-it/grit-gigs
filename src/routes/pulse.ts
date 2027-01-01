@@ -434,7 +434,7 @@ export function normalizeCoverUrl(v: unknown): string | null {
 export function isValidCoverUrl(v: unknown): boolean {
   return v == null || v === "" || isValidMediaUrl(v);
 }
-// Hub profile pic / banner (brand-lime-98): uploaded image url only,
+// Hub profile pic / banner (brand-lime-99): uploaded image url only,
 // never a video; null/"" clears the image back to the letter avatar.
 export function isValidHubImageUrl(v: unknown): boolean {
   return v == null || v === "" || (isValidMediaUrl(v) && !/\.(mp4|webm|mov)(\?|$)/i.test(String(v)));
@@ -899,7 +899,7 @@ async function audit(db: Db, actorId: string | null, action: string, targetType:
   try { await db.query(`INSERT INTO pulse_audit_logs (actor_user_id,action,target_type,target_id,detail) VALUES ($1,$2,$3,$4,$5)`, [actorId, action, targetType, targetId, JSON.stringify(detail ?? {})]); }
   catch (e) { logger.warn({ err: e }, "pulse audit"); }
 }
-/** Admin-configurable PULSE Campaign Service Fee tiers (brand-lime-98).
+/** Admin-configurable PULSE Campaign Service Fee tiers (brand-lime-99).
  *  Stored in pulse_platform_settings; defaults apply until an admin saves
  *  new percentages. The fee is always calculated on the server and
  *  snapshotted on the campaign, so later tier changes never reprice a

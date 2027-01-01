@@ -6,10 +6,10 @@ const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 
-describe("brand-lime-98 leaderboard rail rank + profile photo", () => {
-  it("cache-busts brand-lime-98", () => {
-    expect(html).toContain("brand-lime-98");
-    expect(css).toContain("brand-lime-98");
+describe("brand-lime-99 leaderboard rail rank + profile photo", () => {
+  it("cache-busts brand-lime-99", () => {
+    expect(html).toContain("brand-lime-99");
+    expect(css).toContain("brand-lime-99");
   });
 
   it("rail reads the profile photo the backend actually sends (avatar)", () => {

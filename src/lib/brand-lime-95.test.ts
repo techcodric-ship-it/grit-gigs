@@ -7,9 +7,9 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 const admin = readFileSync("public/admin.html", "utf8");
 
-describe("brand-lime-98 platform fee on top, paid by campaign owner", () => {
-  it("cache-busts brand-lime-98", () => {
-    expect(html).toContain("brand-lime-98");
+describe("brand-lime-99 platform fee on top, paid by campaign owner", () => {
+  it("cache-busts brand-lime-99", () => {
+    expect(html).toContain("brand-lime-99");
     expect(html).not.toContain("brand-lime-94");
   });
 
