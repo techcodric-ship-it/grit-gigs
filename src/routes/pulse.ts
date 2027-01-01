@@ -430,7 +430,7 @@ export function normalizeCoverUrl(v: unknown): string | null {
 export function isValidCoverUrl(v: unknown): boolean {
   return v == null || v === "" || isValidMediaUrl(v);
 }
-// Hub profile pic / banner (brand-lime-92): uploaded image url only,
+// Hub profile pic / banner (brand-lime-93): uploaded image url only,
 // never a video; null/"" clears the image back to the letter avatar.
 export function isValidHubImageUrl(v: unknown): boolean {
   return v == null || v === "" || (isValidMediaUrl(v) && !/\.(mp4|webm|mov)(\?|$)/i.test(String(v)));
@@ -1539,7 +1539,7 @@ router.get("/pulse/me", authenticate, async (req: Request, res: Response) => {
   const lite = req.query.lite === "1" || req.query.lite === "true";
   const empty = Promise.resolve({ rows: [] as any[] });
   const [u,w,set,gs,wd,pending,unread,ledgerRows] = await Promise.all([
-    pool.query(`SELECT id,('G&G-' || upper(substr(replace(id::text,'-',''),1,8))) AS gg_id,email,first_name,last_name,profile_photo,bio,city,skills_offered,skills_needed,role,created_at,
+    pool.query(`SELECT id,('G&G-' || upper(substr(replace(id::text,'-',''),1,8))) AS gg_id,email,first_name,last_name,profile_photo,profile_photo AS avatar_url,profile_photo AS avatar,bio,city,skills_offered,skills_needed,role,created_at,
       (SELECT COUNT(*)::int FROM pulse_follows WHERE followee_id=users.id AND status='ACCEPTED') AS followers_count,
       (SELECT COUNT(*)::int FROM pulse_follows WHERE follower_id=users.id AND status='ACCEPTED') AS following_count,
       (SELECT COUNT(*)::int FROM pulse_posts WHERE user_id=users.id AND status='ACTIVE') AS posts_count
@@ -2262,7 +2262,7 @@ router.post("/pulse/me/avatar", authenticate, uploadMiddleware("avatar"), async 
     url = r.files![0].url;
   } else if (isValidMediaUrl(req.body?.url) && !/\.(mp4|webm|mov)(\?|$)/i.test(String(req.body.url))) url = String(req.body.url);
   if (!url) return res.status(400).json({ success: false, message: "Upload an image file or pass an uploaded image url" });
-  const r = await pool.query(`UPDATE users SET profile_photo=$2,updated_at=now() WHERE id=$1 RETURNING id,profile_photo AS avatar`, [req.user!.id, url]);
+  const r = await pool.query(`UPDATE users SET profile_photo=$2,updated_at=now() WHERE id=$1 RETURNING id,profile_photo AS avatar,profile_photo AS avatar_url,profile_photo`, [req.user!.id, url]);
   ok(res, { ...r.rows[0], url: r.rows[0].avatar });
 });
 router.get("/pulse/evidence/:submissionId/:index", authenticate, async (req: Request, res: Response) => {
