@@ -5,13 +5,13 @@ const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const layer = css.slice(
-  css.indexOf("brand-lime-94: saved bookmark symbol only black"),
-  css.indexOf("brand-lime-94: text link hover"),
+  css.indexOf("brand-lime-95: saved bookmark symbol only black"),
+  css.indexOf("brand-lime-95: text link hover"),
 );
 
-describe("brand-lime-94 saved bookmark", () => {
-  it("cache-busts brand-lime-94", () => {
-    expect(html).toContain("brand-lime-94");
+describe("brand-lime-95 saved bookmark", () => {
+  it("cache-busts brand-lime-95", () => {
+    expect(html).toContain("brand-lime-95");
     expect(html).not.toContain("brand-lime-81");
   });
 

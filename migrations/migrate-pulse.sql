@@ -254,3 +254,5 @@ DELETE FROM pulse_payments a USING pulse_payments b
    AND a.status='PENDING' AND b.status='PENDING' AND a.created_at<b.created_at;
 CREATE UNIQUE INDEX IF NOT EXISTS pulse_payments_one_pending_razorpay_idx
   ON pulse_payments(campaign_id) WHERE method='razorpay' AND status='PENDING';
+ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS platform_fee_pct INT;
+ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS platform_fee_inr REAL NOT NULL DEFAULT 0;

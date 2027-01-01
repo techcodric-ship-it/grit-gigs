@@ -106,7 +106,7 @@ export function layout(content: string): string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px;box-shadow:0 10px 26px rgba(17,17,17,0.08);">
                 <tr>
                   <td style="padding:10px 22px;vertical-align:middle;">
-                    <img src="${APP_URL}/pulse/logo-black.png?v=brand-lime-94" width="190" alt="Grit&amp;Gigs PULSE" style="display:block;width:190px;max-width:70vw;height:auto;border:0;margin:0 auto;"/>
+                    <img src="${APP_URL}/pulse/logo-black.png?v=brand-lime-95" width="190" alt="Grit&amp;Gigs PULSE" style="display:block;width:190px;max-width:70vw;height:auto;border:0;margin:0 auto;"/>
                     <div style="margin-top:4px;text-align:center;font-size:15px;line-height:1;">${BRAND_LOCKUP}</div>
                   </td>
                 </tr>
@@ -231,7 +231,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo-black.png?v=brand-lime-94`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo-black.png?v=brand-lime-95`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -533,7 +533,7 @@ export async function sendToolReportEmail(to: string, firstName: string | undefi
       </table>
       ${role === "freelancer"
         ? `<p><strong>Make it easy for businesses to trust you.</strong> Complete your profile on Grit&amp;Gigs PULSE and build GritScore proof from approved missions.</p>`
-        : `<p><strong>Ready to get real answers?</strong> Launch a campaign on Grit&amp;Gigs PULSE — clear 10% Free / 5% Business Pro commission on approved payouts.</p>`}
+        : `<p><strong>Ready to get real answers?</strong> Launch a campaign on Grit&amp;Gigs PULSE — clear 10% on top for Free owners / 5% on top for Business Pro owners commission on approved payouts.</p>`}
       <p style="text-align:center;margin:24px 0;"><a href="${ctaUrl}" class="btn">${ctaText}</a></p>
       <div class="meta"><p>You're receiving this because you used the Grit&Gigs PULSE Rate Calculator. <a href="${APP_URL}/rate-calculator?unsubscribe=${encodeURIComponent(to)}">Unsubscribe</a> anytime.</p></div>`,
   });

@@ -1,7 +1,7 @@
 /**
  * Full money-process E2E against disposable PGlite + real app routes.
  * Every campaign type: create -> wallet pay (escrow) -> accept -> submit ->
- * approve (checklist) -> contributor credit net of commission -> platform
+ * approve (checklist) -> contributor full reward, owner fee on top -> platform
  * fee ledger -> balances reconcile (me/wallet/billing/plan) -> withdraw ->
  * admin confirm paid. No production access: loopback PGlite only.
  * Run: node scripts/e2e-pulse-money.mjs
@@ -66,7 +66,9 @@ async function main() {
     [email, first, kyc])).rows[0].id;
   const bizId = await mkUser("biz@e2e.invalid", "Biz", true);
   const workerId = await mkUser("worker@e2e.invalid", "Worker", true);
-  // Business Pro so 4 active campaigns fit (Free limit is 3); commission 5%.
+  // Business Pro owner: 4 active campaigns fit (Free limit is 3) and the
+  // platform fee is 5% ON TOP of the reward, paid by the owner. Escrow per
+  // campaign = 1000 reward + 50 fee = 1050; contributor gets full 1000.
   await pool.query(`CREATE TABLE IF NOT EXISTS pulse_subscriptions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID, plan TEXT, amount_inr INT, status TEXT, starts_at TIMESTAMPTZ DEFAULT now(), expires_at TIMESTAMPTZ, created_at TIMESTAMPTZ DEFAULT now())`);
   await mkUser("amuthavananfl@gmail.com", "Founder", true); // admin-key actor lookup
   const bizTok = jwt.sign({ userId: bizId, type: "access" }, SECRET, { expiresIn: "1h" });
@@ -94,19 +96,19 @@ async function main() {
       check("create campaign", created.status === 200 && created.data.campaignId, JSON.stringify(created.j).slice(0, 300));
       const campaignId = created.data.campaignId, missionId = created.data.id;
       const paid = await api("POST", `/pulse/campaigns/${campaignId}/pay`, bizTok, { method: "wallet" });
-      expectedBiz -= 1000;
+      expectedBiz -= 1050; // 1000 reward + 50 owner fee on top
       check("wallet pay into escrow", paid.status === 200 && paid.data.paid === true, JSON.stringify(paid.j).slice(0, 300));
       check("business wallet debited", Number(paid.data.walletBalance) === expectedBiz, `got ${paid.data.walletBalance} want ${expectedBiz}`);
       const esc = await pool.query(`SELECT escrow_inr,status,payment_status FROM pulse_missions WHERE id=$1`, [missionId]);
-      check("escrow funded + mission OPEN/PAID", Number(esc.rows[0].escrow_inr) === 1000 && esc.rows[0].status === "OPEN" && esc.rows[0].payment_status === "PAID", JSON.stringify(esc.rows[0]));
+      check("escrow funded 1050 (reward+fee) + mission OPEN/PAID", Number(esc.rows[0].escrow_inr) === 1050 && esc.rows[0].status === "OPEN" && esc.rows[0].payment_status === "PAID", JSON.stringify(esc.rows[0]));
       const acc = await api("POST", `/pulse/missions/${missionId}/accept`, workerTok, {});
       check("worker accepts", acc.status === 200 && acc.data.id, JSON.stringify(acc.j).slice(0, 200));
       const sub = await api("POST", `/pulse/missions/${missionId}/submit`, workerTok, t.evidence);
       check("worker submits evidence", sub.status === 200 && sub.data.status === "IN_REVIEW", JSON.stringify(sub.j).slice(0, 300));
       const rev = await api("POST", `/pulse/submissions/${acc.data.id}/review`, bizTok,
         { approve: true, checklist: t.checklist, note: "Verified" });
-      expectedWorker += 950; // Pro 5% commission on 1000
-      check("approve credits net 950, fee 50 (5% Pro)", rev.status === 200 && rev.data.credited === 950 && rev.data.platformFee === 50 && rev.data.platformFeePct === 5,
+      expectedWorker += 1000; // contributor receives the FULL reward
+      check("approve credits full 1000, owner fee 50 (5% Pro on top)", rev.status === 200 && rev.data.credited === 1000 && rev.data.platformFee === 50 && rev.data.platformFeePct === 5,
         JSON.stringify(rev.j).slice(0, 300));
       const w = await api("GET", "/pulse/wallet", workerTok);
       check("worker wallet balance", Number(w.data.balance) === expectedWorker, `got ${w.data.balance} want ${expectedWorker}`);
@@ -121,21 +123,21 @@ async function main() {
     const billing = await api("GET", "/pulse/business/billing", bizTok);
     const plan = await api("GET", "/pulse/business/plan", bizTok);
     const bals = [me.data.wallet?.balance, wallet.data.balance, billing.data.walletBalance, plan.data.walletBalance].map(Number);
-    check("biz balance same in me/wallet/billing/plan = 6000", bals.every(b => b === 6000), bals.join(",")+" wallet="+JSON.stringify(wallet.j).slice(0,200)+" billing="+JSON.stringify(billing.j).slice(0,200));
+    check("biz balance same in me/wallet/billing/plan = 5800", bals.every(b => b === 5800), bals.join(",")+" wallet="+JSON.stringify(wallet.j).slice(0,200)+" billing="+JSON.stringify(billing.j).slice(0,200));
     const notifs = await api("GET", "/pulse/notifications", workerTok);
     const ntext = JSON.stringify(notifs.data);
-    check("worker notifications have rupee, no Rs/UUID", ntext.includes("950") && !/\bRs\b/.test(ntext) &&
+    check("worker notifications have rupee, no Rs/UUID", ntext.includes("1000") && !/\bRs\b/.test(ntext) &&
       !/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(ntext.replace(/"id":"[^"]+"/g, "")), ntext.slice(0, 400));
     const wd = await api("POST", "/pulse/wallet/withdraw", workerTok,
       { amount: 600, upiId: "worker@okaxis", idempotencyKey: "e2e-wd-1" });
     check("withdraw 600 requested (full, no fee)", wd.status === 200 && wd.data.status === "PENDING", JSON.stringify(wd.j).slice(0, 300));
     const w2 = await api("GET", "/pulse/wallet", workerTok);
-    check("worker balance after withdraw = 3200", Number(w2.data.balance) === 3200, String(w2.data.balance));
+    check("worker balance after withdraw = 3400 (4x1000 full reward - 600)", Number(w2.data.balance) === 3400, String(w2.data.balance));
     const confirm = await api("POST", `/pulse/admin/withdrawals/${wd.data.id}/confirm`, null, {},
       { "X-Admin-Key": "e2e-admin-key" });
     check("admin confirm paid", confirm.status === 200, JSON.stringify(confirm.j).slice(0, 300));
     const w3 = await api("GET", "/pulse/wallet", workerTok);
-    check("payout completed, balance stays 3200", Number(w3.data.balance) === 3200 && Number(w3.data.payoutsCompleted) >= 1,
+    check("payout completed, balance stays 3400", Number(w3.data.balance) === 3400 && Number(w3.data.payoutsCompleted) >= 1,
       JSON.stringify({ b: w3.data.balance, pc: w3.data.payoutsCompleted }));
     const search = await api("GET", "/pulse/search?q=E2E&type=all", workerTok);
     const people = search.data.users || [];

@@ -4,9 +4,9 @@ import { computeGritScore } from "./pulse-core";
 const html = readFileSync("public/pulse.html", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 const base = { rejected:0, posts:0, comments:0, likes:0, votes:0 };
-describe("brand-lime-94 strict GritScore", () => {
-  it("cache-busts brand-lime-94", () => {
-    expect(html).toContain("brand-lime-94");
+describe("brand-lime-95 strict GritScore", () => {
+  it("cache-busts brand-lime-95", () => {
+    expect(html).toContain("brand-lime-95");
     expect(html).not.toContain("brand-lime-83");
   });
   it("social farming alone earns nothing", () => {

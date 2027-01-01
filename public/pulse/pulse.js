@@ -3,7 +3,7 @@
    first and the UI updates only on success. Signed-out shows real public
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-/* Number inputs (brand-lime-94): mouse wheel over a focused amount field
+/* Number inputs (brand-lime-95): mouse wheel over a focused amount field
    must scroll the page, never silently change the typed amount. Blurring
    on wheel keeps the value exactly as entered; typing and the spinner
    arrows still work when the user deliberately uses them. */
@@ -34,7 +34,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Public link normalize (brand-lime-94): example.in, www.example.com,
+/* Public link normalize (brand-lime-95): example.in, www.example.com,
    http://example.co.in — any TLD, stored/opened as https. Private/local
    hosts, IP literals, credentials and non-web schemes are rejected. */
 function normalizePublicLink(v){
@@ -57,7 +57,7 @@ function normalizePublicLink(v){
  if(!/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(labels[labels.length-1]))return null;
  u.hostname=host;return u.href;
 }
-/* Auto-link URLs in user text (brand-lime-94): http/https/www always,
+/* Auto-link URLs in user text (brand-lime-95): http/https/www always,
    bare domains only on a real TLD, href normalized to https, punctuation
    trimmed. Tech/file names (Next.js, Node.js, index.html, photo.jpg,
    main.py) are NOT links and must never turn lime. */
@@ -156,7 +156,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-lime-94): image/video/PDF preview inside the
+/* Evidence lightbox (brand-lime-95): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -291,7 +291,7 @@ function avatar(name,url,cls=""){
   if(url)return `<span class="avatar ${gradFor(name)} ${cls}"><span class="avatar-initial" aria-hidden="true">${initial}</span><img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()"></span>`;
   return `<span class="avatar ${gradFor(name)} ${cls}">${initial}</span>`;
 }
-/* Own avatar (brand-lime-94): signed-in composers show the user's real
+/* Own avatar (brand-lime-95): signed-in composers show the user's real
    profile photo, or their own initial — never the PULSE "P". The brand
    mark only appears when signed out. */
 function myAvatar(cls=""){
@@ -389,7 +389,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#262626" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#262626" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#262626"/><path d="M16 82l4-15 13 7z" fill="#262626"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-lime-94" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-lime-95" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -417,7 +417,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-lime-95" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -591,7 +591,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-lime-94" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-lime-95" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -881,7 +881,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-lime-94): menus move to <body> so a
+/* Dropdown portal + anchor (brand-lime-95): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1295,7 +1295,7 @@ function viewWallet(){
    <small>Withdrawable ${rs(w.withdrawableBalance)}${Number(w.bonusBalance||0)?" · bonus "+rs(w.bonusBalance):""}</small>
    <div class="wallet-hero-btns"><button class="btn wallet-add-btn" data-wallet-add>Add money</button><button class="btn wallet-withdraw-btn" data-wallet-withdraw>Withdraw (UPI)</button>
    <button class="btn wallet-earn-btn" data-go="earn">Earn more</button></div></section>
-  <p class="meta wallet-fee-note">Approved mission payouts carry a platform fee, deducted before credit: 10% for Free businesses, 5% for Business Pro. Example: ₹1,000 reward credits ₹900 (Free) or ₹950 (Business Pro).</p>
+  <p class="meta wallet-fee-note">You always receive the full reward. The platform fee is paid on top by the campaign owner: 10% for Free owners, 5% for Business Pro owners. Example: a ₹1,000 reward credits you the full ₹1,000.</p>
   <h3 class="section-title">Earnings Summary</h3>
   <div class="stats-grid wallet-summary">${statCard("wallet","Mission earnings",rs(w.totalEarned),"Approved missions only — top-ups, admin credit and refunds are not earnings")}${statCard("clock","Pending approval",rs(w.pendingApproval),num(w.pendingCount)+" submission"+(Number(w.pendingCount)===1?"":"s")+" in review")}${statCard("download","Withdrawn (paid)",rs(w.totalWithdrawn),num(w.payoutsCompleted)+" completed payout"+(Number(w.payoutsCompleted)===1?"":"s")+(Number(w.payoutsPending)?" · "+rs(w.pendingWithdrawn)+" pending":""))}${statCard("check","Completed payouts",num(w.payoutsCompleted),num(w.payoutsPending)+" pending admin payout"+(Number(w.payoutsPending)===1?"":"s")+(w.kycVerified?" · KYC verified":""))}</div>
   ${kycCard()}
@@ -1464,7 +1464,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-lime-94" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-lime-95" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -1620,7 +1620,7 @@ function viewSettings(){
    <button class="btn">Save preferences</button></form>
    <div class="support-row"><span class="set-ico">${icon("help")}</span><div class="grow"><strong>${isProPlan()?"Priority support":"Standard support"}</strong>
    <span class="meta block">${isProPlan()?"Business Pro priority support is active on your account.":"Priority support is included with Business Pro."}</span></div>
-   ${isProPlan()?`<span class="pro-badge">Business Pro</span>`:`<button class="btn soft small" data-upgrade>Upgrade</button>`}</div>
+   ${isProPlan()?`<span class="pro-badge">Business Pro · 5% fee</span>`:`<button class="btn soft small" data-upgrade>Upgrade</button>`}</div>
    <div class="row-actions" id="set-about"><button class="btn soft small" data-go="ask">Ask the hub</button>
    <button class="btn ghost small" data-go="notifications">Notifications</button></div></div>
   ${u.role==="ADMIN"?`<div class="card" style="margin-top:16px"><h3>Admin</h3><p style="color:var(--muted)">Review submissions, users, businesses, payments, reports and disputes.</p><button class="btn ghost" data-go="admin">Open admin</button></div>`:""}`;
@@ -1990,10 +1990,10 @@ const PLAN_FEATURES=[
  ["Detailed research reports","No","Yes"],["Audience targeting","Basic","Advanced"],
  ["Export reports","No","Yes"],["Team members","Limited (1)","Multiple (10)"],
  ["Survey poll questions","Limited (3 questions)","Up to 50 questions"],
- ["Priority support","No","Yes"],["Platform fee","10% of approved payout","5% of approved payout"]];
+ ["Priority support","No","Yes"],["Platform fee on top of rewards","10% paid by owner","5% paid by owner"]];
 function planSummaryHtml(isPro=false){
-  const free=["3 active campaigns","Basic analytics","Basic audience targeting","1 team member","3 survey poll questions","10% platform fee on approved payouts"];
-  const pro=["50 active campaigns","Advanced analytics + detailed reports","CSV report export","Advanced audience targeting","10 team members","Up to 50 survey poll questions","Priority support","5% platform fee on approved payouts"];
+  const free=["3 active campaigns","Basic analytics","Basic audience targeting","1 team member","3 survey poll questions","10% platform fee on top of rewards (paid by you)"];
+  const pro=["50 active campaigns","Advanced analytics + detailed reports","CSV report export","Advanced audience targeting","10 team members","Up to 50 survey poll questions","Priority support","5% platform fee on top of rewards (paid by you)"];
   const list=(items,ic)=>`<ul class="plan-list">${items.map(x=>`<li>${icon(ic)}<span>${x}</span></li>`).join("")}</ul>`;
   return `<div class="plan-summary">
    <div class="plan-option${isPro?"":" current"}"><div class="plan-option-head"><strong>Free</strong>${isPro?"":`<span class="plan-current-tag">Current plan</span>`}</div>
@@ -2006,7 +2006,7 @@ function planSummaryHtml(isPro=false){
 }
 function lockedCard(title,msg){
   return `<section class="card locked-card"><div class="locked-top"><span class="locked-ico">${icon("lock")}</span>
-  <div class="grow"><h3>${esc(title)} <span class="pro-badge">Business Pro</span></h3><p>${esc(msg)}</p></div>
+  <div class="grow"><h3>${esc(title)} <span class="pro-badge">Business Pro · 5% fee</span></h3><p>${esc(msg)}</p></div>
   <button class="btn small" data-upgrade>Upgrade to Business Pro</button></div>
   ${planSummaryHtml(isProPlan())}
   <p class="locked-note">${isProPlan()?"Business Pro is active on your account.":"You are on the Free plan. Upgrade in Billing to unlock this feature. Basic campaign numbers stay free."}</p></section>`;
@@ -2156,7 +2156,7 @@ function submissionRow(s){
     <p class="approve-title">${icon("check")} Approve checklist — tick all, then approve</p>
     ${checks.map(c=>`<label class="check-row mini"><input type="checkbox" data-approve-check="${c[0]}"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>${c[1]}</strong></span></label>`).join("")}
     <div class="row-actions"><button class="btn small" data-review="${s.id}:1" disabled>Approve and pay</button><button class="btn ghost small" data-review="${s.id}:0">Reject</button></div>
-    <p class="meta">Approve unlocks after every check. Payment releases from escrow minus platform fee.</p></div>`:""}
+    <p class="meta">Approve unlocks after every check. Contributor receives the full reward from escrow; the owner platform fee was paid on top.</p></div>`:""}
   </div></div>`;
 }
 function bizProfileView(){
@@ -2234,7 +2234,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-95" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2253,7 +2253,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-95" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2263,7 +2263,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-95" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2286,7 +2286,7 @@ function bizBillingView(){
    <div class="stat"><span>Wallet balance</span><strong title="${rs(walletBalance()??b.walletBalance)}">${rs(walletBalance()??b.walletBalance)}</strong><small class="stat-sub">Same wallet as Earn and Wallet</small></div>
    <div class="stat"><span>Support</span><strong>${isPro?"Priority":"Standard"}</strong></div></div>
   <div class="card plan-card" style="margin-top:16px"><div class="plan-head"><div><h3>Free vs Business Pro</h3>
-   <p class="plan-intro">Free is for starting small. Business Pro (${rs(proPrice)}/month, paid from wallet) unlocks advanced analytics, detailed reports, CSV export, advanced targeting, more campaigns and team members, priority support and a 5% platform fee on approved payouts (Free is 10%).</p></div>
+   <p class="plan-intro">Free is for starting small. Business Pro (${rs(proPrice)}/month, paid from wallet) unlocks advanced analytics, detailed reports, CSV export, advanced targeting, more campaigns and team members, priority support and a lower 5% platform fee on top of rewards (Free owners pay 10% on top; contributors always receive the full reward).</p></div>
    ${isPro?`<span class="pro-badge big">${icon("zap")} Business Pro active</span> <button class="btn soft" data-subscription="pro">Renew / extend · ${rs(proPrice)}</button>`
      :`<button class="btn" data-subscription="pro">Upgrade to Business Pro · ${rs(proPrice)}/month</button>`}</div>
    ${planSummaryHtml(isPro)}
@@ -2392,7 +2392,7 @@ function adminDashboard(o){
     statCard("briefcase","Campaigns",num(o.campaigns),num(o.active_campaigns)+" active · "+num(o.open_missions)+" open missions"),
     statCard("check","Submissions",num(o.in_review)+" in review",num(o.approved)+" approved"),
     statCard("wallet","Escrow held",rs(o.escrow_inr),"Paid in "+rs(o.paid_inr)),
-    statCard("zap","Commission earned",rs(c.total_inr),"Free 10% "+rs(c.free_inr)+" · Pro 5% "+rs(c.pro_inr)+" · "+plural(c.payouts,"payout")),
+    statCard("zap","Commission earned",rs(c.total_inr),"Free owner 10% "+rs(c.free_inr)+" · Business Pro owner 5% "+rs(c.pro_inr)+" · "+plural(c.payouts,"payout")),
     statCard("download","Payout queue",num(o.pending_withdrawals)+" pending",rs(o.pending_withdrawal_inr)+" requested"),
     statCard("shield","Businesses",num(o.businesses),num(o.businesses_pending)+" pending verification"),
     statCard("trophy","Business Pro",num(o.pro_subscriptions)+" active","5% fee · Free is 10%"),
@@ -2422,7 +2422,7 @@ function viewAdmin(){
   else if(tab[0]==="payments"){
     const ledger=asList(data?.ledger),pays=asList(data?.payments);
     const fee=ledger.filter(r=>r.kind==="PLATFORM_FEE").reduce((a,r)=>a+Number(r.amount_inr||0),0);
-    body=`<div class="stats-grid admin-stats">${statCard("zap","Commission in ledger",rs(fee),"10% Free · 5% Business Pro")}
+    body=`<div class="stats-grid admin-stats">${statCard("zap","Commission in ledger",rs(fee),"10% Free owners · 5% Business Pro owners, on top")}
       ${statCard("wallet","Campaign payments",num(pays.length),num(pays.filter(x=>x.status==="PAID").length)+" paid")}
       ${statCard("chart","Ledger entries",num(ledger.length),"Latest shown")}</div>
       <h3 class="section-title">Ledger</h3><div class="list">${ledger.length?ledger.map(r=>adminRow("payments",r)).join(""):emptyState("No ledger entries","Money movement will appear here.")}</div>
@@ -2431,8 +2431,8 @@ function viewAdmin(){
   else if(tab[0]==="plans"){
     const biz=asList(data?.businesses),subs=asList(data?.subscriptions);
     body=`<div class="stats-grid admin-stats">${statCard("shield","Businesses",num(biz.length),num(biz.filter(b=>b.verification_status==="PENDING").length)+" pending verification")}
-      ${statCard("trophy","Business Pro",num(biz.filter(b=>b.plan).length)+" active","5% platform fee")}
-      ${statCard("users","Free businesses",num(biz.filter(b=>!b.plan).length),"10% platform fee")}</div>
+      ${statCard("trophy","Business Pro",num(biz.filter(b=>b.plan).length)+" active","5% fee on top of rewards")}
+      ${statCard("users","Free businesses",num(biz.filter(b=>!b.plan).length),"10% fee on top of rewards")}</div>
       <h3 class="section-title">Businesses and plans</h3><div class="list">${biz.length?biz.map(r=>adminRow("plans",r)).join(""):emptyState("No businesses yet","Business profiles will appear here.")}</div>
       <h3 class="section-title">Subscriptions</h3><div class="list">${subs.length?subs.map(r=>adminRow("subscriptions",r)).join(""):emptyState("No subscriptions yet","Business Pro subscriptions will appear here.")}</div>`;
   }
@@ -2489,7 +2489,7 @@ function adminRow(tab,r){
   if(tab==="missions")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.title)} ${adminChip(r.status)} ${adminChip(r.payment_status)}</h3>
     <p class="meta">${esc(r.business_name||"")} · reward ${rs(r.reward_inr??r.reward)} · escrow ${rs(r.escrow_inr)} · ${num(r.slots_filled)}/${num(r.slots)} slots · ${plural(r.submissions,"submission")}</p>
     ${r.status!=="CLOSED"?`<div class="row-actions"><button class="btn ghost small" data-admin-close-mission="${r.id}">Close mission</button></div>`:""}</div></div>`;
-  if(tab==="campaigns")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.name||r.title)} ${adminChip(r.status)} ${adminChip(r.payment_status)} ${r.is_pro?`<span class="pro-badge">Pro 5%</span>`:`<span class="admin-chip">Free 10%</span>`}</h3>
+  if(tab==="campaigns")return `<div class="row-card admin-row"><div class="grow"><h3>${esc(r.name||r.title)} ${adminChip(r.status)} ${adminChip(r.payment_status)} ${r.is_pro?`<span class="pro-badge">Business Pro · 5% fee</span>`:`<span class="admin-chip">Free · 10% fee</span>`}</h3>
     <p class="meta">${esc(r.business_name||"")} · ${esc(r.owner_name||"")} · budget ${rs(r.budget_inr)} · escrow left ${rs(r.escrow_inr)} · reward ${rs(r.reward_inr)} · ${num(r.approved)} approved / ${num(r.submissions)} submissions · commission ${rs(r.commission_inr)}${Number(r.refunded_inr)?" · refunded "+rs(r.refunded_inr):""} · ${fmtDate(r.created_at)}</p></div></div>`;
   if(tab==="payments"||tab==="campaignPayments"){
     const amt=Number(r.amount_inr??r.amount??0);
@@ -2516,7 +2516,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-95" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2576,7 +2576,7 @@ function communityModal(existing=null){
    <div class="field"><label>Description</label><textarea name="description" rows="3" placeholder="What is this hub for?">${esc(c.description||"")}</textarea></div>
    <button class="btn">${existing?"Save changes":"Create hub"}</button></form>`);
 }
-/* Live hub identity preview (brand-lime-94): picking a pic/banner updates
+/* Live hub identity preview (brand-lime-95): picking a pic/banner updates
    the preview header at once; removing the file restores the saved image. */
 function updateHubIdentityPreview(input){
   const form=input.closest("#communityForm");if(!form)return;
@@ -2684,20 +2684,20 @@ function viewCreateCampaign(){
     <div class="camp-actions"><button type="button" class="btn ghost" data-campaign-cancel>Cancel</button>
      <span class="camp-actions-right"><button type="submit" class="btn soft" data-mode="draft">Save campaign draft</button>
      <button type="submit" class="btn" data-mode="pay">Create and pay</button></span></div>
-    <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
+    <p class="meta camp-note">Budget = rewards + platform fee on top (Free 10% / Business Pro 5%). Contributors receive the full reward. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-lime-94" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-lime-95" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
      <div class="budget-row"><span>Contributor rewards</span><strong id="bpSubtotal">—</strong></div>
-     <div class="budget-row"><span id="bpFeeLabel">Platform fee (10% of approved payouts)</span><strong id="bpFee">—</strong></div>
+     <div class="budget-row"><span id="bpFeeLabel">Platform fee on top (paid by you)</span><strong id="bpFee">—</strong></div>
      <div class="budget-row"><span>Contributor receives per approval</span><strong id="bpNet">—</strong></div>
      <div class="budget-total"><span>Total Estimated Budget (escrow)</span><strong id="bpTotal">—</strong></div>
      <div class="budget-row"><span>Wallet balance used first</span><strong id="bpWallet">—</strong></div>
      <div class="budget-row"><span>Razorpay due (shortfall only)</span><strong id="bpRazorpay">—</strong></div>
-     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow: your wallet balance is used first and Razorpay opens only for the shortfall. The platform fee is deducted from each approved payout, so you escrow the full reward (reward x contributors, no fee deducted now) and the contributor receives the net. Free plan fee is 10%; Business Pro is 5%.</span></p>
+     <p class="budget-info">${icon("shield")}<span>Payment goes into escrow: your wallet balance is used first and Razorpay opens only for the shortfall. The platform fee is charged on top of the rewards and paid by you: Free owners pay 10%, Business Pro owners pay 5%. Escrow holds rewards + fee, and every contributor receives the full reward. Example: ₹100 reward costs a Free owner ₹110 total (₹100 contributor + ₹10 fee), or ₹105 with Business Pro.</span></p>
     </section>
     <section class="card guide-card"><h3><span class="budget-ico">${icon("book")}</span>Campaign Setup Guide</h3>
      <ul>${["Use a clear and specific title","Add detailed instructions and evidence needs","Set a fair reward and realistic deadline","Choose the right target audience","Review the total budget before publishing"].map(x=>`<li>${icon("check")}<span>${x}</span></li>`).join("")}</ul>
@@ -2761,13 +2761,15 @@ function syncCampaignBudget(form){
  const reward=Number(form.reward?.value||0),slots=Number(form.slots?.value||0);
  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
  set("bpReward",reward?rs(reward):"—");set("bpSlots",slots?num(slots):"—");
- const total=reward*slots,walletBal=Number(walletBalance()??bizPlan()?.walletBalance??0),walletUse=Math.min(walletBal,total);
- set("bpSubtotal",reward&&slots?rs(total):"—");set("bpTotal",reward&&slots?rs(total):"—");
+ const feePct=isProPlan()?5:10,feeEach=Math.round(reward*feePct/100);
+ const subtotal=reward*slots,total=subtotal+feeEach*slots;
+ const walletBal=Number(walletBalance()??bizPlan()?.walletBalance??0),walletUse=Math.min(walletBal,total);
+ set("bpSubtotal",reward&&slots?rs(subtotal):"—");set("bpTotal",reward&&slots?rs(total):"—");
  set("bpWallet",reward&&slots?rs(walletUse)+" of "+rs(walletBal):"—");
  set("bpRazorpay",reward&&slots?rs(total-walletUse):"—");
- const feePct=isProPlan()?5:10,feeEach=Math.round(reward*feePct/100);
- set("bpFeeLabel",`Platform fee (${feePct}% of approved payouts)`);
- set("bpFee",reward&&slots?rs(feeEach*slots):"—");set("bpNet",reward?rs(reward-feeEach):"—");
+ set("bpFeeLabel",`Platform fee on top (${feePct}% · ${isProPlan()?"Business Pro":"Free"} owner)`);
+ set("bpFee",reward&&slots?rs(feeEach*slots):"—");
+ set("bpNet",reward?rs(reward)+" full reward":"—");
  set("campCount",String(form.desc?.value||"").length+" / 500");
  syncSurveyBuilder(form);
 }
@@ -2839,7 +2841,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-lime-94): background loads/polls must
+/* Flicker/form-erase guard (brand-lime-95): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
