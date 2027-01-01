@@ -5114,3 +5114,60 @@ html body .row-card>.avatar.lg{width:56px!important;height:56px!important}
   html body #app .wallet-hero{padding-right:78px!important}
   html body .wallet-hero-ico{width:46px!important;height:46px!important;right:16px!important;top:16px!important}
 }
+
+/* ===== brand-lime-107: message actions never overlay the photo =====
+   Screenshot fault: the three-dots button sat ON the image as a big
+   black circle. Root cause: the photo (max 340px) could overflow its
+   bubble-wrap, while the actions button is positioned outside the
+   wrap (right:-42px), so it landed on the overflowing image; hover
+   also turned it solid black. Fix: media always fits inside the
+   bubble, each row reserves a gutter beside the bubble for the
+   button, and the button stays a small white/soft-grey circle. */
+html body #app .msg-row{box-sizing:border-box!important}
+html body #app .msg-row:not(.mine){padding-right:46px!important}
+html body #app .msg-row.mine{padding-left:46px!important}
+html body #app .msg-bubble-wrap{flex:0 1 auto;max-width:100%}
+html body #app .msg-bubble{max-width:100%;box-sizing:border-box}
+html body #app .msg-media{max-width:100%}
+html body #app .msg-media img,html body #app .msg-media video{
+  max-width:min(340px,100%)!important;height:auto}
+html body #app .msg-post-card,html body #app .msg-file,html body #app .msg-quote{max-width:100%}
+html body #app .msg-post-card img{max-width:100%;height:auto}
+html body #app .msg-actions-btn{
+  width:32px!important;height:32px!important;
+  background:#FFFFFF!important;color:#262626!important;
+  border:1px solid #DBDBDB!important;box-shadow:0 2px 8px rgba(17,17,17,.10)!important}
+html body #app .msg-row:not(.mine) .msg-actions-btn{right:-40px!important;left:auto!important}
+html body #app .msg-row.mine .msg-actions-btn{left:-40px!important;right:auto!important}
+html body #app .msg-actions-btn svg{width:16px!important;height:16px!important}
+html body #app .msg-actions-btn:hover,html body #app .msg-actions-btn:focus-visible{
+  background:#EFEFEF!important;color:#262626!important;border-color:#DBDBDB!important;
+  transform:translateY(-50%)!important}
+html body #app .msg-actions-btn:hover svg,html body #app .msg-actions-btn:hover svg path,
+html body #app .msg-actions-btn:focus-visible svg,html body #app .msg-actions-btn:focus-visible svg path{
+  color:#262626!important;stroke:#262626!important;fill:none!important}
+@media(max-width:760px){
+  html body #app .msg-row{max-width:94%!important}
+  html body #app .msg-row:not(.mine){padding-right:46px!important}
+  html body #app .msg-row.mine{padding-left:46px!important}
+  html body #app .msg-actions-btn{width:38px!important;height:38px!important}
+  html body #app .msg-row:not(.mine) .msg-actions-btn{right:-44px!important}
+  html body #app .msg-row.mine .msg-actions-btn{left:-44px!important}
+}
+
+/* brand-lime-107: Join PULSE Google button alignment.
+   80% density sidebar is 208px, so the old label math overflowed and
+   the Google row sat off-centre/clipped. Card, Google and Log in now
+   share one width/height, icon+label centred as one group. */
+html body .side-login{padding:14px 12px!important;gap:9px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body .side-login strong,html body .side-login>span{display:block;text-align:left}
+html body .side-login .btn.google-btn.side-google,html body .side-login .side-login-btn{
+  width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;
+  height:44px!important;min-height:44px!important;border-radius:999px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+html body .side-login .btn.google-btn.side-google{padding:0 6px!important;gap:6px!important;font-size:11.5px!important;letter-spacing:-.02em;overflow:hidden!important}
+html body .side-login .btn.google-btn.side-google>svg{width:17px!important;height:17px!important;flex:0 0 17px!important;display:block}
+html body .side-login .btn.google-btn.side-google>.google-label{flex:0 1 auto;min-width:0;line-height:1;white-space:nowrap}
+html body .btn.google-btn.auth-google,html body .btn.google-btn.invite-google,
+html body .btn.google-btn.hero-google,html body .need-login-actions .btn.google-btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box}
