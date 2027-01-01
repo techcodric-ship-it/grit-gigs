@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-/** Strict GritScore (brand-lime-91): verified approved missions are the
+/** Strict GritScore (brand-lime-92): verified approved missions are the
  *  score. Posts/comments/likes/votes earn nothing on their own and only a
  *  tiny capped community bonus after real approvals, so social farming
  *  cannot buy trust. Diminishing mission returns, distinct-business

@@ -1,4 +1,4 @@
-/* PULSE info pages (brand-lime-91): black/lime, Inter, real platform only. */
+/* PULSE info pages (brand-lime-92): black/lime, Inter, real platform only. */
 :root{--pulse-black:#111;--pulse-lime:#BFFF00;--pulse-cream:#F6FFDB;--pulse-bg:#F9FAF7;--pulse-muted:#4b5563;--pulse-line:#E0E7C8}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;background:var(--pulse-bg)!important;color:#111!important}
 a{color:#445700}
@@ -68,7 +68,7 @@ body.gs-page .gs-hero-bridge b{color:#111}body.gs-page .gs-starter-row input{bor
 body.gs-page .gs-starter-row button{background:#111;color:var(--pulse-lime)}
 @media(max-width:760px){.pulse-grid,.contact-details{grid-template-columns:1fr}.nav-logo-mark{width:118px!important;min-width:118px!important}.nav-logo-mark img{width:108px!important}.logo img{width:108px!important}body.gs-page .gs-brand-mark{width:118px}body.gs-page .gs-brand-mark img{width:108px}.page-hero{padding-top:96px!important}}
 
-/* PULSE logo audit (brand-lime-91): wide black logo on light, white logo on dark footer. */
+/* PULSE logo audit (brand-lime-92): wide black logo on light, white logo on dark footer. */
 html body .nav-logo .nav-logo-mark:has(img),html body .nav-logo-mark:has(img),html body .topnav .nav-logo-mark:has(img),html body header .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img){flex:0 0 auto!important;width:154px!important;min-width:154px!important;height:44px!important;max-height:44px!important;padding:2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex!important;align-items:center!important}
 html body .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important;object-fit:contain!important;display:block!important;border-radius:0!important}
 html body .nav-logo:has(.nav-logo-mark img) .nav-logo-text{display:none!important}
@@ -80,7 +80,7 @@ html body .pulse-links a,html body .links a{background:#111!important;color:#fff
 html body .pulse-links a:hover,html body .links a:hover{background:#BFFF00!important;color:#111!important}
 @media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:124px!important;min-width:124px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:154px!important;min-width:154px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
 
-/* PULSE white-logo pill + readable dark CTA (brand-lime-91) */
+/* PULSE white-logo pill + readable dark CTA (brand-lime-92) */
 html body .pulse-cta-card,html body .pulse-cta-card p,html body .page-content .pulse-cta-card p{color:#ffffff!important}
 html body .pulse-cta-card h2{color:#BFFF00!important}
 html body .nav-logo-mark:has(img),html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important;overflow:hidden!important;box-sizing:border-box!important}
@@ -91,7 +91,7 @@ html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:ha
 html body a.logo:has(img){background:#ffffff!important;border:1.5px solid #111!important;border-radius:999px!important;padding:4px 12px!important;display:inline-flex!important;align-items:center!important;box-shadow:0 4px 14px rgba(17,17,17,.10)!important}
 @media(max-width:760px){html body .nav-logo-mark:has(img),html body .gs-brand-mark:has(img){width:146px!important;min-width:146px!important;height:44px!important;max-height:44px!important}html body .nav-logo-mark:has(img) img,html body .gs-brand-mark:has(img) img{width:120px!important;height:32px!important;max-width:120px!important;max-height:32px!important}html body footer .nav-logo-mark:has(img),html body .footer .nav-logo-mark:has(img){width:176px!important;min-width:176px!important;height:50px!important;max-height:50px!important}html body footer .nav-logo-mark:has(img) img,html body .footer .nav-logo-mark:has(img) img{width:150px!important;height:38px!important;max-width:150px!important;max-height:38px!important}}
 
-/* ===== Button contrast final audit (brand-lime-91) =====
+/* ===== Button contrast final audit (brand-lime-92) =====
    Screenshot bug: a wide black pill still showed no word. Every text
    button/link-button is now lime background + black text with
    !important so no earlier/later sheet, inline class combo, visited
@@ -132,7 +132,7 @@ html body .btn.hero-ghost *{color:#BFFF00!important}
 html body .btn.hero-ghost:hover{background:#BFFF00!important;color:#111111!important}
 html body .btn.hero-ghost:hover *{color:#111111!important}
 
-/* ===== brand-lime-91: blog header logo size + alignment =====
+/* ===== brand-lime-92: blog header logo size + alignment =====
    Header logo was tiny (stale main.css?v=6 / blog.css?v=2 cache plus the
    150px/120px pill). Now a bigger white pill, logo centred in it, and the
    pill centred in the nav bar. Footer logo unchanged. */

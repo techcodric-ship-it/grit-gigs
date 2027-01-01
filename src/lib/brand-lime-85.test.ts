@@ -5,14 +5,14 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const admin = readFileSync("public/admin.html", "utf8");
 const feedApp = readFileSync("public/assets/feed-app.js", "utf8");
 const mainJs = readFileSync("public/js/main.js", "utf8");
-describe("brand-lime-91 number input wheel guard", () => {
-  it("cache-busts brand-lime-91", () => {
-    expect(html).toContain("brand-lime-91");
+describe("brand-lime-92 number input wheel guard", () => {
+  it("cache-busts brand-lime-92", () => {
+    expect(html).toContain("brand-lime-92");
     expect(html).not.toContain("brand-lime-84");
   });
   it("wheel over a focused number input blurs instead of changing the amount", () => {
     for (const src of [js, admin, feedApp, mainJs]) {
-      expect(src).toContain("brand-lime-91): mouse wheel");
+      expect(src).toContain("brand-lime-92): mouse wheel");
       expect(src).toContain('t.type==="number"&&document.activeElement===t)t.blur()');
       expect(src).toContain('{passive:true,capture:true}');
     }
@@ -26,6 +26,6 @@ describe("brand-lime-91 number input wheel guard", () => {
   });
   it("campaign reward field is covered by the global guard", () => {
     expect(js).toContain('name="reward" type="number"');
-    expect(js.indexOf("brand-lime-91): mouse wheel")).toBeLessThan(js.indexOf('name="reward"'));
+    expect(js.indexOf("brand-lime-92): mouse wheel")).toBeLessThan(js.indexOf('name="reward"'));
   });
 });
