@@ -81,7 +81,7 @@ describe("AEO/GEO answer-engine layer", () => {
   it("llms.txt and llms-full.txt carry entity facts", () => {
     const llms = read("llms.txt");
     expect(llms).toMatch(/^# Grit&Gigs PULSE/);
-    for (const fact of ["300–900", "₹99", "paid missions", "/answers", "/gritscore", "10%"]) {
+    for (const fact of ["300–900", "₹99", "paid missions", "/answers", "/gritscore", "8% / 6% / 5% / 4%"]) {
       expect(llms).toContain(fact);
     }
     expect(read("llms-full.txt")).toContain("What is skill barter?");
@@ -132,7 +132,7 @@ describe("PULSE SEO rebrand", () => {
     for (const href of ["/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
-    expect(s).toContain("brand-lime-95");
+    expect(s).toContain("brand-lime-96");
     expect(s).not.toContain('href="/gritscore"');
     expect(s).not.toContain("brand-yellow-30");
   });

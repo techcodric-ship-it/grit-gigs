@@ -1,12 +1,12 @@
 # Grit&Gigs PULSE
 
-> Grit&Gigs PULSE (https://www.gritandgigs.in) is India's hub, information and earning network. Join hubs, share real information, complete paid missions for businesses, withdraw approved earnings to UPI, and build GritScore, a 300–900 proof score. Tagline: "Connecting Businesses. Empowering People." Businesses run research and growth campaigns; contributors complete missions and get paid after approval. Platform commission: 10% on top for Free owners, 5% on top for Business Pro owners.
+> Grit&Gigs PULSE (https://www.gritandgigs.in) is India's hub, information and earning network. Join hubs, share real information, complete paid missions for businesses, withdraw approved earnings to UPI, and build GritScore, a 300–900 proof score. Tagline: "Connecting Businesses. Empowering People." Businesses run research and growth campaigns; contributors complete missions and get paid after approval. PULSE Campaign Service Fee: tiered PULSE Campaign Service Fee on top of rewards (Free 8% / 6% / 5% / 4%, Business Pro 5% / 4% / 3% / 2.5% by total reward budget).
 
 ## Key facts
 - Name: Grit&Gigs PULSE (also written Grit and Gigs). Brand: black and PULSE lime (#BFFF00).
 - Category: hubs and communities, paid missions, business campaigns, contributor earnings and proof score — India (en-IN).
 - For people: join hubs, post and share information, apply to paid missions (online, field/on-site, survey and app-testing), submit evidence, and get paid to the wallet after approval. Withdrawals go to UPI after KYC; payout is processed by admin and money reflects within 42 hours after approval.
-- For businesses: create campaigns and missions funded into escrow, review contributor evidence, and approve or reject submissions. Commission is taken from the approved reward: 10% on top for Free owners, 5% on top for Business Pro owners.
+- For businesses: create campaigns and missions funded into escrow, review contributor evidence, and approve or reject submissions. The PULSE Campaign Service Fee is charged on top to the campaign owner, never deducted from the contributor reward: tiered PULSE Campaign Service Fee on top of rewards (Free 8% / 6% / 5% / 4%, Business Pro 5% / 4% / 3% / 2.5% by total reward budget).
 - GritScore: 300–900 proof score built from real, checked activity and evidence on the platform — approved missions, reviews and verified work. Evidence beats claims; it is receipts, scored, not a hiring verdict.
 - GritScore Free: first card free. GritScore Pro: ₹99 for 30 days, no auto-renewal.
 - KYC verification is required to withdraw earnings and gives a verified badge where the person's name appears.

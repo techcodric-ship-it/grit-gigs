@@ -26,7 +26,7 @@ describe("old-design spots stay fixed", () => {
 
   it("admin is PULSE black/lime theme", () => {
     const s = pub("admin.html");
-    expect(s).toContain("PULSE black/lime admin (brand-lime-95)");
+    expect(s).toContain("PULSE black/lime admin (brand-lime-96)");
     expect(s.toLowerCase()).not.toContain("violet");
     expect(s).toMatch(/\.sb\{background:linear-gradient\(180deg,#fff/);
   });
@@ -57,19 +57,19 @@ describe("old-design spots stay fixed", () => {
       ["pulse-withdrawals","/pulse/admin/withdrawals"],["pulse-business","/pulse/admin/plans"],
       ["pulse-disputes","/pulse/admin/disputes"],["pulse-audit","/pulse/admin/audit-logs"]])
       expect(s).toContain(`'${tab}':'${ep}'`);
-    expect(s).toContain("brand-lime-95");
+    expect(s).toContain("brand-lime-96");
   });
 
-  it("info pages are PULSE black/lime with current money/KYC facts (brand-lime-95)", () => {
+  it("info pages are PULSE black/lime with current money/KYC facts (brand-lime-96)", () => {
     const pages = ["gritscore/index.html", "about.html", "faq.html", "answers.html", "blog.html", "contact.html"];
     for (const f of pages) {
       const s = pub(f);
       expect(s, f).toContain("Connecting Businesses. Empowering People.");
-      expect(s, f).toContain("/css/pulse-info.css?v=brand-lime-95");
-      expect(s, f).toContain("/pulse/logo-black.png?v=brand-lime-95");
+      expect(s, f).toContain("/css/pulse-info.css?v=brand-lime-96");
+      expect(s, f).toContain("/pulse/logo-black.png?v=brand-lime-96");
       expect(s, f).not.toMatch(/<img[^>]+logo-white\.png/);
       if (f !== "gritscore/index.html") expect(s, f).not.toContain('href="/gritscore"');
-      expect(s, f).toMatch(/10%.*5%|10% \/ 5%/s);
+      expect(s, f).toMatch(/8% \/ 6% \/ 5% \/ 4%.*5% \/ 4% \/ 3% \/ 2.5%/s);
       expect(s, f).toContain("KYC");
       expect(s, f).toContain("42 hours");
       for (const href of ["/about", "/faq", "/blog", "/contact"])
@@ -78,14 +78,14 @@ describe("old-design spots stay fixed", () => {
     }
     for (const f of pages.filter((f) => f !== "blog.html"))
       expect(pub(f), f).not.toMatch(/skill barter|skill exchange|#6C3FE8/i);
-    expect(pub("css/pulse-info.css")).toContain("brand-lime-95");
+    expect(pub("css/pulse-info.css")).toContain("brand-lime-96");
   });
 
-  it("footer company/legal pages and blog index are PULSE-clean (brand-lime-95)", () => {
+  it("footer company/legal pages and blog index are PULSE-clean (brand-lime-96)", () => {
     for (const f of ["about.html","blog.html","careers.html","press.html","contact.html","terms.html","privacy.html","refund.html","cookie.html","faq.html"]) {
       const s = pub(f);
-      expect(s, f).toContain("/css/pulse-info.css?v=brand-lime-95");
-      expect(s, f).toContain("/pulse/logo-black.png?v=brand-lime-95");
+      expect(s, f).toContain("/css/pulse-info.css?v=brand-lime-96");
+      expect(s, f).toContain("/pulse/logo-black.png?v=brand-lime-96");
       expect(s, f).not.toMatch(/<img[^>]+logo-white\.png/);
       expect(s, f).not.toContain('href="/gritscore"');
       expect(s, f).not.toMatch(/href="\/(barter|skill-exchange|skill-swap|proof-score|explore)(\?|")/);
@@ -94,7 +94,7 @@ describe("old-design spots stay fixed", () => {
     const blog = pub("blog.html");
     expect(blog).not.toMatch(/1,000\+ Indian Clients|2,21,000|₹8 LPA|Earn ₹10,000|50K–₹2L|Save 75%|1,69,000 lost|vetted bids within 24 hours|Pro at ₹99 once/i);
     for (const f of ["terms.html","refund.html"]) {
-      expect(pub(f), f).toMatch(/10%.*5%/s);
+      expect(pub(f), f).toMatch(/8% \/ 6% \/ 5% \/ 4%.*5% \/ 4% \/ 3% \/ 2.5%/s);
       expect(pub(f), f).toContain("KYC");
       expect(pub(f), f).toContain("42 hours");
       expect(pub(f), f).toMatch(/escrow/i);
@@ -169,8 +169,8 @@ describe("old-design spots stay fixed", () => {
     expect(pub("feed.html")).toMatch(/feed\.css\?v=99/);
     expect(pub("feed.html")).toMatch(/feed-app\.js\?v=80/);
     expect(pub("gritscore/index.html")).toMatch(/gritscore\.css\?v=38/);
-    expect(pub("blog.html")).toMatch(/main\.css\?v=brand-lime-95/);
-    expect(pub("blog.html")).toMatch(/blog\.css\?v=brand-lime-95/);
+    expect(pub("blog.html")).toMatch(/main\.css\?v=brand-lime-96/);
+    expect(pub("blog.html")).toMatch(/blog\.css\?v=brand-lime-96/);
   });
 });
 

@@ -67,7 +67,7 @@ async function main() {
   const bizId = await mkUser("biz@e2e.invalid", "Biz", true);
   const workerId = await mkUser("worker@e2e.invalid", "Worker", true);
   // Business Pro owner: 4 active campaigns fit (Free limit is 3) and the
-  // platform fee is 5% ON TOP of the reward, paid by the owner. Escrow per
+  // tiered service fee is 5% ON TOP (₹1,000 budget, Pro tier), paid by owner. Escrow per
   // campaign = 1000 reward + 50 fee = 1050; contributor gets full 1000.
   await pool.query(`CREATE TABLE IF NOT EXISTS pulse_subscriptions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID, plan TEXT, amount_inr INT, status TEXT, starts_at TIMESTAMPTZ DEFAULT now(), expires_at TIMESTAMPTZ, created_at TIMESTAMPTZ DEFAULT now())`);
   await mkUser("amuthavananfl@gmail.com", "Founder", true); // admin-key actor lookup

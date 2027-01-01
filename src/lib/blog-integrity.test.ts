@@ -185,7 +185,7 @@ describe("blog premium design", () => {
     expect(all.length).toBeGreaterThan(50);
     for (const f of all) {
       const html = readFileSync(resolve(PUBLIC, f), "utf8");
-      expect(html, f).toContain("/css/blog.css?v=brand-lime-95");
+      expect(html, f).toContain("/css/blog.css?v=brand-lime-96");
       expect(html, f).toContain("gg-progress");
     }
     const css = readFileSync(resolve(PUBLIC, "css/blog.css"), "utf8");
@@ -201,7 +201,7 @@ describe("PULSE blog rebrand", () => {
     for (const f of all) {
       const html = readFileSync(resolve(PUBLIC, f), "utf8");
       expect(html, f).toContain("Connecting Businesses. Empowering People.");
-      expect(html, f).toContain("10%");
+      expect(html, f).toContain("8% / 6% / 5% / 4%");
       expect(html, f).toContain("5%");
       expect(html, f).toContain("Start on Grit&amp;Gigs PULSE");
       expect(html.toLowerCase(), f).not.toContain("zero commission");

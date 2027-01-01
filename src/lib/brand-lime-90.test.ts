@@ -6,11 +6,11 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 const migration = readFileSync("migrations/migrate-pulse.sql", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-95: hub profile pic"));
+const layer = css.slice(css.indexOf("brand-lime-96: hub profile pic"));
 
-describe("brand-lime-95 hub profile pic + banner", () => {
-  it("cache-busts brand-lime-95", () => {
-    expect(html).toContain("brand-lime-95");
+describe("brand-lime-96 hub profile pic + banner", () => {
+  it("cache-busts brand-lime-96", () => {
+    expect(html).toContain("brand-lime-96");
     expect(html).not.toContain("brand-lime-89");
   });
 

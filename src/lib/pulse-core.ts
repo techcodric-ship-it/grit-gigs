@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-/** Strict GritScore (brand-lime-95): verified approved missions are the
+/** Strict GritScore (brand-lime-96): verified approved missions are the
  *  score. Posts/comments/likes/votes earn nothing on their own and only a
  *  tiny capped community bonus after real approvals, so social farming
  *  cannot buy trust. Diminishing mission returns, distinct-business
@@ -121,27 +121,84 @@ export function deriveSlots(reward: unknown, slots: unknown, budget: unknown): n
   return slots == null || slots === "" ? 1 : null;
 }
 
-/** Platform fee is charged ON TOP of the reward, to the campaign owner:
- *  Free owner 10%, Business Pro owner 5%. The contributor always receives
- *  the full reward; escrow holds reward + fee (₹100 reward = ₹110 escrow
- *  for a Free owner, ₹105 for Business Pro). */
-export function commissionFor(rewardInr: number, ownerIsPro: boolean): { pct: number; fee: number; net: number; total: number } {
-  const reward = Math.max(0, Math.round(Number(rewardInr) || 0));
-  const pct = ownerIsPro ? 5 : 10;
-  const fee = Math.round((reward * pct) / 100);
-  return { pct, fee, net: reward, total: reward + fee };
+/** PULSE Campaign Service Fee (brand-lime-96): tiered by the TOTAL
+ *  contributor reward budget (reward x slots) and the campaign owner's
+ *  plan (Free / Business Pro only). The fee is charged ON TOP of the
+ *  rewards, to the campaign owner; contributors always receive the full
+ *  advertised reward. Escrow holds rewards + fee. Percentages are
+ *  admin-configurable (pulse_platform_settings); these are the defaults.
+ *  All money rounding is to two decimal places (paise). */
+export interface CampaignFeeTier { upTo: number | null; freePct: number; proPct: number }
+export const DEFAULT_CAMPAIGN_FEE_TIERS: CampaignFeeTier[] = [
+  { upTo: 5000, freePct: 8, proPct: 5 },
+  { upTo: 10000, freePct: 6, proPct: 4 },
+  { upTo: 25000, freePct: 5, proPct: 3 },
+  { upTo: null, freePct: 4, proPct: 2.5 },
+];
+export const CAMPAIGN_FEE_LABEL = "PULSE Campaign Service Fee";
+export const CAMPAIGN_FEE_NOTE =
+  "This fee covers campaign publishing, contributor discovery, submission management and campaign tracking.";
+export const round2 = (v: number): number => Math.round((Number(v) || 0) * 100) / 100;
+/** Validate admin-supplied tiers. Returns null when invalid: 1-8 tiers,
+ *  strictly ascending budget caps, only the last tier may be open-ended
+ *  (upTo null) and it must be, percentages 0-50 with <=2 decimals. */
+export function normalizeCampaignFeeTiers(input: unknown): CampaignFeeTier[] | null {
+  if (!Array.isArray(input) || input.length < 1 || input.length > 8) return null;
+  const tiers: CampaignFeeTier[] = [];
+  let prevCap = 0;
+  for (let i = 0; i < input.length; i++) {
+    const t = input[i] as Record<string, unknown>;
+    if (!t || typeof t !== "object") return null;
+    const last = i === input.length - 1;
+    const upTo = t.upTo === null || t.upTo === undefined || t.upTo === "" ? null : Number(t.upTo);
+    const freePct = Number(t.freePct), proPct = Number(t.proPct);
+    if (last !== (upTo === null)) return null;
+    if (upTo !== null && (!Number.isFinite(upTo) || upTo <= prevCap || upTo > 100000000)) return null;
+    for (const pct of [freePct, proPct])
+      if (!Number.isFinite(pct) || pct < 0 || pct > 50 || round2(pct) !== pct) return null;
+    if (upTo !== null) prevCap = upTo;
+    tiers.push({ upTo, freePct, proPct });
+  }
+  return tiers;
 }
-/** Total platform fee for a whole campaign (fee per slot x slots). */
-export function campaignFee(reward: unknown, slots: unknown, ownerIsPro: boolean): number {
-  const n = Number(slots);
-  if (!Number.isFinite(n) || n < 0) return 0;
-  return commissionFor(Number(reward) || 0, ownerIsPro).fee * n;
+/** Fee percentage for a total contributor reward budget + owner plan. */
+export function feePctForBudget(totalRewardBudget: unknown, ownerIsPro: boolean,
+  tiers: CampaignFeeTier[] = DEFAULT_CAMPAIGN_FEE_TIERS): number {
+  const budget = Math.max(0, Number(totalRewardBudget) || 0);
+  const list = normalizeCampaignFeeTiers(tiers) ?? DEFAULT_CAMPAIGN_FEE_TIERS;
+  const tier = list.find((t) => t.upTo === null || budget <= t.upTo) ?? list[list.length - 1];
+  return ownerIsPro ? tier.proPct : tier.freePct;
 }
-/** Campaign escrow budget = contributor rewards + owner platform fee on top. */
-export function campaignBudget(reward: unknown, slots: unknown, ownerIsPro: boolean): number {
+/** Full campaign pricing: rewards, tiered service fee on top, total payable. */
+export function campaignPricing(reward: unknown, slots: unknown, ownerIsPro: boolean,
+  tiers: CampaignFeeTier[] = DEFAULT_CAMPAIGN_FEE_TIERS) {
   const r = Number(reward), n = Number(slots);
-  if (!Number.isFinite(r) || !Number.isFinite(n) || r < 0 || n < 0) return 0;
-  return Math.round((r * n + campaignFee(r, n, ownerIsPro)) * 100) / 100;
+  const rewardTotal = Number.isFinite(r) && Number.isFinite(n) && r > 0 && n > 0 ? round2(r * n) : 0;
+  const pct = feePctForBudget(rewardTotal, ownerIsPro, tiers);
+  const fee = round2((rewardTotal * pct) / 100);
+  return { rewardTotal, pct, fee, total: round2(rewardTotal + fee),
+    feePerSlot: n > 0 ? round2((Math.max(0, r) * pct) / 100) : 0 };
+}
+/** Fee released from escrow for one approved submission (snapshotted pct). */
+export function feePerApproval(rewardInr: unknown, pct: unknown): number {
+  return round2((Math.max(0, Number(rewardInr) || 0) * Math.max(0, Number(pct) || 0)) / 100);
+}
+/** Single-reward pricing (reward treated as the whole reward budget). */
+export function commissionFor(rewardInr: number, ownerIsPro: boolean,
+  tiers: CampaignFeeTier[] = DEFAULT_CAMPAIGN_FEE_TIERS): { pct: number; fee: number; net: number; total: number } {
+  const reward = Math.max(0, round2(Number(rewardInr) || 0));
+  const p = campaignPricing(reward, 1, ownerIsPro, tiers);
+  return { pct: p.pct, fee: p.fee, net: reward, total: p.total };
+}
+/** Total PULSE Campaign Service Fee for a whole campaign. */
+export function campaignFee(reward: unknown, slots: unknown, ownerIsPro: boolean,
+  tiers: CampaignFeeTier[] = DEFAULT_CAMPAIGN_FEE_TIERS): number {
+  return campaignPricing(reward, slots, ownerIsPro, tiers).fee;
+}
+/** Campaign escrow budget = contributor rewards + service fee on top. */
+export function campaignBudget(reward: unknown, slots: unknown, ownerIsPro: boolean,
+  tiers: CampaignFeeTier[] = DEFAULT_CAMPAIGN_FEE_TIERS): number {
+  return campaignPricing(reward, slots, ownerIsPro, tiers).total;
 }
 
 /** Wallet-first campaign payment split, in paise to avoid float drift.
@@ -333,7 +390,7 @@ export function dedupePeopleRows<T extends Record<string, any>>(rows: T[]): T[] 
 export function escrowRemaining(c: { status?: string; payment_status?: string; budget_inr?: number; reward_inr?: number; escrow_inr?: number; refunded_inr?: number; platform_fee_pct?: number | null }, approved: number): number {
   if (String(c.status ?? "").toUpperCase() === "CLOSED") return 0;
   if (String(c.payment_status ?? "").toUpperCase() !== "PAID") return 0;
-  const feePer = c.platform_fee_pct == null ? 0 : Math.round((Number(c.reward_inr || 0) * Number(c.platform_fee_pct)) / 100);
+  const feePer = c.platform_fee_pct == null ? 0 : feePerApproval(c.reward_inr, c.platform_fee_pct);
   const derived = Number(c.budget_inr || 0) - approved * (Number(c.reward_inr || 0) + feePer) - Number(c.refunded_inr || 0);
   const stored = Number(c.escrow_inr ?? derived);
   return Math.max(0, Math.min(stored, derived));

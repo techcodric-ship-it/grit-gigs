@@ -1,6 +1,6 @@
 // No withdrawal fee: the full requested amount is paid to the user's UPI.
-// Platform fee is charged on top to the campaign owner (Free 10% /
-// Business Pro 5%); contributor gets full reward. Never on withdrawal.
+// PULSE Campaign Service Fee is charged on top to the campaign owner
+// (tiered by reward budget + plan); contributor gets full reward.
 export const WITHDRAW_FEE_PCT = 0;
 
 export function calcWithdrawFee(amount: number): { feePct: number; commission: number; netAmount: number } {

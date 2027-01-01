@@ -254,5 +254,10 @@ DELETE FROM pulse_payments a USING pulse_payments b
    AND a.status='PENDING' AND b.status='PENDING' AND a.created_at<b.created_at;
 CREATE UNIQUE INDEX IF NOT EXISTS pulse_payments_one_pending_razorpay_idx
   ON pulse_payments(campaign_id) WHERE method='razorpay' AND status='PENDING';
-ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS platform_fee_pct INT;
+-- PULSE Campaign Service Fee (brand-lime-96): tiered by total reward budget
+-- + owner plan, charged on top to the owner, snapshotted per campaign.
+ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS platform_fee_pct REAL;
+ALTER TABLE pulse_campaigns ALTER COLUMN platform_fee_pct TYPE REAL;
 ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS platform_fee_inr REAL NOT NULL DEFAULT 0;
+ALTER TABLE pulse_campaigns ADD COLUMN IF NOT EXISTS platform_fee_plan TEXT;
+CREATE TABLE IF NOT EXISTS pulse_platform_settings (key TEXT PRIMARY KEY, value JSONB NOT NULL DEFAULT '{}', updated_by UUID REFERENCES users(id) ON DELETE SET NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now());

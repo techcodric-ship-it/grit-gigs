@@ -4,7 +4,7 @@
 //  SwiftExchange — main.js  (fully wired to backend)
 // ═══════════════════════════════════════════════════════
 const API = '/api';
-/* Number inputs (brand-lime-95): mouse wheel over a focused amount field
+/* Number inputs (brand-lime-96): mouse wheel over a focused amount field
    must scroll the page, never silently change the typed amount. Blurring
    on wheel keeps the value exactly as entered; typing and the spinner
    arrows still work when the user deliberately uses them. */
