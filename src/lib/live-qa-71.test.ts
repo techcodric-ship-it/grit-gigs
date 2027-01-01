@@ -5,7 +5,7 @@ const css = fs.readFileSync("public/pulse/pulse.css", "utf8");
 const routes = fs.readFileSync("src/routes/pulse.ts", "utf8");
 const core = fs.readFileSync("src/lib/pulse-core.ts", "utf8");
 const guard = fs.readFileSync("src/lib/sensitive-file-routes.ts", "utf8");
-describe("brand-lime-97", () => {
+describe("brand-lime-98", () => {
   it("presence + receipts privacy reciprocal", () => {
     expect(core).toContain("showOnlineStatus");
     expect(core).toContain("showReadReceipts");
@@ -25,7 +25,7 @@ describe("brand-lime-97", () => {
   });
   it("hub count, sidebar, team invite mobile", () => {
     expect(js).toContain("posts:c.posts");
-    expect(css).toContain("brand-lime-97 final sidebar lock");
+    expect(css).toContain("brand-lime-98 final sidebar lock");
     expect(js).toContain("data-scroll-team-invite");
     expect(css).toContain("Mobile business team invite");
   });

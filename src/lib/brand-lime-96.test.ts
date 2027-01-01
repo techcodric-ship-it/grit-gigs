@@ -10,9 +10,9 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 const admin = readFileSync("public/admin.html", "utf8");
 
-describe("brand-lime-97 tiered PULSE Campaign Service Fee", () => {
-  it("cache-busts brand-lime-97", () => {
-    expect(html).toContain("brand-lime-97");
+describe("brand-lime-98 tiered PULSE Campaign Service Fee", () => {
+  it("cache-busts brand-lime-98", () => {
+    expect(html).toContain("brand-lime-98");
     expect(html).not.toContain("brand-lime-95");
   });
 

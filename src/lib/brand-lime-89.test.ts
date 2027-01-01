@@ -5,12 +5,12 @@ const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const blogHtml = readFileSync("public/blog.html", "utf8");
 const blogCss = readFileSync("public/css/blog.css", "utf8");
-const blogLayer = blogCss.slice(blogCss.indexOf("brand-lime-97: blog header logo"));
-const layer = css.slice(css.indexOf("brand-lime-97: settings toggles"));
+const blogLayer = blogCss.slice(blogCss.indexOf("brand-lime-98: blog header logo"));
+const layer = css.slice(css.indexOf("brand-lime-98: settings toggles"));
 
-describe("brand-lime-97 settings toggles", () => {
-  it("cache-busts brand-lime-97", () => {
-    expect(html).toContain("brand-lime-97");
+describe("brand-lime-98 settings toggles", () => {
+  it("cache-busts brand-lime-98", () => {
+    expect(html).toContain("brand-lime-98");
     expect(html).not.toContain("brand-lime-88");
   });
 
@@ -33,7 +33,7 @@ describe("brand-lime-97 settings toggles", () => {
   });
 
   it("toggle layer wins over the old black-on-black rules and keeps focus visible", () => {
-    expect(css.indexOf("brand-lime-97: settings toggles")).toBeGreaterThan(
+    expect(css.indexOf("brand-lime-98: settings toggles")).toBeGreaterThan(
       css.indexOf(".pref-switch input:checked+.pref-track i{transform:translateX(24px);background:#111111"),
     );
     expect(layer).toContain("html body #app .pref-switch input:focus-visible+.pref-track{");
@@ -49,8 +49,8 @@ describe("brand-lime-97 settings toggles", () => {
   });
 
   it("blog sheets are cache-busted so the old tiny-logo CSS cannot serve", () => {
-    expect(blogHtml).toContain("css/main.css?v=brand-lime-97");
-    expect(blogHtml).toContain("/css/blog.css?v=brand-lime-97");
+    expect(blogHtml).toContain("css/main.css?v=brand-lime-98");
+    expect(blogHtml).toContain("/css/blog.css?v=brand-lime-98");
     expect(blogHtml).not.toContain("css/main.css?v=6");
     expect(blogHtml).not.toContain("/css/blog.css?v=2");
   });
