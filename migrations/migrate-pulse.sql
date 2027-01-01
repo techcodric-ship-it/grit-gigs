@@ -29,6 +29,8 @@ ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS creator_id UUID REFERENCE
 ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
 ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT '';
 ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+ALTER TABLE pulse_communities ADD COLUMN IF NOT EXISTS banner_url TEXT;
 CREATE INDEX IF NOT EXISTS pulse_communities_city_idx ON pulse_communities(lower(city));
 ALTER TABLE pulse_posts ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
 ALTER TABLE pulse_missions ADD COLUMN IF NOT EXISTS min_grit_score INT NOT NULL DEFAULT 0;

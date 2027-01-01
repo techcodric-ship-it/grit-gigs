@@ -3,7 +3,7 @@
    first and the UI updates only on success. Signed-out shows real public
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-/* Number inputs (brand-lime-89): mouse wheel over a focused amount field
+/* Number inputs (brand-lime-90): mouse wheel over a focused amount field
    must scroll the page, never silently change the typed amount. Blurring
    on wheel keeps the value exactly as entered; typing and the spinner
    arrows still work when the user deliberately uses them. */
@@ -34,7 +34,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Public link normalize (brand-lime-89): example.in, www.example.com,
+/* Public link normalize (brand-lime-90): example.in, www.example.com,
    http://example.co.in — any TLD, stored/opened as https. Private/local
    hosts, IP literals, credentials and non-web schemes are rejected. */
 function normalizePublicLink(v){
@@ -57,7 +57,7 @@ function normalizePublicLink(v){
  if(!/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(labels[labels.length-1]))return null;
  u.hostname=host;return u.href;
 }
-/* Auto-link URLs in user text (brand-lime-89): http/https/www always,
+/* Auto-link URLs in user text (brand-lime-90): http/https/www always,
    bare domains only on a real TLD, href normalized to https, punctuation
    trimmed. Tech/file names (Next.js, Node.js, index.html, photo.jpg,
    main.py) are NOT links and must never turn lime. */
@@ -156,7 +156,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-lime-89): image/video/PDF preview inside the
+/* Evidence lightbox (brand-lime-90): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -291,7 +291,7 @@ function avatar(name,url,cls=""){
   if(url)return `<span class="avatar ${gradFor(name)} ${cls}"><span class="avatar-initial" aria-hidden="true">${initial}</span><img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()"></span>`;
   return `<span class="avatar ${gradFor(name)} ${cls}">${initial}</span>`;
 }
-/* Own avatar (brand-lime-89): signed-in composers show the user's real
+/* Own avatar (brand-lime-90): signed-in composers show the user's real
    profile photo, or their own initial — never the PULSE "P". The brand
    mark only appears when signed out. */
 function myAvatar(cls=""){
@@ -389,7 +389,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#111111" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#111111"/><path d="M16 82l4-15 13 7z" fill="#111111"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-lime-89" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-lime-90" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -417,7 +417,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-lime-89" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-lime-90" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -591,7 +591,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-lime-89" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-lime-90" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -681,7 +681,7 @@ function mobileHomeHtml(){
  return `<nav class="shortcuts" aria-label="Shortcuts">
   ${[["communities","Hubs","users"],["earn","Earn","zap"],["wallet","Wallet","wallet"],["gritscore","GritScore","chart"]].map(x=>`<button data-go="${x[0]}">${icon(x[2])}<span>${x[1]}</span></button>`).join("")}</nav>
  ${comms.length?`<section class="mobile-sec"><div class="sec-head"><h2>Trending Hubs</h2><button class="linkbtn" data-go="communities">See All</button></div>
-  <div class="trend-row">${comms.map(c=>`<button class="trend-card" data-community="${esc(c.slug)}"><span class="trend-art">${avatar(c.title,c.avatar_url,"lg")}</span><strong>${esc(c.title)}</strong><span>${icon("users")} ${membersLabel(c)}</span></button>`).join("")}</div></section>`:""}
+  <div class="trend-row">${comms.map(c=>`<button class="trend-card" data-community="${esc(c.slug)}"><span class="trend-art${c.banner_url?" has-banner":""}">${c.banner_url?`<img class="trend-banner-img" src="${esc(c.banner_url)}" alt="">`:""}${avatar(c.title,c.avatar_url,"lg")}</span><strong>${esc(c.title)}</strong><span>${icon("users")} ${membersLabel(c)}</span></button>`).join("")}</div></section>`:""}
  ${miss.length?`<section class="mobile-sec"><div class="sec-head"><h2>Active Missions</h2><button class="linkbtn" data-go="earn">See All</button></div>
   ${miss.map(m=>`<button class="active-mission" data-mission="${m.id}"><span class="am-icon">${icon("zap")}</span><span class="grow"><strong>${esc(m.title)}</strong><span>${esc(m.place)} &middot; ${rs(m.reward)}${m.slots?" &middot; "+esc(m.slots):""}</span></span><span class="am-chev">&rsaquo;</span></button>`).join("")}</section>`:""}`;
 }
@@ -709,13 +709,13 @@ function communityBanner(raw){
   const owner=myId()&&String(raw.owner_id||raw.creator_id||raw.created_by||c.creator_id||"")===String(myId());
   const visiblePosts=null;
   const postCount=visiblePosts!==null?visiblePosts:(c.posts!==undefined?c.posts:feedList().length);
-  return `<div class="card comm-banner">${avatar(c.title,c.avatar_url,"lg")}<div class="grow"><p class="hub-handle">h/${esc(c.slug)}</p><h2>${esc(c.title||c.name)}</h2>${c.description?`<p>${linkify(c.description)}</p>`:""}
+  return `<div class="card comm-banner${c.banner_url?" has-hub-banner":""}">${c.banner_url?`<img class="hub-banner-img" src="${esc(c.banner_url)}" alt="">`:""}<div class="comm-banner-main">${avatar(c.title,c.avatar_url,"lg hub-banner-avatar")}<div class="grow"><p class="hub-handle">h/${esc(c.slug)}</p><h2>${esc(c.title||c.name)}</h2>${c.description?`<p>${linkify(c.description)}</p>`:""}
   <div class="chips"><span class="chip">${membersLabel(c)}</span><span class="chip">${plural(postCount,"post")}</span>${c.city?`<span class="chip">${icon("pin")} ${esc(c.city)}</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}${owner?`<span class="chip chip-joined">${icon("check")} Owner</span>`:joined?`<span class="chip chip-joined">${icon("check")} Joined</span>`:""}</div></div>
   <div class="hub-actions">${signedIn()?`${owner?"":hubJoinBtn(c)}
   ${saveBtn("community",c.slug,isCommunitySaved(c),"Save hub")}
   ${joined&&!owner?`<button class="btn ghost small" data-leave-community="${esc(c.id||c.slug)}">Leave</button>`:""}
   ${owner?`<button class="btn ghost small" data-edit-community="${esc(c.id||c.slug)}">Edit</button><button class="btn ghost small" data-delete-community="${esc(c.id||c.slug)}">Delete</button>`:""}
-  <button class="btn ghost small" data-report="community:${esc(c.id||c.slug)}">Report</button>`:`<button class="btn small" data-auth="login">Log in to join</button>`}</div></div>`;
+  <button class="btn ghost small" data-report="community:${esc(c.id||c.slug)}">Report</button>`:`<button class="btn small" data-auth="login">Log in to join</button>`}</div></div></div>`;
 }
 let feedSeq=0;
 async function loadFeed(reset=false){
@@ -782,7 +782,7 @@ function viewExplore(){
 }
 function normCommunity(c){return {id:c.id,slug:c.slug||String(c.name||"").replace(/^[rh]\//,""),name:String(c.name||("h/"+c.slug)).replace(/^r\//,"h/"),
   title:c.title||c.name||c.slug,members:c.members??c.member_count??0,posts:c.posts??c.post_count??0,description:c.description||"",
-  category:c.category||"",city:c.city||"",avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,
+  category:c.category||"",city:c.city||"",avatar_url:c.avatar_url||null,banner_url:c.banner_url||null,creator_id:c.creator_id||c.owner_id||null,
   joined:!!c.joined,requested:!!c.requested,pending_requests:c.pending_requests??0,saved:!!c.saved,posts:c.posts,created_at:c.created_at||null}}
 const exploreLoaded={};let exploreErrAt=0;
 let exploreLoading=false,exploreSeq=0;
@@ -800,7 +800,7 @@ async function loadExplore(tab="foryou"){
 }
 function communityRow(c){
   const saved=isCommunitySaved(c);
-  return `<div class="row-card community-card">${avatar(c.title,c.avatar_url,"lg")}<div class="grow community-copy"><h3>${esc(c.name)}</h3><p>${linkify(c.description||"")}</p>
+  return `<div class="row-card community-card${c.banner_url?" has-card-banner":""}">${c.banner_url?`<img class="community-card-banner" src="${esc(c.banner_url)}" alt="">`:""}${avatar(c.title,c.avatar_url,"lg")}<div class="grow community-copy"><h3>${esc(c.name)}</h3><p>${linkify(c.description||"")}</p>
   <div class="chips"><span class="chip">${membersLabel(c)}</span>${c.posts!==undefined?`<span class="chip">${plural(c.posts,"post")}</span>`:""}${c.city?`<span class="chip">${icon("pin")} ${esc(c.city)}</span>`:""}${c.category?`<span class="chip">${esc(c.category)}</span>`:""}</div></div>
   <div class="community-actions">${signedIn()?`${hubJoinBtn(c)}${saveBtn("community",c.slug,saved,"Save")}`:`<button class="btn small" data-auth="login">Join</button>`}
   <button class="btn ghost small" data-community="${esc(c.slug)}">Open</button></div></div>`;
@@ -881,7 +881,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-lime-89): menus move to <body> so a
+/* Dropdown portal + anchor (brand-lime-90): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1450,7 +1450,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-lime-89" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-lime-90" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -2220,7 +2220,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-89" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-90" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2239,7 +2239,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-89" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-90" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2249,7 +2249,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-89" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-90" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2502,7 +2502,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-89" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-90" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2542,15 +2542,44 @@ function editPostModal(p){
 }
 function communityModal(existing=null){
   if(!requireAuth())return;
-  const c=existing||{};
+  const c=existing?normCommunity(existing):{};
   modal(`${modalHead(existing?"Edit hub":"New hub",existing?"Edit hub":"Create hub")}
   <form class="form" id="communityForm" data-id="${esc(c.id||"")}">
+   <div class="hub-identity-preview" id="hubIdentityPreview">
+    ${c.banner_url?`<img class="hub-preview-banner" id="hubPreviewBanner" src="${esc(c.banner_url)}" alt="">`:`<span class="hub-preview-banner hub-preview-empty" id="hubPreviewBanner">Hub banner preview</span>`}
+    <span class="hub-preview-avatar" id="hubPreviewAvatar">${avatar(c.title||"Hub",c.avatar_url,"lg")}</span>
+   </div>
+   <div class="field"><label>Hub profile pic <span class="label-opt">optional</span></label>
+   ${fileDrop("hubAvatar","image/*",{icon:"camera",title:"Drop profile pic here or browse",hint:"Shown on hub cards, posts and the hub page. Square image works best."})}
+   ${existing&&c.avatar_url?`<label class="check-row"><input type="checkbox" name="removeHubAvatar"> Remove current profile pic</label>`:""}</div>
+   <div class="field"><label>Hub banner <span class="label-opt">optional</span></label>
+   ${fileDrop("hubBanner","image/*",{icon:"camera",title:"Drop banner here or browse",hint:"Wide image shown across the top of your hub page."})}
+   ${existing&&c.banner_url?`<label class="check-row"><input type="checkbox" name="removeHubBanner"> Remove current banner</label>`:""}</div>
    <div class="field"><label>Hub name</label><input name="title" required maxlength="60" value="${esc(c.title||"")}" placeholder="Example: Chennai Food Prices"></div>
    ${existing?"":`<div class="field"><label>Handle (h/...)</label><input name="slug" required maxlength="40" pattern="[a-z0-9-]{2,40}" placeholder="chennaifood"></div>`}
    <div class="field"><label>Category</label><input name="category" value="${esc(c.category||"")}" placeholder="Skills, students, local prices..."></div>
    <div class="field"><label>City</label><input name="city" value="${esc(c.city||state.me?.city||state.me?.user?.city||"")}" placeholder="Example: Chennai"></div>
    <div class="field"><label>Description</label><textarea name="description" rows="3" placeholder="What is this hub for?">${esc(c.description||"")}</textarea></div>
    <button class="btn">${existing?"Save changes":"Create hub"}</button></form>`);
+}
+/* Live hub identity preview (brand-lime-90): picking a pic/banner updates
+   the preview header at once; removing the file restores the saved image. */
+function updateHubIdentityPreview(input){
+  const form=input.closest("#communityForm");if(!form)return;
+  const file=input.files?.[0];
+  if(input.name==="hubAvatar"){
+    const box=form.querySelector("#hubPreviewAvatar");if(!box)return;
+    if(file&&file.type.startsWith("image/"))box.innerHTML=`<span class="avatar lg"><img src="${URL.createObjectURL(file)}" alt=""></span>`;
+    return;
+  }
+  if(input.name==="hubBanner"){
+    const cur=form.querySelector("#hubPreviewBanner");if(!cur)return;
+    if(file&&file.type.startsWith("image/")){
+      const img=document.createElement("img");
+      img.className="hub-preview-banner";img.id="hubPreviewBanner";img.alt="";
+      img.src=URL.createObjectURL(file);cur.replaceWith(img);
+    }
+  }
 }
 function editCampaignModal(c){
   modal(`${modalHead("Campaign","Edit campaign")}
@@ -2644,7 +2673,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-lime-89" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-lime-90" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2796,7 +2825,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-lime-89): background loads/polls must
+/* Flicker/form-erase guard (brand-lime-90): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
@@ -3166,7 +3195,7 @@ function applyBootstrap(d){
   if(Array.isArray(d.communities))state.communities=d.communities.map(c=>({
     id:c.id,slug:c.slug||String(c.name||"").replace(/^[rh]\//,""),name:String(c.name||("h/"+c.slug)).replace(/^r\//,"h/"),title:c.title||c.name||c.slug,
     members:c.members??c.member_count??0,posts:c.posts??c.post_count??0,description:c.description||"",category:c.category||"",city:c.city||"",
-    avatar_url:c.avatar_url||null,creator_id:c.creator_id||c.owner_id||null,joined:!!c.joined,requested:!!c.requested}));
+    avatar_url:c.avatar_url||null,banner_url:c.banner_url||null,creator_id:c.creator_id||c.owner_id||null,joined:!!c.joined,requested:!!c.requested}));
   if(Array.isArray(d.posts)&&!state.community){state.posts=d.posts;state.feed.loaded=true;state.feed.offset=d.posts.length;
     state.feed.hasMore=d.postsHasMore??d.hasMore??d.has_more??false;state.feed.nextCursor=d.postsNextCursor??d.nextCursor??d.next_cursor??null}
   if(Array.isArray(d.missions))state.missions=d.missions.map(normMission);
@@ -3644,7 +3673,7 @@ document.addEventListener("click",e=>{
   const rm=e.target.closest?.("[data-file-remove]");if(!rm)return;
   const box=rm.closest("[data-file-drop]"),input=box?.querySelector(".file-drop-input");if(!input)return;
   e.preventDefault();e.stopPropagation();
-  setDropFiles(input,[...(input.files||[])].filter((_,i)=>i!==Number(rm.dataset.fileRemove)));
+  setDropFiles(input,[...(input.files||[])].filter((_,i)=>i!==Number(rm.dataset.fileRemove)));updateHubIdentityPreview(input);
 },true);
 document.addEventListener("dragover",e=>{
   const box=e.target.closest?.("[data-file-drop]");if(!box)return;
@@ -3661,7 +3690,7 @@ document.addEventListener("drop",e=>{
   if(input&&e.dataTransfer?.files?.length)setDropFiles(input,e.dataTransfer.files);
 });
 document.addEventListener("change",async e=>{
-  if(e.target.classList?.contains("file-drop-input")){renderFileDrop(e.target);return}
+  if(e.target.classList?.contains("file-drop-input")){renderFileDrop(e.target);updateHubIdentityPreview(e.target);return}
   if(e.target.id==="msgFile"&&e.target.files?.length){
     const file=e.target.files[0];
     try{toast("Uploading...");
@@ -3753,15 +3782,24 @@ document.addEventListener("submit",async e=>{
   });
   if(f.id==="communityForm")return run(async()=>{
     const payload={title:d.get("title"),category:d.get("category")||"",city:String(d.get("city")||"").trim(),description:d.get("description")||""};
+    const avatarFile=f.querySelector('input[name="hubAvatar"]')?.files?.[0];
+    const bannerFile=f.querySelector('input[name="hubBanner"]')?.files?.[0];
+    if(avatarFile)payload.avatarUrl=await uploadFile(avatarFile,"/pulse/uploads?purpose=avatar");
+    else if(d.get("removeHubAvatar"))payload.avatarUrl=null;
+    if(bannerFile)payload.bannerUrl=await uploadFile(bannerFile,"/pulse/uploads?purpose=avatar");
+    else if(d.get("removeHubBanner"))payload.bannerUrl=null;
     if(f.dataset.id){
-      await api(`/pulse/communities/${encodeURIComponent(f.dataset.id)}`,{method:"PATCH",body:JSON.stringify(payload)});
+      const updated=await api(`/pulse/communities/${encodeURIComponent(f.dataset.id)}`,{method:"PATCH",body:JSON.stringify(payload)});
+      const uc=updated?.community||updated;
+      if(uc&&uc.slug)state.communities=state.communities.map(x=>String(x.slug).toLowerCase()===String(uc.slug).toLowerCase()?{...x,...normCommunity({...x,...uc})}:x);
       toast("Hub updated");
     }else{
       payload.slug=String(d.get("slug")||"").trim().toLowerCase();payload.name="h/"+payload.slug;
       const created=await post("/pulse/communities",payload);
       const c=created?.community||created;
       if(c&&(c.slug||payload.slug))state.communities=[{id:c.id,slug:c.slug||payload.slug,name:c.name||payload.name,
-        title:c.title||payload.title,members:c.members??1,description:c.description||payload.description,category:c.category||payload.category||"",city:c.city||payload.city||""},...state.communities];
+        title:c.title||payload.title,members:c.members??1,description:c.description||payload.description,category:c.category||payload.category||"",city:c.city||payload.city||"",
+        avatar_url:c.avatar_url||payload.avatarUrl||null,banner_url:c.banner_url||payload.bannerUrl||null,creator_id:c.creator_id||myId()},...state.communities];
       state.joined=[...new Set([...state.joined,payload.slug])];
       state.hubRequested=state.hubRequested.filter(x=>x!==payload.slug);
       toast("Hub created");
