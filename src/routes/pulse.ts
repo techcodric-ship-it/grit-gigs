@@ -430,7 +430,7 @@ export function normalizeCoverUrl(v: unknown): string | null {
 export function isValidCoverUrl(v: unknown): boolean {
   return v == null || v === "" || isValidMediaUrl(v);
 }
-// Hub profile pic / banner (brand-lime-93): uploaded image url only,
+// Hub profile pic / banner (brand-lime-94): uploaded image url only,
 // never a video; null/"" clears the image back to the letter avatar.
 export function isValidHubImageUrl(v: unknown): boolean {
   return v == null || v === "" || (isValidMediaUrl(v) && !/\.(mp4|webm|mov)(\?|$)/i.test(String(v)));

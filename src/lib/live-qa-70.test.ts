@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-describe("brand-lime-93 business/earn deep audit", () => {
+describe("brand-lime-94 business/earn deep audit", () => {
   const js = read("public/pulse/pulse.js"), css = read("public/pulse/pulse.css"), api = read("src/routes/pulse.ts");
-  it("cache-busts 70", () => { expect(read("public/pulse.html")).toContain("brand-lime-93"); });
+  it("cache-busts 70", () => { expect(read("public/pulse.html")).toContain("brand-lime-94"); });
   it("submission reward + admin checklist", () => {
     expect(js).toContain("rs(s.reward??s.reward_inr)");
     expect(js).toContain("APPROVAL_CHECKS[missionType(r)]");
@@ -16,7 +16,7 @@ describe("brand-lime-93 business/earn deep audit", () => {
   });
   it("earn chips no stray All, sidebar single column", () => {
     expect(js).not.toContain("All categories");
-    expect(css).toContain("brand-lime-93 business/earn fixes");
+    expect(css).toContain("brand-lime-94 business/earn fixes");
     expect(css).toContain(".biz-sub{grid-template-columns:1fr!important}");
   });
   it("business profile + billing renew", () => {

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const js = readFileSync(join(ROOT, "public/pulse/pulse.js"), "utf8");
 
-describe("flicker / form-erase guard (brand-lime-93)", () => {
+describe("flicker / form-erase guard (brand-lime-94)", () => {
   it("defers background renders while typing, modal open, or form dirty", () => {
     expect(js).toContain("function userBusy()");
     expect(js).toContain('document.querySelector("#modalRoot .modal-back")');

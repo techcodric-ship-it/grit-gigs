@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-93: leaderboard avatars"));
+const layer = css.slice(css.indexOf("brand-lime-94: leaderboard avatars"));
 const leaderboardRow = js.slice(
   js.indexOf("function leaderboardRowHtml"),
   js.indexOf("function viewLeaderboard"),
@@ -14,9 +14,9 @@ const rightRail = js.slice(
   js.indexOf("function renderChrome"),
 );
 
-describe("brand-lime-93 leaderboard avatar circle", () => {
-  it("cache-busts brand-lime-93", () => {
-    expect(html).toContain("brand-lime-93");
+describe("brand-lime-94 leaderboard avatar circle", () => {
+  it("cache-busts brand-lime-94", () => {
+    expect(html).toContain("brand-lime-94");
     expect(html).not.toContain("brand-lime-82");
   });
 

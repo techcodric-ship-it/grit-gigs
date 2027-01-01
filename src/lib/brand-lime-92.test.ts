@@ -4,12 +4,12 @@ import { readFileSync } from "node:fs";
 const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const layer = css.slice(
-  css.indexOf("brand-lime-93: GritScore card lime/white professional"),
+  css.indexOf("brand-lime-94: GritScore card lime/white professional"),
 );
 
-describe("brand-lime-93 GritScore card lime/white, no black", () => {
-  it("cache-busts brand-lime-93", () => {
-    expect(html).toContain("brand-lime-93");
+describe("brand-lime-94 GritScore card lime/white, no black", () => {
+  it("cache-busts brand-lime-94", () => {
+    expect(html).toContain("brand-lime-94");
     expect(html).not.toContain("brand-lime-91");
     expect(layer.length).toBeGreaterThan(0);
   });
@@ -64,8 +64,8 @@ describe("brand-lime-93 GritScore card lime/white, no black", () => {
   });
 
   it("lime/white layer sits above the neutral layer", () => {
-    expect(css.indexOf("brand-lime-93: GritScore card")).toBeGreaterThan(
-      css.indexOf("brand-lime-93: Instagram / Reddit neutral"),
+    expect(css.indexOf("brand-lime-94: GritScore card")).toBeGreaterThan(
+      css.indexOf("brand-lime-94: Instagram / Reddit neutral"),
     );
   });
 });

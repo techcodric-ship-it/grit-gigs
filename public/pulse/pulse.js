@@ -3,7 +3,7 @@
    first and the UI updates only on success. Signed-out shows real public
    data from bootstrap/explore, or an honest empty state with a login CTA. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-/* Number inputs (brand-lime-93): mouse wheel over a focused amount field
+/* Number inputs (brand-lime-94): mouse wheel over a focused amount field
    must scroll the page, never silently change the typed amount. Blurring
    on wheel keeps the value exactly as entered; typing and the spinner
    arrows still work when the user deliberately uses them. */
@@ -34,7 +34,7 @@ function notifIcon(n){
   return `<span class="ntf-ico ntf-${k}" aria-hidden="true">${icon(ic)}</span>`;
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Public link normalize (brand-lime-93): example.in, www.example.com,
+/* Public link normalize (brand-lime-94): example.in, www.example.com,
    http://example.co.in — any TLD, stored/opened as https. Private/local
    hosts, IP literals, credentials and non-web schemes are rejected. */
 function normalizePublicLink(v){
@@ -57,7 +57,7 @@ function normalizePublicLink(v){
  if(!/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(labels[labels.length-1]))return null;
  u.hostname=host;return u.href;
 }
-/* Auto-link URLs in user text (brand-lime-93): http/https/www always,
+/* Auto-link URLs in user text (brand-lime-94): http/https/www always,
    bare domains only on a real TLD, href normalized to https, punctuation
    trimmed. Tech/file names (Next.js, Node.js, index.html, photo.jpg,
    main.py) are NOT links and must never turn lime. */
@@ -156,7 +156,7 @@ async function openAuthed(url){
   const blob=await r.blob();const obj=URL.createObjectURL(blob);
   window.open(obj,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(obj),60000);
 }
-/* Evidence lightbox (brand-lime-93): image/video/PDF preview inside the
+/* Evidence lightbox (brand-lime-94): image/video/PDF preview inside the
    platform popup, never a new tab. Private files fetched with auth header. */
 let evLightbox={urls:[],idx:0,objUrl:null,seq:0};
 function evKind(mime,url){
@@ -291,7 +291,7 @@ function avatar(name,url,cls=""){
   if(url)return `<span class="avatar ${gradFor(name)} ${cls}"><span class="avatar-initial" aria-hidden="true">${initial}</span><img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()"></span>`;
   return `<span class="avatar ${gradFor(name)} ${cls}">${initial}</span>`;
 }
-/* Own avatar (brand-lime-93): signed-in composers show the user's real
+/* Own avatar (brand-lime-94): signed-in composers show the user's real
    profile photo, or their own initial — never the PULSE "P". The brand
    mark only appears when signed out. */
 function myAvatar(cls=""){
@@ -389,7 +389,7 @@ function pulseLoader(label="Loading",cls=""){
   return `<div class="pulse-loader ${cls}" role="status" aria-live="polite" aria-label="${esc(text)}">
    <span class="pl-orbit" aria-hidden="true"><span class="pl-ring"></span>
    <svg class="pl-arrows" viewBox="0 0 100 100" fill="none"><path d="M78 30a34 34 0 0 0-56-6" stroke="#262626" stroke-width="7" stroke-linecap="round"/><path d="M22 70a34 34 0 0 0 56 6" stroke="#262626" stroke-width="7" stroke-linecap="round"/><path d="M84 18l-4 15-13-7z" fill="#262626"/><path d="M16 82l4-15 13 7z" fill="#262626"/></svg>
-   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-lime-93" alt=""></span>
+   <span class="pl-core"><img src="/pulse/logo-mark.png?v=brand-lime-94" alt=""></span>
    <span class="pl-dot"></span></span>
    <span class="pl-text">${esc(text)}<span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></span></div>`;
 }
@@ -417,7 +417,7 @@ function loadingKind(key){
   return "rows";
 }
 function statCard(ic,label,val,sub=""){const plain=s=>esc(String(s??"").replace(/<[^>]*>/g,""));return `<div class="stat"><div class="stat-top"><span class="stat-ico">${icon(ic)}</span><span class="stat-label" title="${plain(label)}">${label}</span></div><strong title="${plain(val)}">${val}</strong>${sub?`<small class="stat-sub" title="${plain(sub)}">${sub}</small>`:""}</div>`}
-function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-lime-93" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
+function needLogin(title){return `${head(title,"Sign in to continue","Your real PULSE data lives behind your Grit&Gigs account.")}<div class="card need-login"><img class="need-login-logo" src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE"><h3>Welcome to Grit&Gigs PULSE</h3><p>Log in or create a free account to earn from missions, message people and build your GritScore.</p><div class="need-login-actions"><button class="btn" data-auth="login">Log in</button><button class="btn soft" data-auth="signup">Create account</button>${googleBtn()}</div></div>`}
 function requireAuth(){if(signedIn())return true;authModal("login");return false}
 async function busy(btn,fn){if(btn){btn.disabled=true}try{return await fn()}finally{if(btn)btn.disabled=false}}
 /* Cached loader: fetch once per key until invalidated; errors shown honestly. */
@@ -591,7 +591,7 @@ function heroHtml(){
   <div class="hero-btns"><button class="btn" data-go="${x.go}">${x.cta} <span aria-hidden="true">&rarr;</span></button>
   <button class="btn hero-ghost" data-go="${x.ghostGo}">${x.ghost}</button>${i===0&&!signedIn()?googleBtn("hero-google"):""}</div></div>
   <div class="hero-art" aria-hidden="true"><span class="float-chip fc1">${icon(x.chips[0])}</span><span class="float-chip fc2">${icon(x.chips[1])}</span><span class="float-chip fc3">${icon(x.chips[2])}</span>
-  <img src="/pulse/logo-mark.png?v=brand-lime-93" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
+  <img src="/pulse/logo-mark.png?v=brand-lime-94" alt="" class="hero-mark" draggable="false"></div></article>`).join("");
  return `<section class="hero hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="PULSE highlights" tabindex="0">
   <div class="hero-viewport"><div class="hero-track">${slides}</div></div>
   <div class="hero-dots" role="tablist" aria-label="Choose slide">${HERO_SLIDES.map((x,i)=>`<button type="button" class="hero-dot${i===0?" on":""}" data-hero-dot="${i}" aria-label="Slide ${i+1}: ${x.eyebrow}" aria-current="${i===0}"><i></i></button>`).join("")}</div>
@@ -881,7 +881,7 @@ function communitySelect(selected=""){
   return customSelect("community",mine.map(c=>({value:c.slug,label:c.name,sub:membersLabel(c)})),sel,
    `<div class="cselect-empty">${icon("users")}<b>No joined hubs yet</b><span>Send a join request to a hub. You can post after the hub owner accepts.</span><button type="button" class="btn small" data-go="communities">Find hubs</button><button type="button" class="btn small" data-create-community>Create hub</button></div>`);
 }
-/* Dropdown portal + anchor (brand-lime-93): menus move to <body> so a
+/* Dropdown portal + anchor (brand-lime-94): menus move to <body> so a
    transformed ancestor (modal/card animation) cannot offset position:fixed
    to a wrong place. Anchor rect is re-read on scroll/resize/visualViewport. */
 let popUid=0;
@@ -1152,8 +1152,10 @@ async function loadMissions(){
   if(!state.missionsError)state.missionsLoaded=true;render({background:true});
 }
 function missionModal(id){
+  const mine=Object.keys(state.cache||{}).filter(k=>k.startsWith("myMissions:"))
+    .flatMap(k=>asList(state.cache[k]).map(x=>({...x,id:x.mission_id||x.id,business:x.business||x.business_name,desc:x.description||x.desc,my_status:x.status})));
   const pools=[state.missions,state.homePicks,asList(state.explore?.missions),asList(state.search?.missions),
-    asList(state.exploreSearch?.missions),state.liveMissions||[],
+    asList(state.exploreSearch?.missions),state.liveMissions||[],mine,
     asList(state.cache["saved:all"]?.missions),asList(state.cache["saved:missions"]?.missions)];
   const hits=pools.flat().filter(x=>x&&String(x.id)===String(id));
   if(!hits.length){toast("Mission not found. Refresh the list.");return}
@@ -1163,15 +1165,20 @@ function missionModal(id){
   if(merged.business!==undefined)m.business=merged.business;
   if(merged.desc!==undefined&&!m.desc)m.desc=merged.desc;
   const unavailable=missionUnavailable(m);
-  modal(`${m.cover?`<img class="mission-detail-cover" src="${esc(m.cover)}" alt="">`:""}<div class="modal-head"><div><div class="eyebrow">Paid mission</div><h2>${esc(m.title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
-  <p style="color:var(--muted)">${esc(m.business)} · ${esc(m.place)} · ${esc(m.time)}${m.slots?" · "+esc(m.slots):""}</p>
-  <div class="reward" style="font-size:34px">${rs(m.reward)}</div><p>${linkify(m.desc)}</p>
+  const facts=[[ "briefcase","Business",m.business],["pin","Location",m.place||"Online"],["clock","Deadline",m.time],["users","Slots",m.slots||"Open"]].filter(f=>f[2]);
+  modal(`<div class="md-hero">${m.cover?`<img class="mission-detail-cover" src="${esc(m.cover)}" alt="">`:`<span class="md-hero-ico">${icon(CAMPAIGN_TYPE_META[missionType(m)].icon)}</span>`}
+  <div class="md-hero-main"><div class="md-hero-top">${typeBadge(m)}<span class="md-reward">${rs(m.reward)}<small> reward</small></span></div>
+  <h2>${esc(m.title)}</h2>${m.business?`<p class="md-biz">${esc(m.business)}</p>`:""}</div>
+  <button class="iconbtn md-close" data-close aria-label="Close">${icon("x")}</button></div>
+  <div class="md-facts">${facts.map(f=>`<span class="md-fact"><span class="md-fact-ico">${icon(f[0])}</span><span><small>${f[1]}</small><strong>${esc(f[2])}</strong></span></span>`).join("")}</div>
+  ${m.desc?`<div class="md-section"><h3>About this mission</h3><p>${linkify(m.desc)}</p></div>`:""}
   ${typeBriefHtml(m)}
-  <p class="meta">Fake evidence lowers GritScore and blocks payout.</p>
+  <div class="md-steps"><span><i>1</i><strong>Accept</strong><small>Reserve your slot</small></span><span><i>2</i><strong>Submit proof</strong><small>Photo, link or answers</small></span><span><i>3</i><strong>Get paid</strong><small>Wallet after approval</small></span></div>
+  <p class="meta md-note">${icon("shield")} Fake evidence lowers GritScore and blocks payout.</p>
   ${unavailable?`<p class="meta mission-unavailable-note">${icon("lock")} ${esc(unavailable)}. You cannot accept this mission.</p>`:""}
-  ${signedIn()?`<button class="btn" data-accept="${m.id}" ${unavailable?"disabled aria-disabled=\"true\"":""}>${unavailable?esc(unavailable):"Accept mission"}</button> ${saveBtn("mission",m.id,isMissionSaved(m),"Save mission")} <button class="btn ghost" data-report="mission:${m.id}">Report mission</button>`
-    :unavailable?`<button class="btn" disabled aria-disabled="true">${esc(unavailable)}</button>`
-    :`<button class="btn" data-auth="login">Log in to accept</button>`}`);
+  <div class="md-actions">${signedIn()?`<button class="btn md-accept" data-accept="${m.id}" ${unavailable?"disabled aria-disabled=\"true\"":""}>${unavailable?esc(unavailable):"Accept mission"}</button> ${saveBtn("mission",m.id,isMissionSaved(m),"Save mission")} <button class="btn ghost" data-report="mission:${m.id}">Report</button>`
+    :unavailable?`<button class="btn md-accept" disabled aria-disabled="true">${esc(unavailable)}</button>`
+    :`<button class="btn md-accept" data-auth="login">Log in to accept</button>`}</div>`,"modal-mission-detail");
 }
 function findMyMission(id){
   for(const k of Object.keys(state.cache||{})){
@@ -1219,12 +1226,16 @@ function evidenceModal(id){
      <div class="field"><label>What did you find? <em>*</em></label><textarea name="summary" required rows="3" placeholder="What did you check and what was the result?"></textarea></div>`
      +fileField("Screenshot","Add a screenshot, or give the result link above.",false);
   }
-  modal(`<div class="modal-head"><div><div class="eyebrow">${esc(CAMPAIGN_TYPE_META[t].short)} mission</div><h2>Submit proof</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
+  modal(`<div class="ev-head"><span class="ev-head-ico">${icon(CAMPAIGN_TYPE_META[t].icon)}</span>
+  <div class="ev-head-main"><div class="eyebrow">${esc(CAMPAIGN_TYPE_META[t].short)} mission · Submit for review</div><h2>${esc(m.title||"Submit proof")}</h2>
+  <p>${[m.business_name||m.business,m.reward?rs(m.reward)+" reward":"",m.deadline?"Deadline "+fmtDate(m.deadline):""].filter(Boolean).map(x=>esc(x)).join(" · ")}</p></div>
+  <button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>
+  <div class="ev-steps" aria-hidden="true"><span class="on"><i>1</i>Add proof</span><span><i>2</i>Confirm genuine</span><span><i>3</i>Business reviews</span></div>
   ${typeBriefHtml(m)}
   <form class="form ev-form" id="evidenceForm" novalidate data-id="${id}" data-type="${esc(t)}" data-qcount="${(c.questions||[]).filter(q=>typeof q==="string").length}" data-sqcount="${surveyQs.length}" data-fqcount="${t==="Field (On-site)"?(c.questions||[]).length:0}">
    ${fields}
    <label class="check-row"><input type="checkbox" name="genuine" required aria-label="This evidence is genuine and collected by me"><span class="check-box" aria-hidden="true">${icon("check")}</span><span class="check-tx"><strong>This evidence is genuine</strong><span>Collected by me, honestly and without edits.</span></span></label>
-   <button type="submit" class="btn ev-submit">Submit for review</button></form>`);
+   <div class="ev-actions"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn ev-submit">${icon("check")} Submit for review</button></div></form>`,"modal-evidence-submit");
 }
 function evidenceLinks(ev){
   if(!ev)return"";
@@ -1354,20 +1365,23 @@ function viewMyMissions(){
   const gate=cacheView(key,"Loading your missions.");if(gate)return head("My missions","","")+tabs+gate;
   const rows=asList(state.cache[key]);
   const sum=state.cache.myMissionsSummary;
-  return `${head("My missions","Accepted, submitted and approved","Track every mission and its review status.")}
-  ${sum?`<div class="stats-grid home-stats" style="margin-bottom:16px">
+  return `<div class="my-missions-page">${head("My missions","Accepted, submitted and approved","Track every mission and its review status.")}
+  ${sum?`<div class="stats-grid home-stats my-missions-stats" style="margin-bottom:16px">
     ${statCard("zap","In progress",num(sum.in_progress),"Accepted missions")}${statCard("clock","Under review",num(sum.under_review),rs(sum.pending_inr)+" pending")}${statCard("check","Approved",num(sum.approved),(totalEarnedValue()===null?"—":rs(totalEarnedValue()))+" earned")}${statCard("briefcase","Total missions",num(sum.total),num(sum.rejected)+" rejected")}</div>`:""}
   ${tabs}
-  <div class="list my-missions-list">${rows.length?rows.map(m=>{const pct=m.status==="APPROVED"||m.status==="REJECTED"?100:m.status==="IN_REVIEW"?66:33;const meta=[m.business_name||m.business,rs(m.reward),m.location].filter(Boolean);return `<article class="row-card my-mission-card"><div class="grow my-mission-body">
-    <div class="my-mission-head"><h3>${esc(m.title)}</h3><span class="status-pill st-${esc(String(m.status||"").toLowerCase())}">${esc(String(m.status||"").replace(/_/g," "))}</span></div>
-    <div class="my-mission-meta">${typeBadge(m)}<span>${meta.map(x=>esc(x)).join(" · ")}</span></div>${m.status==="ACCEPTED"?typeBriefHtml(m):""}
+  <div class="list my-missions-list">${rows.length?rows.map(m=>{const st=String(m.status||"").toUpperCase();const pct=st==="APPROVED"||st==="REJECTED"?100:st==="IN_REVIEW"?66:33;const step=st==="APPROVED"?3:st==="IN_REVIEW"?2:1;const meta=[m.business_name||m.business,m.location].filter(Boolean);const cover=m.cover_url||m.cover;return `<article class="row-card my-mission-card st-card-${esc(st.toLowerCase())}">
+    <span class="my-mission-thumb">${cover?`<img src="${esc(cover)}" alt="" loading="lazy">`:icon(CAMPAIGN_TYPE_META[missionType(m)].icon)}</span>
+    <div class="grow my-mission-body">
+    <div class="my-mission-head"><h3>${esc(m.title)}</h3><span class="status-pill st-${esc(st.toLowerCase())}">${esc(st.replace(/_/g," "))}</span></div>
+    <div class="my-mission-meta">${typeBadge(m)}<span class="my-mission-reward">${rs(m.reward)}</span>${meta.length?`<span>${meta.map(x=>esc(x)).join(" · ")}</span>`:""}${m.deadline?`<span class="my-mission-deadline">${icon("clock")} ${fmtDate(m.deadline)}</span>`:""}</div>${st==="ACCEPTED"?typeBriefHtml(m):""}
     ${m.review_note?`<p class="meta my-mission-note">${esc(m.review_note)}</p>`:""}
+    <div class="my-mission-timeline" aria-label="Progress ${pct}%">${["Accepted","In review",st==="REJECTED"?"Rejected":st==="CANCELLED"?"Cancelled":"Approved"].map((label,i)=>`<span class="${i<step?"done":i===step-1?"now":""}${(st==="REJECTED"||st==="CANCELLED")&&i===2?" bad":""}"><i>${i<step?icon("check"):""}</i><small>${label}</small></span>`).join("")}</div>
     <div class="my-mission-progress-row"><div class="mission-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>
     ${m.evidence?`<div class="my-mission-evidence">${evidenceLinks(m.evidence)}</div>`:""}
-    <div class="row-actions my-mission-actions">${m.status==="ACCEPTED"||m.status==="REJECTED"?`<button class="btn small" data-submit-mission="${m.mission_id||m.id}" ${m.deadline&&new Date(m.deadline)<new Date()?"disabled":""}>${m.status==="REJECTED"?"Resubmit evidence":"Submit evidence"}</button>`:""}${m.deadline?`<span class="meta">Deadline ${fmtDate(m.deadline)}</span>`:""}
-    ${(m.submission_id||m.id)&&["IN_REVIEW","REJECTED","APPROVED"].includes(m.status)?`<button class="btn ghost small" data-dispute="${m.submission_id||m.id}">Raise dispute</button>`:""}</div>
+    <div class="row-actions my-mission-actions"><button class="btn soft small" data-mission="${m.mission_id||m.id}">View details</button>${st==="ACCEPTED"||st==="REJECTED"?`<button class="btn small my-mission-submit" data-submit-mission="${m.mission_id||m.id}" ${m.deadline&&new Date(m.deadline)<new Date()?"disabled":""}>${st==="REJECTED"?"Resubmit evidence":"Submit evidence"}</button>`:""}
+    ${(m.submission_id||m.id)&&["IN_REVIEW","REJECTED","APPROVED"].includes(st)?`<button class="btn ghost small" data-dispute="${m.submission_id||m.id}">Raise dispute</button>`:""}</div>
     </div></article>`}).join("")
-    :emptyState(statusParam!=="all"?"Nothing in this tab yet":"No missions yet",statusParam!=="all"?"Missions with this status will appear here.":"Accept a paid mission and it will be tracked here.",`<button class="btn" data-go="earn">Browse paid missions</button>`)}</div>`;
+    :emptyState(statusParam!=="all"?"Nothing in this tab yet":"No missions yet",statusParam!=="all"?"Missions with this status will appear here.":"Accept a paid mission and it will be tracked here.",`<button class="btn" data-go="earn">Browse paid missions</button>`)}</div></div>`;
 }
 function leaderboardScoreHtml(x){
   const score=Number((x.gritScore??x.grit_score)||0);
@@ -1450,7 +1464,7 @@ function profileHeader(u,stats,actions,opts={}){
     ?`<button type="button" class="profile-stat" ${attrs}><strong>${val}</strong><span>${label}</span></button>`
     :`<div class="profile-stat"><strong>${val}</strong><span>${label}</span></div>`;
   return `<section class="profile-shell">
-  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-lime-93" alt="" class="cover-mark"></div>
+  <div class="profile-cover" aria-hidden="true"><span class="cover-pattern"></span><span class="cover-chip">Grit&amp;Gigs PULSE</span><img src="/pulse/logo-mark.png?v=brand-lime-94" alt="" class="cover-mark"></div>
   <div class="profile-head">
     <div class="profile-avatar-wrap"><span class="ring profile-ring">${avatar(name,u.avatar_url||u.profile_photo||u.avatar,"lg")}</span></div>
     <div class="profile-id">
@@ -2220,7 +2234,7 @@ function clearTeamInvite(){teamInviteToken=null;try{sessionStorage.removeItem("p
 async function openTeamInvite(token){
   teamInviteToken=token;
   try{sessionStorage.setItem("pulse_team_invite",token)}catch(e){}
-  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-93" alt="Grit&Gigs PULSE">
+  modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE">
     <div class="eyebrow">Team invitation</div><h2>Opening your invite</h2></div>${pulseLoader("Checking invite")}`,"modal-invite");
   try{
     const d=await api("/pulse/business/team/invite/"+encodeURIComponent(token));
@@ -2239,7 +2253,7 @@ async function openTeamInvite(token){
     else actions=`<div class="invite-actions"><button class="btn" data-team-invite-respond="accept">${icon("check")} Accept and join</button>
       <button class="btn ghost" data-team-invite-respond="decline">Decline</button></div>
       <p class="invite-note">Nothing changes until you accept.</p>`;
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-93" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div>
       <h2>Join ${esc(i.brandName||"this business")}</h2>
       <p>${esc(i.inviterName||"A business owner")} invited <strong>${esc(i.email||"you")}</strong> to work together on PULSE.</p></div>
@@ -2249,7 +2263,7 @@ async function openTeamInvite(token){
      <div class="invite-meta"><span>${icon("clock")} Expires ${fmtDate(i.expiresAt)}</span><span>${icon("shield")} Secure one-time link</span></div>
      ${actions}`,"modal-invite");
   }catch(err){
-    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-93" alt="Grit&Gigs PULSE">
+    modal(`<div class="invite-hero"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE">
       <div class="eyebrow">Team invitation</div><h2>Invite unavailable</h2>
       <p>${esc(err.message||"This invite link is invalid.")}</p></div>
      <button class="btn invite-main" data-close>Continue to PULSE</button>`,"modal-invite");
@@ -2502,7 +2516,7 @@ function modal(html,cls=""){$("#toast")?.classList.remove("show");$("#modalRoot"
 function closeModal(){$("#modalRoot").innerHTML="";setTimeout(flushPendingRender,50);if(evLightbox.objUrl){URL.revokeObjectURL(evLightbox.objUrl);evLightbox.objUrl=null}evLightbox.seq++}
 function modalHead(eyebrow,title){return `<div class="modal-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2></div><button class="iconbtn" data-close aria-label="Close">${icon("x")}</button></div>`}
 function authModal(mode,prefillEmail=""){
-  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-93" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
+  modal(`<div class="auth-brand"><img src="/pulse/logo.png?v=brand-lime-94" alt="Grit&Gigs PULSE"></div>${modalHead("Grit&Gigs PULSE",mode==="signup"?"Create account":"Welcome back")}${googleBtn("auth-google")}<div class="g-or"><span>or</span></div>
   ${mode==="signup"?`<form class="form" id="signupForm">
     <div class="field"><label>First name</label><input name="firstName" required></div>
     <div class="field"><label>Last name</label><input name="lastName" required></div>
@@ -2562,7 +2576,7 @@ function communityModal(existing=null){
    <div class="field"><label>Description</label><textarea name="description" rows="3" placeholder="What is this hub for?">${esc(c.description||"")}</textarea></div>
    <button class="btn">${existing?"Save changes":"Create hub"}</button></form>`);
 }
-/* Live hub identity preview (brand-lime-93): picking a pic/banner updates
+/* Live hub identity preview (brand-lime-94): picking a pic/banner updates
    the preview header at once; removing the file restores the saved image. */
 function updateHubIdentityPreview(input){
   const form=input.closest("#communityForm");if(!form)return;
@@ -2673,7 +2687,7 @@ function viewCreateCampaign(){
     <p class="meta camp-note">Budget = reward x contributors. A draft stays unpaid and unpublished until you pay from Business.</p>
    </section>
    <aside class="camp-rail">
-    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-lime-93" alt="" class="camp-mark"></section>
+    <section class="camp-hero"><div><h2>Create a Research Campaign</h2><p>Connecting Businesses. Empowering People. Get verified, real-world data from our trusted hub.</p></div><img src="/pulse/logo-mark.png?v=brand-lime-94" alt="" class="camp-mark"></section>
     <section class="card budget-card"><h3><span class="budget-ico">${icon("chart")}</span>Budget Preview</h3>
      <div class="budget-row"><span>Reward per contributor</span><strong id="bpReward">—</strong></div>
      <div class="budget-row"><span>No. of contributors</span><strong id="bpSlots">—</strong></div>
@@ -2825,7 +2839,7 @@ const views={home:viewHome,explore:viewExplore,communities:viewCommunities,ask:v
  notifications:viewNotifications,settings:viewSettings,admin:viewAdmin,search:viewSearch};
 function badgeHtml(n){const c=Number(n)||0;return c>0?`<span class="badge nav-badge" aria-label="${c} unread">${c>99?"99+":num(c)}</span>`:""}
 
-/* Flicker/form-erase guard (brand-lime-93): background loads/polls must
+/* Flicker/form-erase guard (brand-lime-94): background loads/polls must
    never full-rerender while the user is typing, a modal is open, or a form
    has unsaved text. Drafts autosave to localStorage and restore on reopen;
    explicit renders snapshot + restore field values, focus and scroll. */
