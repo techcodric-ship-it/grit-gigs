@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
-describe("brand-lime-100 mission detail button + platform scale", () => {
-  it("cache-busts brand-lime-100", () => {
-    expect(html).toContain("brand-lime-100");
+describe("brand-lime-101 mission detail button + platform scale", () => {
+  it("cache-busts brand-lime-101", () => {
+    expect(html).toContain("brand-lime-101");
     expect(html).not.toContain("brand-lime-99");
   });
   it("mission detail modal scrolls with sticky Accept footer", () => {
@@ -14,8 +14,8 @@ describe("brand-lime-100 mission detail button + platform scale", () => {
   });
   it("platform scale is calmer, inputs stay 16px on mobile", () => {
     expect(css).toContain("text-size-adjust:100%");
-    expect(css).toMatch(/html body\{font-size:14px!important/);
-    expect(css).toMatch(/\.shell\{max-width:1120px!important;grid-template-columns:minmax\(0,1fr\) 300px!important/);
+    expect(css).toMatch(/html body\{font-size:13\.5px!important/);
+    expect(css).toMatch(/\.shell\{max-width:1140px!important;grid-template-columns:minmax\(0,1fr\) 272px!important/);
     expect(css).toContain("input,select,textarea{font-size:16px!important}");
   });
 });

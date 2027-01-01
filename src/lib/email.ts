@@ -106,7 +106,7 @@ export function layout(content: string): string {
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;background-color:#FFFFFF;border:1.5px solid #111111;border-radius:999px;box-shadow:0 10px 26px rgba(17,17,17,0.08);">
                 <tr>
                   <td style="padding:10px 22px;vertical-align:middle;">
-                    <img src="${APP_URL}/pulse/logo-black.png?v=brand-lime-100" width="190" alt="Grit&amp;Gigs PULSE" style="display:block;width:190px;max-width:70vw;height:auto;border:0;margin:0 auto;"/>
+                    <img src="${APP_URL}/pulse/logo-black.png?v=brand-lime-101" width="190" alt="Grit&amp;Gigs PULSE" style="display:block;width:190px;max-width:70vw;height:auto;border:0;margin:0 auto;"/>
                     <div style="margin-top:4px;text-align:center;font-size:15px;line-height:1;">${BRAND_LOCKUP}</div>
                   </td>
                 </tr>
@@ -231,7 +231,7 @@ export function pulseTeamInviteEmailHtml(opts: {
   const expires = new Date(opts.expiresAt).toLocaleDateString("en-IN", {
     day: "numeric", month: "long", year: "numeric",
   });
-  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo-black.png?v=brand-lime-100`;
+  const logoUrl = `${APP_URL.replace(/\/+$/, "")}/pulse/logo-black.png?v=brand-lime-101`;
   const font = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">

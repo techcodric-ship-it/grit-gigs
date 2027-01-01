@@ -5,9 +5,9 @@ const html = readFileSync("public/pulse.html", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 
-describe("brand-lime-100 My Missions + popups redesign", () => {
-  it("cache-busts brand-lime-100", () => {
-    expect(html).toContain("brand-lime-100");
+describe("brand-lime-101 My Missions + popups redesign", () => {
+  it("cache-busts brand-lime-101", () => {
+    expect(html).toContain("brand-lime-101");
     expect(html).not.toContain("brand-lime-93");
   });
 

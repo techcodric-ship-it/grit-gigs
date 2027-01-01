@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 const html = readFileSync("public/pulse.html", "utf8");
 const admin = readFileSync("public/admin.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
-const layer = css.slice(css.indexOf("brand-lime-100: Instagram / Reddit neutral"));
+const layer = css.slice(css.indexOf("brand-lime-101: Instagram / Reddit neutral"));
 
-describe("brand-lime-100 Instagram/Reddit neutral, no heavy black", () => {
-  it("cache-busts brand-lime-100", () => {
-    expect(html).toContain("brand-lime-100");
+describe("brand-lime-101 Instagram/Reddit neutral, no heavy black", () => {
+  it("cache-busts brand-lime-101", () => {
+    expect(html).toContain("brand-lime-101");
     expect(html).not.toContain("brand-lime-90");
     expect(layer.length).toBeGreaterThan(0);
   });
@@ -54,7 +54,7 @@ describe("brand-lime-100 Instagram/Reddit neutral, no heavy black", () => {
   });
 
   it("hub preview and banner frame are soft, never dark", () => {
-    expect(layer).toContain("brand-lime-100 hub preview / banner frame: soft, never dark");
+    expect(layer).toContain("brand-lime-101 hub preview / banner frame: soft, never dark");
     expect(layer).toContain("html body #app .comm-banner{");
     expect(layer).toContain("html body #app .comm-banner h2{color:#262626!important}");
     expect(layer).toContain("html body #app .hub-identity-preview{");
@@ -63,7 +63,7 @@ describe("brand-lime-100 Instagram/Reddit neutral, no heavy black", () => {
   });
 
   it("admin login and wallet cards lose the black gradient", () => {
-    expect(admin).toContain("brand-lime-100: Instagram/Reddit neutral admin");
+    expect(admin).toContain("brand-lime-101: Instagram/Reddit neutral admin");
     expect(admin).toContain("#loginScreen{background:linear-gradient(135deg,#FAFAFA");
     expect(admin).toContain(".wallet-card-mini{background:linear-gradient(135deg,#BFFF00,#F7FFE0)");
   });
