@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-/** Strict GritScore (brand-lime-99): verified approved missions are the
+/** Strict GritScore (brand-lime-100): verified approved missions are the
  *  score. Posts/comments/likes/votes earn nothing on their own and only a
  *  tiny capped community bonus after real approvals, so social farming
  *  cannot buy trust. Diminishing mission returns, distinct-business
@@ -121,7 +121,7 @@ export function deriveSlots(reward: unknown, slots: unknown, budget: unknown): n
   return slots == null || slots === "" ? 1 : null;
 }
 
-/** PULSE Campaign Service Fee (brand-lime-99): tiered by the TOTAL
+/** PULSE Campaign Service Fee (brand-lime-100): tiered by the TOTAL
  *  contributor reward budget (reward x slots) and the campaign owner's
  *  plan (Free / Business Pro only). The fee is charged ON TOP of the
  *  rewards, to the campaign owner; contributors always receive the full

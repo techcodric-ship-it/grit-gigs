@@ -5,14 +5,14 @@ const html = readFileSync("public/pulse.html", "utf8");
 const css = readFileSync("public/pulse/pulse.css", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 
-describe("brand-lime-99 field submit footer + approve unlock sync", () => {
-  it("cache-busts brand-lime-99", () => {
-    expect(html).toContain("brand-lime-99");
+describe("brand-lime-100 field submit footer + approve unlock sync", () => {
+  it("cache-busts brand-lime-100", () => {
+    expect(html).toContain("brand-lime-100");
     expect(html).not.toContain("brand-lime-97");
   });
 
   it("evidence submit modal scrolls and keeps Submit visible after photo upload", () => {
-    expect(css).toContain("brand-lime-99: field submit footer always visible");
+    expect(css).toContain("brand-lime-100: field submit footer always visible");
     expect(css).toMatch(
       /\.modal-evidence-submit\{overflow-y:auto!important;overflow-x:hidden!important;max-height:calc\(100dvh - 36px\)!important/,
     );
@@ -31,7 +31,7 @@ describe("brand-lime-99 field submit footer + approve unlock sync", () => {
   });
 
   it("budget amounts still never wrap (₹3.5 stays one line)", () => {
-    expect(css).toContain("brand-lime-99: Budget Preview amounts never wrap");
+    expect(css).toContain("brand-lime-100: Budget Preview amounts never wrap");
     expect(css).toMatch(/\.budget-row>strong,html body \.budget-total>strong\{white-space:nowrap;flex:0 0 auto/);
   });
 });
