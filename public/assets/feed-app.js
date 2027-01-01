@@ -1,7 +1,7 @@
 /* Grit&Gigs — shared Instagram-style app */
 (function () {
   var API = '/api';
-/* Number inputs (brand-lime-90): mouse wheel over a focused amount field
+/* Number inputs (brand-lime-91): mouse wheel over a focused amount field
    must scroll the page, never silently change the typed amount. Blurring
    on wheel keeps the value exactly as entered; typing and the spinner
    arrows still work when the user deliberately uses them. */
@@ -648,7 +648,7 @@ document.addEventListener("wheel",e=>{const t=e.target;if(t instanceof HTMLInput
 
   // ── avatar / handles ──
   function avatarFor(u) {
-    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-lime-90';
+    if (u && u.firstName === 'Grit&Gigs' && u.lastName === 'Admin') return '/pulse/logo-mark.png?v=brand-lime-91';
     if (u && u.profilePhoto) return u.profilePhoto;
     var seed = (u && (u.email || u.firstName)) || 'grit';
     return 'https://api.dicebear.com/9.x/initials/svg?seed=' + encodeURIComponent(seed) + '&backgroundColor=f0eaff&textColor=6c3fe8&bold=true';
