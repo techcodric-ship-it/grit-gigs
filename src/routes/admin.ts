@@ -43,6 +43,7 @@ import { creditReferrerReward, reverseReferrerReward } from "../lib/referrals";
 import { cleanNotificationText } from "../lib/notification-text";
 import { withSignedFile } from "../lib/sensitive-files";
 import { parseAdminEmailSegment, capAdminEmailRecipients, NEWEST_3_LIMIT } from "../lib/admin-email-segment";
+import { AdminDeleteUserError, assertNotProtectedAccount, assertUserId, deleteUserAccount } from "../lib/admin-delete-user";
 
 const uploadsDir = path.join(PROJECT_ROOT, "uploads", "messages");
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
@@ -268,74 +269,65 @@ router.put("/admin/users/:id/phone", async (req: Request, res: Response) => {
   res.json({ success: true, message: "Phone number updated" });
 });
 
-// ── Ban / Unban user ──
+// ── Ban / Unban / Delete user ──
+// brand-lime-112: the old delete cleaned a partial table list outside a
+// transaction and died on foreign keys (conversations -> orders/matches,
+// reviews without own orders, other buyers' orders on the user's
+// services), surfacing only "Something went wrong. Please try again."
+// in admin. Now: protected founder/admin account, validated id, and a
+// single transaction clearing the non-cascading tables in order.
+async function loadActionTarget(id: string) {
+  assertUserId(id);
+  const [user] = await db
+    .select({ id: usersTable.id, email: usersTable.email, role: usersTable.role })
+    .from(usersTable)
+    .where(eq(usersTable.id, id))
+    .limit(1);
+  if (!user) throw new AdminDeleteUserError(404, "User not found");
+  return user;
+}
+
 router.put("/admin/users/:id/ban", async (req: Request, res: Response) => {
-  await db.update(usersTable).set({ isActive: false, updatedAt: new Date() }).where(eq(usersTable.id, req.params.id as string));
-  res.json({ success: true, message: "User banned" });
+  try {
+    const user = await loadActionTarget(req.params.id as string);
+    assertNotProtectedAccount(user);
+    await db.update(usersTable).set({ isActive: false, updatedAt: new Date() }).where(eq(usersTable.id, user.id));
+    res.json({ success: true, message: "User banned" });
+  } catch (e) {
+    if (e instanceof AdminDeleteUserError) return res.status(e.status).json({ success: false, message: e.message });
+    throw e;
+  }
 });
 router.put("/admin/users/:id/unban", async (req: Request, res: Response) => {
-  await db.update(usersTable).set({ isActive: true, updatedAt: new Date() }).where(eq(usersTable.id, req.params.id as string));
-  res.json({ success: true, message: "User unbanned" });
+  try {
+    const user = await loadActionTarget(req.params.id as string);
+    await db.update(usersTable).set({ isActive: true, updatedAt: new Date() }).where(eq(usersTable.id, user.id));
+    res.json({ success: true, message: "User unbanned" });
+  } catch (e) {
+    if (e instanceof AdminDeleteUserError) return res.status(e.status).json({ success: false, message: e.message });
+    throw e;
+  }
 });
 
-// ── Delete user ──
 router.delete("/admin/users/:id", async (req: Request, res: Response) => {
-  const userId = req.params.id as string;
-  const [user] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
-  if (!user) return res.status(404).json({ success: false, message: "User not found" });
-
-  // Get user's orders, conversations, barter matches, projects
-  const [userOrders, userConvs, userProjects] = await Promise.all([
-    db.select({ id: ordersTable.id }).from(ordersTable).where(or(eq(ordersTable.buyerId, userId), eq(ordersTable.sellerId, userId))),
-    db.select({ id: conversationsTable.id }).from(conversationsTable).where(or(eq(conversationsTable.user1Id, userId), eq(conversationsTable.user2Id, userId))),
-    db.select({ id: projectsTable.id }).from(projectsTable).where(eq(projectsTable.userId, userId)),
-  ]);
-  const orderIds = userOrders.map(o => o.id);
-  const convIds = userConvs.map(c => c.id);
-  const projectIds = userProjects.map(p => p.id);
-  const [userBarterMatches] = await Promise.all([
-    db.select({ id: barterMatchesTable.id }).from(barterMatchesTable).where(or(eq(barterMatchesTable.user1Id, userId), eq(barterMatchesTable.user2Id, userId))),
-  ]);
-  const barterMatchIds = userBarterMatches.map(b => b.id);
-
-  // Clean up FK constraints in reverse dependency order
-  if (convIds.length) {
-    await db.delete(messagesTable).where(inArray(messagesTable.conversationId, convIds));
-    await db.delete(conversationsTable).where(inArray(conversationsTable.id, convIds));
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await deleteUserAccount(
+      (text, params) => client.query(text, params as never[]),
+      req.params.id as string,
+    );
+    await client.query("COMMIT");
+    res.json({ success: true, message: "User deleted" });
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    if (e instanceof AdminDeleteUserError) {
+      return res.status(e.status).json({ success: false, message: e.message });
+    }
+    throw e;
+  } finally {
+    client.release();
   }
-  if (orderIds.length) {
-    await db.delete(orderDeliveriesTable).where(inArray(orderDeliveriesTable.orderId, orderIds));
-    await db.delete(reviewsTable).where(or(inArray(reviewsTable.orderId, orderIds), eq(reviewsTable.reviewerId, userId), eq(reviewsTable.revieweeId, userId)));
-    await db.delete(ordersTable).where(inArray(ordersTable.id, orderIds));
-  }
-  if (projectIds.length) {
-    await db.delete(projectBidsTable).where(inArray(projectBidsTable.projectId, projectIds));
-    await db.delete(projectMilestonesTable).where(inArray(projectMilestonesTable.projectId, projectIds));
-    await db.delete(projectsTable).where(inArray(projectsTable.id, projectIds));
-  }
-  if (barterMatchIds.length) {
-    await db.delete(barterDeliveriesTable).where(inArray(barterDeliveriesTable.matchId, barterMatchIds));
-    await db.delete(barterMatchesTable).where(inArray(barterMatchesTable.id, barterMatchIds));
-  }
-  await db.delete(projectBidsTable).where(eq(projectBidsTable.userId, userId));
-  await db.delete(freelanceWalletsTable).where(eq(freelanceWalletsTable.userId, userId));
-  await db.delete(withdrawalRequestsTable).where(eq(withdrawalRequestsTable.userId, userId));
-  await db.delete(kycDocumentsTable).where(eq(kycDocumentsTable.userId, userId));
-  await db.delete(notificationsTable).where(eq(notificationsTable.userId, userId));
-  await db.delete(userSubscriptionsTable).where(eq(userSubscriptionsTable.userId, userId));
-  await db.delete(refreshTokensTable).where(eq(refreshTokensTable.userId, userId));
-  await db.delete(passwordResetsTable).where(eq(passwordResetsTable.userId, userId));
-  await db.delete(transactionsTable).where(eq(transactionsTable.userId, userId));
-  await db.delete(clientReviewsTable).where(or(eq(clientReviewsTable.reviewerId, userId), eq(clientReviewsTable.revieweeId, userId)));
-  await db.delete(barterDeliveriesTable).where(eq(barterDeliveriesTable.userId, userId));
-  await db.delete(savedItemsTable).where(eq(savedItemsTable.userId, userId));
-  await db.delete(reportsTable).where(or(eq(reportsTable.reportedById, userId), and(eq(reportsTable.targetType, 'USER'), eq(reportsTable.targetId, userId))));
-  await db.delete(invitesTable).where(or(eq(invitesTable.fromUserId, userId), eq(invitesTable.toUserId, userId)));
-  await db.delete(projectMilestonesTable).where(inArray(projectMilestonesTable.projectId, projectIds));
-  await db.delete(servicesTable).where(eq(servicesTable.sellerId, userId));
-
-  await db.delete(usersTable).where(eq(usersTable.id, userId));
-  res.json({ success: true, message: "User deleted" });
 });
 
 // ── User's services ──

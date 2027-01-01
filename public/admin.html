@@ -1269,12 +1269,14 @@ function renderActionsTab(el, u) {
   const name = u.firstName + ' ' + u.lastName;
   el.innerHTML = `
     <div style="margin-bottom:14px;"><h3 style="font-size:.95rem;">Account Control</h3><p style="font-size:.78rem;color:var(--muted);margin-top:3px;">Manage this user's account access and data.</p></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    ${(u.email||'').toLowerCase()==='amuthavananfl@gmail.com'||u.role==='ADMIN'
+      ? `<p style="font-size:.82rem;color:var(--muted);">Founder/admin account — ban and delete are disabled for this account.</p>`
+      : `<div style="display:flex;flex-wrap:wrap;gap:8px;">
       ${u.isActive===false
         ? `<button class="btn bp btn-sm" data-act="unban"> Unban User</button>`
         : `<button class="btn bs btn-sm" data-act="ban">Ban User</button>`}
       <button class="btn bs btn-sm" data-act="delete" style="color:var(--err);border-color:var(--err);">Delete Account</button>
-    </div>
+    </div>`}
     <div class="info-grid" style="margin-top:14px;">
       <div class="ig"><div class="igl">Account Status</div><div class="igv">${u.isActive===false?'<span class="pill pbanned">Banned</span>':'<span class="pill pd">Active</span>'}</div></div>
       <div class="ig"><div class="igl">KYC Status</div><div class="igv">${u.kycVerified?badge('APPROVED'):badge('PENDING_REVIEW')}</div></div>
