@@ -357,6 +357,18 @@ export function planGate(tier: PlanTier) {
 export function publishLimitReached(tier: PlanTier, activeCount: number): boolean {
   return activeCount >= PLAN_LIMITS[tier].activeCampaigns;
 }
+/** brand-lime-109: one definition of an ACTIVE published campaign for the
+ *  plan limit and every active count. Draft/unpaid (PENDING_PAYMENT),
+ *  CLOSED and COMPLETED campaigns never count. Legacy rows completed or
+ *  ended before status transitions existed also stop counting: the mission
+ *  must still be OPEN + PAID, not past deadline, with an unapproved slot. */
+export function activeCampaignWhere(c = "c", m = "m"): string {
+  return `${c}.status='ACTIVE' AND ${c}.payment_status='PAID'`
+    + ` AND ${m}.status='OPEN' AND ${m}.payment_status='PAID'`
+    + ` AND (${m}.deadline IS NULL OR ${m}.deadline>now())`
+    + ` AND ${m}.slots>0`
+    + ` AND (SELECT COUNT(*) FROM pulse_submissions aps WHERE aps.mission_id=${m}.id AND aps.status='APPROVED')<${m}.slots`;
+}
 export function teamLimitReached(tier: PlanTier, memberCount: number): boolean {
   return memberCount >= PLAN_LIMITS[tier].teamMembers;
 }
@@ -1963,7 +1975,7 @@ router.get("/pulse/admin/overview", pulseAdminAuth, async (_req: Request, res: R
       (SELECT COUNT(*)::int FROM pulse_missions) missions,
       (SELECT COUNT(*)::int FROM pulse_missions WHERE status='OPEN') open_missions,
       (SELECT COUNT(*)::int FROM pulse_campaigns) campaigns,
-      (SELECT COUNT(*)::int FROM pulse_campaigns WHERE status='ACTIVE') active_campaigns,
+      (SELECT COUNT(*)::int FROM pulse_campaigns c JOIN pulse_missions m ON m.id=c.mission_id WHERE ${activeCampaignWhere()}) active_campaigns,
       (SELECT COUNT(*)::int FROM pulse_submissions WHERE status='IN_REVIEW') in_review,
       (SELECT COUNT(*)::int FROM pulse_submissions WHERE status='APPROVED') approved,
       (SELECT COALESCE(SUM(amount_inr),0) FROM pulse_payments WHERE status='PAID') paid_inr,
@@ -2026,7 +2038,7 @@ async function markCampaignPaid(campaignId:string,method:string,paymentId:string
 }
 async function publishGate(userId: string, excludeCampaignId: string, db: Db = pool as unknown as Db) {
   const plan = await businessPlan(userId, db);
-  const r = await db.query(`SELECT COUNT(*)::int AS n FROM pulse_campaigns WHERE business_user_id=$1 AND status='ACTIVE' AND id<>$2`, [userId, excludeCampaignId]);
+  const r = await db.query(`SELECT COUNT(*)::int AS n FROM pulse_campaigns c JOIN pulse_missions m ON m.id=c.mission_id WHERE c.business_user_id=$1 AND c.id<>$2 AND ${activeCampaignWhere()}`, [userId, excludeCampaignId]);
   return { plan, active: Number(r.rows[0]?.n ?? 0), blocked: publishLimitReached(plan.tier, Number(r.rows[0]?.n ?? 0)) };
 }
 /** Return a reserved wallet portion to the business wallet (checkout
@@ -3512,7 +3524,7 @@ router.get("/pulse/business/dashboard", authenticate, async (req: Request, res: 
   const ownerIds = await accessibleBusinessOwnerIds(req.user!.id);
   const [stats, chart, campaigns, profile] = await Promise.all([
     pool.query(`SELECT
-      (SELECT COUNT(*)::int FROM pulse_campaigns WHERE business_user_id=ANY($1::uuid[]) AND status='ACTIVE') AS active_campaigns,
+      (SELECT COUNT(*)::int FROM pulse_campaigns ac JOIN pulse_missions am ON am.id=ac.mission_id WHERE ac.business_user_id=ANY($1::uuid[]) AND ${activeCampaignWhere("ac", "am")}) AS active_campaigns,
       (SELECT COUNT(*)::int FROM pulse_campaigns WHERE business_user_id=ANY($1::uuid[])) AS total_campaigns,
       COUNT(s.id)::int AS submissions, COUNT(s.id) FILTER (WHERE s.status='APPROVED')::int AS approved,
       COUNT(s.id) FILTER (WHERE s.status='IN_REVIEW')::int AS in_review, COUNT(s.id) FILTER (WHERE s.status='REJECTED')::int AS rejected,
