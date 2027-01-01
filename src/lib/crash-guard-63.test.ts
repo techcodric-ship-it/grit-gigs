@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const html = readFileSync("public/pulse.html", "utf8");
-describe("brand-lime-101 crash guard", () => {
-  it("cache-busts 63", () => { expect(html).toContain("brand-lime-101"); });
+describe("brand-lime-103 crash guard", () => {
+  it("cache-busts 63", () => { expect(html).toContain("brand-lime-103"); });
   it("null me/gritScore cannot crash chrome", () => {
     expect(js).toContain("const gritScoreValue=");
     expect(js).not.toContain("state.me.gritScore");
