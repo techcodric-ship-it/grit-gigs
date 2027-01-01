@@ -178,6 +178,15 @@ app.use("/prep", (_req, res) => {
 app.use("/gritscore", makeGritScorePages(publicPath));
 app.get("/score/:slug", makeScorePage(publicPath));
 
+// Retired pre-PULSE keyword routes: permanent redirect so search engines
+// replace old barter sitelinks with current PULSE pages.
+app.get(["/barter", "/skill-exchange", "/skill-swap", "/chain"], (_req, res) => {
+  res.redirect(301, "/how-it-works");
+});
+app.get("/proof-score", (_req, res) => {
+  res.redirect(301, "/gritscore");
+});
+
 // PULSE is the live platform home (index page).
 app.get(["/", "/index.html", "/pulse", "/pulse.html"], (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");

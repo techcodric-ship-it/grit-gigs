@@ -14,7 +14,10 @@
 - Founder: Amuthavanan. Instagram: https://www.instagram.com/gritandgigs/
 
 ## Main pages
-- [Home](https://www.gritandgigs.in/): Grit&Gigs PULSE — hubs, paid missions and business campaigns.
+- [Home](https://www.gritandgigs.in/): Grit&Gigs PULSE — business campaigns and paid missions.
+- [Business Campaigns](https://www.gritandgigs.in/business): Surveys, field research and app testing with escrow.
+- [Paid Missions](https://www.gritandgigs.in/missions): Complete missions, submit proof, earn stated rewards for approved work.
+- [How PULSE Works](https://www.gritandgigs.in/how-it-works): Campaigns, escrow, proof and GritScore explained.
 - [GritScore](https://www.gritandgigs.in/gritscore): Create a 300–900 proof score card from real evidence.
 - [Refer & Earn](https://www.gritandgigs.in/refer-and-earn): Referral terms, KYC and reward cap.
 - [Answers](https://www.gritandgigs.in/answers): Direct Q&A about PULSE, missions, earnings and GritScore.

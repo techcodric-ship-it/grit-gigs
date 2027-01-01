@@ -34,7 +34,7 @@ describe("blogs updated for Grit&Gigs PULSE (brand-lime-105)", () => {
   });
 
   it("core barter/freelance posts now frame PULSE honestly", () => {
-    expect(read("blog-skill-barter.html")).toMatch(/<title>Skill Barter in India — and How Grit&amp;Gigs PULSE Works Now/);
+    expect(read("blog-skill-barter.html")).toMatch(/<title>How Grit&Gigs PULSE Works Now/);
     expect(read("blog-client-trust-india.html")).toMatch(/Escrow, Evidence and KYC/);
     expect(read("blog-client-trust-india.html")).not.toContain("1,000+ Projects");
     expect(read("blog-refer-and-earn.html")).toContain("capped at 10");
@@ -50,6 +50,6 @@ describe("blogs updated for Grit&Gigs PULSE (brand-lime-105)", () => {
       }
     }
     const sitemap = read("sitemap.xml");
-    expect(sitemap).toContain("<loc>https://www.gritandgigs.in/blog-skill-barter</loc>\n    <lastmod>2026-12-31</lastmod>");
+    expect(sitemap).toContain("<loc>https://www.gritandgigs.in/blog-skill-barter</loc>\n    <lastmod>2027-01-01</lastmod>");
   });
 });

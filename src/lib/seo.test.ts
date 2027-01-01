@@ -10,10 +10,9 @@ const read = (f: string) => readFileSync(resolve(PUBLIC, f), "utf8");
 // the basics that make that possible — indexable, keyword title, canonical,
 // parseable schema, in the sitemap, and linked from the homepage footer.
 const LANDING: Array<[string, RegExp]> = [
-  ["barter.html", /skill barter/i],
-  ["skill-exchange.html", /skill exchange/i],
-  ["skill-swap.html", /skill swap/i],
-  ["proof-score.html", /proof score/i],
+  ["business.html", /business campaigns/i],
+  ["missions.html", /paid missions/i],
+  ["how-it-works.html", /how grit&gigs pulse works/i],
 ];
 
 describe("SEO keyword landing pages", () => {
@@ -22,7 +21,7 @@ describe("SEO keyword landing pages", () => {
     const s = read(file);
     const title = s.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
     expect(title).toMatch(kw);
-    expect(title).toMatch(/India/);
+    expect(title).toMatch(/India|PULSE/);
     expect(s).toMatch(/name="description" content="[^"]{80,}"/);
     expect(s).toMatch(/name="keywords"/);
     expect(s).toMatch(/name="robots" content="index, follow/);
@@ -36,10 +35,10 @@ describe("SEO keyword landing pages", () => {
     expect(blocks.length).toBeGreaterThanOrEqual(2);
     for (const b of blocks) expect(() => JSON.parse(b[1])).not.toThrow();
     // Old keyword routes stay indexable, but navigation now points to PULSE.
-    for (const href of ["/", "/about", "/faq", "/blog", "/contact"]) {
+    for (const href of ["/", "/business", "/missions", "/how-it-works", "/faq"]) {
       expect(s, `${file} must link ${href}`).toContain(`href="${href}"`);
     }
-    expect(s).not.toMatch(/href="\/(barter|skill-exchange|skill-swap|proof-score|gritscore)"/);
+    expect(s).not.toMatch(/href="\/(barter|skill-exchange|skill-swap)"/);
   });
 
   it("homepage title and footer target the keywords", () => {
@@ -84,7 +83,8 @@ describe("AEO/GEO answer-engine layer", () => {
     for (const fact of ["300–900", "₹99", "paid missions", "/answers", "/gritscore", "8% / 6% / 5% / 4%"]) {
       expect(llms).toContain(fact);
     }
-    expect(read("llms-full.txt")).toContain("What is skill barter?");
+    expect(read("llms-full.txt")).toContain("What is Grit&Gigs PULSE?");
+    expect(read("llms-full.txt")).not.toContain("skill barter and skill exchange platform");
   });
 
   it("robots allows AI answer crawlers, sitemap lists answers", () => {
@@ -98,10 +98,10 @@ describe("AEO/GEO answer-engine layer", () => {
   it("landing pages have quick-answer blocks and synced FAQ schema", () => {
     for (const [file] of LANDING) {
       const s = read(file);
-      expect(s, file).toContain('class="quick"');
+      expect(s, file).toContain('class="lead"');
       const faq = [...s.matchAll(/application\/ld\+json">(.*?)<\/script>/gs)]
         .map((m) => JSON.parse(m[1])).find((d) => d["@type"] === "FAQPage");
-      expect(faq.mainEntity.length).toBeGreaterThanOrEqual(7);
+      expect(faq.mainEntity.length).toBeGreaterThanOrEqual(4);
       expect((s.match(/<details>/g) || []).length).toBe(faq.mainEntity.length);
     }
   });
@@ -129,15 +129,19 @@ describe("PULSE SEO rebrand", () => {
     const blocks = [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     const types = blocks.flatMap((b) => (JSON.parse(b[1])["@graph"] ?? []).map((n: any) => n["@type"]));
     expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite", "WebApplication"]));
-    for (const href of ["/about", "/faq", "/answers", "/blog", "/contact"]) {
+    for (const href of ["/business", "/missions", "/how-it-works", "/about", "/faq", "/answers", "/blog", "/contact"]) {
       expect(s).toContain(`href="${href}"`);
     }
     expect(s).toContain("brand-lime-105");
-    expect(s).not.toContain('href="/gritscore"');
+    expect(s).toContain('href="/business"');
+    expect(s).toContain('href="/missions"');
+    expect(s).toContain('href="/how-it-works"');
+    expect(s).not.toContain('hub hubs');
+    expect(s).toContain('href="/gritscore"');
     expect(s).not.toContain("brand-yellow-30");
   });
   it("sitemap homepage is fresh and robots blocks api", () => {
-    expect(read("sitemap.xml")).toMatch(/<loc>https:\/\/www\.gritandgigs\.in\/<\/loc>\s*<lastmod>2026-12-31<\/lastmod>/);
+    expect(read("sitemap.xml")).toMatch(/<loc>https:\/\/www\.gritandgigs\.in\/<\/loc>\s*<lastmod>2027-01-01<\/lastmod>/);
     expect(read("robots.txt")).toContain("Disallow: /api/");
   });
 });
