@@ -58,7 +58,110 @@ const q =
       rows: Record<string, unknown>[];
     }>;
 
-describe("admin delete user (brand-lime-112)", { timeout: 60000 }, () => {
+describe("admin delete user (brand-lime-112/113)", { timeout: 60000 }, () => {
+  it("clears unknown prod-only blockers dynamically (113)", async () => {
+    const db = await setup();
+    // Tables the repo schema does not know about, referencing the user
+    // and a cascade-deleted child with NO ACTION — the live failure
+    // mode after brand-lime-112.
+    await db.exec(`
+      CREATE TABLE freelance_wallets (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE);
+      CREATE TABLE withdrawal_requests (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        wallet_id UUID NOT NULL REFERENCES freelance_wallets(id),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        amount REAL NOT NULL);
+      CREATE TABLE legacy_notes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        owner_id UUID NOT NULL REFERENCES users(id));
+      CREATE TABLE legacy_post_flags (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        post_id UUID NOT NULL REFERENCES pulse_posts(id));
+      CREATE TABLE legacy_flag_reviews (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        flag_id UUID NOT NULL REFERENCES legacy_post_flags(id));
+      CREATE TABLE gritscore_scans (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL);
+      CREATE TABLE gritscore_entitlements (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL);
+    `);
+    await db.query(
+      "INSERT INTO users (id,email) VALUES ($1,'a@test.in'),($2,'b@test.in')",
+      [U1, U2],
+    );
+    const wallet = (
+      await db.query(
+        "INSERT INTO freelance_wallets (user_id) VALUES ($1) RETURNING id",
+        [U1],
+      )
+    ).rows[0] as { id: string };
+    await db.query(
+      "INSERT INTO withdrawal_requests (wallet_id,user_id,amount) VALUES ($1,$2,1)",
+      [wallet.id, U1],
+    );
+    await db.query("INSERT INTO legacy_notes (owner_id) VALUES ($1)", [U1]);
+    await db.query("INSERT INTO legacy_notes (owner_id) VALUES ($1)", [U2]);
+    const post = (
+      await db.query(
+        "INSERT INTO pulse_posts (user_id) VALUES ($1) RETURNING id",
+        [U1],
+      )
+    ).rows[0] as { id: string };
+    const flag = (
+      await db.query(
+        "INSERT INTO legacy_post_flags (post_id) VALUES ($1) RETURNING id",
+        [post.id],
+      )
+    ).rows[0] as { id: string };
+    await db.query(
+      "INSERT INTO legacy_flag_reviews (flag_id) VALUES ($1)",
+      [flag.id],
+    );
+    await db.query("INSERT INTO gritscore_scans (user_id) VALUES ($1)", [U1]);
+    await db.query(
+      "INSERT INTO gritscore_entitlements (user_id) VALUES ($1)",
+      [U1],
+    );
+
+    await db.exec("BEGIN");
+    await deleteUserAccount(q(db), U1);
+    await db.exec("COMMIT");
+
+    const left = await db.query("SELECT id FROM users");
+    expect(left.rows).toHaveLength(1);
+    expect((left.rows[0] as { id: string }).id).toBe(U2);
+    for (const t of [
+      "freelance_wallets",
+      "withdrawal_requests",
+      "legacy_post_flags",
+      "legacy_flag_reviews",
+      "pulse_posts",
+      "gritscore_scans",
+      "gritscore_entitlements",
+    ]) {
+      const r = await db.query(`SELECT count(*)::int AS n FROM ${t}`);
+      expect((r.rows[0] as { n: number }).n, t).toBe(0);
+    }
+    // The other user's legacy row survives.
+    const notes = await db.query("SELECT count(*)::int AS n FROM legacy_notes");
+    expect((notes.rows[0] as { n: number }).n).toBe(1);
+    await db.close();
+  });
+
+  it("works when pre-clean tables do not exist in this database (113)", async () => {
+    const db = await PGlite.create();
+    await db.exec(`
+      CREATE TABLE users (id UUID PRIMARY KEY, email TEXT, role TEXT DEFAULT 'USER');
+      CREATE TABLE legacy_notes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        owner_id UUID NOT NULL REFERENCES users(id));
+    `);
+    await db.query("INSERT INTO users (id,email) VALUES ($1,'a@test.in')", [U1]);
+    await db.query("INSERT INTO legacy_notes (owner_id) VALUES ($1)", [U1]);
+    await db.exec("BEGIN");
+    await deleteUserAccount(q(db), U1);
+    await db.exec("COMMIT");
+    const left = await db.query("SELECT count(*)::int AS n FROM users");
+    expect((left.rows[0] as { n: number }).n).toBe(0);
+    await db.close();
+  });
+
   it("deletes a user blocked by reviews, conversations and other buyers' orders", async () => {
     const db = await setup();
     await db.query(

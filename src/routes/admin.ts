@@ -324,7 +324,15 @@ router.delete("/admin/users/:id", async (req: Request, res: Response) => {
     if (e instanceof AdminDeleteUserError) {
       return res.status(e.status).json({ success: false, message: e.message });
     }
-    throw e;
+    // Admin-only endpoint: surface the real database reason instead of
+    // the global "Something went wrong" so a blocked delete is
+    // diagnosable from the screenshot alone (brand-lime-113).
+    const pg = e as { detail?: string; message?: string; code?: string };
+    console.error("[admin] delete user failed", e);
+    return res.status(500).json({
+      success: false,
+      message: `Delete failed: ${pg.detail || pg.message || "unknown error"}${pg.code ? ` (${pg.code})` : ""}`,
+    });
   } finally {
     client.release();
   }
