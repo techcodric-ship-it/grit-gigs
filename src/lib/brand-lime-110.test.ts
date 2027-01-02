@@ -5,8 +5,8 @@ const css = readFileSync("public/pulse/pulse.css", "utf8");
 const layer = css.slice(css.indexOf("brand-lime-111: Join PULSE Google"));
 describe("brand-lime-111 Join PULSE Google overflow fix", () => {
   it("cache-busts css and js", () => {
-    expect(html).toContain("/pulse/pulse.css?v=brand-lime-114");
-    expect(html).toContain("/pulse/pulse.js?v=brand-lime-114");
+    expect(html).toContain("/pulse/pulse.css?v=brand-lime-115");
+    expect(html).toContain("/pulse/pulse.js?v=brand-lime-115");
   });
   it("widens desktop sidebar and mainwrap follows", () => {
     expect(layer).toContain("html body .sidebar{width:240px!important");
