@@ -13,9 +13,9 @@ function htmlEscape(str: string): string {
 }
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM_EMAIL = process.env.EMAIL_FROM || "Grit&Gigs <team@gritandgigs.in>";
+const FROM_EMAIL = "Grit&Gigs <team@gritandgigs.in>";
 const APP_URL = (process.env.APP_URL || "https://www.gritandgigs.in").trim();
-const DEFAULT_REPLY_TO = process.env.REPLY_TO_EMAIL || "gritandgigsofficial@gmail.com";
+const DEFAULT_REPLY_TO = "team@gritandgigs.in";
 
 // ── Daily email quota guard ──────────────────────────────────────────────
 // Resend's free tier is 100 emails/day. Bulk notifications can burn that in

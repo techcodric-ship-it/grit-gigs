@@ -7,8 +7,8 @@ const api = readFileSync("src/routes/pulse.ts", "utf8");
 const layer = css.slice(css.indexOf("brand-lime-108: escrow info card"));
 describe("brand-lime-108 escrow card + business tabs + completed campaign", () => {
   it("cache-busts css and js", () => {
-    expect(html).toContain("/pulse/pulse.css?v=brand-lime-115");
-    expect(html).toContain("/pulse/pulse.js?v=brand-lime-115");
+    expect(html).toContain("/pulse/pulse.css?v=brand-lime-116");
+    expect(html).toContain("/pulse/pulse.js?v=brand-lime-116");
   });
   it("escrow info is structured, not a wall of text", () => {
     expect(js).toContain('class="escrow-info"');

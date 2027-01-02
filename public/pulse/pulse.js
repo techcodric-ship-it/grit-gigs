@@ -730,7 +730,7 @@ async function loadFeed(reset=false){
     const d=await api("/pulse/posts?"+params.toString());
     if(seq!==feedSeq)return;
     /* Feed API returns {posts,hasMore,nextCursor}; reading the wrapper as a
-       list gave [] and wiped bootstrap posts on refresh (brand-lime-115). */
+       list gave [] and wiped bootstrap posts on refresh (brand-lime-116). */
     const rows=asList(d?.posts||d);
     if(reset||!state.feed.loaded)state.posts=rows;
     else{const seen=new Set(state.posts.map(p=>String(p.id)));state.posts=[...state.posts,...rows.filter(p=>!seen.has(String(p.id)))]}

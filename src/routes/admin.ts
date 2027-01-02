@@ -856,7 +856,7 @@ router.post("/admin/email-all", async (req: Request, res: Response) => {
     if (preview) return res.json({ success: true, data: { segment, count: recipients.length } });
     if (!recipients.length) return res.json({ success: true, data: { sent: 0 } });
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
-    const FROM_EMAIL = process.env.EMAIL_FROM || "Grit&Gigs <team@gritandgigs.in>";
+    const FROM_EMAIL = "Grit&Gigs <team@gritandgigs.in>";
     if (!RESEND_API_KEY) return res.status(500).json({ success: false, message: "Resend API key not configured" });
     const html = adminEmailHtml(subject, message);
     let sent = 0;
@@ -1165,15 +1165,21 @@ router.get("/admin/orders", async (req: Request, res: Response) => {
 
 // POST /admin/send-email — manually send an email to a user
 router.post("/admin/send-email", adminAuth, async (req: Request, res: Response): Promise<void> => {
-  const { to, subject, message } = req.body;
+  const to = typeof req.body?.to === "string" ? req.body.to.trim() : "";
+  const subject = typeof req.body?.subject === "string" ? req.body.subject.trim() : "";
+  const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
   if (!to || !subject || !message) {
     res.status(400).json({ success: false, message: "to, subject, and message are required" });
     return;
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || subject.length > 160 || message.length > 5000) {
+    res.status(400).json({ success: false, message: "Enter a valid email, a subject up to 160 characters, and a message up to 5000 characters" });
+    return;
+  }
   try {
-    const result = await sendAdminEmail(to, subject, message, "gritandgigsofficial@gmail.com");
+    const result = await sendAdminEmail(to, subject, message, "team@gritandgigs.in");
     if (result) {
-      res.json({ success: true, message: "Email sent successfully" });
+      res.json({ success: true, message: `Email sent to ${to} from team@gritandgigs.in`, data: { to, from: "Grit&Gigs <team@gritandgigs.in>" } });
     } else {
       res.status(502).json({ success: false, message: "Failed to send email — check Resend API key" });
     }

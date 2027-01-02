@@ -6,8 +6,8 @@ const js = readFileSync("public/pulse/pulse.js", "utf8");
 const layer = css.slice(css.indexOf("brand-lime-114: premium login"));
 describe("brand-lime-114 premium auth modals", () => {
   it("cache-busts css and js", () => {
-    expect(html).toContain("/pulse/pulse.css?v=brand-lime-115");
-    expect(html).toContain("/pulse/pulse.js?v=brand-lime-115");
+    expect(html).toContain("/pulse/pulse.css?v=brand-lime-116");
+    expect(html).toContain("/pulse/pulse.js?v=brand-lime-116");
   });
   it("auth hero, tagline, trust row and name row in markup", () => {
     expect(js).toContain('class="auth-hero"');

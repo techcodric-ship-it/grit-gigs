@@ -1002,7 +1002,7 @@ function renderUsers(list) {
     <td>${u.isActive===false?'<span class="pill pbanned">Banned</span>':'<span class="pill pd">Active</span>'}</td>
     <td style="font-size:.7rem">${u.lastLoginAt?new Date(u.lastLoginAt).toLocaleString():'—'}</td>
     <td style="font-size:.7rem">${u.createdAt?new Date(u.createdAt).toLocaleDateString():'—'}</td>
-    <td style="display:flex;gap:4px;"><button class="btn bp btn-xs" onclick="openUserDetail('${u.id}')">Full Control</button></td>
+    <td style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn bp btn-xs" onclick="openUserDetail('${u.id}')">Full Control</button><button class="btn bs btn-xs" onclick="openUserDetail('${u.id}','actions')">Send Email</button></td>
   </tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -1016,7 +1016,7 @@ function debounceSearch() { clearTimeout(userSearchTimeout); userSearchTimeout =
 let _currentUserId = null;
 const _tabData = {};
 
-async function openUserDetail(id) {
+async function openUserDetail(id, tab) {
   _currentUserId = id;
   try {
     const r = await api(`/admin/users/${id}`);
@@ -1024,7 +1024,7 @@ async function openUserDetail(id) {
     _tabData.user = u;
     renderUserHeader(u);
     openModal('userModal');
-    switchUserTab('overview');
+    switchUserTab(tab || 'overview');
   } catch(e) { notify(e.message, 'err'); }
 }
 
@@ -1277,12 +1277,45 @@ function renderActionsTab(el, u) {
         : `<button class="btn bs btn-sm" data-act="ban">Ban User</button>`}
       <button class="btn bs btn-sm" data-act="delete" style="color:var(--err);border-color:var(--err);">Delete Account</button>
     </div>`}
+    <div style="margin-top:18px;padding:16px;border:1.5px solid #D6F08A;border-radius:16px;background:#FCFFF2;">
+      <h3 style="font-size:.95rem;">Send Email</h3>
+      <p style="font-size:.78rem;color:var(--muted);margin:3px 0 12px;">From <strong>Grit&amp;Gigs &lt;team@gritandgigs.in&gt;</strong> to ${esc(u.email)}</p>
+      <div class="fg"><label class="fl" for="adminEmailSubject">Subject</label><input class="fi" id="adminEmailSubject" maxlength="160" placeholder="Welcome to Grit&Gigs PULSE — one quick question"/></div>
+      <div class="fg"><label class="fl" for="adminEmailMessage">Message</label><textarea class="fi" id="adminEmailMessage" rows="7" maxlength="5000" placeholder="Write your message..."></textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn bs btn-sm" id="adminEmailWelcome" type="button">Use Welcome Template</button><button class="btn bp btn-sm" id="adminEmailSend" type="button">Send from team@gritandgigs.in</button></div>
+      <p id="adminEmailStatus" style="font-size:.78rem;margin-top:10px;" role="status"></p>
+    </div>
     <div class="info-grid" style="margin-top:14px;">
       <div class="ig"><div class="igl">Account Status</div><div class="igv">${u.isActive===false?'<span class="pill pbanned">Banned</span>':'<span class="pill pd">Active</span>'}</div></div>
       <div class="ig"><div class="igl">KYC Status</div><div class="igv">${u.kycVerified?badge('APPROVED'):badge('PENDING_REVIEW')}</div></div>
       <div class="ig"><div class="igl">Email Verified</div><div class="igv">${u.emailVerified?' Yes':' No'}</div></div>
     </div>
   `;
+  const emailSubject = el.querySelector('#adminEmailSubject');
+  const emailMessage = el.querySelector('#adminEmailMessage');
+  const emailStatus = el.querySelector('#adminEmailStatus');
+  const emailSend = el.querySelector('#adminEmailSend');
+  el.querySelector('#adminEmailWelcome').onclick = () => {
+    emailSubject.value = 'Welcome to Grit&Gigs PULSE, ' + (u.firstName || 'there') + ' — one quick question';
+    emailMessage.value = 'Hi ' + (u.firstName || 'there') + ',\n\nWelcome to Grit&Gigs PULSE. Quick question so we can guide you right: are you here as a business owner, or as a contributor?\n\nPlease reply with your city and your business type or skill, and complete your profile and intent on gritandgigs.in so the right people can find you.\n\nConnecting Businesses. Empowering People.\nTeam Grit&Gigs';
+    emailStatus.textContent = 'Welcome template ready. Check it, then send.';
+  };
+  emailSend.onclick = async () => {
+    const subject = emailSubject.value.trim();
+    const message = emailMessage.value.trim();
+    if (!subject || !message) { emailStatus.textContent = 'Subject and message are required.'; notify('Subject and message are required', 'err'); return; }
+    emailSend.disabled = true; emailSend.textContent = 'Sending...'; emailStatus.textContent = '';
+    try {
+      const r = await api('/admin/send-email', { method:'POST', body:JSON.stringify({ to:u.email, subject, message }) });
+      emailStatus.textContent = r.message || ('Email sent to ' + u.email + ' from team@gritandgigs.in');
+      notify('Email sent from team@gritandgigs.in', 'ok');
+    } catch(e) {
+      emailStatus.textContent = e.message;
+      notify(e.message, 'err');
+    } finally {
+      emailSend.disabled = false; emailSend.textContent = 'Send from team@gritandgigs.in';
+    }
+  };
   el.querySelectorAll('[data-act]').forEach(btn => {
     btn.onclick = () => {
       if (btn.dataset.act === 'ban') confirmAction('Ban ' + u.firstName + '? They will lose access.', async () => { await api('/admin/users/' + id + '/ban', { method: 'PUT' }); notify('User banned'); openUserDetail(id); });

@@ -5,10 +5,10 @@ const html = readFileSync("public/pulse.html", "utf8");
 const js = readFileSync("public/pulse/pulse.js", "utf8");
 const routes = readFileSync("src/routes/pulse.ts", "utf8");
 
-describe("brand-lime-115 home feed refresh keeps posts", () => {
-  it("cache-busts brand-lime-115", () => {
-    expect(html).toContain("pulse.js?v=brand-lime-115");
-    expect(html).toContain("pulse.css?v=brand-lime-115");
+describe("brand-lime-116 home feed refresh keeps posts", () => {
+  it("cache-busts brand-lime-116", () => {
+    expect(html).toContain("pulse.js?v=brand-lime-116");
+    expect(html).toContain("pulse.css?v=brand-lime-116");
   });
 
   it("feed loader reads the posts array from the API wrapper", () => {
